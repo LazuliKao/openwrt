@@ -33,6 +33,42 @@ define Build/tclinux-trx
 	mv $@.new $@
 endef
 
+# Check the uncompressed kernel against the tested bootloader load bounds.
+define Build/hl202-check-kernel
+	@[ "$(KERNEL_LOADADDR)" = 0x80208000 ] && \
+		test "$$(stat -c%s "$(1)")" -lt \
+			$$((0x81800000 - 0x80208000 - 0x100000)) || { \
+			echo "HL202 kernel exceeds the tested bootloader load bounds" >&2; \
+			exit 1; \
+		}
+endef
+
+# Build the vendor FIT from the same compressed kernel used for sysupgrade.
+define Build/hl202-fit
+	sed -e 's|@KERNEL@|$(abspath $@)|g' \
+		-e 's|@DTB@|$(abspath $(word 2,$(1)))|g' \
+		-e 's|@ROOTFS@|$(abspath $(IMAGE_ROOTFS))|g' \
+		-e 's|@COMPRESSION@|$(word 1,$(1))|g' \
+		-e 's|@LOADADDR@|$(KERNEL_LOADADDR)|g' \
+		-e 's|@LINUX_VERSION@|$(LINUX_VERSION)|g' \
+		./hl202.its > $@.its
+	$(call Build/fit-image)
+endef
+
+define Build/hl202-hdr2
+	python3 ./hl202-hdr2.py ./hl202-header.bin $@ $(IMAGE_KERNEL) $(IMAGE_ROOTFS) $@.new
+	mv $@.new $@
+endef
+
+# Preserve erased NAND bytes between and after the FIT and squashfs.
+define Build/hl202-pad
+	size="$$(stat -c%s "$@")" && \
+		padding=$$(((-size) & (128 * 1024 - 1))) && \
+		if [ "$$padding" -ne 0 ]; then \
+			dd if=/dev/zero bs="$$padding" count=1 status=none | tr '\000' '\377' >> "$@"; \
+		fi
+endef
+
 # Build a TRX containing only the kernel for devices whose rootfs lives in UBI.
 define Build/kernel-trx
 	./tclinux-trx.sh --kernel $@ \

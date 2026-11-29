@@ -171,6 +171,14 @@ TARGET_DEVICES += tplink_xx230v-v1
 
 define Device/h3c_hl202-du-c
   $(Device/FitImage)
+  KERNEL := kernel-bin | gzip
+  IMAGE/sysupgrade.bin = append-kernel | fit gzip $$(KDIR)/image-$$(DEVICE_DTS).dtb | \
+    pad-to 128k | append-rootfs | pad-rootfs | append-metadata
+  IMAGES += slotB.bin
+  # Limit the image to 36 MiB, leaving at least 4 MiB of the B slot for rootfs_data.
+  IMAGE/slotB.bin = hl202-check-kernel $$(KDIR)/$$(KERNEL_NAME) | \
+    append-kernel | hl202-fit gzip $$(KDIR)/image-$$(DEVICE_DTS).dtb | \
+    hl202-hdr2 | hl202-pad | append-rootfs | hl202-pad | check-size 36m
   DEVICE_VENDOR := H3C
   DEVICE_MODEL := HL202-DU-C
   DEVICE_DTS := en7523-hl202-du-c
