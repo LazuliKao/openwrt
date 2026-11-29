@@ -38,6 +38,8 @@
 
 	chosen {
 		bootargs = "console=ttyS0,115200n8 earlycon";
+		/* Clear the stock loader's root= so OpenWrt can select the split rootfs. */
+		bootargs-append = " root=";
 		stdout-path = "serial0:115200n8";
 		linux,usable-memory-range = <0x80200000 0x1fe00000>;
 	};
