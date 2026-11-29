@@ -178,7 +178,12 @@ define Device/h3c_hl202-du-c
                      hostapd-mbedtls wpa-supplicant-mbedtls \
                      luci iperf3 \
                      airoha-en7523-kite-npu-firmware \
-                     kmod-i2c-mt7621 i2c-tools ethtool \
+                     kmod-i2c-mt7621 ethtool \
                      xpon-agent luci-app-xpon
+# NB: i2c-tools intentionally not selected: its python3-smbus subpackage
+# builds unconditionally via file-scope PYTHON3_PKG_* vars and that path
+# was excluded from the verified boot images. libffi (its dependency) is
+# shipped again under package/libs; re-enable i2c-tools after verifying
+# the python subpackage builds against it.
 endef
 TARGET_DEVICES += h3c_hl202-du-c
