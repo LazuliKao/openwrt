@@ -8,10 +8,10 @@
  *   2.5G : GDM3 port6 (USB0 serdes) / usb_pcs / EN8811H PHY15, reset GPIO7
  *   Wi-Fi: MT7916 DBDC — 7906 primary on PCIe0 (EEPROM template /incbin),
  *          790a HIF on PCIe1
- *   PON  : xpon/xpon_phy/gdm2_pon(pon0) enabled for bring-up observation;
- *          the EN7571 optical frontend stays disabled until the device at
- *          I2C0 addr 0x70 is verified on hardware, so airoha_xpon_probe()
- *          stops at the optical-frontend lookup and no laser control is armed.
+ *   PON  : xpon/xpon_phy/gdm2_pon(pon0) enabled; EN7571 optical frontend at
+ *          I2C0 addr 0x70 enabled with this unit's own BOB calibration from
+ *          the reservearea (+0x1c0400, magic 0x07050701 at +0x94), so
+ *          airoha_xpon_probe() arms laser control through optical-frontends.
  * Dual-slot flash layout identical to the R9 build: only tclinux_slave
  * (0x28c0000) is writable; mtdsplit carves kernel/rootfs via openwrt,fit-offset.
  */
@@ -88,8 +88,9 @@
 	};
 };
 
-/* xPON bring-up: MAC + internal PON phy + pon0 netdev. The optical frontend
- * is absent (lddla@70 disabled) => probe tears down before any TX enable. */
+/* xPON bring-up: MAC + internal PON phy + pon0 netdev + EN7571 optical
+ * frontend (lddla@70) with per-unit BOB calibration; optical-frontends
+ * links the frontend so airoha_xpon_probe() arms TX control. */
 &xpon_phy { status = "okay"; };
 
 &xpon {
@@ -99,6 +100,7 @@
 	omci-vendor-id = "H3CT";
 	nvmem-cells = <&gpon_serial_number>, <&gpon_password>;
 	nvmem-cell-names = "gpon-serial-number", "gpon-password";
+	optical-frontends = <&en7571>;
 };
 
 &gdm2_pon {
@@ -106,15 +108,17 @@
 	openwrt,netdev-name = "pon0";
 };
 
-/* Optical bus: EN7571 candidate at 0x70 — identity unverified on this unit,
- * node stays disabled. #optical-frontend-cells is mandatory once enabled. */
+/* Optical bus: EN7571 laser driver at I2C0 0x70, fed this unit's own BOB
+ * calibration cell below; the LDDLA core validates the BOB magic before
+ * programming the front end. */
 &i2c0 {
 	status = "okay";
 
-	lddla@70 {
-		status = "disabled";
+	en7571: lddla@70 {
 		compatible = "airoha,en7571";
 		reg = <0x70>;
+		nvmem-cells = <&en7571_bob>;
+		nvmem-cell-names = "calibration";
 		#optical-frontend-cells = <0>;
 	};
 };
@@ -283,6 +287,15 @@
 
 					gpon_password: gpon-password@141090 {
 						reg = <0x141090 0x000a>;
+					};
+
+					/* This unit's own EN7571 BOB (optical
+					 * front end laser bias/modulation)
+					 * calibration slice, factory-filled,
+					 * magic 0x07050701 at +0x94 (same
+					 * offset as the Askey RTF8225VW). */
+					en7571_bob: en7571-bob@1c0400 {
+						reg = <0x1c0400 0xff>;
 					};
 				};
 			};
