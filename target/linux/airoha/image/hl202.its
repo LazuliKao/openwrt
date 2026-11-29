@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+
+/ {
+	description = "ARM OpenWrt FIT (Flattened Image Tree)";
+	#address-cells = <1>;
+
+	images {
+		fdt@1 {
+			description = "ARM OpenWrt h3c_hl202-du-c device tree blob";
+			data = /incbin/("@DTB@");
+			type = "flat_dt";
+			arch = "arm";
+			compression = "none";
+			hash-1 {
+				algo = "crc32";
+			};
+			hash-2 {
+				algo = "sha1";
+			};
+		};
+
+		kernel@1 {
+			description = "ARM OpenWrt Linux-@LINUX_VERSION@";
+			data = /incbin/("@KERNEL@");
+			type = "kernel";
+			arch = "arm";
+			os = "linux";
+			compression = "@COMPRESSION@";
+			load = <@LOADADDR@>;
+			entry = <@LOADADDR@>;
+			hash-1 {
+				algo = "crc32";
+			};
+			hash-2 {
+				algo = "sha1";
+			};
+		};
+
+		filesystem@1 {
+			description = "ECONET Root File System";
+			data = /incbin/("@ROOTFS@");
+			type = "filesystem";
+			arch = "arm";
+			os = "linux";
+			compression = "none";
+		};
+	};
+
+	configurations {
+		default = "conf@1";
+		conf@1 {
+			description = "OpenWrt h3c_hl202-du-c";
+			kernel = "kernel@1";
+			fdt = "fdt@1";
+		};
+	};
+};
