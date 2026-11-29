@@ -92,7 +92,14 @@
  * is absent (lddla@70 disabled) => probe tears down before any TX enable. */
 &xpon_phy { status = "okay"; };
 
-&xpon { status = "okay"; };
+&xpon {
+	status = "okay";
+	/* Factory OMCI vendor id, with the GPON serial/password coming from
+	 * the reservearea nvmem cells above. */
+	omci-vendor-id = "H3CT";
+	nvmem-cells = <&gpon_serial_number>, <&gpon_password>;
+	nvmem-cell-names = "gpon-serial-number", "gpon-password";
+};
 
 &gdm2_pon {
 	status = "okay";
@@ -177,6 +184,7 @@
 
 &pcie0_slot0 {
 	wifi@0,0 {
+		compatible = "mediatek,mt76";
 		reg = <0x0000 0 0 0 0>;
 		/* Per-unit factory calibration EEPROM lives in reservearea at
 		 * +0x4c000. This unit's copy differs from the vendor default
@@ -260,6 +268,21 @@
 					 * MT7916D_EEPROM.bin default template). */
 					mt7916_eeprom_factory: eeprom@4c000 {
 						reg = <0x4c000 0x1000>;
+					};
+
+					/* H3C FTTR factory identity (GUD strings,
+					 * offsets per the vendor factory framework):
+					 * the GPON serial the OLT expects — "H3CT"
+					 * + MAC[2:6] on this unit — and the PLOAM
+					 * password. net/xpon consumes both as omci
+					 * identity sources at probe; runtime
+					 * configuration may still override them. */
+					gpon_serial_number: gpon-serial-number@14102c {
+						reg = <0x14102c 0x000c>;
+					};
+
+					gpon_password: gpon-password@141090 {
+						reg = <0x141090 0x000a>;
 					};
 				};
 			};
