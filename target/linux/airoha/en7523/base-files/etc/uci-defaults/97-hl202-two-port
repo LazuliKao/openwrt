@@ -1,0 +1,15 @@
+#!/bin/sh
+. /lib/functions.sh
+[ "$(board_name)" = "h3c,hl202-du-c" ] || exit 0
+hl202_fix_bridge() {
+    local name
+    config_get name "$1" name
+    [ "$name" = "br-lan" ] || return 0
+    uci -q delete "network.$1.ports"
+    uci add_list "network.$1.ports=lan1"
+    uci add_list "network.$1.ports=eth1"
+}
+config_load network
+config_foreach hl202_fix_bridge device
+uci -q commit network
+exit 0

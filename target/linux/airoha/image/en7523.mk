@@ -168,3 +168,17 @@ define Device/tplink_xx230v-v1
                      airoha-en7571-firmware airoha-en7523-kite-npu-firmware
 endef
 TARGET_DEVICES += tplink_xx230v-v1
+
+define Device/h3c_hl202-du-c
+  $(Device/FitImage)
+  DEVICE_VENDOR := H3C
+  DEVICE_MODEL := HL202-DU-C
+  DEVICE_DTS := en7523-hl202-du-c
+  DEVICE_PACKAGES := kmod-mt7915e kmod-mt7916-firmware \
+                     hostapd-mbedtls wpa-supplicant-mbedtls \
+                     luci iperf3 \
+                     airoha-en7523-kite-npu-firmware \
+                     kmod-i2c-mt7621 i2c-tools ethtool \
+                     xpon-agent luci-app-xpon
+endef
+TARGET_DEVICES += h3c_hl202-du-c
