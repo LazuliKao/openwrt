@@ -1,0 +1,19 @@
+#!/bin/sh
+# Register the HL202-DU-C onto the FTTR master's downlink PON (AN4475-G2):
+# NETDEV_UP on pon0 arms the explicit GPON activation (930-0498; the sysfs
+# "activation" attribute is read-only, the write-side is the netdev open) and
+# the kernel OMCI agent answers the master's MIB upload once O5 is reached.
+# Verified on hardware: O2->O3->O5 in ~110ms after link up, mib_sync=42,
+# master reports "Business: Verified" and the GEM datapath forwards traffic.
+#
+# initramfs re-extracts /etc on every boot so uci-defaults run each RAM
+# session. If this board is ever flashed, port the two commands to an init.d
+# (ucidef runs once there and pon0 state / agent_enabled do not survive
+# reboot on their own).
+. /lib/functions.sh
+[ "$(board_name)" = "h3c,hl202-du-c" ] || exit 0
+
+ip link set pon0 up
+echo 1 > /sys/devices/platform/1fb60000.xmac/xpon/pon0/omci/agent_enabled
+
+exit 0
