@@ -1,0 +1,50 @@
+#!/bin/sh
+# Prepare only the derived B-slot configuration area on HL202-DU.
+hl202_ubi_node() {
+    local node devnum
+    node="${1##*/}"
+    [ -c "/dev/$node" ] && return 0
+    [ -r "$1/dev" ] || return 1
+    devnum="$(cat "$1/dev")"
+    mknod "/dev/$node" c "${devnum%:*}" "${devnum#*:}"
+}
+hl202_ubi_init() {
+    [ "$INITRAMFS" = "1" ] && return 0
+    [ "$(board_name)" = "h3c,hl202-du-c" ] || return 0
+    local mtd ubidev entry volume
+    mtd="$(find_mtd_index rootfs_data)"
+    [ -n "$mtd" ] || return 1
+    [ "$(cat /sys/class/mtd/mtd$mtd/name)" = "rootfs_data" ] || return 1
+    for entry in /sys/class/ubi/ubi[0-9]*; do
+        [ -r "$entry/mtd_num" ] || continue
+        [ "$(cat "$entry/mtd_num")" = "$mtd" ] || continue
+        ubidev="${entry##*/}"
+        break
+    done
+    if [ -z "$ubidev" ]; then
+        ubiattach -m "$mtd" || return 1
+        for entry in /sys/class/ubi/ubi[0-9]*; do
+            [ -r "$entry/mtd_num" ] || continue
+            [ "$(cat "$entry/mtd_num")" = "$mtd" ] || continue
+            ubidev="${entry##*/}"
+            break
+        done
+    fi
+    [ -n "$ubidev" ] || return 1
+    hl202_ubi_node "/sys/class/ubi/$ubidev" || return 1
+    for entry in /sys/class/ubi/${ubidev}_*; do
+        [ -r "$entry/name" ] || continue
+        if [ "$(cat "$entry/name")" = "rootfs_data" ]; then
+            hl202_ubi_node "$entry"
+            return $?
+        fi
+    done
+    ubimkvol "/dev/$ubidev" -N rootfs_data -m || return 1
+    for entry in /sys/class/ubi/${ubidev}_*; do
+        [ -r "$entry/name" ] || continue
+        [ "$(cat "$entry/name")" = "rootfs_data" ] || continue
+        hl202_ubi_node "$entry" || return 1
+    done
+    echo "HL202-DU: UBI rootfs_data volume initialized inside B slot" > /dev/kmsg
+}
+boot_hook_add preinit_main hl202_ubi_init
