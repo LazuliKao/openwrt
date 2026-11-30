@@ -80,6 +80,7 @@ platform_do_upgrade() {
     echo "HL202-DU-C sysupgrade is not yet supported" >&2
     exit 1
     ;;
+  h3c,hl202-du-c-ubi |\
   askey,rtf8225vw |\
   genexis,arcee |\
   genexis,e650 |\
@@ -115,6 +116,7 @@ platform_check_image() {
     echo "HL202-DU-C sysupgrade is not yet supported" >&2
     return 74
     ;;
+  h3c,hl202-du-c-ubi |\
   askey,rtf8225vw |\
   genexis,arcee |\
   genexis,e650 |\

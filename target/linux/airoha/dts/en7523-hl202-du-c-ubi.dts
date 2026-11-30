@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+/* HL202-DU-C with the open-source U-Boot UBI layout. */
+#include "en7523-hl202-du-c.dts"
+
+/ {
+	model = "H3C HL202-DU-C (UBI)";
+	compatible = "h3c,hl202-du-c-ubi", "h3c,hl202-du-c", "airoha,en7523";
+
+	chosen {
+		/delete-property/ bootargs-append;
+		bootargs = "console=ttyS0,115200n8 earlycon ubi.block=0,fit root=/dev/fit0 rootwait";
+		rootdisk = <&ubi_rootfs>;
+	};
+};
+
+/* HL2-512K contains the GPON serial but not the PLOAM password. */
+&xpon {
+	nvmem-cells = <&ubi_hl202_sn>;
+	nvmem-cell-names = "gpon-serial-number";
+};
+
+&en7571 {
+	nvmem-cells = <&ubi_en7571_bob>;
+};
+
+&gdm1 {
+	nvmem-cells = <&ubi_hl202_mac 0>;
+};
+
+&gdm3_usb {
+	nvmem-cells = <&ubi_hl202_mac 2>;
+};
+
+&gsw_port4 {
+	nvmem-cells = <&ubi_hl202_mac 1>;
+};
+
+&pcie0_slot0 {
+	wifi@0,0 {
+		nvmem-cells = <&ubi_mt7916_eeprom>;
+
+		band@0 {
+			nvmem-cells = <&ubi_hl202_mac 4>;
+		};
+
+		band@1 {
+			nvmem-cells = <&ubi_hl202_mac 5>;
+		};
+	};
+};
+
+/* BL2 occupies one eraseblock; UBI uses the remainder of the 256 MiB NAND. */
+&spi0 {
+	flash@0 {
+		/delete-node/ partitions;
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "bl2";
+				reg = <0x0 0x20000>;
+				read-only;
+			};
+
+			partition@20000 {
+				label = "ubi";
+				reg = <0x20000 0x0ffe0000>;
+				compatible = "linux,ubi";
+
+				volumes {
+					ubi-volume-ubootenv {
+						volname = "ubootenv";
+						nvmem-layout {
+							compatible = "u-boot,env-redundant-bool";
+						};
+					};
+
+					ubi-volume-ubootenv2 {
+						volname = "ubootenv2";
+						nvmem-layout {
+							compatible = "u-boot,env-redundant-bool";
+						};
+					};
+
+					ubi-volume-factory {
+						volname = "factory";
+						read-only;
+						nvmem-layout {
+							compatible = "fixed-layout";
+							#address-cells = <1>;
+							#size-cells = <1>;
+
+							ubi_hl202_mac: mac-address@10 {
+								compatible = "mac-base";
+								reg = <0x10 0x6>;
+								#nvmem-cell-cells = <1>;
+							};
+
+							ubi_hl202_sn: serial-number@20 {
+								reg = <0x20 0xc>;
+							};
+
+							ubi_mt7916_eeprom: eeprom@1000 {
+								reg = <0x1000 0x1000>;
+							};
+
+							ubi_en7571_bob: calibration@2000 {
+								reg = <0x2000 0xe1>;
+							};
+						};
+					};
+
+					ubi-volume-fip {
+						volname = "fip";
+						read-only;
+					};
+
+					ubi_rootfs: ubi-volume-fit {
+						volname = "fit";
+					};
+				};
+			};
+		};
+	};
+};

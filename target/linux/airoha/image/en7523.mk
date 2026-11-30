@@ -197,3 +197,31 @@ define Device/h3c_hl202-du-c
 # the python subpackage builds against it.
 endef
 TARGET_DEVICES += h3c_hl202-du-c
+
+# Requires the open-source U-Boot UBI layout and an HL2-512K factory volume.
+define Device/h3c_hl202-du-c-ubi
+  $(Device/FitImage)
+  DEVICE_VENDOR := H3C
+  DEVICE_MODEL := HL202-DU-C
+  DEVICE_VARIANT := UBI
+  DEVICE_DTS := en7523-hl202-du-c-ubi
+  UBINIZE_OPTS := -E 5
+  BLOCKSIZE := 128k
+  PAGESIZE := 2048
+  UBOOTENV_IN_UBI := 1
+  KERNEL_IN_UBI := 1
+  KERNEL := kernel-bin | gzip
+  KERNEL_INITRAMFS := kernel-bin | gzip | \
+    fit gzip $$(KDIR)/image-$$(DEVICE_DTS).dtb with-initrd | pad-to 128k
+  KERNEL_INITRAMFS_SUFFIX := -recovery.itb
+  IMAGES := sysupgrade.itb
+  IMAGE/sysupgrade.itb := append-kernel | \
+    fit gzip $$(KDIR)/image-$$(DEVICE_DTS).dtb external-static-with-rootfs | \
+    append-metadata
+  DEVICE_PACKAGES := fitblk uboot-envtools \
+                     kmod-mt7915e kmod-mt7916-firmware \
+                     hostapd-mbedtls wpa-supplicant-mbedtls \
+                     luci iperf3 airoha-en7523-kite-npu-firmware \
+                     ethtool xpon-agent luci-app-xpon
+endef
+TARGET_DEVICES += h3c_hl202-du-c-ubi
