@@ -221,7 +221,7 @@ define Device/h3c_hl202-du-c-ubi
   DEVICE_PACKAGES := fitblk uboot-envtools \
                      kmod-mt7915e kmod-mt7916-firmware \
                      hostapd-mbedtls wpa-supplicant-mbedtls \
-                     luci iperf3 airoha-en7523-kite-npu-firmware \
+                     luci iperf3 bridger airoha-en7523-kite-npu-firmware \
                      ethtool xpon-agent luci-app-xpon
 endef
 TARGET_DEVICES += h3c_hl202-du-c-ubi
