@@ -172,13 +172,15 @@ TARGET_DEVICES += tplink_xx230v-v1
 define Device/h3c_hl202-du-c
   $(Device/FitImage)
   KERNEL := kernel-bin | gzip
-  IMAGE/sysupgrade.bin = append-kernel | fit gzip $$(KDIR)/image-$$(DEVICE_DTS).dtb | \
-    pad-to 128k | append-rootfs | pad-rootfs | append-metadata
-  IMAGES += slotB.bin
+  # The generic sysupgrade format is not compatible with the vendor B slot.
+  # Emit only the manually installed image until the dedicated upgrade path
+  # and its fixed-layout migration have been implemented and verified.
+  IMAGES := slotB.bin
   # Leave 80 eraseblocks for rootfs_data, including the UBI bad-block reserve.
   IMAGE/slotB.bin = hl202-check-kernel $$(KDIR)/$$(KERNEL_NAME) | \
     append-kernel | hl202-fit gzip $$(KDIR)/image-$$(DEVICE_DTS).dtb | \
-    hl202-hdr2 | hl202-pad | append-rootfs | hl202-pad | check-size 30m
+    hl202-hdr2 | hl202-pad | append-rootfs | hl202-pad | check-size 30m | \
+    hl202-check-image
   DEVICE_VENDOR := H3C
   DEVICE_MODEL := HL202-DU-C
   DEVICE_DTS := en7523-hl202-du-c

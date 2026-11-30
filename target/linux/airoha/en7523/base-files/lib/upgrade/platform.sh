@@ -74,6 +74,12 @@ platform_do_upgrade() {
   local board=$(board_name)
 
   case "$board" in
+  h3c,hl202-du-c)
+    # Do not fall through to nand_do_upgrade: the active firmware and UBI
+    # overlay are children of the vendor B slot, not a generic NAND layout.
+    echo "HL202-DU-C sysupgrade is not yet supported" >&2
+    exit 1
+    ;;
   askey,rtf8225vw |\
   genexis,arcee |\
   genexis,e650 |\
@@ -103,6 +109,12 @@ platform_check_image() {
   [ "$#" -gt 1 ] && return 1
 
   case "$board" in
+  h3c,hl202-du-c)
+    # 74 marks the image as broken and prevents --force from bypassing this
+    # guard. A dedicated B-slot upgrade implementation is required first.
+    echo "HL202-DU-C sysupgrade is not yet supported" >&2
+    return 74
+    ;;
   askey,rtf8225vw |\
   genexis,arcee |\
   genexis,e650 |\
