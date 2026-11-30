@@ -186,7 +186,7 @@ define Device/h3c_hl202-du-c
   DEVICE_DTS := en7523-hl202-du-c
   DEVICE_PACKAGES := kmod-mt7915e kmod-mt7916-firmware \
                      hostapd-mbedtls wpa-supplicant-mbedtls \
-                     luci iperf3 \
+                     luci iperf3 bridger \
                      airoha-en7523-kite-npu-firmware \
                      ethtool \
                      xpon-agent luci-app-xpon
