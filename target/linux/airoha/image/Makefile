@@ -69,6 +69,10 @@ define Build/hl202-pad
 		fi
 endef
 
+define Build/hl202-check-image
+	python3 ./hl202-check-image.py "$@" "$(IMAGE_ROOTFS)"
+endef
+
 # Build a TRX containing only the kernel for devices whose rootfs lives in UBI.
 define Build/kernel-trx
 	./tclinux-trx.sh --kernel $@ \
