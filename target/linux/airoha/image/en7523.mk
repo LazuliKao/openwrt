@@ -195,3 +195,37 @@ define Device/h3c_hl202-du-c
 # the python subpackage builds against it.
 endef
 TARGET_DEVICES += h3c_hl202-du-c
+
+# UBI layout variant for qwe-qaq/uboot-airoha-mediatek (EN7523 U-Boot).
+# Uses a 512 KiB "factory" UBI volume in the AN75XX-factory HL2-512K layout.
+define Device/h3c_hl202-du-c-ubi
+  DEVICE_VENDOR := H3C
+  DEVICE_MODEL := HL202-DU-C
+  DEVICE_VARIANT := UBI
+  DEVICE_DTS := en7523-hl202-du-c-ubi
+  DEVICE_COMPAT_VERSION := 2.0
+  DEVICE_COMPAT_MESSAGE := This image requires the UBI bootloader layout and \
+    a 512 KiB factory volume. Flash the matching U-Boot and restore the \
+    factory image before sysupgrading.
+  UBINIZE_OPTS := -E 5
+  BLOCKSIZE := 128k
+  PAGESIZE := 2048
+  UBOOTENV_IN_UBI := 1
+  KERNEL_IN_UBI := 1
+  KERNEL := kernel-bin | gzip
+  KERNEL_INITRAMFS := kernel-bin | gzip | \
+    fit gzip $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb with-initrd | pad-to 128k
+  KERNEL_INITRAMFS_SUFFIX := -recovery.itb
+  IMAGES := sysupgrade.itb
+  IMAGE/sysupgrade.itb := append-kernel | \
+    fit gzip $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb external-static-with-rootfs | \
+    append-metadata
+  DEVICE_PACKAGES := fitblk uboot-envtools \
+                     kmod-mt7915e kmod-mt7916-firmware \
+                     hostapd-mbedtls wpa-supplicant-mbedtls \
+                     luci iperf3 \
+                     airoha-en7523-kite-npu-firmware \
+                     ethtool \
+                     xpon-agent luci-app-xpon
+endef
+TARGET_DEVICES += h3c_hl202-du-c-ubi

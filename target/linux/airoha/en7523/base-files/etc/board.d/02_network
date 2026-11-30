@@ -33,7 +33,8 @@ setup_interfaces()
   genexis,zephyr)
     ucidef_set_interface_lan "lan1 lan2 lan3"
     ;;
-  h3c,hl202-du-c)
+  h3c,hl202-du-c | \
+  h3c,hl202-du-c-ubi)
     ucidef_set_interface_lan "lan1 eth1 pon0" "dhcp"
     ucidef_set_interface "lan_fallback" device "br-lan" protocol "static" \
       ipaddr "192.168.2.1" netmask "255.255.255.0"

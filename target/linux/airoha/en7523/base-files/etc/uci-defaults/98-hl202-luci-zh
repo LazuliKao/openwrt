@@ -1,5 +1,5 @@
 #!/bin/sh
-[ "$(cat /tmp/sysinfo/board_name 2>/dev/null)" = "h3c,hl202-du-c" ] || exit 0
+case "$(cat /tmp/sysinfo/board_name 2>/dev/null)" in h3c,hl202-du-c | h3c,hl202-du-c-ubi) ;; *) exit 0 ;; esac
 uci -q set luci.main.lang='zh_cn'
 uci -q commit luci
 exit 0

@@ -1,0 +1,308 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+/*
+ * H3C HL202-DU-C — OpenWrt U-Boot / UBI layout variant.
+ *
+ * The stock dual-slot layout is kept in en7523-hl202-du-c.dts. This variant
+ * boots the qwe-qaq/uboot-airoha-mediatek EN7523 UBI loader:
+ *
+ *   0x000000..0x01ffff  bl2 (BootROM reads BL2 from offset 0x800)
+ *   0x020000..end       UBI: ubootenv, ubootenv2, factory, fip, fit,
+ *                       rootfs_data (created by U-Boot on first boot)
+ *
+ * "factory" is the 512 KiB HL2-512K compact image from AN75XX-factory:
+ *   0x00 magic "HL2-512K", 0x10 label MAC, 0x20 device SN / GPON SN,
+ *   0x30..0x60 derived MACs, 0x1000 MT7916D EEPROM, 0x2000 EN7571 BOB.
+ * Board wiring (GPIOs, PHYs, Wi-Fi, PON) is identical to the stock-layout
+ * DTS and was measured on hardware in that file.
+ */
+/dts-v1/;
+
+/memreserve/ 0x80000000 0x200000;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+#include <dt-bindings/leds/common.h>
+#include "en7523.dtsi"
+
+/ {
+	model = "H3C HL202-DU-C (UBI)";
+	compatible = "h3c,hl202-du-c-ubi", "h3c,hl202-du-c", "airoha,en7523";
+
+	aliases {
+		serial0 = &uart1;
+		led-boot = &led_power;
+		led-running = &led_power;
+		led-failsafe = &led_power;
+		led-upgrade = &led_power;
+	};
+
+	chosen {
+		rootdisk = <&ubi_rootfs>;
+		bootargs = "console=ttyS0,115200n8 earlycon ubi.block=0,fit root=/dev/fit0 rootwait";
+		stdout-path = "serial0:115200n8";
+		linux,usable-memory-range = <0x80200000 0x1fe00000>;
+	};
+
+	memory@80000000 {
+		device_type = "memory";
+		reg = <0x80000000 0x20000000>;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		led_power: led-power {
+			function = LED_FUNCTION_POWER;
+			color = <LED_COLOR_ID_BLUE>;
+			gpios = <&pinctrl 27 GPIO_ACTIVE_LOW>;
+			default-state = "on";
+		};
+
+		led-pon {
+			function = "pon";
+			color = <LED_COLOR_ID_GREEN>;
+			gpios = <&pinctrl 10 GPIO_ACTIVE_LOW>;
+		};
+
+		led-los {
+			function = "los";
+			color = <LED_COLOR_ID_RED>;
+			gpios = <&pinctrl 6 GPIO_ACTIVE_LOW>;
+		};
+
+		led-inet {
+			function = "inet";
+			color = <LED_COLOR_ID_BLUE>;
+			gpios = <&pinctrl 1 GPIO_ACTIVE_LOW>;
+		};
+	};
+
+	keys {
+		compatible = "gpio-keys-polled";
+		poll-interval = <100>;
+
+		key-reset {
+			label = "reset";
+			linux,code = <KEY_RESTART>;
+			gpios = <&pinctrl 0 GPIO_ACTIVE_LOW>;
+		};
+	};
+};
+
+/* xPON bring-up: MAC + internal PON phy + pon0 netdev + EN7571 optical
+ * frontend at I2C0 0x70. Only the GPON serial is available in the 512 KiB
+ * compact factory image; the PLOAM password must be supplied at runtime
+ * (xpon-agent / UCI) because AN75XX-factory deliberately omits it. */
+&xpon_phy { status = "okay"; };
+
+&xpon {
+	status = "okay";
+	omci-vendor-id = "H3CT";
+	nvmem-cells = <&hl202_sn>;
+	nvmem-cell-names = "gpon-serial-number";
+	optical-frontends = <&en7571>;
+};
+
+&gdm2_pon {
+	status = "okay";
+	openwrt,netdev-name = "pon0";
+};
+
+&i2c0 {
+	status = "okay";
+
+	en7571: lddla@70 {
+		compatible = "airoha,en7571";
+		reg = <0x70>;
+		nvmem-cells = <&en7571_bob>;
+		nvmem-cell-names = "calibration";
+		#optical-frontend-cells = <0>;
+	};
+};
+
+&eth { status = "okay"; };
+
+&gdm1 {
+	status = "okay";
+	nvmem-cells = <&hl202_mac 0>;
+	nvmem-cell-names = "mac-address";
+};
+
+/* 2.5G on GDM3/USB0 serdes + EN8811H */
+&usb0_phy { status = "okay"; };
+
+&usb_pcs { status = "okay"; };
+
+&gdm3_usb {
+	status = "okay";
+	phy-mode = "2500base-x";
+	phy-handle = <&hl202_en8811h>;
+	nvmem-cells = <&hl202_mac 2>;
+	nvmem-cell-names = "mac-address";
+	openwrt,netdev-name = "eth1";
+};
+
+&switch {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&mdio_pins>;
+};
+
+&gsw_port4 {
+	status = "okay";
+	label = "lan1";
+	nvmem-cells = <&hl202_mac 1>;
+	nvmem-cell-names = "mac-address";
+};
+
+&gsw_port6 { status = "okay"; };
+
+&gsw_phy4 { status = "okay"; };
+
+&mdio {
+	hl202_en8811h: ethernet-phy@f {
+		compatible = "ethernet-phy-id03a2.a411", "ethernet-phy-ieee802.3-c22";
+		reg = <15>;
+		reset-gpios = <&pinctrl 7 GPIO_ACTIVE_LOW>;
+		reset-assert-us = <100000>;
+		reset-deassert-us = <100000>;
+	};
+};
+
+/* NPU (RV32 "kite" cores) — firmware built by the opennpu package */
+&npu {
+	status = "okay";
+	firmware-names = "rv32", "data";
+	firmware-name = "airoha/en7523_kite_npu_rv32.bin",
+			"airoha/en7523_kite_npu_data.bin";
+};
+
+&pcie0 {
+	status = "okay";
+	/delete-property/ pinctrl-names;
+	/delete-property/ pinctrl-0;
+};
+
+&pcie0_slot0 {
+	wifi@0,0 {
+		compatible = "mediatek,mt76";
+		reg = <0x0000 0 0 0 0>;
+		nvmem-cells = <&mt7916_eeprom_factory>;
+		nvmem-cell-names = "eeprom";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		airoha,npu = <&npu>;
+		airoha,eth = <&eth>;
+
+		band@0 {
+			reg = <0>;
+			nvmem-cells = <&hl202_mac 4>;
+			nvmem-cell-names = "mac-address";
+		};
+
+		band@1 {
+			reg = <1>;
+			nvmem-cells = <&hl202_mac 5>;
+			nvmem-cell-names = "mac-address";
+		};
+	};
+};
+
+&pcie1 {
+	status = "okay";
+	/delete-property/ pinctrl-names;
+	/delete-property/ pinctrl-0;
+};
+
+&pcie1_slot1 {
+	wifi-hif@0,0 {
+		reg = <0x0000 0 0 0 0>;
+	};
+};
+
+/* UBI layout. The "factory" volume is fixed at 512 KiB so it can be written
+ * verbatim from the AN75XX-factory HL2-512K compact image. */
+&spi0 {
+	flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+		spi-max-frequency = <50000000>;
+		spi-tx-bus-width = <1>;
+		spi-rx-bus-width = <2>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "bl2";
+				reg = <0x0 0x20000>;
+				read-only;
+			};
+
+			partition@20000 {
+				label = "ubi";
+				reg = <0x20000 0x000000>;
+				compatible = "linux,ubi";
+
+				volumes {
+					ubi-volume-ubootenv {
+						volname = "ubootenv";
+						nvmem-layout {
+							compatible = "u-boot,env-redundant-bool";
+						};
+					};
+
+					ubi-volume-ubootenv2 {
+						volname = "ubootenv2";
+						nvmem-layout {
+							compatible = "u-boot,env-redundant-bool";
+						};
+					};
+
+					ubi_volume_factory: ubi-volume-factory {
+						volname = "factory";
+						read-only;
+
+						nvmem-layout {
+							compatible = "fixed-layout";
+							#address-cells = <1>;
+							#size-cells = <1>;
+
+							/* mac-base adds the cell argument to the
+							 * last octet: 0=label, 1=eth0/lan1,
+							 * 2=pon0/2.5G, 4=5G, 5=2.4G. */
+							hl202_mac: ethaddr@10 {
+								compatible = "mac-base";
+								reg = <0x10 0x6>;
+								#nvmem-cell-cells = <1>;
+							};
+
+							hl202_sn: device-sn@20 {
+								reg = <0x20 0xc>;
+							};
+
+							mt7916_eeprom_factory: eeprom@1000 {
+								reg = <0x1000 0x1000>;
+							};
+
+							en7571_bob: en7571-bob@2000 {
+								reg = <0x2000 0xe1>;
+							};
+						};
+					};
+
+					ubi-volume-fip {
+						volname = "fip";
+						read-only;
+					};
+
+					ubi_rootfs: ubi-volume-fit {
+						volname = "fit";
+					};
+				};
+			};
+		};
+	};
+};
