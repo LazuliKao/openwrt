@@ -1,6 +1,9 @@
 #!/bin/sh
 . /lib/functions.sh
-[ "$(board_name)" = "h3c,hl202-du-c" ] || exit 0
+case "$(board_name)" in
+    h3c,hl202-du-c | h3c,hl202-du-c-ubi) ;;
+    *) exit 0 ;;
+esac
 
 hl202_add_interfaces_to_lan() {
     local name interface
