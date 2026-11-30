@@ -1,14 +1,32 @@
 #!/bin/sh
 . /lib/functions.sh
 [ "$(board_name)" = "h3c,hl202-du-c" ] || exit 0
+
+hl202_add_interfaces_to_lan() {
+    local name interface
+
+    config_get name "$1" name
+    [ "$name" = "lan" ] || return 0
+    for interface in lan6 lan_fallback; do
+        uci -q del_list "firewall.$1.network=$interface"
+        uci add_list "firewall.$1.network=$interface"
+    done
+}
+
+config_load firewall
+config_foreach hl202_add_interfaces_to_lan zone
+
+uci -q delete network.lan_fallback.ip6assign
+
 uci -q batch <<'EOF'
-set network.lan.ipaddr='192.168.1.121'
-set network.lan.netmask='255.255.255.0'
+set network.lan6.reqprefix='no'
 set dhcp.lan.ignore='1'
 set dhcp.lan.ra='disabled'
 set dhcp.lan.dhcpv6='disabled'
-set dhcp.lan.ndp='disabled'
+set xpon.main.enabled='1'
 commit network
 commit dhcp
+commit firewall
+commit xpon
 EOF
 exit 0
