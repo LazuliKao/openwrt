@@ -49,7 +49,7 @@
 	};
 };
 
-/* BL2 occupies one eraseblock; UBI uses the remainder of the 256 MiB NAND. */
+/* BL2 occupies one eraseblock. Keep stock reservearea and the BMT/BBT tail outside UBI. */
 &spi0 {
 	flash@0 {
 		/delete-node/ partitions;
@@ -66,7 +66,7 @@
 
 			partition@20000 {
 				label = "ubi";
-				reg = <0x20000 0x0ffe0000>;
+				reg = <0x20000 0x0dda0000>;
 				compatible = "linux,ubi";
 
 				volumes {
