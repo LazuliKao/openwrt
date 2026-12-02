@@ -2,8 +2,8 @@
 /*
  * H3C HL202-DU-C — experimental xPON build on the Sirherobrine23 airoha tree.
  *
- * Board wiring inherited from the verified R9 build of a HL202-DU-C unit
- * (GPIO numbers/polarities and MAC offsets were measured on hardware):
+ * Board wiring based on the R9 HL202-DU-C build:
+ *   LEDs : front-panel green GPIO6 and red GPIO10, verified on hardware
  *   GE   : switch port4 / PHY12
  *   2.5G : GDM3 port6 (USB0 serdes) / usb_pcs / EN8811H PHY15, reset GPIO7
  *   Wi-Fi: MT7916 DBDC — 7906 primary on PCIe0 (EEPROM template /incbin),
@@ -30,10 +30,10 @@
 
 	aliases {
 		serial0 = &uart1;
-		led-boot = &led_power;
-		led-running = &led_power;
-		led-failsafe = &led_power;
-		led-upgrade = &led_power;
+		led-boot = &led_status_green;
+		led-running = &led_status_green;
+		led-failsafe = &led_status_green;
+		led-upgrade = &led_status_green;
 	};
 
 	chosen {
@@ -52,29 +52,16 @@
 	leds {
 		compatible = "gpio-leds";
 
-		led_power: led-power {
-			function = LED_FUNCTION_POWER;
-			color = <LED_COLOR_ID_BLUE>;
-			gpios = <&pinctrl 27 GPIO_ACTIVE_LOW>;
-			default-state = "on";
-		};
-
-		led-pon {
-			function = "pon";
+		led_status_green: led-status-green {
+			function = LED_FUNCTION_STATUS;
 			color = <LED_COLOR_ID_GREEN>;
-			gpios = <&pinctrl 10 GPIO_ACTIVE_LOW>;
-		};
-
-		led-los {
-			function = "los";
-			color = <LED_COLOR_ID_RED>;
 			gpios = <&pinctrl 6 GPIO_ACTIVE_LOW>;
 		};
 
-		led-inet {
-			function = "inet";
-			color = <LED_COLOR_ID_BLUE>;
-			gpios = <&pinctrl 1 GPIO_ACTIVE_LOW>;
+		led-status-red {
+			function = LED_FUNCTION_STATUS;
+			color = <LED_COLOR_ID_RED>;
+			gpios = <&pinctrl 10 GPIO_ACTIVE_LOW>;
 		};
 	};
 
