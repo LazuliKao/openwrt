@@ -55,6 +55,9 @@ jobs:
         run: |
           echo "week=$(date +%Y%W)" >> "$GITHUB_OUTPUT"
           echo "feeds=$(sha256sum feeds.conf.default | cut -c1-12)" >> "$GITHUB_OUTPUT"
+          # full 与 lite 的工具链/包集不同，必须各自独立缓存，否则两者
+          # 反复覆盖对方缓存，每次都要重装工具链（13~17 分钟）。
+          echo "profile=${{ inputs.config_profile || 'full' }}" >> "$GITHUB_OUTPUT"
           mkdir -p .ccache
 
       # ------------------------------------------------------------------
@@ -72,12 +75,12 @@ jobs:
             build_dir/host*
             build_dir/toolchain-*
             .ccache
-          key: hl202-build-v3-${{ runner.os }}-${{ steps.ck.outputs.feeds }}-${{ steps.ck.outputs.week }}-${{ github.run_id }}
+          key: hl202-build-v4-${{ runner.os }}-${{ steps.ck.outputs.profile }}-${{ steps.ck.outputs.feeds }}-${{ steps.ck.outputs.week }}-${{ github.run_id }}
           restore-keys: |
-            hl202-build-v3-${{ runner.os }}-${{ steps.ck.outputs.feeds }}-${{ steps.ck.outputs.week }}-
+            hl202-build-v4-${{ runner.os }}-${{ steps.ck.outputs.profile }}-${{ steps.ck.outputs.feeds }}-${{ steps.ck.outputs.week }}-
+            hl202-build-v4-${{ runner.os }}-${{ steps.ck.outputs.profile }}-${{ steps.ck.outputs.feeds }}-
+            hl202-build-v4-${{ runner.os }}-${{ steps.ck.outputs.profile }}-
             hl202-build-v3-${{ runner.os }}-${{ steps.ck.outputs.feeds }}-
-            hl202-build-v2-${{ runner.os }}-${{ steps.ck.outputs.feeds }}-
-            hl202-build-${{ runner.os }}-
 
       - name: Restore dl cache
         id: dl-cache
@@ -147,7 +150,14 @@ jobs:
               -print0 2>/dev/null | xargs -0 -r touch -h -c 2>/dev/null || true
             echo "touched $(find build_dir/host* build_dir/toolchain-* staging_dir/host* staging_dir/tool* 2>/dev/null | wc -l) build-state files"
           fi
-          make toolchain/install -j$(nproc) || make toolchain/install -j1 V=s
+          # make -q 询问"是否已是最新"：退出码 0 表示无需任何动作，
+          # 此时直接跳过，避免白白重装工具链（实测占 13~17 分钟）。
+          if make -q toolchain/install >/dev/null 2>&1; then
+            echo "toolchain/install 已是最新，跳过"
+          else
+            echo "toolchain/install 需要补齐，开始执行"
+            make toolchain/install -j$(nproc) || make toolchain/install -j1 V=s
+          fi
 
       - name: Build firmware
         run: |
@@ -171,7 +181,7 @@ jobs:
         if: always()
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
-          key: hl202-build-v3-${{ runner.os }}-${{ steps.ck.outputs.feeds }}-${{ steps.ck.outputs.week }}-${{ github.run_id }}
+          key: hl202-build-v4-${{ runner.os }}-${{ steps.ck.outputs.profile }}-${{ steps.ck.outputs.feeds }}-${{ steps.ck.outputs.week }}-${{ github.run_id }}
           path: |
             staging_dir/host*
             staging_dir/tool*
