@@ -1,0 +1,32 @@
+Subject: [PATCH] net: omci: seed the ONU MAC bridge configuration
+
+The agent seeds the bridge ports the OLT creates, but never creates the
+MAC bridge configuration data instance (class 46) that describes the ONU's
+own bridge. A Huawei OLT creates the bridge service profile and the bridge
+ports and then attaches the subscriber's VLAN services to the bridge; if the
+bridge instance itself is absent it never creates the GEM ports and VLAN
+tagging filters that carry subscriber traffic, so the ONU registers and
+receives IPTV multicast but has no WAN.
+
+Seed the bridge configuration for bridge ID 1, matching the bridge ID the
+OLT uses for its bridge ports.
+
+--- a/net/xpon/omci/agent.c
++++ b/net/xpon/omci/agent.c
+@@ -15680,5 +15680,16 @@
+ 	ret = omci_mib_add_default(agent, OMCI_CLASS_ONU2_G, 0, data,
+ 				   sizeof(data));
+ 	if (ret)
+ 		return ret;
++	/*
++	 * Describe the ONU's own MAC bridge. The OLT builds its bridge ports
++	 * and attaches the subscriber's VLAN services to this instance; with
++	 * no bridge configuration present it never creates the GEM ports and
++	 * VLAN tagging filters that carry subscriber traffic.
++	 */
++	memset(data, 0, sizeof(data));
++	ret = omci_mib_add_default(agent, OMCI_CLASS_MAC_BRIDGE_CONFIG_DATA,
++				   1, data, sizeof(data));
++	if (ret)
++		return ret;
+ 	memset(data, 0, sizeof(data));
