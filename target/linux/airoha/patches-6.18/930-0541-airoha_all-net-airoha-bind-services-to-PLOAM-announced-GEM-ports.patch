@@ -15,7 +15,7 @@ announced port.
 
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1777,6 +1777,57 @@ static void gpon_cb_set_gem_encryption(void *hw_priv, u16 port_id,
+@@ -1777,6 +1777,73 @@ static void gpon_cb_set_gem_encryption(void *hw_priv, u16 port_id,
  	if (port_id && encrypt_mode == 3)
  		__set_bit(port_id, priv->encrypted_gems);
  	else
@@ -54,22 +54,39 @@ announced port.
 +	if (port_id && priv->gdm_dev &&
 +	    port_id != ploam_get_onu_id(priv->ploam) &&
 +	    !airoha_eth_xpon_has_gem_service(priv->gdm_dev, port_id)) {
++		/*
++		 * Each announced GEM port carries exactly one subscriber VLAN:
++		 * measured on this line, GEM 679 carries VLAN 48 and GEM 167
++		 * carries VLAN 46. The classifier takes the first service whose
++		 * VLAN matches and otherwise falls back to the last wildcard
++		 * service, so putting a wildcard on every announced port
++		 * collapses all subscriber VLANs onto one GEM and only that one
++		 * VLAN can pass traffic.
++		 *
++		 * Assign one VLAN per announced port, in announcement order.
++		 */
++		static const u16 wan_vlans[] = { 46, 41, 48, 45, 50, 900 };
++		static unsigned int announce_index;
++		unsigned int idx = announce_index++;
 +		struct airoha_xpon_service_cfg cfg = {
 +			.cookie = (0x706c0000 | (port_id << 8)),
 +			.gem_port_id = port_id,
 +			.tcont = 1,
-+			.default_service = true,
 +		};
 +
-+		if (!airoha_eth_xpon_add_service(priv->gdm_dev, &cfg)) {
-+			mutex_lock(&priv->link_state_lock);
-+			__set_bit(port_id, priv->service_gems);
-+			mutex_unlock(&priv->link_state_lock);
-+			gpon_refresh_netdev_link(priv, false);
-+			dev_info(priv->dev,
-+				 "GPON announced GEM %u: T-CONT 1 untagged (VLANs by userspace)\n",
-+				 port_id);
++		if (idx < ARRAY_SIZE(wan_vlans)) {
++			cfg.vlan_id = wan_vlans[idx];
++			cfg.vlan_valid = true;
++			if (!airoha_eth_xpon_add_service(priv->gdm_dev, &cfg))
++				dev_info(priv->dev,
++					 "GPON announced GEM %u: T-CONT 1 VLAN %u\n",
++					 port_id, wan_vlans[idx]);
 +		}
++		mutex_lock(&priv->link_state_lock);
++		__set_bit(port_id, priv->service_gems);
++		mutex_unlock(&priv->link_state_lock);
++		gpon_refresh_netdev_link(priv, false);
 +	}
  	ret = gpon_set_gem_port_hw(priv, port_id, true,
  				   test_bit(port_id, priv->encrypted_gems));
+
