@@ -1,0 +1,36 @@
+Subject: [PATCH] net: omci: refresh identity and seed the bridge after a MIB reset
+
+A MIB reset drops every ONU-created managed entity and rebuilds the
+defaults, but the rebuilt ONU-G is added from the generic default buffer,
+so its vendor ID, version and serial number read back as leftover bytes
+rather than the configured identity. An OLT validates the ONU model after
+the reset it performs at registration; with an empty ONU-G it cannot match
+the ONU to a service template.
+
+The reset also loses the MAC bridge configuration data instance (class 46)
+that describes the ONU's own bridge. A Huawei OLT creates the bridge service
+profile and the bridge ports, then attaches the subscriber's VLAN services to
+the bridge; with no bridge instance it never creates the GEM ports and VLAN
+tagging filters that carry subscriber traffic, so the ONU registers and
+receives IPTV multicast but has no WAN.
+
+Reapply the configured identity and seed the bridge after the rebuild.
+
+--- a/net/xpon/omci/agent.c
++++ b/net/xpon/omci/agent.c
+@@ -2646,4 +2646,15 @@
+ 	ret = omci_agent_populate_defaults(odev);
++	if (!ret)
++		omci_agent_refresh_identity_locked(agent);
++	if (!ret) {
++		u8 bridge[OMCI_MAX_ATTR_DATA] = {};
++
++		ret = omci_mib_add_default(agent,
++					   OMCI_CLASS_MAC_BRIDGE_CONFIG_DATA,
++					   1, bridge, sizeof(bridge));
++		if (ret == -EEXIST)
++			ret = 0;
++	}
+ 	if (!ret)
+ 		ret = omci_agent_seed_profile_locked(odev,
+ 						     agent->profile_effective);
