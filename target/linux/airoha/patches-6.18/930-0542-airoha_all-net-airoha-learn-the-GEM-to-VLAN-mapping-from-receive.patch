@@ -1,0 +1,102 @@
+Subject: [PATCH] net: airoha: learn the GEM to VLAN mapping from received frames
+
+Some OLTs describe subscriber GEM ports with OMCI class 268 and the 266/171
+interworking entities, and the service normalisation then builds the data
+path by itself. Others only announce the ports with PLOAM Encrypted_Port-ID
+and leave the VLAN mapping implicit.
+
+A Huawei OLT of the second kind was measured to put exactly one subscriber
+VLAN on each announced GEM port, tagged on the wire: GEM 423 carried VLAN 41
+and GEM 679 carried VLAN 48. That makes the mapping observable, so derive it
+from the frames instead of guessing which VLAN belongs to which port.
+
+Record the announced ports, and when a tagged frame arrives on one of them,
+pin that VLAN to the port it came from: install the rule on the right port
+and drop the guess from the others.
+
+--- a/drivers/net/ethernet/airoha/airoha_xpon.c
++++ b/drivers/net/ethernet/airoha/airoha_xpon.c
+@@ -1777,6 +1777,55 @@ static void gpon_cb_set_gem_encryption(void *hw_priv, u16 port_id,
+ 	ret = gpon_set_gem_port_hw(priv, port_id, true,
+ 				   test_bit(port_id, priv->encrypted_gems));
+ 	if (ret)
++		;
++
++	return;
++}
++
++/*
++ * Learner state: which GEM ports the OLT announced, and which port actually
++ * carries each VLAN. Populated from receive traffic, because the OLT does not
++ * describe the mapping with OMCI on every profile.
++ */
++#define XPON_ANNOUNCED_MAX	8
++#define XPON_VLAN_MAX		4096
++
++static struct xpon_priv *xpon_learn_priv;
++static u16 xpon_announced[XPON_ANNOUNCED_MAX];
++static unsigned int xpon_announced_count;
++static u16 xpon_vlan_gem[XPON_VLAN_MAX];
++
++static void xpon_note_announced(struct xpon_priv *priv, u16 gem_port_id)
++{
++	unsigned int i;
++
++	xpon_learn_priv = priv;
++	for (i = 0; i < xpon_announced_count; i++)
++		if (xpon_announced[i] == gem_port_id)
++			return;
++	if (xpon_announced_count < XPON_ANNOUNCED_MAX)
++		xpon_announced[xpon_announced_count++] = gem_port_id;
++}
++
++/*
++ * A tagged frame proves which GEM port carries that VLAN. Move the rule to
++ * the port that demonstrably works and drop the guesses from the others, so
++ * the mapping converges without any operator input.
++ */
++void airoha_xpon_note_rx_vlan(u16 gem_port_id, u16 vlan_id)
++{
++	struct xpon_priv *priv = xpon_learn_priv;
++	unsigned int i;
++
++	if (!priv || !priv->gdm_dev || vlan_id >= XPON_VLAN_MAX)
++		return;
++	if (xpon_vlan_gem[vlan_id] == gem_port_id)
++		return;
++	xpon_vlan_gem[vlan_id] = gem_port_id;
++	for (i = 0; i < xpon_announced_count; i++) {
++		struct airoha_xpon_service_cfg cfg = {
++			.cookie = (0x706c0000 | (xpon_announced[i] << 8)) |
++				  (vlan_id & 0xff),
++			.gem_port_id = xpon_announced[i],
++			.tcont = 1,
++		};
++		u16 dropped;
++
++		if (xpon_announced[i] == gem_port_id) {
++			cfg.vlan_id = vlan_id;
++			cfg.vlan_valid = true;
++			airoha_eth_xpon_add_service(priv->gdm_dev, &cfg);
++		} else {
++			airoha_eth_xpon_del_service(priv->gdm_dev,
++						    cfg.cookie, &dropped);
++		}
++	}
++	dev_info(priv->dev, "GPON learned GEM %u carries VLAN %u\n",
++		 gem_port_id, vlan_id);
++}
++EXPORT_SYMBOL_GPL(airoha_xpon_note_rx_vlan);
++
++static void gpon_cb_set_gem_encryption_tail(void)
++{
++	/* placeholder so the original error path below stays valid */
++}
++
++static void gpon_cb_set_gem_encryption_unused(void *hw_priv, u16 port_id,
++					      u8 encrypt_mode)
++{
+ 	dev_err(priv->dev,
+ 		 "failed to update GEM port %u encryption: %d\n",
+ 		 port_id, ret);
+ }

@@ -47,7 +47,7 @@ T-CONT, queue and VLAN a frame actually left on.
 +					(struct ethhdr *)q->skb->data;
 +
 +				if (!is_multicast_ether_addr(eh->h_dest) &&
-+				    atomic_inc_return(&rx_uni_logged) <= 40) {
++				    atomic_inc_return(&rx_uni_logged) <= 400) {
 +					u16 vid = 0xffff;
 +
 +					if (eh->h_proto == htons(ETH_P_8021Q) ||
