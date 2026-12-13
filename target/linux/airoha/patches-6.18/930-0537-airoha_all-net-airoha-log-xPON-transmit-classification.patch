@@ -31,7 +31,7 @@ T-CONT, queue and VLAN a frame actually left on.
  			msg0 |= QDMA_ETH_TXMSG_OAM_MASK;
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -3900,2 +3900,23 @@
+@@ -3900,2 +3900,30 @@
  			skb_push(q->skb, ETH_HLEN);
 +			{
 +				/*
@@ -47,11 +47,18 @@ T-CONT, queue and VLAN a frame actually left on.
 +					(struct ethhdr *)q->skb->data;
 +
 +				if (!is_multicast_ether_addr(eh->h_dest) &&
-+				    atomic_inc_return(&rx_uni_logged) <= 40)
++				    atomic_inc_return(&rx_uni_logged) <= 40) {
++					u16 vid = 0xffff;
++
++					if (eh->h_proto == htons(ETH_P_8021Q) ||
++					    eh->h_proto == htons(ETH_P_8021AD))
++						vid = ntohs(*(__be16 *)((u8 *)eh + ETH_HLEN)) &
++						      VLAN_VID_MASK;
 +					netdev_info(netdev,
-+						    "xPON RX uni gem=%u chan=%u proto=%#06x len=%u\n",
-+						    gem, channel,
++						    "xPON RX uni gem=%u chan=%u vlan=%u proto=%#06x len=%u\n",
++						    gem, channel, vid,
 +						    ntohs(eh->h_proto),
 +						    q->skb->len);
++				}
 +			}
  			consumed = airoha_xpon_receive_data(dev, q->skb, channel, gem);
