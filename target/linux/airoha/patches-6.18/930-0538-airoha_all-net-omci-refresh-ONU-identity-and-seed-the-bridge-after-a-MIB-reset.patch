@@ -18,7 +18,7 @@ Reapply the configured identity and seed the bridge after the rebuild.
 
 --- a/net/xpon/omci/agent.c
 +++ b/net/xpon/omci/agent.c
-@@ -2646,4 +2646,84 @@
+@@ -2646,4 +2646,102 @@
  	ret = omci_agent_populate_defaults(odev);
 +	if (!ret)
 +		omci_agent_refresh_identity_locked(agent);
@@ -95,6 +95,24 @@ Reapply the configured identity and seed the bridge after the rebuild.
 +		memset(sk, 0, sizeof(sk));
 +		for (e = 1; e <= 4 && !ret; e++) {
 +			ret = omci_mib_add_default(agent, 268, e, sk,
++						   sizeof(sk));
++			if (ret == -EEXIST)
++				ret = 0;
++		}
++	}
++		/*
++		 * The OLT's IPTV service is bound to the vendor MEs a ZTE ONU
++		 * exposes: the Ethernet UNI PPPoE support object, the service
++		 * connection group and the IPTV test object. Seed them as
++		 * placeholders so the OLT finds the anchors its profile
++		 * references; without them it never delivers the IPTV
++		 * management address on VLAN 48.
++		 */
++		memset(sk, 0, sizeof(sk));
++		for (e = 0; e < 3 && !ret; e++) {
++			static const u16 zte[] = { 65296, 65305, 65322 };
++
++			ret = omci_mib_add_default(agent, zte[e], 0, sk,
 +						   sizeof(sk));
 +			if (ret == -EEXIST)
 +				ret = 0;
