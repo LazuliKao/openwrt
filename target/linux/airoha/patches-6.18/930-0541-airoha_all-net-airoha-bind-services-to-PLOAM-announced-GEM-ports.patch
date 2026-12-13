@@ -15,7 +15,7 @@ announced port.
 
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1777,6 +1777,37 @@ static void gpon_cb_set_gem_encryption(void *hw_priv, u16 port_id,
+@@ -1777,6 +1777,64 @@ static void gpon_cb_set_gem_encryption(void *hw_priv, u16 port_id,
  	if (port_id && encrypt_mode == 3)
  		__set_bit(port_id, priv->encrypted_gems);
  	else
@@ -34,22 +34,49 @@ announced port.
 +	 */
 +	if (port_id && priv->gdm_dev &&
 +	    !airoha_eth_xpon_has_gem_service(priv->gdm_dev, port_id)) {
-+		struct airoha_xpon_service_cfg cfg = {
-+			.cookie = 0x706c6f6d ^ port_id,
-+			.gem_port_id = port_id,
-+			.tcont = 1,
-+			.default_service = true,
-+		};
++		static const u16 vlans[] = { 41, 45, 46, 48, 50 };
++		unsigned int i;
 +
-+		if (!airoha_eth_xpon_add_service(priv->gdm_dev, &cfg)) {
-+			mutex_lock(&priv->link_state_lock);
-+			__set_bit(port_id, priv->service_gems);
-+			mutex_unlock(&priv->link_state_lock);
-+			gpon_refresh_netdev_link(priv, false);
-+			dev_info(priv->dev,
-+				 "GPON announced GEM %u bound to T-CONT 1 untagged\n",
-+				 port_id);
++		/*
++		 * The classifier takes the first service whose VLAN matches, and
++		 * the OMCI GEM port already carries probe rules for these
++		 * VLANs. Drop those there first, otherwise every subscriber
++		 * frame keeps leaving through the multicast GEM port.
++		 */
++		for (i = 0; i < ARRAY_SIZE(vlans); i++) {
++			u16 dropped;
++
++			airoha_eth_xpon_del_service(priv->gdm_dev,
++						    0x76656970 + i, &dropped);
 +		}
++		for (i = 0; i <= ARRAY_SIZE(vlans); i++) {
++			struct airoha_xpon_service_cfg cfg = {
++				.cookie = (0x706c0000 | (port_id << 8)) | i,
++				.gem_port_id = port_id,
++				.tcont = 1,
++			};
++
++			if (i == ARRAY_SIZE(vlans)) {
++				cfg.default_service = true;
++			} else {
++				cfg.vlan_id = vlans[i];
++				cfg.vlan_valid = true;
++			}
++			if (airoha_eth_xpon_add_service(priv->gdm_dev, &cfg))
++				continue;
++			if (i == ARRAY_SIZE(vlans))
++				dev_info(priv->dev,
++					 "GPON announced GEM %u: T-CONT 1 untagged\n",
++					 port_id);
++			else
++				dev_info(priv->dev,
++					 "GPON announced GEM %u: T-CONT 1 VLAN %u\n",
++					 port_id, vlans[i]);
++		}
++		mutex_lock(&priv->link_state_lock);
++		__set_bit(port_id, priv->service_gems);
++		mutex_unlock(&priv->link_state_lock);
++		gpon_refresh_netdev_link(priv, false);
 +	}
  	ret = gpon_set_gem_port_hw(priv, port_id, true,
  				   test_bit(port_id, priv->encrypted_gems));
