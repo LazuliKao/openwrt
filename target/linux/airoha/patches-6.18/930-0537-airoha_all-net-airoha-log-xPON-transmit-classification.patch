@@ -8,15 +8,19 @@ T-CONT, queue and VLAN a frame actually left on.
 
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -8266,3 +8266,7 @@
+@@ -8266,3 +8266,11 @@
 +static bool wan_tx_dbg;
 +module_param(wan_tx_dbg, bool, 0644);
 +MODULE_PARM_DESC(wan_tx_dbg, "Log xPON transmit classification");
 +
++static bool wan_rx_dbg;
++module_param(wan_rx_dbg, bool, 0644);
++MODULE_PARM_DESC(wan_rx_dbg, "Log non-multicast xPON receive frames");
++
  static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
  				     struct net_device *netdev,
  				     const struct airoha_xpon_tx_info *xpon)
-@@ -8283,6 +8287,11 @@
+@@ -8287,6 +8287,11 @@
  		msg0 = FIELD_PREP(QDMA_ETH_TXMSG_QUEUE_MASK, xpon->queue) |
  		       FIELD_PREP(QDMA_ETH_TXMSG_CHAN_MASK, xpon->tcont) |
  		       FIELD_PREP(QDMA_ETH_TXMSG_SP_TAG_MASK,
@@ -28,3 +32,18 @@ T-CONT, queue and VLAN a frame actually left on.
 +				    xpon->queue, xpon->oam, skb->len);
  		if (xpon->oam)
  			msg0 |= QDMA_ETH_TXMSG_OAM_MASK;
+--- a/drivers/net/ethernet/airoha/airoha_eth.c
++++ b/drivers/net/ethernet/airoha/airoha_eth.c
+@@ -3900,2 +3900,12 @@
+ 			skb_push(q->skb, ETH_HLEN);
++			if (READ_ONCE(wan_rx_dbg)) {
++				struct ethhdr *eh = (struct ethhdr *)q->skb->data;
++
++				/* Only unicast/broadcast: multicast is IPTV noise. */
++				if (!is_multicast_ether_addr(eh->h_dest))
++					netdev_info(netdev,
++						    "xPON RX uni gem=%u chan=%u proto=%#06x len=%u\n",
++						    gem, channel,
++						    ntohs(eh->h_proto), q->skb->len);
++			}
+ 			consumed = airoha_xpon_receive_data(dev, q->skb, channel, gem);
