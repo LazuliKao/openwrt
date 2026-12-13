@@ -41,7 +41,7 @@ announced port.
 +	if (port_id && priv->gdm_dev &&
 +	    port_id != ploam_get_onu_id(priv->ploam) &&
 +	    !airoha_eth_xpon_has_gem_service(priv->gdm_dev, port_id)) {
-+		static const u16 vlans[] = { 41, 45, 46, 48, 50, 900 };
++		static const u16 vlans[] = { 41, 45, 46, 48, 50 };
 +		unsigned int i;
 +
 +		/*
