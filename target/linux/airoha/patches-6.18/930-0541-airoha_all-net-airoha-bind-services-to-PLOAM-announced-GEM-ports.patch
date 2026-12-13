@@ -15,7 +15,7 @@ announced port.
 
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1777,6 +1777,31 @@ static void gpon_cb_set_gem_encryption(void *hw_priv, u16 port_id,
+@@ -1777,6 +1777,37 @@ static void gpon_cb_set_gem_encryption(void *hw_priv, u16 port_id,
  	if (port_id && encrypt_mode == 3)
  		__set_bit(port_id, priv->encrypted_gems);
  	else
@@ -27,7 +27,13 @@ announced port.
 +	 * be dropped. Bind an untagged service on the first data T-CONT, as
 +	 * the vendor stack does for a local WAN.
 +	 */
-+	if (port_id && encrypt_mode == 3 && priv->gdm_dev) {
++	/*
++	 * Trigger on any announced port: this OLT announces its subscriber
++	 * GEM ports with mode 2, while the Nokia profile uses mode 3, and the
++	 * service is what actually matters here.
++	 */
++	if (port_id && priv->gdm_dev &&
++	    !airoha_eth_xpon_has_gem_service(priv->gdm_dev, port_id)) {
 +		struct airoha_xpon_service_cfg cfg = {
 +			.cookie = 0x706c6f6d ^ port_id,
 +			.gem_port_id = port_id,
