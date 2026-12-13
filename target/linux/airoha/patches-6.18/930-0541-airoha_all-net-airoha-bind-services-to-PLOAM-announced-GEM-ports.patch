@@ -1,0 +1,49 @@
+Subject: [PATCH] net: airoha: bind a service to PLOAM announced GEM ports
+
+A Huawei OLT does not describe the subscriber GEM ports with OMCI class 268.
+It announces them with the PLOAM Encrypted_Port-ID message right after the
+connection is established, and only tells OMCI about the multicast GEM port.
+
+The driver programs those announced ports into the GEM table, but no service
+is ever bound to them, so their frames are dropped on receive and nothing can
+be transmitted on them: the ONU registers, IPTV multicast arrives on the GEM
+port OMCI created, and every subscriber service stays silent.
+
+Bind an untagged service to each announced port on the first data T-CONT,
+which is what the vendor stack does when it maps a local WAN onto an
+announced port.
+
+--- a/drivers/net/ethernet/airoha/airoha_xpon.c
++++ b/drivers/net/ethernet/airoha/airoha_xpon.c
+@@ -1777,6 +1777,31 @@ static void gpon_cb_set_gem_encryption(void *hw_priv, u16 port_id,
+ 	if (port_id && encrypt_mode == 3)
+ 		__set_bit(port_id, priv->encrypted_gems);
+ 	else
+ 		__clear_bit(port_id, priv->encrypted_gems);
++	/*
++	 * A Huawei OLT announces the subscriber GEM ports with PLOAM
++	 * Encrypted_Port-ID instead of describing them with OMCI class 268,
++	 * so no service would ever be bound to them and their traffic would
++	 * be dropped. Bind an untagged service on the first data T-CONT, as
++	 * the vendor stack does for a local WAN.
++	 */
++	if (port_id && encrypt_mode == 3 && priv->gdm_dev) {
++		struct airoha_xpon_service_cfg cfg = {
++			.cookie = 0x706c6f6d ^ port_id,
++			.gem_port_id = port_id,
++			.tcont = 1,
++			.default_service = true,
++		};
++
++		if (!airoha_eth_xpon_add_service(priv->gdm_dev, &cfg)) {
++			mutex_lock(&priv->link_state_lock);
++			__set_bit(port_id, priv->service_gems);
++			mutex_unlock(&priv->link_state_lock);
++			gpon_refresh_netdev_link(priv, false);
++			dev_info(priv->dev,
++				 "GPON announced GEM %u bound to T-CONT 1 untagged\n",
++				 port_id);
++		}
++	}
+ 	ret = gpon_set_gem_port_hw(priv, port_id, true,
+ 				   test_bit(port_id, priv->encrypted_gems));

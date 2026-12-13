@@ -18,7 +18,7 @@ Reapply the configured identity and seed the bridge after the rebuild.
 
 --- a/net/xpon/omci/agent.c
 +++ b/net/xpon/omci/agent.c
-@@ -2646,4 +2646,83 @@
+@@ -2646,4 +2646,84 @@
  	ret = omci_agent_populate_defaults(odev);
 +	if (!ret)
 +		omci_agent_refresh_identity_locked(agent);
@@ -92,6 +92,7 @@ Reapply the configured identity and seed the bridge after the rebuild.
 +			if (ret == -EEXIST)
 +				ret = 0;
 +		}
++		memset(sk, 0, sizeof(sk));
 +		for (e = 1; e <= 4 && !ret; e++) {
 +			ret = omci_mib_add_default(agent, 268, e, sk,
 +						   sizeof(sk));
