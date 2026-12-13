@@ -16,7 +16,7 @@ assigned the allocation, probing the usual WAN VLANs.
 
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1984,3 +1984,105 @@
+@@ -1984,3 +1984,96 @@
 +static struct xpon_priv *veip_wan_priv;
 +static u16 veip_wan_gem;
 +static bool veip_wan_work_ready;
@@ -69,26 +69,17 @@ assigned the allocation, probing the usual WAN VLANs.
 +
 +static void airoha_veip_wan_install(struct work_struct *work)
 +{
-+	static const u16 vlans[] = { 41, 45, 46, 48, 50 };
 +	struct xpon_priv *priv = veip_wan_priv;
-+	unsigned int i;
 +
 +	if (!priv || !veip_wan_gem)
 +		return;
-+	for (i = 0; i < 5; i++) {
-+		struct airoha_xpon_service_cfg cfg = {
-+			.cookie = 0x76656970 + i,
-+			.gem_port_id = veip_wan_gem,
-+			.tcont = 1,
-+			.vlan_id = vlans[i],
-+			.vlan_valid = true,
-+		};
-+
-+		if (!airoha_eth_xpon_add_service(priv->gdm_dev, &cfg))
-+			dev_info(priv->dev,
-+				 "GPON VEIP WAN: GEM %u bound to T-CONT 1 VLAN %u\n",
-+				 veip_wan_gem, vlans[i]);
-+	}
++	/*
++	 * Only the untagged service belongs on the GEM port OMCI describes.
++	 * The classifier prefers a VLAN match over the default service, so a
++	 * VLAN rule here would pull every subscriber VLAN onto this multicast
++	 * port, while the OLT answers only on the GEM ports it announced with
++	 * PLOAM Encrypted_Port-ID.
++	 */
 +	/*
 +	 * The OLT's class 171 rule for the VEIP association strips both VLAN
 +	 * tags, so the WAN is delivered untagged. Install an untagged service
@@ -122,7 +113,7 @@ assigned the allocation, probing the usual WAN VLANs.
  int airoha_gpon_omci_hw_set_gem_port(void *hw_priv, u16 entity_id,
  				     u16 gem_port_id, u16 tcont_entity_id,
  				     u8 direction, bool valid, bool encrypted)
-@@ -2000,7 +2113,27 @@ int airoha_gpon_omci_hw_set_gem_port(void *hw_priv, u16 entity_id,
+@@ -2000,7 +2000,27 @@
  	dev_info(priv->dev,
  		 "OMCI GEM port %u %s (ME %#x T-CONT %#x direction %u)\n",
  		 gem_port_id, valid ? "enabled" : "disabled", entity_id,
