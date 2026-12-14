@@ -1,0 +1,55 @@
+#!/bin/sh /etc/rc.common
+#
+# Learn which GEM port carries which subscriber VLAN.
+#
+# Some OLTs do not describe the subscriber GEM ports with OMCI (class 268 plus
+# the 266/171 interworking entities); they only announce the ports with PLOAM
+# Encrypted_Port-ID and put exactly one VLAN on each, tagged on the wire.
+# The driver logs the GEM and VLAN of the first non-multicast frames it
+# receives, which is enough to derive the mapping without operator input.
+#
+# The driver's own rules are installed per port and cannot be addressed from
+# here, so this only adds the exact (gem, vlan) rules through wan_ctl. The
+# classifier prefers an exact VLAN match over the wildcard, so the learned
+# rules take precedence as soon as they exist.
+#
+START=99
+USE_PROCD=0
+
+WANCTL=/sys/module/airoha_eth/parameters/wan_ctl
+
+learn_once() {
+	[ -w "$WANCTL" ] || return 1
+	dmesg 2>/dev/null \
+		| sed -n 's/.*xPON RX uni gem=\([0-9][0-9]*\).*vlan=\([0-9][0-9]*\).*/\1 \2/p' \
+		| sort -u \
+		| while read -r gem vlan; do
+			[ "$vlan" = "65535" ] && continue
+			[ "$vlan" -ge 1 ] 2>/dev/null || continue
+			[ "$vlan" -le 4094 ] 2>/dev/null || continue
+			echo "add $gem 1 $vlan" > "$WANCTL" 2>/dev/null
+			logger -t pon-learn "GEM $gem carries VLAN $vlan"
+		done
+	return 0
+}
+
+start() {
+	(
+		# Let OMCI finish and let the OLT start sending its periodic
+		# frames on every service GEM port.
+		sleep 50
+		last=""
+		i=0
+		while [ "$i" -lt 30 ]; do
+			learn_once
+			now=$(dmesg 2>/dev/null \
+				| sed -n 's/.*xPON RX uni gem=\([0-9][0-9]*\).*vlan=\([0-9][0-9]*\).*/\1:\2/p' \
+				| sort -u | tr '\n' ' ')
+			[ -n "$now" ] && [ "$now" = "$last" ] && break
+			last="$now"
+			i=$((i + 1))
+			sleep 10
+		done
+		logger -t pon-learn "final mapping: ${last:-none}"
+	) &
+}

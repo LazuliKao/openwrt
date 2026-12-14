@@ -1,0 +1,283 @@
+name: Build HL202-DU-C firmware
+
+on:
+  workflow_dispatch:
+    inputs:
+      no_us_fec:
+        description: 'Disable ONU upstream FEC (needed for HM2004 micro-OLT)'
+        type: boolean
+        default: true
+      config_profile:
+        description: 'lite = 精简包集（约 15 分钟，供实验用）；full = 完整包集'
+        type: choice
+        options:
+          - full
+          - lite
+        default: full
+
+permissions:
+  contents: write
+  actions: write
+
+# 同一分支只保留最新一次构建，新的自动取消旧的，避免排队堆积
+concurrency:
+  group: hl202-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift || true
+          sudo docker image prune -af || true
+          sudo -E apt-get clean
+          df -hT /
+
+      - name: Install build dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo -E apt-get update
+          sudo -E apt-get install -y \
+            build-essential clang flex bison g++ gawk gcc-multilib g++-multilib \
+            gettext git libncurses-dev libssl-dev rsync unzip zlib1g-dev file wget \
+            ccache libelf-dev python3 python3-setuptools python3-pyelftools \
+            bc mold device-tree-compiler cpio kmod
+
+      # ------------------------------------------------------------------
+      # Cache keys. Rolling by week + feeds hash so the same key is reused
+      # within a week (actions/cache has a 10 GB limit; per-run keys would
+      # evict the useful copies).
+      # ------------------------------------------------------------------
+      - name: Compute cache keys
+        id: ck
+        run: |
+          echo "week=$(date +%Y%W)" >> "$GITHUB_OUTPUT"
+          echo "feeds=$(sha256sum feeds.conf.default | cut -c1-12)" >> "$GITHUB_OUTPUT"
+          # full 与 lite 的工具链/包集不同，必须各自独立缓存，否则两者
+          # 反复覆盖对方缓存，每次都要重装工具链（13~17 分钟）。
+          echo "profile=${{ inputs.config_profile || 'full' }}" >> "$GITHUB_OUTPUT"
+          mkdir -p .ccache
+
+      # ------------------------------------------------------------------
+      # Build cache: staging_dir/host* (host tools) and staging_dir/tool*
+      # (cross toolchain) are the expensive parts (~1h cold). NOT target-*:
+      # those are per-build package install products.
+      # ------------------------------------------------------------------
+      - name: Restore build cache (toolchain + host)
+        id: bcache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            staging_dir/host*
+            staging_dir/tool*
+            build_dir/host*
+            build_dir/toolchain-*
+            .ccache
+          key: hl202-build-v4-${{ runner.os }}-${{ steps.ck.outputs.profile }}-${{ steps.ck.outputs.feeds }}-${{ steps.ck.outputs.week }}-${{ github.run_id }}
+          restore-keys: |
+            hl202-build-v4-${{ runner.os }}-${{ steps.ck.outputs.profile }}-${{ steps.ck.outputs.feeds }}-${{ steps.ck.outputs.week }}-
+            hl202-build-v4-${{ runner.os }}-${{ steps.ck.outputs.profile }}-${{ steps.ck.outputs.feeds }}-
+            hl202-build-v4-${{ runner.os }}-${{ steps.ck.outputs.profile }}-
+            hl202-build-v3-${{ runner.os }}-${{ steps.ck.outputs.feeds }}-
+
+      - name: Restore dl cache
+        id: dl-cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: dl
+          key: hl202-dl-${{ runner.os }}-${{ steps.ck.outputs.week }}
+          restore-keys: |
+            hl202-dl-${{ runner.os }}-
+
+      - name: Report cache status
+        run: |
+          echo "=== 缓存命中情况 ==="
+          echo "构建缓存 cache-hit = ${{ steps.bcache.outputs.cache-hit }}"
+          echo "配置档位 = ${{ steps.ck.outputs.profile }}"
+          echo "缓存 key = ${{ steps.bcache.outputs.cache-matched-key }}"
+          du -sh staging_dir/host* staging_dir/tool* build_dir/host* build_dir/toolchain-* 2>/dev/null | tail -6 || true
+
+          echo "build cache exact hit: ${{ steps.build-cache.outputs.cache-hit }}"
+          echo "dl cache exact hit:    ${{ steps.dl-cache.outputs.cache-hit }}"
+          ls -d staging_dir 2>/dev/null || echo "(no staging_dir yet)"
+
+      - name: Update and install feeds
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+          # 用 user feed 的 tinc fork 覆盖官方同名包（先删再强制装，否则
+          # 官方版会把 /etc/init.d/tinc 装进来，和 luci-app-tinc 冲突）。
+          ./scripts/feeds uninstall tinc
+          ./scripts/feeds install -f -p user tinc
+          echo "--- tinc source (must be 'user') ---"
+          ./scripts/feeds list tinc 2>/dev/null || true
+
+      - name: Configure
+        run: |
+          # 实验用精简配置可显著缩短构建（约 15 分钟 vs 约 60 分钟）。
+          if [ "${{ inputs.config_profile }}" = "lite" ]; then
+            echo "using lite config"
+            cp .github/hl202-lite.config .config
+          else
+            echo "using full config"
+            cp .github/hl202.config .config
+          fi
+          make defconfig
+          echo "--- target/device ---"
+          grep -E '^CONFIG_TARGET_(airoha|airoha_en7523|DEVICE_airoha_en7523_DEVICE_h3c)' .config || true
+          echo "--- user packages ---"
+          grep -E '^CONFIG_PACKAGE_(tinc|luci-app-tinc|lucky|luci-app-lucky|frpc|luci-app-frpc|filebrowser|luci-app-filebrowser-service|easytier|luci-app-easytier|samba4-server|luci-app-samba4|luci-app-firewall|luci-compat)=' .config || true
+          echo "--- zh-cn i18n ---"
+          grep -E '^CONFIG_(LUCI_LANG_zh_Hans|PACKAGE_luci-i18n-)' .config || true
+
+      - name: Download sources
+        run: make download -j8 || make download -j1 V=s
+
+      # build_dir/toolchain-* 里的 stamp 会阻止 make 重编工具链，但恢复的缓存
+      # 可能缺少 staging_dir/tool* 里的安装产物（版本扫描要用），或两者不一致。
+      # 这里强制执行一次 toolchain/install：已就绪时是 no-op（秒级），不完整时补齐。
+      - name: Ensure toolchain install is consistent
+        run: |
+          # 先判断缓存里的工具链是否已经完整可用。make -q 退出码为 0 表示
+          # 无需任何动作，此时**不要**去 touch 构建状态（touch 会把一切标脏，
+          # 反而导致每次重装工具链，实测白耗 13~17 分钟）。
+          if make -q toolchain/install >/dev/null 2>&1; then
+            echo "toolchain/install 已是最新，跳过"
+            exit 0
+          fi
+
+          # 缓存恢复会保留文件原始 mtime（比 checkout 出来的源码旧），
+          # 使工具链 stamp 被判定过期。仅在确实需要补齐时，才把构建状态
+          # 统一 touch 到当前时间，使其比源码新。
+          if [ -d build_dir ] || [ -d staging_dir ]; then
+            find build_dir/host* build_dir/toolchain-* staging_dir/host* staging_dir/tool* \
+              -print0 2>/dev/null | xargs -0 -r touch -h -c 2>/dev/null || true
+            echo "touched $(find build_dir/host* build_dir/toolchain-* staging_dir/host* staging_dir/tool* 2>/dev/null | wc -l) build-state files"
+          fi
+          make toolchain/install -j$(nproc) || make toolchain/install -j1 V=s
+
+      - name: Build firmware
+        run: |
+          set -o pipefail
+          # 限制并行度：GCC/libstdc++ 编译内存峰值很高，-j$(nproc) 在受限内存的
+          # runner 上会被 OOM killer 静默杀掉（表现为日志中途无错误突然截断）。
+          JOBS=$(nproc)
+          if [ "$JOBS" -gt 6 ]; then JOBS=6; fi
+          MEM=$(awk '/MemTotal/{printf "%d MB", $2/1024}' /proc/meminfo)
+          echo "nproc=$(nproc) mem=$MEM -> make -j$JOBS"
+          # 首次尝试不带 V=s：V=s 的全量命令回显经过管道 tee 会显著放大内存
+          # 占用，在受限 runner 上 -j8 + V=s 曾两次导致进程被静默杀掉（日志
+          # 中途截断、无错误输出）。失败时降级为 -j1 V=s 逐个排查。
+          make -j"$JOBS" 2>&1 | tee build.log || make -j1 V=s 2>&1 | tee -a build.log
+
+      # ------------------------------------------------------------------
+      # Save the build cache even when the package build fails: the toolchain
+      # / host-tools work is already done and is the expensive part.
+      # ------------------------------------------------------------------
+      - name: Save build cache (toolchain + host)
+        if: always()
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          key: hl202-build-v4-${{ runner.os }}-${{ steps.ck.outputs.profile }}-${{ steps.ck.outputs.feeds }}-${{ steps.ck.outputs.week }}-${{ github.run_id }}
+          path: |
+            staging_dir/host*
+            staging_dir/tool*
+            build_dir/host*
+            build_dir/toolchain-*
+            .ccache
+
+      - name: Save dl cache
+        if: always() && steps.dl-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          key: hl202-dl-${{ runner.os }}-${{ steps.ck.outputs.week }}
+          path: dl
+
+      - name: Show images
+        if: always()
+        run: |
+          ls -lh bin/targets/airoha/en7523/ 2>/dev/null || echo "no images"
+
+      - name: Upload firmware
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hl202-firmware
+          path: |
+            bin/targets/airoha/en7523/*.itb
+            bin/targets/airoha/en7523/*.bin
+            bin/targets/airoha/en7523/*.manifest
+            build.log
+          if-no-files-found: ignore
+
+      # ------------------------------------------------------------------
+      # 自动发布：编译成功即发布到 Releases（tag 形如 hl202-20261205-<sha7>）。
+      # 之前的 workflow 只上传 artifact，不会创建 Release，所以看不到固件。
+      # ------------------------------------------------------------------
+      - name: Publish firmware to GitHub Releases
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -u
+          # GitHub 的 uploads.github.com 偶发 HTTP 500，重试几次再判定失败
+          retry() {
+            attempts=$1; shift
+            n=1
+            until "$@"; do
+              if [ "$n" -ge "$attempts" ]; then
+                echo "::error::重试 $attempts 次仍失败: $*"
+                return 1
+              fi
+              echo "::warning::失败，${n}0 秒后重试（第 $n 次）: $*"
+              sleep $((n * 10))
+              n=$((n + 1))
+            done
+          }
+
+          tag="hl202-$(date -u +%Y%m%d)-${SHA:0:7}"
+          imgdir=bin/targets/airoha/en7523
+          # UBI 版可能只有 .itb 没有 .bin，逐个收集存在的文件
+          assets=""
+          for f in "$imgdir"/*.itb "$imgdir"/*.bin; do
+            [ -f "$f" ] && assets="$assets $f"
+          done
+          if [ -z "${assets# }" ]; then
+            echo "::warning::没有找到固件产物，跳过发布"
+            exit 0
+          fi
+          ( cd "$imgdir" && sha256sum *.itb *.bin 2>/dev/null > SHA256SUMS || true )
+          [ -s "$imgdir/SHA256SUMS" ] && assets="$assets $imgdir/SHA256SUMS"
+
+          notes="HL202-DU-C 自动构建
+          - 分支: ${GITHUB_REF_NAME}
+          - 提交: ${SHA:0:12}
+          - 目标: airoha/en7523 (H3C HL202-DU-C, ARMv7 Cortex-A7 软浮点)
+          - 含: tinc / Lucky / frp / FileBrowser / EasyTier / Samba4，LuCI 默认中文
+          - Lucky/FileBrowser/EasyTier 为 armv5 软浮点构建（本机无 FPU）"
+
+          # 先建空 release，再逐个上传：单个 asset 失败不会回滚整个 release
+          if ! gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
+            retry 3 gh release create "$tag" --repo "$REPO" --target "$SHA" \
+              --title "HL202-DU-C $tag" --notes "$notes" || exit 1
+          fi
+
+          failed=""
+          for f in $assets; do
+            retry 4 gh release upload "$tag" "$f" --repo "$REPO" --clobber || failed="$failed $f"
+          done
+
+          if [ -n "$failed" ]; then
+            echo "::error::这些文件未能上传:$failed"
+            exit 1
+          fi
+          echo "已发布: https://github.com/$REPO/releases/tag/$tag"
