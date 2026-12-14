@@ -1,0 +1,105 @@
+Subject: [PATCH] net: omci: refresh identity and seed the bridge after a MIB reset
+
+A MIB reset drops every ONU-created managed entity and rebuilds the
+defaults, but the rebuilt ONU-G is added from the generic default buffer,
+so its vendor ID, version and serial number read back as leftover bytes
+rather than the configured identity. An OLT validates the ONU model after
+the reset it performs at registration; with an empty ONU-G it cannot match
+the ONU to a service template.
+
+The reset also loses the MAC bridge configuration data instance (class 46)
+that describes the ONU's own bridge. A Huawei OLT creates the bridge service
+profile and the bridge ports, then attaches the subscriber's VLAN services to
+the bridge; with no bridge instance it never creates the GEM ports and VLAN
+tagging filters that carry subscriber traffic, so the ONU registers and
+receives IPTV multicast but has no WAN.
+
+Reapply the configured identity and seed the bridge after the rebuild.
+
+--- a/net/xpon/omci/agent.c
++++ b/net/xpon/omci/agent.c
+@@ -2646,4 +2646,84 @@
+ 	ret = omci_agent_populate_defaults(odev);
++	if (!ret)
++		omci_agent_refresh_identity_locked(agent);
++	if (!ret) {
++		u8 bridge[OMCI_MAX_ATTR_DATA] = {};
++
++		ret = omci_mib_add_default(agent,
++					   OMCI_CLASS_MAC_BRIDGE_CONFIG_DATA,
++					   1, bridge, sizeof(bridge));
++		if (ret == -EEXIST)
++			ret = 0;
++	}
++	/*
++	 * Present the rest of the ONU-side service skeleton a native ONU
++	 * exposes by default: bridge designation, filter and table instances,
++	 * the VLAN tagging operation, the 802.1p mapper profiles, the GEM
++	 * interworking and traffic descriptor placeholders and the three
++	 * 802.1p mapper bridge ports. A Huawei OLT fills this skeleton with
++	 * the subscriber's parameters; with none of it present it provisions
++	 * only the bridge ports and IPTV multicast, so no subscriber GEM port
++	 * and no VLAN tagging filter is ever created.
++	 */
++	if (!ret) {
++		static const u16 skeleton[] = { 48, 49, 50, 78 };
++		u8 sk[OMCI_MAX_ATTR_DATA] = {};
++		unsigned int i, e;
++
++		for (i = 0; i < ARRAY_SIZE(skeleton) && !ret; i++) {
++			ret = omci_mib_add_default(agent, skeleton[i], 1, sk,
++						   sizeof(sk));
++			if (ret == -EEXIST)
++				ret = 0;
++		}
++		for (e = 1; e <= 3 && !ret; e++) {
++			ret = omci_mib_add_default(agent,
++						   OMCI_CLASS_8021P_MAPPER, e,
++						   sk, sizeof(sk));
++			if (ret == -EEXIST)
++				ret = 0;
++			if (ret)
++				break;
++			ret = omci_mib_add_default(agent,
++						   OMCI_CLASS_GEM_IWTP, e,
++						   sk, sizeof(sk));
++			if (ret == -EEXIST)
++				ret = 0;
++			if (ret)
++				break;
++			ret = omci_mib_add_default(agent, 280, e, sk,
++						   sizeof(sk));
++			if (ret == -EEXIST)
++				ret = 0;
++		}
++		for (e = 6; e <= 8 && !ret; e++) {
++			ret = omci_mib_add_default(agent,
++						   OMCI_CLASS_VLAN_TAGGING_FILTER_DATA,
++						   e, sk, sizeof(sk));
++			if (ret == -EEXIST)
++				ret = 0;
++			if (ret)
++				break;
++			/* 802.1p mapper bridge port: type 3, pointer e - 5 */
++			memset(sk, 0, sizeof(sk));
++			put_unaligned_be16(1, sk);      /* bridge ID */
++			sk[2] = e;                      /* bridge port */
++			sk[3] = 3;                      /* 802.1P mapper */
++			put_unaligned_be16(e - 5, sk + 4);
++			ret = omci_mib_add_default(agent,
++						   OMCI_CLASS_MAC_BRIDGE_PORT_CONFIG_DATA,
++						   e, sk, sizeof(sk));
++			if (ret == -EEXIST)
++				ret = 0;
++		}
++		memset(sk, 0, sizeof(sk));
++		for (e = 1; e <= 4 && !ret; e++) {
++			ret = omci_mib_add_default(agent, 268, e, sk,
++						   sizeof(sk));
++			if (ret == -EEXIST)
++				ret = 0;
++		}
++	}
+ 	if (!ret)
+ 		ret = omci_agent_seed_profile_locked(odev,
+ 						     agent->profile_effective);
