@@ -11,8 +11,8 @@ NPU driver does. Keep other errors unchanged and release the first file
 if the second request fails. Report the missing filename in the deferred
 probe reason, since request_firmware_direct() suppresses its own warning.
 
---- a/drivers/net/phy/airoha/en8811h.c
-+++ b/drivers/net/phy/airoha/en8811h.c
+--- a/drivers/net/phy/air_en8811h.c
++++ b/drivers/net/phy/air_en8811h.c
 @@ -474,11 +474,15 @@ static int en8811h_load_firmware(struct phy_device *phydev)
  
  	ret = request_firmware_direct(&fw1, EN8811H_MD32_DM, dev);
