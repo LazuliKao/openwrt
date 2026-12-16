@@ -41,10 +41,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/optical/airoha/en7570_txrx.c | 14 ++++++++++----
  3 files changed, 28 insertions(+), 11 deletions(-)
 
-diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airoha/en7570_main.c
 --- a/drivers/net/optical/airoha/en7570_main.c
 +++ b/drivers/net/optical/airoha/en7570_main.c
-@@ -82,12 +82,16 @@ static void en7570_load_config(struct en7570_priv *priv)
+@@ -82,12 +82,16 @@ static void en7570_load_config(struct en
  	if (((w >> 16) & 0xffff) != 0xffff)
  		priv->env_temp_offset_mc = ((w >> 16) & 0xffff) * 100;
  
@@ -63,7 +62,6 @@ diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airo
  	w = lddla_flash_read(&priv->lddla, EN7570_FL_APD_CHANGE_POINT);
  	if (w != EN7570_FLASH_ERASED)
  		priv->apd_knee_mv = w * 10;		/* V x100 -> mV */
-diff --git a/drivers/net/optical/airoha/en7570_regs.h b/drivers/net/optical/airoha/en7570_regs.h
 --- a/drivers/net/optical/airoha/en7570_regs.h
 +++ b/drivers/net/optical/airoha/en7570_regs.h
 @@ -178,16 +178,23 @@
@@ -95,10 +93,9 @@ diff --git a/drivers/net/optical/airoha/en7570_regs.h b/drivers/net/optical/airo
  #define EN7570_FL_VOLTAGE_SLOPE		0x038	/* supply-voltage ADC slope correction */
  #define EN7570_FL_VOLTAGE_OFFSET	0x03c	/* supply-voltage ADC offset correction */
  #define EN7570_FL_TX_K1			0x040	/* Tx K-point #1 (tx_power<<16 | mpd_K) */
-diff --git a/drivers/net/optical/airoha/en7570_txrx.c b/drivers/net/optical/airoha/en7570_txrx.c
 --- a/drivers/net/optical/airoha/en7570_txrx.c
 +++ b/drivers/net/optical/airoha/en7570_txrx.c
-@@ -390,13 +390,19 @@ static int en7570_apd_voltage_to_code(struct en7570_priv *priv, s32 v_mv)
+@@ -390,13 +390,19 @@ static int en7570_apd_voltage_to_code(st
  				code = 0xc0 + (step ? (v_mv - vc0) / step : 0);
  		}
  	} else {
@@ -122,4 +119,3 @@ diff --git a/drivers/net/optical/airoha/en7570_txrx.c b/drivers/net/optical/airo
  
  		code = div_s64((s64)(v_mv - zero_mv) * 1000, step_uv);
  	}
-

@@ -19,11 +19,9 @@ Signed-off-by: OpenWrt Project <openwrt-devel@lists.openwrt.org>
  drivers/pci/controller/pcie-mediatek.c | 14 ++++++++++++++
  1 file changed, 14 insertions(+)
 
-diff --git a/drivers/pci/controller/pcie-mediatek.c b/drivers/pci/controller/pcie-mediatek.c
-index 7a71095399418f843422cf5023fcef16f8ed1113..475ccdeefaaf3a328a3a786a7203c8ea89524c6b 100644
 --- a/drivers/pci/controller/pcie-mediatek.c
 +++ b/drivers/pci/controller/pcie-mediatek.c
-@@ -1447,6 +1447,20 @@ static const struct mtk_pcie_soc mtk_pcie_soc_en7528 = {
+@@ -1447,6 +1447,20 @@ static const struct mtk_pcie_soc mtk_pci
  	.quirks = MTK_PCIE_RETRAIN,
  };
  

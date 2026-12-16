@@ -17,10 +17,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_ppe_debugfs.c | 5 +++--
  2 files changed, 6 insertions(+), 4 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -2606,8 +2606,9 @@ static u32 *airoha_foe_v1_l2(struct airoha_foe_entry *entry)
+@@ -2606,8 +2606,9 @@ static u32 *airoha_foe_v1_l2(struct airo
  	return &entry->words[airoha_foe_v1_l2_word(entry)];
  }
  
@@ -32,10 +31,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  {
  	u32 *l2 = airoha_foe_v1_l2(entry);
  
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
-@@ -359,8 +359,9 @@ static int airoha_ppe_debugfs_foe_bind_show(struct seq_file *m, void *private)
+@@ -359,8 +359,9 @@ static int airoha_ppe_debugfs_foe_bind_s
  DEFINE_SHOW_ATTRIBUTE(airoha_ppe_debugfs_foe_bind);
  
  
@@ -47,4 +45,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  {
  	const u32 *l2 = &entry->words[airoha_foe_v1_l2_word(entry)];
  
-

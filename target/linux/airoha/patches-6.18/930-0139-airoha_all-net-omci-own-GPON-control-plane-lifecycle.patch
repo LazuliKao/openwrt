@@ -27,10 +27,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/internal.h                            |   3 +
  8 files changed, 276 insertions(+), 64 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -2873,6 +2873,69 @@ static void airoha_qdma_stop(struct airoha_qdma *qdma)
+@@ -2873,6 +2873,69 @@ static void airoha_qdma_stop(struct airo
  	}
  }
  
@@ -100,7 +99,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static void airoha_dev_set_mtu(struct net_device *netdev)
  {
  	struct airoha_gdm_dev *dev = netdev_priv(netdev);
-@@ -2985,19 +3048,22 @@ static int airoha_dev_stop(struct net_device *netdev)
+@@ -2985,19 +3048,22 @@ static int airoha_dev_stop(struct net_de
  	struct airoha_gdm_dev *dev = netdev_priv(netdev);
  	struct airoha_gdm_port *port = dev->port;
  	struct airoha_qdma *qdma;
@@ -125,7 +124,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		airoha_set_gdm_port_fwd_cfg(qdma->eth,
  					    REG_GDM_FWD_CFG(port->id),
  					    FE_PSE_PORT_DROP);
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -600,9 +600,12 @@ struct airoha_xpon_oam_handler {
@@ -159,7 +157,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  	/* Protects the xPON state consumed by netdev and ethtool callbacks. */
  	spinlock_t xpon_state_lock;
  	struct airoha_xpon_link_state xpon_link;
-@@ -878,6 +882,8 @@ void airoha_eth_unregister_xpon(struct net_device *netdev,
+@@ -878,6 +882,8 @@ void airoha_eth_unregister_xpon(struct n
  				void *priv);
  void airoha_eth_xpon_update_link(struct net_device *netdev,
  				 const struct airoha_xpon_link_state *state);
@@ -168,7 +166,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  void airoha_eth_xpon_dump_oam_rx_state(struct net_device *netdev);
  int airoha_eth_register_xpon_oam(struct net_device *netdev,
  				 struct airoha_xpon_oam_handler *handler);
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 --- a/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 +++ b/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 @@ -11,6 +11,30 @@
@@ -202,7 +199,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethern
  static int airoha_gpon_omci_xmit(struct omci_device *odev,
  				 struct sk_buff *skb, u16 gem_port_id)
  {
-@@ -113,6 +137,8 @@ airoha_gpon_omci_config_changed(struct omci_device *odev, u16 key,
+@@ -113,6 +137,8 @@ airoha_gpon_omci_config_changed(struct o
  }
  
  static const struct omci_device_ops airoha_gpon_omci_ops = {
@@ -211,7 +208,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethern
  	.xmit = airoha_gpon_omci_xmit,
  	.get_ani_topology = airoha_gpon_omci_get_ani_topology,
  	.set_tcont = airoha_gpon_omci_set_tcont,
-@@ -153,6 +179,16 @@ int airoha_gpon_omci_register(struct airoha_gpon_omci *omci,
+@@ -153,6 +179,16 @@ int airoha_gpon_omci_register(struct air
  	return ret;
  }
  
@@ -228,10 +225,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethern
  void airoha_gpon_omci_unregister(struct airoha_gpon_omci *omci)
  {
  	omci_device_unregister(omci->odev);
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethernet/airoha/airoha_gpon_omci.h
 --- a/drivers/net/ethernet/airoha/airoha_gpon_omci.h
 +++ b/drivers/net/ethernet/airoha/airoha_gpon_omci.h
-@@ -25,6 +25,8 @@ int airoha_gpon_omci_register(struct airoha_gpon_omci *omci,
+@@ -25,6 +25,8 @@ int airoha_gpon_omci_register(struct air
  			      struct net_device *gdm_dev,
  			      void *hw_priv,
  			      const struct omci_identity *identity);
@@ -240,7 +236,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethern
  void airoha_gpon_omci_unregister(struct airoha_gpon_omci *omci);
  void airoha_gpon_omci_set_onu_id(struct airoha_gpon_omci *omci, u16 onu_id);
  void airoha_gpon_omci_set_channel(struct airoha_gpon_omci *omci,
-@@ -37,6 +39,8 @@ bool airoha_gpon_omci_receive(void *data, struct sk_buff *skb,
+@@ -37,6 +39,8 @@ bool airoha_gpon_omci_receive(void *data
  
  int airoha_gpon_omci_hw_get_ani_topology(void *hw_priv,
  					 struct omci_ani_topology *topology);
@@ -249,10 +245,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethern
  int airoha_gpon_omci_hw_set_tcont(void *hw_priv, u16 entity_id,
  				  u16 alloc_id, bool valid);
  int airoha_gpon_omci_hw_set_gem_port(void *hw_priv, u16 entity_id,
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -2619,6 +2619,52 @@ static void gpon_restart_work_fn(struct work_struct *work)
+@@ -2619,6 +2619,52 @@ static void gpon_restart_work_fn(struct
  		dev_err(priv->dev, "failed to restart GPON: %d\n", ret);
  }
  
@@ -305,15 +300,15 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  /* -----------------------------------------------------------------------
   * Interrupt handler
   * -------------------------------------------------------------------- */
-@@ -2881,43 +2927,17 @@ static const struct sfp_upstream_ops gpon_sfp_ops = {
+@@ -2881,43 +2927,17 @@ static const struct sfp_upstream_ops gpo
  static int gpon_link_start(void *data)
  {
  	struct xpon_priv *priv = data;
 -	int ret = 0;
- 
+-
 -	if (READ_ONCE(priv->started))
 -		return 0;
--
+ 
 -	WRITE_ONCE(priv->started, true);
 +	/* net/omci owns GPON activation; ndo_open only exposes saved carrier. */
  	gpon_refresh_netdev_link(priv, true);
@@ -352,7 +347,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	gpon_refresh_netdev_link(priv, true);
  }
  
-@@ -3906,31 +3926,41 @@ static int airoha_xpon_register_gpon_omci(struct xpon_priv *priv)
+@@ -3906,31 +3926,41 @@ static int airoha_xpon_register_gpon_omc
  {
  	int ret;
  
@@ -404,7 +399,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	airoha_eth_unregister_xpon_oam(priv->gdm_dev, &priv->omci_handler);
  	airoha_gpon_omci_unregister(&priv->omci);
  }
-@@ -4077,21 +4107,21 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -4077,21 +4107,21 @@ static int airoha_xpon_probe(struct plat
  	if (ret)
  		goto err_put_sfp;
  
@@ -433,7 +428,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	platform_set_drvdata(pdev, priv);
  	if (airoha_xpon_is_gpon(priv))
  		dev_info(dev,
-@@ -4104,9 +4134,8 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -4104,9 +4134,8 @@ static int airoha_xpon_probe(struct plat
  			 priv->gdm_dev->name, priv->irq);
  	return 0;
  
@@ -445,7 +440,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  err_del_upstream:
  	sfp_bus_del_upstream(priv->sfp_bus);
  err_put_sfp:
-@@ -4140,27 +4169,29 @@ static void airoha_xpon_remove(struct platform_device *pdev)
+@@ -4140,27 +4169,29 @@ static void airoha_xpon_remove(struct pl
  	if (airoha_xpon_is_gpon(priv))
  		cancel_delayed_work_sync(&priv->restart_work);
  
@@ -484,7 +479,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	sfp_bus_del_upstream(priv->sfp_bus);
  	sfp_bus_put(priv->sfp_bus);
  	if (priv->lddla_dev)
-diff --git a/include/net/omci.h b/include/net/omci.h
 --- a/include/net/omci.h
 +++ b/include/net/omci.h
 @@ -288,6 +288,8 @@ struct omci_ani_topology {
@@ -514,10 +508,9 @@ diff --git a/include/net/omci.h b/include/net/omci.h
  
  void *omci_device_priv(const struct omci_device *odev);
  u32 omci_device_id(const struct omci_device *odev);
-diff --git a/net/omci/core.c b/net/omci/core.c
 --- a/net/omci/core.c
 +++ b/net/omci/core.c
-@@ -330,6 +330,9 @@ int omci_device_xmit(struct omci_device *odev, const void *data, size_t len)
+@@ -330,6 +330,9 @@ int omci_device_xmit(struct omci_device
  	u32 tx_len;
  	int ret;
  
@@ -527,7 +520,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	spin_lock_bh(&odev->state_lock);
  	gem_port_id = odev->gem_port_id;
  	channel_up = odev->channel_up;
-@@ -388,6 +391,11 @@ static int omci_cmd_tx(struct sk_buff *skb, struct genl_info *info)
+@@ -388,6 +391,11 @@ static int omci_cmd_tx(struct sk_buff *s
  	}
  	mutex_unlock(&odev->owner_lock);
  
@@ -539,7 +532,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	spin_lock_bh(&odev->state_lock);
  	gem_port_id = odev->gem_port_id;
  	channel_up = odev->channel_up;
-@@ -1305,6 +1313,7 @@ omci_device_register(struct device *parent, u32 ifindex, u32 capabilities,
+@@ -1305,6 +1313,7 @@ omci_device_register(struct device *pare
  		return ERR_PTR(-ENOMEM);
  
  	INIT_LIST_HEAD(&odev->list);
@@ -547,7 +540,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	mutex_init(&odev->owner_lock);
  	spin_lock_init(&odev->state_lock);
  	skb_queue_head_init(&odev->rx_queue);
-@@ -1336,6 +1345,51 @@ omci_device_register(struct device *parent, u32 ifindex, u32 capabilities,
+@@ -1336,6 +1345,51 @@ omci_device_register(struct device *pare
  }
  EXPORT_SYMBOL_GPL(omci_device_register);
  
@@ -599,7 +592,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  void omci_device_unregister(struct omci_device *odev)
  {
  	struct net *owner_net;
-@@ -1346,6 +1400,7 @@ void omci_device_unregister(struct omci_device *odev)
+@@ -1346,6 +1400,7 @@ void omci_device_unregister(struct omci_
  	mutex_lock(&omci_devices_lock);
  	list_del_init(&odev->list);
  	mutex_unlock(&omci_devices_lock);
@@ -607,7 +600,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  
  	cancel_work_sync(&odev->rx_work);
  	skb_queue_purge(&odev->rx_queue);
-@@ -1543,6 +1598,11 @@ void omci_device_receive(struct omci_device *odev, struct sk_buff *skb,
+@@ -1543,6 +1598,11 @@ void omci_device_receive(struct omci_dev
  		dev_kfree_skb_any(skb);
  		return;
  	}
@@ -619,7 +612,6 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  
  	spin_lock_bh(&odev->state_lock);
  	channel_up = odev->channel_up;
-diff --git a/net/omci/internal.h b/net/omci/internal.h
 --- a/net/omci/internal.h
 +++ b/net/omci/internal.h
 @@ -118,6 +118,9 @@ struct omci_device {
@@ -632,4 +624,3 @@ diff --git a/net/omci/internal.h b/net/omci/internal.h
  
  	/* Protect the optional userspace observer. */
  	struct mutex owner_lock;
-

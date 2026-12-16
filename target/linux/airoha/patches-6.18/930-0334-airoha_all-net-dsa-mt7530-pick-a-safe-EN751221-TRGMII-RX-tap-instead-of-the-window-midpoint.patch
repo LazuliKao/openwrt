@@ -29,10 +29,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/dsa/mt7530.c | 55 ++++++++++++++++++++++++++++++++++++++++--------
  1 file changed, 46 insertions(+), 9 deletions(-)
 
-diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
 --- a/drivers/net/dsa/mt7530.c
 +++ b/drivers/net/dsa/mt7530.c
-@@ -554,11 +554,46 @@ static bool en751221_trgmii_sample_good(struct mt7530_priv *rx, u32 reg)
+@@ -554,11 +554,46 @@ static bool en751221_trgmii_sample_good(
  	       !FIELD_GET(EN751221_TRGMII_RX_ERR_MASK, val);
  }
  
@@ -79,7 +78,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  	int channel;
  
  	mt7530_set(tx, MT7530_TRGMII_TXCTRL, TRAIN_TXEN);
-@@ -585,10 +620,12 @@ en751221_trgmii_calibrate_direction(struct mt7530_priv *tx,
+@@ -585,10 +620,12 @@ en751221_trgmii_calibrate_direction(stru
  			}
  		}
  
@@ -96,7 +95,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  
  		mt7530_rmw(rx, rx_reg, RD_TAP_MASK, RD_TAP(tap));
  
-@@ -598,8 +635,8 @@ en751221_trgmii_calibrate_direction(struct mt7530_priv *tx,
+@@ -598,8 +635,8 @@ en751221_trgmii_calibrate_direction(stru
  				 name, channel, first, last, tap);
  		else
  			dev_warn(rx->dev,
@@ -107,7 +106,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  	}
  
  	mt7530_clear(tx, MT7530_TRGMII_TXCTRL, TRAIN_TXEN);
-@@ -622,11 +659,11 @@ static void en751221_trgmii_calibrate(struct mt7530_priv *ext,
+@@ -622,11 +659,11 @@ static void en751221_trgmii_calibrate(st
  
  	for (channel = 0; channel < NUM_TRGMII_CTRL; channel++)
  		mt7530_rmw(ondie, MT7530_TRGMII_RD(channel), RD_TAP_MASK,
@@ -122,4 +121,3 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  }
  
  static void en751221_trgmii_set_drive_strength(struct mt7530_priv *priv)
-

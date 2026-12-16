@@ -10,7 +10,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  Documentation/devicetree/bindings/net/econet,en751221-eth.yaml | 10 ++++------
  1 file changed, 4 insertions(+), 6 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/net/econet,en751221-eth.yaml b/Documentation/devicetree/bindings/net/econet,en751221-eth.yaml
 --- a/Documentation/devicetree/bindings/net/econet,en751221-eth.yaml
 +++ b/Documentation/devicetree/bindings/net/econet,en751221-eth.yaml
 @@ -52,20 +52,18 @@ properties:
@@ -38,4 +37,3 @@ diff --git a/Documentation/devicetree/bindings/net/econet,en751221-eth.yaml b/Do
  
    "#address-cells":
      const: 1
-

@@ -9,10 +9,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.h |  2 ++
  2 files changed, 35 insertions(+), 9 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -593,7 +593,7 @@ static int econet_init_rx_queue(struct econet_q_rx *q,
+@@ -593,7 +593,7 @@ static int econet_init_rx_queue(struct e
  {
  	const struct page_pool_params pp_params = {
  		.order = 0,
@@ -21,7 +20,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  		.flags = PP_FLAG_DMA_MAP | PP_FLAG_DMA_SYNC_DEV,
  		.dma_dir = DMA_FROM_DEVICE,
  		.max_len = PAGE_SIZE,
-@@ -709,7 +709,8 @@ static int econet_init_irqs(struct device *dev, struct econet_qdma *qdma,
+@@ -709,7 +709,8 @@ static int econet_init_irqs(struct devic
  }
  
  static int econet_init_tx_doneq(struct econet_tx_doneq *done_q,
@@ -31,7 +30,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  {
  	dma_addr_t dma_addr;
  
-@@ -728,7 +729,7 @@ static int econet_init_tx_doneq(struct econet_tx_doneq *done_q,
+@@ -728,7 +729,7 @@ static int econet_init_tx_doneq(struct e
  	econet_wreg(lower_32_bits(dma_addr), &qdma->regs->done_queue.address);
  	struct qregs_doneq_cfg cfg = econet_rreg(&qdma->regs->done_queue.config);
  	set_qregs_doneq_cfg_size(&cfg, size);
@@ -40,7 +39,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	econet_wreg(cfg, &qdma->regs->done_queue.config);
  
  	return 0;
-@@ -989,7 +990,8 @@ static int econet_init(struct device *dev,
+@@ -989,7 +990,8 @@ static int econet_init(struct device *de
  
  	for (i = 0; i < ARRAY_SIZE(qdma->q_tx_done); i++) {
  		err = econet_init_tx_doneq(&qdma->q_tx_done[i], qdma,
@@ -50,7 +49,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  		if (err)
  			return err;
  	}
-@@ -1781,8 +1783,8 @@ struct net_device *econet_alloc_gdm_port(struct econet_eth *eth,
+@@ -1781,8 +1783,8 @@ struct net_device *econet_alloc_gdm_port
  	int err;
  
  	ndev = devm_alloc_etherdev_mqs(eth->dev, sizeof(*port),
@@ -61,7 +60,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	if (!ndev) {
  		dev_err(eth->dev, "alloc_etherdev failed\n");
  		return ERR_PTR(-ENOMEM);
-@@ -1988,19 +1990,41 @@ static int econet_init_port(struct econet_eth_pvt *eth, struct device_node *np)
+@@ -1988,19 +1990,41 @@ static int econet_init_port(struct econe
  }
  
  static void econet_prepare_qdma_cfg(struct econet_qdma_cfg *cfg,
@@ -105,7 +104,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  }
  
  static void econet_eth_remove(struct platform_device *pdev)
-@@ -2116,7 +2140,7 @@ static int econet_eth_probe(struct platform_device *pdev)
+@@ -2116,7 +2140,7 @@ static int econet_eth_probe(struct platf
  	BUILD_BUG_ON(ARRAY_SIZE(eth->qdma_irq) !=
  		     ECONET_NUM_QDMA * QDMA_NUM_IRQS);
  	for (i = 0; i < ARRAY_SIZE(eth->qdma); i++) {
@@ -114,7 +113,6 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  		eth->qdma[i] = econet_qdma_new(&eth->pub, eth->qdma_regs[i], i,
  					       &eth->qdma_irq[i * QDMA_NUM_IRQS],
  					     QDMA_NUM_IRQS, &cfg);
-diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/airoha/econet_eth.h
 --- a/drivers/net/ethernet/airoha/econet_eth.h
 +++ b/drivers/net/ethernet/airoha/econet_eth.h
 @@ -3342,9 +3342,11 @@ struct econet_qdma_cfg {
@@ -129,4 +127,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
  	const struct econet_soc_data *soc;
  };
  
-

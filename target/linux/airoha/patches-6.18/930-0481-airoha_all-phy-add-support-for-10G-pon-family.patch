@@ -13,10 +13,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/phy/phy-airoha-xpon.h | 15 +++++++++++
  6 files changed, 114 insertions(+), 6 deletions(-)
 
-diff --git a/drivers/phy/airoha/xpon/an7581.c b/drivers/phy/airoha/xpon/an7581.c
 --- a/drivers/phy/airoha/xpon/an7581.c
 +++ b/drivers/phy/airoha/xpon/an7581.c
-@@ -1202,6 +1202,7 @@ static int an7581_probe(struct airoha_xpon_phy *priv, struct platform_device *pd
+@@ -1202,6 +1202,7 @@ static int an7581_probe(struct airoha_xp
  
  static const struct airoha_xpon_phy_soc_data airoha_an7581_xpon_phy_data = {
  	.name = "AN7581",
@@ -24,10 +23,9 @@ diff --git a/drivers/phy/airoha/xpon/an7581.c b/drivers/phy/airoha/xpon/an7581.c
  	.min_size = SZ_4K,
  	.ana_offset = AN7581_ANA_OFFSET,
  	.pma_offset = AN7581_PMA_OFFSET,
-diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
 --- a/drivers/phy/airoha/xpon/an7583.c
 +++ b/drivers/phy/airoha/xpon/an7583.c
-@@ -1065,6 +1065,7 @@ static int an7583_probe(struct airoha_xpon_phy *priv, struct platform_device *pd
+@@ -1065,6 +1065,7 @@ static int an7583_probe(struct airoha_xp
  
  static const struct airoha_xpon_phy_soc_data airoha_an7583_xpon_phy_data = {
  	.name = "AN7583",
@@ -35,7 +33,6 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	.min_size = SZ_4K,
  	.ana_offset = AN7583_ANA_OFFSET,
  	.pma_offset = AN7583_PMA_OFFSET,
-diff --git a/drivers/phy/airoha/xpon/core.c b/drivers/phy/airoha/xpon/core.c
 --- a/drivers/phy/airoha/xpon/core.c
 +++ b/drivers/phy/airoha/xpon/core.c
 @@ -16,6 +16,7 @@
@@ -46,7 +43,7 @@ diff --git a/drivers/phy/airoha/xpon/core.c b/drivers/phy/airoha/xpon/core.c
  #include <linux/workqueue.h>
  
  #include "xpon.h"
-@@ -56,6 +57,50 @@ void airoha_xpon_phy_rmw(struct airoha_xpon_phy *priv, u32 reg,
+@@ -56,6 +57,50 @@ void airoha_xpon_phy_rmw(struct airoha_x
  }
  EXPORT_SYMBOL_GPL(airoha_xpon_phy_rmw);
  
@@ -97,10 +94,9 @@ diff --git a/drivers/phy/airoha/xpon/core.c b/drivers/phy/airoha/xpon/core.c
  void airoha_xpon_phy_run(struct airoha_xpon_phy *priv,
  			 const struct airoha_xpon_phy_step *seq, size_t count)
  {
-diff --git a/drivers/phy/airoha/xpon/en7580.c b/drivers/phy/airoha/xpon/en7580.c
 --- a/drivers/phy/airoha/xpon/en7580.c
 +++ b/drivers/phy/airoha/xpon/en7580.c
-@@ -922,7 +922,10 @@ static int en7580_phy_set_mode(struct phy *phy, enum phy_mode mode, int submode)
+@@ -922,7 +922,10 @@ static int en7580_phy_set_mode(struct ph
  {
  	struct airoha_xpon_phy *priv = phy_get_drvdata(phy);
  
@@ -112,7 +108,7 @@ diff --git a/drivers/phy/airoha/xpon/en7580.c b/drivers/phy/airoha/xpon/en7580.c
  		return -EOPNOTSUPP;
  	/* Live changes are owned by the MAC/core and require a stopped PHY. */
  	if (priv->powered)
-@@ -931,6 +934,37 @@ static int en7580_phy_set_mode(struct phy *phy, enum phy_mode mode, int submode)
+@@ -931,6 +934,37 @@ static int en7580_phy_set_mode(struct ph
  	return 0;
  }
  
@@ -150,7 +146,7 @@ diff --git a/drivers/phy/airoha/xpon/en7580.c b/drivers/phy/airoha/xpon/en7580.c
  static int en7580_phy_power_on(struct phy *phy)
  {
  	struct airoha_xpon_phy *priv = phy_get_drvdata(phy);
-@@ -951,10 +985,9 @@ static int en7580_phy_power_on(struct phy *phy)
+@@ -951,10 +985,9 @@ static int en7580_phy_power_on(struct ph
  	ret = reset_control_assert(priv->reset);
  	if (ret)
  		goto err_power;
@@ -164,7 +160,7 @@ diff --git a/drivers/phy/airoha/xpon/en7580.c b/drivers/phy/airoha/xpon/en7580.c
  	ret = reset_control_deassert(priv->reset);
  	if (ret)
  		goto err_power;
-@@ -964,6 +997,8 @@ static int en7580_phy_power_on(struct phy *phy)
+@@ -964,6 +997,8 @@ static int en7580_phy_power_on(struct ph
  	if (ret)
  		goto err_power;
  	en7580_phy_run(priv, init);
@@ -173,7 +169,7 @@ diff --git a/drivers/phy/airoha/xpon/en7580.c b/drivers/phy/airoha/xpon/en7580.c
  	soc->xgspon_configured = true;
  	en7580_phy_mask_interrupts(priv);
  	airoha_xpon_phy_rmw(priv, EN7580_PHY_RX_CTRL, BIT(16), 0);
-@@ -1012,7 +1047,9 @@ static int en7580_phy_power_on(struct phy *phy)
+@@ -1012,7 +1047,9 @@ static int en7580_phy_power_on(struct ph
  	priv->ready_reported = false;
  	mod_delayed_work(system_wq, &priv->ready_work, msecs_to_jiffies(1000));
  	mutex_unlock(&soc->xgspon_lock);
@@ -184,7 +180,7 @@ diff --git a/drivers/phy/airoha/xpon/en7580.c b/drivers/phy/airoha/xpon/en7580.c
  	return 0;
  
  err_power:
-@@ -1187,6 +1224,7 @@ static int en7580_xpon_phy_probe(struct airoha_xpon_phy *priv,
+@@ -1187,6 +1224,7 @@ static int en7580_xpon_phy_probe(struct
  
  static const struct airoha_xpon_phy_soc_data airoha_en7580_xpon_phy_data = {
  	.name = "EN7580",
@@ -192,7 +188,6 @@ diff --git a/drivers/phy/airoha/xpon/en7580.c b/drivers/phy/airoha/xpon/en7580.c
  	.pma_offset = EN7580_XPON_PHY_PMA_OFFSET,
  	.min_size = EN7580_XPON_PHY_PCS_MIN_SIZE,
  	.default_submode = AIROHA_XPON_PHY_SUBMODE_XGSPON,
-diff --git a/drivers/phy/airoha/xpon/xpon.h b/drivers/phy/airoha/xpon/xpon.h
 --- a/drivers/phy/airoha/xpon/xpon.h
 +++ b/drivers/phy/airoha/xpon/xpon.h
 @@ -59,6 +59,13 @@ struct reset_control;
@@ -217,7 +212,6 @@ diff --git a/drivers/phy/airoha/xpon/xpon.h b/drivers/phy/airoha/xpon/xpon.h
  	enum airoha_xpon_phy_submode default_submode;
  	const struct phy_ops *ops;
  	int (*pre_init)(struct airoha_xpon_phy *priv);
-diff --git a/include/linux/phy/phy-airoha-xpon.h b/include/linux/phy/phy-airoha-xpon.h
 --- a/include/linux/phy/phy-airoha-xpon.h
 +++ b/include/linux/phy/phy-airoha-xpon.h
 @@ -8,11 +8,26 @@
@@ -247,4 +241,3 @@ diff --git a/include/linux/phy/phy-airoha-xpon.h b/include/linux/phy/phy-airoha-
  };
  
  /*
-

@@ -24,7 +24,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/identity.c                       | 41 ++++++++++++++++++++++++-------
  3 files changed, 38 insertions(+), 21 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
 @@ -64,6 +64,8 @@
@@ -36,7 +35,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  struct airoha_xpon_match_data {
  	enum airoha_xpon_mode mode;
  	bool mode_from_dt;
-@@ -876,9 +878,6 @@ static int gpon_dev_init(struct gpon_priv *priv)
+@@ -876,9 +878,6 @@ static int gpon_dev_init(struct gpon_pri
  
  static int gpon_load_credentials(struct gpon_priv *priv)
  {
@@ -46,7 +45,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	struct omci_identity *identity = &priv->identity;
  	int ret;
  
-@@ -886,16 +885,10 @@ static int gpon_load_credentials(struct gpon_priv *priv)
+@@ -886,16 +885,10 @@ static int gpon_load_credentials(struct
  	if (ret)
  		return ret;
  	if (!(identity->valid & OMCI_IDENTITY_F_SERIAL_NUMBER)) {
@@ -66,10 +65,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	}
  	if (!(identity->valid & OMCI_IDENTITY_F_PASSWORD)) {
  		memset(identity->password, 0, sizeof(identity->password));
-diff --git a/include/net/omci.h b/include/net/omci.h
 --- a/include/net/omci.h
 +++ b/include/net/omci.h
-@@ -232,6 +232,7 @@ void *omci_device_priv(const struct omci_device *odev);
+@@ -232,6 +232,7 @@ void *omci_device_priv(const struct omci
  u32 omci_device_id(const struct omci_device *odev);
  
  int omci_identity_load(struct device *dev, struct omci_identity *identity);
@@ -77,7 +75,6 @@ diff --git a/include/net/omci.h b/include/net/omci.h
  void omci_device_set_identity_info(struct omci_device *odev,
  				   const struct omci_identity *identity);
  void omci_device_set_identity(struct omci_device *odev,
-diff --git a/net/omci/identity.c b/net/omci/identity.c
 --- a/net/omci/identity.c
 +++ b/net/omci/identity.c
 @@ -17,6 +17,8 @@
@@ -89,7 +86,7 @@ diff --git a/net/omci/identity.c b/net/omci/identity.c
  static bool omci_source_can_replace(u8 current_source, u8 source)
  {
  	return source >= current_source;
-@@ -365,13 +367,7 @@ static int omci_identity_load_properties(struct device *dev,
+@@ -365,13 +367,7 @@ static int omci_identity_load_properties
  		const char *name;
  		omci_identity_setter_t setter;
  	} properties[] = {
@@ -103,7 +100,7 @@ diff --git a/net/omci/identity.c b/net/omci/identity.c
  	};
  	unsigned int i;
  	int ret;
-@@ -396,10 +392,7 @@ static int omci_identity_load_nvmem(struct device *dev,
+@@ -396,10 +392,7 @@ static int omci_identity_load_nvmem(stru
  		omci_identity_setter_t setter;
  	} cells[] = {
  		{ "gpon-serial-number", omci_identity_set_serial },
@@ -114,7 +111,7 @@ diff --git a/net/omci/identity.c b/net/omci/identity.c
  	};
  	unsigned int i;
  	int ret;
-@@ -426,6 +419,36 @@ int omci_identity_load(struct device *dev, struct omci_identity *identity)
+@@ -426,6 +419,36 @@ int omci_identity_load(struct device *de
  	ret = omci_identity_load_properties(dev, identity);
  	if (ret)
  		return ret;
@@ -151,4 +148,3 @@ diff --git a/net/omci/identity.c b/net/omci/identity.c
 +	identity->serial_source = OMCI_CONFIG_SOURCE_DRIVER;
 +}
 +EXPORT_SYMBOL_GPL(gpon_random_serial_number);
-

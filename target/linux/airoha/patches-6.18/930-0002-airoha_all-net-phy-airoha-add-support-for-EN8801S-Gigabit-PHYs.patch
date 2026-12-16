@@ -23,7 +23,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/phy/air_en8801s.c | 1597 +++++++++++++++++++++++++++++++++++++++++
  3 files changed, 1603 insertions(+)
 
-diff --git a/drivers/net/phy/Kconfig b/drivers/net/phy/Kconfig
 --- a/drivers/net/phy/Kconfig
 +++ b/drivers/net/phy/Kconfig
 @@ -170,6 +170,11 @@ config AS21XXX_PHY
@@ -38,7 +37,6 @@ diff --git a/drivers/net/phy/Kconfig b/drivers/net/phy/Kconfig
  config AIR_EN8811H_PHY
  	tristate "Airoha EN8811H 2.5 Gigabit PHY"
  	select PHY_COMMON_PROPS
-diff --git a/drivers/net/phy/Makefile b/drivers/net/phy/Makefile
 --- a/drivers/net/phy/Makefile
 +++ b/drivers/net/phy/Makefile
 @@ -44,6 +44,7 @@ obj-y				+= $(sfp-obj-y) $(sfp-obj-m)
@@ -49,8 +47,6 @@ diff --git a/drivers/net/phy/Makefile b/drivers/net/phy/Makefile
  obj-$(CONFIG_AIR_EN8811H_PHY)   += air_en8811h.o
  obj-$(CONFIG_AMD_PHY)		+= amd.o
  obj-$(CONFIG_AMCC_QT2025_PHY)	+= qt2025.o
-diff --git a/drivers/net/phy/air_en8801s.c b/drivers/net/phy/air_en8801s.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/air_en8801s.c
 @@ -0,0 +1,1597 @@
@@ -1651,4 +1647,3 @@ new file mode 100644
 +MODULE_DESCRIPTION("Airoha EN8801S PHY");
 +MODULE_AUTHOR("Airoha");
 +MODULE_LICENSE("GPL");
-

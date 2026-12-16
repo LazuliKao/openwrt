@@ -13,8 +13,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  MAINTAINERS                                        |  1 +
  2 files changed, 58 insertions(+)
 
-diff --git a/Documentation/devicetree/bindings/mfd/econet,en751221-gpio-sysctl.yaml b/Documentation/devicetree/bindings/mfd/econet,en751221-gpio-sysctl.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/mfd/econet,en751221-gpio-sysctl.yaml
 @@ -0,0 +1,57 @@
@@ -75,7 +73,6 @@ new file mode 100644
 +        #interrupt-cells = <2>;
 +      };
 +    };
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -20346,6 +20346,7 @@ PIN CONTROLLER - AIROHA
@@ -86,4 +83,3 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  F:	Documentation/devicetree/bindings/pinctrl/airoha,en7581-pinctrl.yaml
  F:	drivers/pinctrl/airoha/pinctrl-airoha.c
  
-

@@ -23,10 +23,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_qdma_regs.h | 1181 ---------
  9 files changed, 4852 insertions(+), 5629 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/Makefile
 --- a/drivers/net/ethernet/airoha/Makefile
 +++ b/drivers/net/ethernet/airoha/Makefile
-@@ -12,7 +12,7 @@ airoha-eth-$(CONFIG_DEBUG_FS) += airoha_ppe_debugfs.o
+@@ -12,7 +12,7 @@ airoha-eth-$(CONFIG_DEBUG_FS) += airoha_
  obj-$(CONFIG_NET_AIROHA_NPU) += airoha_npu.o
  
  obj-$(CONFIG_NET_ECONET_EN751221) += econet-eth.o
@@ -35,8 +34,6 @@ diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/
  
  airoha-eth-$(CONFIG_NET_AIROHA_SOC_WED) += airoha_wed.o airoha_wed_debugfs.o
  
-diff --git a/drivers/net/ethernet/airoha/econet_debugfs.c b/drivers/net/ethernet/airoha/econet_debugfs.c
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/econet_debugfs.c
 +++ /dev/null
 @@ -1,629 +0,0 @@
@@ -669,7 +666,6 @@ deleted file mode 100644
 -	debugfs_remove_recursive(debug->dir);
 -	kfree(debug);
 -}
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
 @@ -20,33 +20,1663 @@
@@ -2358,7 +2354,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	/* Whether our register window covers the on-die switch, see probe. */
  	bool				has_switch_regs;
  };
-@@ -286,7 +1915,6 @@ static void en75_remove(struct platform_device *pdev)
+@@ -286,7 +1915,6 @@ static void en75_remove(struct platform_
  	if (!eth)
  		return;
  
@@ -2366,7 +2362,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  	for (i = 0; i < ARRAY_SIZE(eth->ports); i++) {
  		if (!eth->ports[i])
-@@ -304,7 +1932,6 @@ static void en75_remove(struct platform_device *pdev)
+@@ -304,7 +1932,6 @@ static void en75_remove(struct platform_
  
  static int en75_probe(struct platform_device *pdev)
  {
@@ -2374,7 +2370,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	struct en751221_regs __iomem *regs;
  	struct resource *regs_res;
  	struct en75_eth_pvt *eth;
-@@ -383,8 +2010,7 @@ static int en75_probe(struct platform_device *pdev)
+@@ -383,8 +2010,7 @@ static int en75_probe(struct platform_de
  		en75_prepare_qdma_cfg(&cfg, eth->soc);
  		eth->qdma[i] = en75_qdma_new(&eth->pub, &regs->qdma_regs[i], i,
  					     &eth->qdma_irq[i * QDMA_NUM_IRQS],
@@ -2384,7 +2380,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  		if (IS_ERR(eth->qdma[i])) {
  			err = PTR_ERR(eth->qdma[i]);
-@@ -407,7 +2033,6 @@ static int en75_probe(struct platform_device *pdev)
+@@ -407,7 +2033,6 @@ static int en75_probe(struct platform_de
  		}
  	}
  
@@ -2392,7 +2388,6 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  	/* Configure the MT7530 as a dumb switch, unless it is managed by DSA */
  	if (eth->has_switch_regs) {
-diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/airoha/econet_eth.h
 --- a/drivers/net/ethernet/airoha/econet_eth.h
 +++ b/drivers/net/ethernet/airoha/econet_eth.h
 @@ -2,20 +2,3214 @@
@@ -2408,9 +2403,13 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
 +#include <linux/platform_device.h>
 +#include <linux/skbuff.h>
 +#include <linux/types.h>
-+
-+#include "airoha_common.h"
-+
+ 
+ #include "airoha_common.h"
+ 
+-#include "asm-generic/int-ll64.h"
+-#include "econet_qdma_desc.h"
+-#include "econet_qdma_regs.h"
+-#include "econet_gdm_regs.h"
 +/* QDMA packet descriptors and descriptor messages. */
 +#define FIELD_SET(current, mask, val)	\
 +	(((current) & ~(mask)) | FIELD_PREP((mask), (val)))
@@ -5030,8 +5029,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
 +{
 +	x->word = FIELD_SET(x->word, GDM_FWD_CFG_L2LU_CTAG_2CPU, v);
 +}
- 
--#include "airoha_common.h"
++
 +/** On L2LU STAG lookup miss, send packet to CPU */
 +static inline bool is_gdm_fwd_cfg_l2lu_stag_2cpu(struct fwd_cfg *x)
 +{
@@ -5243,7 +5241,8 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
 +#define GDM_PCP_GDM_TX_MASK				GENMASK(11, 8)
 +#define GDM_PCP_CDM_RX_MASK				GENMASK(7, 4)
 +#define GDM_PCP_CDM_TX_MASK				GENMASK(3, 0)
-+
+ 
+-struct en75_debug;
 +static inline enum gdm_pcp_gdm_rx get_gdm_pcp_gdm_rx(struct pcp *x)
 +{
 +	return FIELD_GET(GDM_PCP_GDM_RX_MASK, x->word);
@@ -5379,7 +5378,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
 +{
 +	x->word = FIELD_SET(x->word, GDM_CHANNEL_RETIRE_DONE, v);
 +}
-+
+ 
 +/** Write 1 to release the channel */
 +static inline bool is_gdm_channel_retire_release(struct channel_retire *x)
 +{
@@ -5482,11 +5481,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
 +{
 +	x->word = FIELD_SET(x->word, GDM_G1_CPORT_CFG_QUEUE_XFC, v);
 +}
- 
--#include "asm-generic/int-ll64.h"
--#include "econet_qdma_desc.h"
--#include "econet_qdma_regs.h"
--#include "econet_gdm_regs.h"
++
 +/** Observed value 0x000a02, never updated, unknown meaning */
 +static inline u32 get_gdm_g1_cport_cfg_unknown(struct g1_cport_cfg *x)
 +{
@@ -5596,8 +5591,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
 + */
 +#define GDM_LEN_TH_OVERSIZE_LEN_MASK			GENMASK(31, 16)
 +#define GDM_LEN_TH_RUNT_LEN_MASK			GENMASK(15, 0)
- 
--struct en75_debug;
++
 +static inline u16 get_gdm_len_th_oversize_len(struct gdm_len_th *x)
 +{
 +	return FIELD_GET(GDM_LEN_TH_OVERSIZE_LEN_MASK, x->word);
@@ -5614,12 +5608,12 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
 +{
 +	x->word = FIELD_SET(x->word, GDM_LEN_TH_RUNT_LEN_MASK, v);
 +}
- 
++
 +/* EcoNet Ethernet driver-private data and interfaces. */
  struct en75_soc_data {
  	bool dscp_byte_swap;
  };
-@@ -121,38 +3315,6 @@ static inline char *en75_irq_purpose_source_str(enum en75_irq_purpose_source s)
+@@ -121,38 +3315,6 @@ static inline char *en75_irq_purpose_sou
  	}
  }
  
@@ -5658,7 +5652,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
  
  enum en75_fport {
  	DPORT_CPU		= 0,
-@@ -194,8 +3356,7 @@ struct en75_qdma *en75_qdma_new(struct en75_eth *eth,
+@@ -194,8 +3356,7 @@ struct en75_qdma *en75_qdma_new(struct e
  				int id,
  				int *irqs,
  				int num_irqs,
@@ -5668,15 +5662,13 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
  
  int en75_qdma_use(struct en75_qdma *qdma);
  int en75_qdma_unuse(struct en75_qdma *qdma);
-@@ -231,4 +3392,5 @@ struct net_device *en75_alloc_gdm_port(struct en75_eth *eth,
+@@ -231,4 +3392,5 @@ struct net_device *en75_alloc_gdm_port(s
  		BUILD_BUG_ON(sizeof(__r) != sizeof(u32)); \
  		__r.w; \
  	})
 -#endif
 +
 +#endif /* ECONET_ETH_H */
-diff --git a/drivers/net/ethernet/airoha/econet_gdm_regs.h b/drivers/net/ethernet/airoha/econet_gdm_regs.h
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/econet_gdm_regs.h
 +++ /dev/null
 @@ -1,1409 +0,0 @@
@@ -7089,8 +7081,6 @@ deleted file mode 100644
 -}
 -
 -#endif
-diff --git a/drivers/net/ethernet/airoha/econet_port.c b/drivers/net/ethernet/airoha/econet_port.c
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/econet_port.c
 +++ /dev/null
 @@ -1,489 +0,0 @@
@@ -7583,8 +7573,6 @@ deleted file mode 100644
 -// 	airoha_metadata_dst_free(port);
 -	return ERR_PTR(err);
 -}
-diff --git a/drivers/net/ethernet/airoha/econet_qdma.c b/drivers/net/ethernet/airoha/econet_qdma.c
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/econet_qdma.c
 +++ /dev/null
 @@ -1,1224 +0,0 @@
@@ -8812,8 +8800,6 @@ deleted file mode 100644
 -
 -	return qdma;
 -}
-diff --git a/drivers/net/ethernet/airoha/econet_qdma_desc.h b/drivers/net/ethernet/airoha/econet_qdma_desc.h
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/econet_qdma_desc.h
 +++ /dev/null
 @@ -1,632 +0,0 @@
@@ -9449,8 +9435,6 @@ deleted file mode 100644
 -}
 -
 -#endif /* QDMA_DESC_H */
-diff --git a/drivers/net/ethernet/airoha/econet_qdma_regs.h b/drivers/net/ethernet/airoha/econet_qdma_regs.h
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/econet_qdma_regs.h
 +++ /dev/null
 @@ -1,1181 +0,0 @@
@@ -10635,4 +10619,3 @@ deleted file mode 100644
 -}
 -
 -#endif
-

@@ -20,14 +20,12 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/phy/phy-airoha-xpon.h   | 10 ------
  6 files changed, 134 insertions(+), 10 deletions(-)
 
-diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airoha_lddla.c
 --- a/drivers/net/phy/airoha/airoha_lddla.c
 +++ b/drivers/net/phy/airoha/airoha_lddla.c
-@@ -454,6 +454,62 @@ int lddla_hwmon_register(struct airoha_lddla *lddla)
- 	return PTR_ERR_OR_ZERO(lddla->hwmon);
+@@ -455,6 +455,62 @@ int lddla_hwmon_register(struct airoha_l
  }
  
-+/**
+ /**
 + * airoha_lddla_get_telemetry() - refresh optical frontend telemetry
 + * @dev: LDDLA I2C device
 + * @telemetry: output measurements
@@ -83,10 +81,10 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airo
 +}
 +EXPORT_SYMBOL_GPL(airoha_lddla_get_telemetry);
 +
- /**
++/**
   * airoha_lddla_tx_rearm() - rearm an LDDLA optical transmitter
   * @dev: LDDLA I2C device
-diff --git a/drivers/net/phy/airoha/airoha_lddla.h b/drivers/net/phy/airoha/airoha_lddla.h
+  *
 --- a/drivers/net/phy/airoha/airoha_lddla.h
 +++ b/drivers/net/phy/airoha/airoha_lddla.h
 @@ -25,6 +25,7 @@
@@ -113,10 +111,9 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.h b/drivers/net/phy/airoha/airo
  	u16 (*vcc_refresh)(struct airoha_lddla *lddla);
  	u16 (*bias_refresh)(struct airoha_lddla *lddla);
  	u16 (*tx_power_refresh)(struct airoha_lddla *lddla);
-diff --git a/drivers/net/phy/airoha/en7570_main.c b/drivers/net/phy/airoha/en7570_main.c
 --- a/drivers/net/phy/airoha/en7570_main.c
 +++ b/drivers/net/phy/airoha/en7570_main.c
-@@ -294,6 +294,14 @@ static s32 en7570_op_temp(struct airoha_lddla *lddla)
+@@ -294,6 +294,14 @@ static s32 en7570_op_temp(struct airoha_
  	return priv->ic_temp_mc;
  }
  
@@ -131,7 +128,7 @@ diff --git a/drivers/net/phy/airoha/en7570_main.c b/drivers/net/phy/airoha/en757
  static u16 en7570_op_vcc(struct airoha_lddla *lddla)
  {
  	return en7570_vcc_ddmi(container_of(lddla, struct en7570_priv, lddla));
-@@ -341,6 +349,7 @@ static const struct airoha_lddla_ops en7570_ops = {
+@@ -341,6 +349,7 @@ static const struct airoha_lddla_ops en7
  	.serial = "EN7570SN00000001",
  	.date_code = "260608",
  	.temp_refresh = en7570_op_temp,
@@ -139,10 +136,9 @@ diff --git a/drivers/net/phy/airoha/en7570_main.c b/drivers/net/phy/airoha/en757
  	.vcc_refresh = en7570_op_vcc,
  	.bias_refresh = en7570_op_bias,
  	.tx_power_refresh = en7570_op_tx_power,
-diff --git a/drivers/net/phy/airoha/en7571_main.c b/drivers/net/phy/airoha/en7571_main.c
 --- a/drivers/net/phy/airoha/en7571_main.c
 +++ b/drivers/net/phy/airoha/en7571_main.c
-@@ -368,6 +368,14 @@ static s32 en7571_op_temp(struct airoha_lddla *lddla)
+@@ -368,6 +368,14 @@ static s32 en7571_op_temp(struct airoha_
  	return priv->ic_temp_mc;
  }
  
@@ -157,7 +153,7 @@ diff --git a/drivers/net/phy/airoha/en7571_main.c b/drivers/net/phy/airoha/en757
  static u16 en7571_op_vcc(struct airoha_lddla *lddla)
  {
  	return en7571_vcc_ddmi(container_of(lddla, struct en7571_priv, lddla));
-@@ -462,6 +470,7 @@ static const struct airoha_lddla_ops en7571_ops = {
+@@ -462,6 +470,7 @@ static const struct airoha_lddla_ops en7
  	.serial = "EN7571SN00000001",
  	.date_code = "260609",
  	.temp_refresh = en7571_op_temp,
@@ -165,8 +161,6 @@ diff --git a/drivers/net/phy/airoha/en7571_main.c b/drivers/net/phy/airoha/en757
  	.vcc_refresh = en7571_op_vcc,
  	.bias_refresh = en7571_op_bias,
  	.tx_power_refresh = en7571_op_tx_power,
-diff --git a/include/linux/phy/airoha-lddla.h b/include/linux/phy/airoha-lddla.h
-new file mode 100644
 --- /dev/null
 +++ b/include/linux/phy/airoha-lddla.h
 @@ -0,0 +1,57 @@
@@ -227,7 +221,6 @@ new file mode 100644
 +#endif
 +
 +#endif /* _LINUX_PHY_AIROHA_LDDLA_H */
-diff --git a/include/linux/phy/phy-airoha-xpon.h b/include/linux/phy/phy-airoha-xpon.h
 --- a/include/linux/phy/phy-airoha-xpon.h
 +++ b/include/linux/phy/phy-airoha-xpon.h
 @@ -6,7 +6,6 @@
@@ -238,7 +231,7 @@ diff --git a/include/linux/phy/phy-airoha-xpon.h b/include/linux/phy/phy-airoha-
  struct phy;
  
  /* Driver-specific submodes used with PHY_MODE_ETHERNET. */
-@@ -38,13 +37,4 @@ int airoha_xpon_phy_set_gpon_extended_preamble(struct phy *phy,
+@@ -38,13 +37,4 @@ int airoha_xpon_phy_set_gpon_extended_pr
  int airoha_xpon_phy_set_gpon_oper_state(
  	struct phy *phy, enum airoha_xpon_phy_gpon_oper_state state);
  
@@ -252,4 +245,3 @@ diff --git a/include/linux/phy/phy-airoha-xpon.h b/include/linux/phy/phy-airoha-
 -#endif
 -
  #endif /* __LINUX_PHY_AIROHA_XPON_H */
-

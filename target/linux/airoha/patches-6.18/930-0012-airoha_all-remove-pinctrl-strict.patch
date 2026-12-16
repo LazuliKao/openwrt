@@ -12,7 +12,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/pinctrl/airoha/pinctrl-en7523.c |  2 +-
  5 files changed, 52 insertions(+), 3 deletions(-)
 
-diff --git a/drivers/pinctrl/airoha/airoha-common.h b/drivers/pinctrl/airoha/airoha-common.h
 --- a/drivers/pinctrl/airoha/airoha-common.h
 +++ b/drivers/pinctrl/airoha/airoha-common.h
 @@ -38,6 +38,8 @@
@@ -40,10 +39,9 @@ diff --git a/drivers/pinctrl/airoha/airoha-common.h b/drivers/pinctrl/airoha/air
  };
  
  int airoha_pinctrl_probe(struct platform_device *pdev);
-diff --git a/drivers/pinctrl/airoha/pinctrl-airoha.c b/drivers/pinctrl/airoha/pinctrl-airoha.c
 --- a/drivers/pinctrl/airoha/pinctrl-airoha.c
 +++ b/drivers/pinctrl/airoha/pinctrl-airoha.c
-@@ -469,13 +469,56 @@ static int airoha_pinmux_set_direction(struct pinctrl_dev *pctrl_dev,
+@@ -469,13 +469,56 @@ static int airoha_pinmux_set_direction(s
  	return airoha_gpio_set_direction(&pinctrl->gpiochip, pin, input);
  }
  
@@ -101,7 +99,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-airoha.c b/drivers/pinctrl/airoha/pi
  };
  
  /* pinconf callbacks */
-@@ -824,6 +867,7 @@ int airoha_pinctrl_probe(struct platform_device *pdev)
+@@ -824,6 +867,7 @@ int airoha_pinctrl_probe(struct platform
  	}
  
  	pinctrl->chip_scu = map;
@@ -109,7 +107,6 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-airoha.c b/drivers/pinctrl/airoha/pi
  
  	/*
  	 * Reset all SCU mux register to reset defaults to undo bootloader modifications.
-diff --git a/drivers/pinctrl/airoha/pinctrl-an7581.c b/drivers/pinctrl/airoha/pinctrl-an7581.c
 --- a/drivers/pinctrl/airoha/pinctrl-an7581.c
 +++ b/drivers/pinctrl/airoha/pinctrl-an7581.c
 @@ -64,7 +64,6 @@
@@ -120,7 +117,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-an7581.c b/drivers/pinctrl/airoha/pi
  
  /* LED MAP */
  #define REG_LAN_LED0_MAPPING			0x027c
-@@ -1488,6 +1487,7 @@ static const struct airoha_pinctrl_match_data pinctrl_match_data = {
+@@ -1488,6 +1487,7 @@ static const struct airoha_pinctrl_match
  	.num_irq_pins = AIROHA_NUM_PINS,
  	.hwinit_regs = hwinit_regs,
  	.num_hwinit_regs = ARRAY_SIZE(hwinit_regs),
@@ -128,10 +125,9 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-an7581.c b/drivers/pinctrl/airoha/pi
  	.confs_info = {
  		[AIROHA_PINCTRL_CONFS_PULLUP] = {
  			.confs = pinctrl_pullup_conf,
-diff --git a/drivers/pinctrl/airoha/pinctrl-an7583.c b/drivers/pinctrl/airoha/pinctrl-an7583.c
 --- a/drivers/pinctrl/airoha/pinctrl-an7583.c
 +++ b/drivers/pinctrl/airoha/pinctrl-an7583.c
-@@ -1441,6 +1441,7 @@ static const struct airoha_pinctrl_match_data pinctrl_match_data = {
+@@ -1441,6 +1441,7 @@ static const struct airoha_pinctrl_match
  	.num_irq_pins = AIROHA_NUM_PINS,
  	.hwinit_regs = hwinit_regs,
  	.num_hwinit_regs = ARRAY_SIZE(hwinit_regs),
@@ -139,7 +135,6 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-an7583.c b/drivers/pinctrl/airoha/pi
  	.confs_info = {
  		[AIROHA_PINCTRL_CONFS_PULLUP] = {
  			.confs = pinctrl_pullup_conf,
-diff --git a/drivers/pinctrl/airoha/pinctrl-en7523.c b/drivers/pinctrl/airoha/pinctrl-en7523.c
 --- a/drivers/pinctrl/airoha/pinctrl-en7523.c
 +++ b/drivers/pinctrl/airoha/pinctrl-en7523.c
 @@ -53,7 +53,6 @@
@@ -150,7 +145,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7523.c b/drivers/pinctrl/airoha/pi
  
  /* LED MAP */
  #define REG_LAN_LED0_MAPPING			0x0278
-@@ -1124,6 +1123,7 @@ static const struct airoha_pinctrl_match_data pinctrl_match_data = {
+@@ -1124,6 +1123,7 @@ static const struct airoha_pinctrl_match
  	.num_irq_pins = AIROHA_NUM_PINS,
  	.hwinit_regs = hwinit_regs,
  	.num_hwinit_regs = ARRAY_SIZE(hwinit_regs),
@@ -158,4 +153,3 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7523.c b/drivers/pinctrl/airoha/pi
  	.confs_info = {
  		[AIROHA_PINCTRL_CONFS_PULLUP] = {
  			.confs = pinctrl_pullup_conf,
-

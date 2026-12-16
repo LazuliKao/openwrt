@@ -73,7 +73,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/phy/airoha-lddla.h                   |  57 --
  28 files changed, 3376 insertions(+), 2072 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 --- a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 +++ b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 @@ -126,13 +126,31 @@ properties:
@@ -131,7 +130,6 @@ diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Doc
 +        optical-frontend-names = "pon";
      };
  ...
-diff --git a/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml b/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
 --- a/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
 +++ b/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
 @@ -24,6 +24,11 @@ properties:
@@ -162,7 +160,6 @@ diff --git a/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml b/Docume
              firmware-name = "semtech/gpt2741-gn25l95-hwconfig.bin";
  
              sfp_i2c: i2c-sfp {
-diff --git a/Documentation/driver-api/index.rst b/Documentation/driver-api/index.rst
 --- a/Documentation/driver-api/index.rst
 +++ b/Documentation/driver-api/index.rst
 @@ -119,6 +119,7 @@ Subsystem-specific APIs
@@ -173,8 +170,6 @@ diff --git a/Documentation/driver-api/index.rst b/Documentation/driver-api/index
     parport-lowlevel
     phy/index
     pin-control
-diff --git a/Documentation/driver-api/optical-frontend.rst b/Documentation/driver-api/optical-frontend.rst
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/driver-api/optical-frontend.rst
 @@ -0,0 +1,86 @@
@@ -264,7 +259,6 @@ new file mode 100644
 +fixed BOSA hardware should be connected to its MAC through
 +``optical-frontends`` rather than by pretending that the soldered frontend is
 +a pluggable SFP module.
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -19465,6 +19465,15 @@ S:	Maintained
@@ -283,7 +277,6 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  ORACLE CLUSTER FILESYSTEM 2 (OCFS2)
  M:	Mark Fasheh <mark@fasheh.com>
  M:	Joel Becker <jlbec@evilplan.org>
-diff --git a/drivers/net/Kconfig b/drivers/net/Kconfig
 --- a/drivers/net/Kconfig
 +++ b/drivers/net/Kconfig
 @@ -26,6 +26,8 @@ menuconfig NETDEVICES
@@ -295,10 +288,9 @@ diff --git a/drivers/net/Kconfig b/drivers/net/Kconfig
  config MII
  	tristate
  
-diff --git a/drivers/net/Makefile b/drivers/net/Makefile
 --- a/drivers/net/Makefile
 +++ b/drivers/net/Makefile
-@@ -25,6 +25,7 @@ obj-$(CONFIG_NETDEV_LEGACY_INIT) += Space.o
+@@ -25,6 +25,7 @@ obj-$(CONFIG_NETDEV_LEGACY_INIT) += Spac
  obj-$(CONFIG_NETCONSOLE) += netconsole.o
  obj-$(CONFIG_NETKIT) += netkit.o
  obj-y += phy/
@@ -306,7 +298,6 @@ diff --git a/drivers/net/Makefile b/drivers/net/Makefile
  obj-y += pse-pd/
  obj-y += mdio/
  obj-y += pcs/
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -65,7 +65,7 @@ config AIROHA_XPON_V1
@@ -318,7 +309,6 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
  	depends on MFD_SYSCON
  	select PHY_AIROHA_XPON
  	select OMCI
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
 @@ -32,7 +32,7 @@
@@ -358,7 +348,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	sfp_node = of_parse_phandle(dev->of_node, "sfp", 0);
  	if (!sfp_node)
  		return NULL;
-@@ -100,40 +107,45 @@ static struct device *airoha_xpon_find_lddla(struct device *dev)
+@@ -100,40 +107,45 @@ static struct device *airoha_xpon_find_l
  	if (!i2c_node)
  		return NULL;
  
@@ -468,7 +458,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static int airoha_xpon_reset_mac(struct xpon_priv *priv)
  {
  	int ret;
-@@ -2158,7 +2197,7 @@ int airoha_gpon_omci_hw_set_uni(void *hw_priv, u16 entity_id, bool enable)
+@@ -2158,7 +2197,7 @@ int airoha_gpon_omci_hw_set_uni(void *hw
  int airoha_gpon_omci_hw_get_telemetry(void *hw_priv,
  				      struct omci_telemetry *telemetry)
  {
@@ -477,7 +467,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	struct xpon_priv *priv = hw_priv;
  	bool downstream_fec, upstream_fec;
  	int ret;
-@@ -2179,34 +2218,34 @@ int airoha_gpon_omci_hw_get_telemetry(void *hw_priv,
+@@ -2179,34 +2218,34 @@ int airoha_gpon_omci_hw_get_telemetry(vo
  				    OMCI_TELEMETRY_F_FEC_UPSTREAM;
  	}
  
@@ -521,7 +511,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		telemetry->bosa_alarms = optical.alarms;
  		telemetry->valid |= OMCI_TELEMETRY_F_BOSA_ALARMS;
  	}
-@@ -2748,7 +2787,7 @@ static void gpon_restart_work_fn(struct work_struct *work)
+@@ -2748,7 +2787,7 @@ static void gpon_restart_work_fn(struct
  			return;
  	}
  
@@ -530,7 +520,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (ret) {
  		dev_warn(priv->dev,
  			 "retrying optical transmitter rearm in %u ms\n",
-@@ -2779,8 +2818,11 @@ int airoha_gpon_omci_hw_start(void *hw_priv)
+@@ -2779,8 +2818,11 @@ int airoha_gpon_omci_hw_start(void *hw_p
  		if (!READ_ONCE(priv->optical_active))
  			sfp_upstream_start(priv->sfp_bus);
  	} else {
@@ -544,7 +534,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		if (ret)
  			WRITE_ONCE(priv->optical_active, false);
  	}
-@@ -3009,7 +3051,7 @@ static int gpon_sfp_module_start(void *upstream)
+@@ -3009,7 +3051,7 @@ static int gpon_sfp_module_start(void *u
  
  	/* PHY ready: if we were in emergency stop, stay there. */
  	if (state == GPON_O1_INITIAL) {
@@ -553,7 +543,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		if (ret)
  			goto err_inactive;
  
-@@ -3828,7 +3870,7 @@ static int epon_sfp_module_start(void *upstream)
+@@ -3828,7 +3870,7 @@ static int epon_sfp_module_start(void *u
  
  	dev_info(priv->dev, "EPON SFP module start\n");
  
@@ -562,7 +552,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (ret)
  		return ret;
  
-@@ -3880,16 +3922,28 @@ static const struct sfp_upstream_ops epon_sfp_ops = {
+@@ -3880,16 +3922,28 @@ static const struct sfp_upstream_ops epo
  static int epon_link_start(void *data)
  {
  	struct xpon_priv *priv = data;
@@ -594,7 +584,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static void epon_link_stop(void *data)
-@@ -4342,30 +4396,40 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -4342,30 +4396,40 @@ static int airoha_xpon_probe(struct plat
  	if (ret)
  		goto err_put_gdm;
  
@@ -650,7 +640,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	link_ops = airoha_xpon_get_link_ops(priv);
  	ret = airoha_eth_register_xpon(priv->gdm_dev, priv->mode, link_ops,
-@@ -4397,12 +4461,11 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -4397,12 +4461,11 @@ static int airoha_xpon_probe(struct plat
  err_unregister_xpon:
  	airoha_eth_unregister_xpon(priv->gdm_dev, link_ops, priv);
  err_del_upstream:
@@ -667,7 +657,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  err_cleanup_mode:
  	if (airoha_xpon_is_gpon(priv))
  		airoha_xpon_cleanup_gpon(priv);
-@@ -4452,10 +4515,10 @@ static void airoha_xpon_remove(struct platform_device *pdev)
+@@ -4452,10 +4515,10 @@ static void airoha_xpon_remove(struct pl
  		cancel_delayed_work_sync(&priv->to2_work);
  	}
  
@@ -682,8 +672,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (airoha_xpon_is_gpon(priv))
  		airoha_xpon_cleanup_gpon(priv);
  	dev_put(priv->gdm_dev);
-diff --git a/drivers/net/optical/Kconfig b/drivers/net/optical/Kconfig
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/optical/Kconfig
 @@ -0,0 +1,43 @@
@@ -730,8 +718,6 @@ new file mode 100644
 +source "drivers/net/optical/semtech/Kconfig"
 +
 +endmenu
-diff --git a/drivers/net/optical/Makefile b/drivers/net/optical/Makefile
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/optical/Makefile
 @@ -0,0 +1,7 @@
@@ -742,8 +728,6 @@ new file mode 100644
 +optical_frontend-$(CONFIG_OPTICAL_FRONTEND_SFP_COMPAT) += sfp_compat.o
 +
 +obj-y += semtech/
-diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/optical/core.c
 @@ -0,0 +1,387 @@
@@ -1134,8 +1118,6 @@ new file mode 100644
 +
 +MODULE_DESCRIPTION("Generic optical frontend provider/consumer core");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/net/optical/hwmon.c b/drivers/net/optical/hwmon.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/optical/hwmon.c
 @@ -0,0 +1,311 @@
@@ -1450,8 +1432,6 @@ new file mode 100644
 +
 +MODULE_DESCRIPTION("Generic optical frontend hwmon bridge");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/net/optical/semtech/Kconfig b/drivers/net/optical/semtech/Kconfig
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/optical/semtech/Kconfig
 @@ -0,0 +1,14 @@
@@ -1469,15 +1449,11 @@ new file mode 100644
 +	  and limiting post amplifier. The driver is an independent provider
 +	  of the generic optical frontend subsystem and is not tied to Airoha
 +	  MAC or PHY drivers.
-diff --git a/drivers/net/optical/semtech/Makefile b/drivers/net/optical/semtech/Makefile
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/optical/semtech/Makefile
 @@ -0,0 +1,2 @@
 +# SPDX-License-Identifier: GPL-2.0-only
 +obj-$(CONFIG_GN25L95_PHY) += gn25l95.o
-diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech/gn25l95.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/optical/semtech/gn25l95.c
 @@ -0,0 +1,976 @@
@@ -2457,8 +2433,6 @@ new file mode 100644
 +MODULE_FIRMWARE(GN25L95_DEFAULT_FW_NAME);
 +MODULE_DESCRIPTION("Semtech GN25L95 xPON optical frontend driver");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/net/optical/sfp_compat.c b/drivers/net/optical/sfp_compat.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/optical/sfp_compat.c
 @@ -0,0 +1,313 @@
@@ -2775,7 +2749,6 @@ new file mode 100644
 +
 +MODULE_DESCRIPTION("Optical frontend virtual SFF-8472 compatibility bus");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/net/phy/airoha/Kconfig b/drivers/net/phy/airoha/Kconfig
 --- a/drivers/net/phy/airoha/Kconfig
 +++ b/drivers/net/phy/airoha/Kconfig
 @@ -1,39 +1,33 @@
@@ -2834,7 +2807,6 @@ diff --git a/drivers/net/phy/airoha/Kconfig b/drivers/net/phy/airoha/Kconfig
 +	  Enable the EN7572 and AN8901 providers in the shared Airoha LDDLA driver.
  
  endif
-diff --git a/drivers/net/phy/airoha/Makefile b/drivers/net/phy/airoha/Makefile
 --- a/drivers/net/phy/airoha/Makefile
 +++ b/drivers/net/phy/airoha/Makefile
 @@ -1,22 +1,15 @@
@@ -2873,8 +2845,6 @@ diff --git a/drivers/net/phy/airoha/Makefile b/drivers/net/phy/airoha/Makefile
 +airoha_lddla-$(CONFIG_EN7572_PHY) += en7572_ddmi.o
 +airoha_lddla-$(CONFIG_EN7572_PHY) += en7572_loop.o
 +airoha_lddla-$(CONFIG_EN7572_PHY) += en7572_main.o
-diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airoha_lddla.c
-deleted file mode 100644
 --- a/drivers/net/phy/airoha/airoha_lddla.c
 +++ /dev/null
 @@ -1,979 +0,0 @@
@@ -3857,7 +3827,6 @@ deleted file mode 100644
 -MODULE_DESCRIPTION("xPON LDDLA controller driver for Airoha EN757x and Semtech GN25L95");
 -MODULE_AUTHOR("Benjamin Larsson <benjamin.larsson@genexis.eu>");
 -MODULE_LICENSE("GPL");
-diff --git a/drivers/net/phy/airoha/airoha_lddla.h b/drivers/net/phy/airoha/airoha_lddla.h
 --- a/drivers/net/phy/airoha/airoha_lddla.h
 +++ b/drivers/net/phy/airoha/airoha_lddla.h
 @@ -1,15 +1,16 @@
@@ -3914,8 +3883,6 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.h b/drivers/net/phy/airoha/airo
 -#define AIROHA_ALARM_HIGH_VOLT		BIT(7)
 -#define AIROHA_ALARM_LOW_TEMP		BIT(8)
 -#define AIROHA_ALARM_HIGH_TEMP		BIT(9)
--
--/* SFF-8472 alarm/warning thresholds (word units), shared by both chips. */
 +/* Keep the vendor driver names while using the generic alarm ABI. */
 +#define AIROHA_ALARM_TX_LOW_POWER	OPTICAL_FRONTEND_ALARM_TX_LOW_POWER
 +#define AIROHA_ALARM_TX_HIGH_POWER	OPTICAL_FRONTEND_ALARM_TX_HIGH_POWER
@@ -3927,7 +3894,8 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.h b/drivers/net/phy/airoha/airo
 +#define AIROHA_ALARM_HIGH_VOLT		OPTICAL_FRONTEND_ALARM_HIGH_VOLTAGE
 +#define AIROHA_ALARM_LOW_TEMP		OPTICAL_FRONTEND_ALARM_LOW_TEMP
 +#define AIROHA_ALARM_HIGH_TEMP		OPTICAL_FRONTEND_ALARM_HIGH_TEMP
-+
+ 
+-/* SFF-8472 alarm/warning thresholds (word units), shared by both chips. */
 +/* Legacy SFF-8472 alarm/warning thresholds used by EN7572 DDMI. */
  #define AIROHA_TX_PWR_LOW_THLD		0x2710	/* 0.0 dBm   (0.1 uW units) */
  #define AIROHA_TX_PWR_HIGH_THLD		0x8a99	/* +5.5 dBm */
@@ -3993,7 +3961,7 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.h b/drivers/net/phy/airoha/airo
  int lddla_rd(struct airoha_lddla *lddla, u16 addr, u8 *buf, int len);
  int lddla_wr(struct airoha_lddla *lddla, u16 addr, const u8 *buf, int len);
  int lddla_rd8(struct airoha_lddla *lddla, u16 addr, u8 *val);
-@@ -157,16 +164,14 @@ int lddla_rd16(struct airoha_lddla *lddla, u16 addr, u16 *val);
+@@ -157,16 +164,14 @@ int lddla_rd16(struct airoha_lddla *lddl
  int lddla_rd32(struct airoha_lddla *lddla, u16 addr, u32 *val);
  int lddla_lock(struct airoha_lddla *lddla);
  
@@ -4013,8 +3981,6 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.h b/drivers/net/phy/airoha/airo
 -void lddla_sfp_remove(struct airoha_lddla *lddla);
  
  #endif /* _AIROHA_LDDLA_H */
-diff --git a/drivers/net/phy/airoha/airoha_lddla_core.c b/drivers/net/phy/airoha/airoha_lddla_core.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/airoha_lddla_core.c
 @@ -0,0 +1,636 @@
@@ -4654,10 +4620,9 @@ new file mode 100644
 +MODULE_DESCRIPTION("Airoha EN757x xPON optical frontend drivers");
 +MODULE_AUTHOR("Benjamin Larsson <benjamin.larsson@genexis.eu>");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/net/phy/airoha/en7570_main.c b/drivers/net/phy/airoha/en7570_main.c
 --- a/drivers/net/phy/airoha/en7570_main.c
 +++ b/drivers/net/phy/airoha/en7570_main.c
-@@ -364,6 +364,9 @@ static const struct airoha_lddla_ops en7570_ops = {
+@@ -364,6 +364,9 @@ static const struct airoha_lddla_ops en7
  	.part_number = "EN7570-LDDLA",
  	.serial = "EN7570SN00000001",
  	.date_code = "260608",
@@ -4667,7 +4632,7 @@ diff --git a/drivers/net/phy/airoha/en7570_main.c b/drivers/net/phy/airoha/en757
  	.temp_refresh = en7570_op_temp,
  	.bosa_temp_refresh = en7570_op_bosa_temp,
  	.vcc_refresh = en7570_op_vcc,
-@@ -526,17 +529,13 @@ static int en7570_probe(struct i2c_client *client)
+@@ -526,17 +529,13 @@ static int en7570_probe(struct i2c_clien
  	if (ret)
  		return dev_err_probe(dev, ret, "device init failed\n");
  
@@ -4686,7 +4651,7 @@ diff --git a/drivers/net/phy/airoha/en7570_main.c b/drivers/net/phy/airoha/en757
  
  	schedule_delayed_work(&priv->tick_work, HZ);
  	return 0;
-@@ -547,7 +546,6 @@ static void en7570_remove(struct i2c_client *client)
+@@ -547,7 +546,6 @@ static void en7570_remove(struct i2c_cli
  	struct en7570_priv *priv = i2c_get_clientdata(client);
  
  	cancel_delayed_work_sync(&priv->tick_work);
@@ -4694,10 +4659,9 @@ diff --git a/drivers/net/phy/airoha/en7570_main.c b/drivers/net/phy/airoha/en757
  	lddla_debugfs_remove(&priv->lddla);
  	mutex_destroy(&priv->lddla.lock);
  }
-diff --git a/drivers/net/phy/airoha/en7571_main.c b/drivers/net/phy/airoha/en7571_main.c
 --- a/drivers/net/phy/airoha/en7571_main.c
 +++ b/drivers/net/phy/airoha/en7571_main.c
-@@ -469,6 +469,9 @@ static const struct airoha_lddla_ops en7571_ops = {
+@@ -469,6 +469,9 @@ static const struct airoha_lddla_ops en7
  	.part_number = "EN7571-LDDLA",
  	.serial = "EN7571SN00000001",
  	.date_code = "260609",
@@ -4707,7 +4671,7 @@ diff --git a/drivers/net/phy/airoha/en7571_main.c b/drivers/net/phy/airoha/en757
  	.temp_refresh = en7571_op_temp,
  	.bosa_temp_refresh = en7571_op_bosa_temp,
  	.vcc_refresh = en7571_op_vcc,
-@@ -543,16 +546,12 @@ static int en7571_probe(struct i2c_client *client)
+@@ -543,16 +546,12 @@ static int en7571_probe(struct i2c_clien
  	if (ret)
  		return dev_err_probe(dev, ret, "device init failed\n");
  
@@ -4725,7 +4689,7 @@ diff --git a/drivers/net/phy/airoha/en7571_main.c b/drivers/net/phy/airoha/en757
  
  	schedule_delayed_work(&priv->tick_work, HZ);
  	return 0;
-@@ -563,7 +562,6 @@ static void en7571_remove(struct i2c_client *client)
+@@ -563,7 +562,6 @@ static void en7571_remove(struct i2c_cli
  	struct en7571_priv *priv = i2c_get_clientdata(client);
  
  	cancel_delayed_work_sync(&priv->tick_work);
@@ -4733,10 +4697,9 @@ diff --git a/drivers/net/phy/airoha/en7571_main.c b/drivers/net/phy/airoha/en757
  	lddla_debugfs_remove(&priv->lddla);
  	mutex_destroy(&priv->lddla.lock);
  }
-diff --git a/drivers/net/phy/airoha/en7572_main.c b/drivers/net/phy/airoha/en7572_main.c
 --- a/drivers/net/phy/airoha/en7572_main.c
 +++ b/drivers/net/phy/airoha/en7572_main.c
-@@ -385,11 +385,31 @@ static void en7572_tick_work(struct work_struct *work)
+@@ -385,11 +385,31 @@ static void en7572_tick_work(struct work
  /* Per-chip ops table						      */
  /* ------------------------------------------------------------------ */
  
@@ -4768,7 +4731,7 @@ diff --git a/drivers/net/phy/airoha/en7572_main.c b/drivers/net/phy/airoha/en757
  	.temp_refresh	= en7572_temp_refresh,
  	.vcc_refresh	= en7572_vcc_refresh,
  	.bias_refresh	= en7572_bias_refresh,
-@@ -448,16 +468,11 @@ static int en7572_probe(struct i2c_client *client)
+@@ -448,16 +468,11 @@ static int en7572_probe(struct i2c_clien
  	if (priv->bob_valid)
  		en7572_adaptive_pon(priv, 0);
  
@@ -4786,7 +4749,7 @@ diff --git a/drivers/net/phy/airoha/en7572_main.c b/drivers/net/phy/airoha/en757
  
  	INIT_DELAYED_WORK(&priv->tick_work, en7572_tick_work);
  	schedule_delayed_work(&priv->tick_work, HZ);
-@@ -469,7 +484,6 @@ static void en7572_remove(struct i2c_client *client)
+@@ -469,7 +484,6 @@ static void en7572_remove(struct i2c_cli
  	struct en7572_priv *priv = i2c_get_clientdata(client);
  
  	cancel_delayed_work_sync(&priv->tick_work);
@@ -4794,8 +4757,6 @@ diff --git a/drivers/net/phy/airoha/en7572_main.c b/drivers/net/phy/airoha/en757
  	lddla_debugfs_remove(&priv->lddla);
  }
  
-diff --git a/drivers/net/phy/airoha/gn25l95.c b/drivers/net/phy/airoha/gn25l95.c
-deleted file mode 100644
 --- a/drivers/net/phy/airoha/gn25l95.c
 +++ /dev/null
 @@ -1,864 +0,0 @@
@@ -5663,8 +5624,6 @@ deleted file mode 100644
 -MODULE_FIRMWARE(GN25L95_DEFAULT_FW_NAME);
 -MODULE_DESCRIPTION("Semtech GN25L95 xPON optical frontend driver");
 -MODULE_LICENSE("GPL");
-diff --git a/include/linux/optical_frontend.h b/include/linux/optical_frontend.h
-new file mode 100644
 --- /dev/null
 +++ b/include/linux/optical_frontend.h
 @@ -0,0 +1,326 @@
@@ -5994,8 +5953,6 @@ new file mode 100644
 +#endif
 +
 +#endif /* _LINUX_OPTICAL_FRONTEND_H */
-diff --git a/include/linux/phy/airoha-lddla.h b/include/linux/phy/airoha-lddla.h
-deleted file mode 100644
 --- a/include/linux/phy/airoha-lddla.h
 +++ /dev/null
 @@ -1,57 +0,0 @@
@@ -6056,4 +6013,3 @@ deleted file mode 100644
 -#endif
 -
 -#endif /* _LINUX_PHY_AIROHA_LDDLA_H */
-

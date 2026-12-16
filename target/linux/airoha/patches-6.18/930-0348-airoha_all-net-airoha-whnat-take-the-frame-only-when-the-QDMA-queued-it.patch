@@ -21,10 +21,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 5 ++++-
  1 file changed, 4 insertions(+), 1 deletion(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -1990,6 +1990,7 @@ static int airoha_qdma_mips_xmit(struct airoha_qdma *qdma,
+@@ -1990,6 +1990,7 @@ static int airoha_qdma_mips_xmit(struct
  int airoha_whnat_qdma_xmit(struct airoha_qdma *qdma, struct sk_buff *skb)
  {
  	union desc_msg msg = {};
@@ -32,7 +31,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	if (qdma->id || !qdma->econet || !READ_ONCE(qdma->users))
  		return -EOPNOTSUPP;
-@@ -1998,7 +1999,9 @@ int airoha_whnat_qdma_xmit(struct airoha_qdma *qdma, struct sk_buff *skb)
+@@ -1998,7 +1999,9 @@ int airoha_whnat_qdma_xmit(struct airoha
  	set_etx_queue(&msg.etx, 0);
  	set_etx_fport(&msg.etx, ETX_FPORT_PPE);
  
@@ -43,4 +42,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  }
  #endif
  
-

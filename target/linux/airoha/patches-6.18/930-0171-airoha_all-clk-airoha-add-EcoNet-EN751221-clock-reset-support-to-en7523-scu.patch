@@ -9,7 +9,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/clk/clk-en7523.c | 91 ++++++++++++++++++++++++++----------------------
  1 file changed, 49 insertions(+), 42 deletions(-)
 
-diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
 @@ -15,10 +15,10 @@
@@ -46,7 +45,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  #define EN751221_MAX_CLKS		5
  
  enum en_hir {
-@@ -1671,15 +1667,18 @@ static int an7583_clk_hw_init(struct platform_device *pdev,
+@@ -1671,15 +1667,18 @@ static int an7583_clk_hw_init(struct pla
  	return register_resets(dev, clk_map, soc_data);
  }
  
@@ -68,7 +67,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	if (val < HIR_MAX)
  		return (enum en_hir)val;
  
-@@ -1688,9 +1687,9 @@ static enum en_hir get_hw_id(struct regmap *clk_map)
+@@ -1688,9 +1687,9 @@ static enum en_hir get_hw_id(struct regm
  	return HIR_UNKNOWN;
  }
  
@@ -81,7 +80,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  {
  	struct clk_hw *hw;
  
-@@ -1699,26 +1698,28 @@ static int en751221_try_register_clk(struct device *dev, int key,
+@@ -1699,26 +1698,28 @@ static int en751221_try_register_clk(str
  
  	hw = devm_clk_hw_register_fixed_rate(dev, name, NULL, 0, rate);
  	if (IS_ERR(hw))
@@ -116,7 +115,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	clk_data->hws[EN751221_CLK_PCIE] = hw;
  
  	/* SPI */
-@@ -1726,43 +1727,51 @@ static int en751221_register_clocks(struct device *dev,
+@@ -1726,43 +1727,51 @@ static int en751221_register_clocks(stru
  	if (hid == HIR_EN7526C)
  		rate = EN751221_SPI_BASE_EN7526C;
  
@@ -188,7 +187,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  }
  
  static int en751221_clk_hw_init(struct platform_device *pdev,
-@@ -1793,7 +1802,6 @@ static int en751221_clk_hw_init(struct platform_device *pdev,
+@@ -1793,7 +1802,6 @@ static int en751221_clk_hw_init(struct p
  	return register_resets(&pdev->dev, clk_map, soc_data);
  }
  
@@ -196,7 +195,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  static int en7523_clk_probe(struct platform_device *pdev)
  {
  	const struct en_clk_soc_data *soc_data;
-@@ -1879,10 +1887,10 @@ static const struct en_clk_soc_data an7583_data = {
+@@ -1879,10 +1887,10 @@ static const struct en_clk_soc_data an75
  };
  
  static const struct en_clk_soc_data en751221_data = {
@@ -208,7 +207,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	.pcie_ops = {
  		.is_enabled = en7523_pci_is_enabled,
  		.prepare = en7523_pci_prepare,
-@@ -1891,7 +1899,6 @@ static const struct en_clk_soc_data en751221_data = {
+@@ -1891,7 +1899,6 @@ static const struct en_clk_soc_data en75
  	.hw_init = en751221_clk_hw_init,
  };
  
@@ -216,4 +215,3 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  static const struct of_device_id of_match_clk_en7523[] = {
  	{ .compatible = "airoha,en7523-scu", .data = &en7523_data },
  	{ .compatible = "airoha,en7581-scu", .data = &en7581_data },
-

@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 48 +++++++++++++++++++++++++++++---
  1 file changed, 44 insertions(+), 4 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -3074,12 +3074,19 @@ static int airoha_qdma_tx_napi_poll(struct napi_struct *napi, int budget)
+@@ -3074,12 +3074,19 @@ static int airoha_qdma_tx_napi_poll(stru
  		e->skb = NULL;
  		list_add_tail(&e->list, &q->tx_list);
  
@@ -35,7 +34,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		q->queued--;
  
  		if (skb) {
-@@ -7778,6 +7785,9 @@ static void airoha_gdm_dev_get_stats64(struct net_device *netdev,
+@@ -7778,6 +7785,9 @@ static void airoha_gdm_dev_get_stats64(s
  			storage->rx_crc_errors = dev->stats.rx_crc_error;
  		}
  	} while (u64_stats_fetch_retry(&dev->stats.syncp, start));
@@ -45,7 +44,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  }
  
  static int airoha_gdm_dev_change_mtu(struct net_device *netdev, int mtu)
-@@ -7840,6 +7850,13 @@ int airoha_get_fe_port(struct airoha_gdm_dev *dev)
+@@ -7840,6 +7850,13 @@ int airoha_get_fe_port(struct airoha_gdm
  					   : port->id;
  }
  
@@ -59,7 +58,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static netdev_features_t airoha_dev_fix_features(struct net_device *netdev,
  					 netdev_features_t features)
  {
-@@ -7852,6 +7869,9 @@ static netdev_features_t airoha_dev_fix_features(struct net_device *netdev,
+@@ -7852,6 +7869,9 @@ static netdev_features_t airoha_dev_fix_
  	if (dev->common.family == AIROHA_ETH_FAMILY_ECONET)
  		return features;
  
@@ -69,7 +68,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	qdma = airoha_qdma_deref(dev);
  	if (qdma->users > 1)
  		features &= ~NETIF_F_GRO_HW;
-@@ -8115,6 +8135,15 @@ static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
+@@ -8115,6 +8135,15 @@ static netdev_tx_t __airoha_dev_xmit(str
  			goto error;
  		xpon = &classified;
  	}
@@ -85,7 +84,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	qid = airoha_qdma_get_txq(qdma, xpon ? xpon->queue :
  				    skb_get_queue_mapping(skb));
  	if (xpon) {
-@@ -9784,6 +9813,17 @@ static int airoha_alloc_gdm_device(struct airoha_eth *eth,
+@@ -9784,6 +9813,17 @@ static int airoha_alloc_gdm_device(struc
  	dev->port = port;
  	dev->eth = eth;
  	dev->nbq = nbq;
@@ -103,4 +102,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	mutex_init(&dev->xpon_lock);
  	spin_lock_init(&dev->xpon_state_lock);
  	spin_lock_init(&dev->xpon_service_lock);
-

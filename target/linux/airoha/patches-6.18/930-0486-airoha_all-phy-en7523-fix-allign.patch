@@ -7,7 +7,6 @@ Subject: [PATCH] phy: en7523: fix allign
  drivers/phy/airoha/xpon/xpon.h | 24 ++++++++++++------------
  1 file changed, 12 insertions(+), 12 deletions(-)
 
-diff --git a/drivers/phy/airoha/xpon/xpon.h b/drivers/phy/airoha/xpon/xpon.h
 --- a/drivers/phy/airoha/xpon/xpon.h
 +++ b/drivers/phy/airoha/xpon/xpon.h
 @@ -43,16 +43,16 @@ struct reset_control;
@@ -48,4 +47,3 @@ diff --git a/drivers/phy/airoha/xpon/xpon.h b/drivers/phy/airoha/xpon/xpon.h
  #define XPON_XGS_TX_FEC_ENABLE			0x0a58
  #define XPON_XGS_PSBU_INFO			0x0a5c
  
-

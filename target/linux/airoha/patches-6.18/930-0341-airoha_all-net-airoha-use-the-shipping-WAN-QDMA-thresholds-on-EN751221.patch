@@ -32,10 +32,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 7 ++++---
  1 file changed, 4 insertions(+), 3 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -1576,8 +1576,8 @@ static void econet_init_en751221_qdma(struct airoha_qdma_mips *qdma)
+@@ -1576,8 +1576,8 @@ static void econet_init_en751221_qdma(st
  		val |= FIELD_PREP(EN751221_PSE_BUF_CH_THR_MASK, 16) |
  		       FIELD_PREP(EN751221_PSE_BUF_TOTAL_THR_MASK, 128);
  	} else {
@@ -46,7 +45,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	}
  	econet_wreg(val, &qdma->regs->buf_usage_cfg);
  
-@@ -1628,8 +1628,9 @@ static void econet_init_en751221_qdma(struct airoha_qdma_mips *qdma)
+@@ -1628,8 +1628,9 @@ static void econet_init_en751221_qdma(st
  		queue_max = 204;
  	} else if (qdma->fwd_buf_size == 2048 && qdma->qdma->id == 1 &&
  		   qdma->num_fwd_descs == 4096) {
@@ -57,4 +56,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		channel_max = 15360;
  		queue_max = 819;
  	}
-

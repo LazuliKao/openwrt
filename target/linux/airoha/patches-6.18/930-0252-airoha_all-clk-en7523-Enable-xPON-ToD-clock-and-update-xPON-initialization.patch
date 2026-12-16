@@ -16,7 +16,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 50 +++++++++++++++++++------------
  2 files changed, 58 insertions(+), 19 deletions(-)
 
-diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
 @@ -104,6 +104,10 @@
@@ -30,7 +29,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  #define EN751221_MAX_CLKS		5
  
  enum en_hir {
-@@ -1815,6 +1819,29 @@ static int en751221_clk_hw_init(struct platform_device *pdev,
+@@ -1815,6 +1819,29 @@ static int en751221_clk_hw_init(struct p
  	if (err)
  		return err;
  
@@ -60,7 +59,6 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	return register_resets(&pdev->dev, clk_map, soc_data);
  }
  
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
 @@ -78,7 +78,8 @@ struct airoha_xpon_match_data {
@@ -73,7 +71,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  };
  
  static struct device *airoha_xpon_find_lddla(struct device *dev)
-@@ -2351,13 +2352,17 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2351,13 +2352,17 @@ static int gpon_enable(struct xpon_priv
  		 gpon_state_name(ploam_get_state(priv->ploam)));
  
  	/*
@@ -97,7 +95,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	ret = airoha_xpon_phy_start(priv->dev, priv->phy,
  				    AIROHA_XPON_MODE_GPON,
-@@ -3902,6 +3907,7 @@ static const struct airoha_xpon_match_data en7523_xpon_data = {
+@@ -3902,6 +3907,7 @@ static const struct airoha_xpon_match_da
  	.wan_mode_mask = EN7523_SCU_WAN_MODE_MASK,
  	.gpon_fine_delay = DBG_DLY_FINE_INT_DEFAULT,
  	.en7523_gpon_defaults = true,
@@ -105,7 +103,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  };
  
  static const struct airoha_xpon_match_data en7523_gpon_data = {
-@@ -3909,6 +3915,7 @@ static const struct airoha_xpon_match_data en7523_gpon_data = {
+@@ -3909,6 +3915,7 @@ static const struct airoha_xpon_match_da
  	.wan_mode_mask = EN7523_SCU_WAN_MODE_MASK,
  	.gpon_fine_delay = DBG_DLY_FINE_INT_DEFAULT,
  	.en7523_gpon_defaults = true,
@@ -113,7 +111,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  };
  
  static const struct airoha_xpon_match_data en7523_epon_data = {
-@@ -3924,7 +3931,7 @@ static const struct airoha_xpon_match_data en751221_xpon_data = {
+@@ -3924,7 +3931,7 @@ static const struct airoha_xpon_match_da
  	.wan_mode_mask = EN751221_SCU_WAN_MODE_MASK,
  	.gpon_fine_delay = 0x1c,
  	.mac_irq_via_eth = true,
@@ -122,7 +120,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  };
  
  static const struct airoha_xpon_match_data en751221_gpon_data = {
-@@ -3932,7 +3939,7 @@ static const struct airoha_xpon_match_data en751221_gpon_data = {
+@@ -3932,7 +3939,7 @@ static const struct airoha_xpon_match_da
  	.wan_mode_mask = EN751221_SCU_WAN_MODE_MASK,
  	.gpon_fine_delay = 0x1c,
  	.mac_irq_via_eth = true,
@@ -131,7 +129,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  };
  
  static const struct airoha_xpon_match_data en751221_epon_data = {
-@@ -3940,7 +3947,7 @@ static const struct airoha_xpon_match_data en751221_epon_data = {
+@@ -3940,7 +3947,7 @@ static const struct airoha_xpon_match_da
  	.wan_mode_mask = EN751221_SCU_WAN_MODE_MASK,
  	.gpon_fine_delay = 0x1c,
  	.mac_irq_via_eth = true,
@@ -140,7 +138,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  };
  
  static bool airoha_xpon_is_gpon(struct xpon_priv *priv)
-@@ -4262,18 +4269,23 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -4262,18 +4269,23 @@ static int airoha_xpon_probe(struct plat
  	}
  
  	/*
@@ -173,4 +171,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	}
  
  	switch (priv->mode) {
-

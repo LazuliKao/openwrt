@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/phy/mediatek/mtk-ge.c | 67 +++++++++++++++++++++++++++++++++++++--
  1 file changed, 65 insertions(+), 2 deletions(-)
 
-diff --git a/drivers/net/phy/mediatek/mtk-ge.c b/drivers/net/phy/mediatek/mtk-ge.c
 --- a/drivers/net/phy/mediatek/mtk-ge.c
 +++ b/drivers/net/phy/mediatek/mtk-ge.c
-@@ -63,6 +63,61 @@ static void mtk_gephy_config_init(struct phy_device *phydev)
+@@ -63,6 +63,61 @@ static void mtk_gephy_config_init(struct
  		       FIELD_PREP(MTK_MCC_NEARECHO_OFFSET_MASK, 0x3));
  }
  
@@ -73,7 +72,7 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge.c b/drivers/net/phy/mediatek/mtk-ge
  static int mt7530_phy_probe(struct phy_device *phydev)
  {
  	/* The MT7530 internal GE PHY has broken EEE: with EEE advertised,
-@@ -79,6 +134,12 @@ static int mt7530_phy_config_init(struct phy_device *phydev)
+@@ -79,6 +134,12 @@ static int mt7530_phy_config_init(struct
  {
  	int ret;
  
@@ -86,7 +85,7 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge.c b/drivers/net/phy/mediatek/mtk-ge
  	mtk_gephy_config_init(phydev);
  
  	/* The probe() clear alone is not durable: phy_init_hw() replays only
-@@ -96,8 +157,10 @@ static int mt7530_phy_config_init(struct phy_device *phydev)
+@@ -96,8 +157,10 @@ static int mt7530_phy_config_init(struct
  	phy_disable_eee(phydev);
  
  	/* Increase post_update_timer */
@@ -99,4 +98,3 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge.c b/drivers/net/phy/mediatek/mtk-ge
  
  	return 0;
  }
-

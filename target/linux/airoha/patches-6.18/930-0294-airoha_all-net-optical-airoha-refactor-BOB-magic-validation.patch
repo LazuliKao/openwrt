@@ -21,7 +21,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/optical/airoha/en7571_regs.h       |  6 ++--
  6 files changed, 85 insertions(+), 32 deletions(-)
 
-diff --git a/drivers/net/optical/airoha/airoha_lddla.h b/drivers/net/optical/airoha/airoha_lddla.h
 --- a/drivers/net/optical/airoha/airoha_lddla.h
 +++ b/drivers/net/optical/airoha/airoha_lddla.h
 @@ -54,9 +54,39 @@ struct airoha_lddla;
@@ -66,10 +65,9 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla.h b/drivers/net/optical/air
  
  enum airoha_lddla_bob_endian {
  	AIROHA_LDDLA_BOB_ENDIAN_UNKNOWN,
-diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optical/airoha/airoha_lddla_core.c
 --- a/drivers/net/optical/airoha/airoha_lddla_core.c
 +++ b/drivers/net/optical/airoha/airoha_lddla_core.c
-@@ -210,18 +210,17 @@ int lddla_lock(struct airoha_lddla *lddla)
+@@ -210,18 +210,17 @@ int lddla_lock(struct airoha_lddla *lddl
  
  static bool lddla_bob_magic_valid(u32 magic)
  {
@@ -91,10 +89,9 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  }
  
  /*
-diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airoha/en7570_main.c
 --- a/drivers/net/optical/airoha/en7570_main.c
 +++ b/drivers/net/optical/airoha/en7570_main.c
-@@ -144,13 +144,27 @@ int en7570_init(struct en7570_priv *priv)
+@@ -144,13 +144,27 @@ int en7570_init(struct en7570_priv *priv
  
  	/* Branch on the PON-mode magic number. */
  	magic = lddla_flash_read(&priv->lddla, EN7570_FL_MAGIC);
@@ -127,7 +124,6 @@ diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airo
  		priv->internal_ddmi = EN7570_DDMI_OFF;
  		return 0;	/* leave the optical chain in its default state */
  	}
-diff --git a/drivers/net/optical/airoha/en7570_regs.h b/drivers/net/optical/airoha/en7570_regs.h
 --- a/drivers/net/optical/airoha/en7570_regs.h
 +++ b/drivers/net/optical/airoha/en7570_regs.h
 @@ -216,9 +216,8 @@
@@ -142,10 +138,9 @@ diff --git a/drivers/net/optical/airoha/en7570_regs.h b/drivers/net/optical/airo
  
  /* xPON mode enumeration (struct en7570_priv .pon_mode). */
  #define EN7570_PON_UNKNOWN		(-1)
-diff --git a/drivers/net/optical/airoha/en7571_main.c b/drivers/net/optical/airoha/en7571_main.c
 --- a/drivers/net/optical/airoha/en7571_main.c
 +++ b/drivers/net/optical/airoha/en7571_main.c
-@@ -129,6 +129,7 @@ static void en7571_load_config(struct en7571_priv *priv)
+@@ -129,6 +129,7 @@ static void en7571_load_config(struct en
   */
  int en7571_init(struct en7571_priv *priv)
  {
@@ -153,7 +148,7 @@ diff --git a/drivers/net/optical/airoha/en7571_main.c b/drivers/net/optical/airo
  	u32 magic;
  
  	en7571_load_config(priv);
-@@ -153,35 +154,36 @@ int en7571_init(struct en7571_priv *priv)
+@@ -153,35 +154,36 @@ int en7571_init(struct en7571_priv *priv
  
  	/* Branch on the PON-mode magic number. */
  	magic = lddla_flash_read(&priv->lddla, EN7571_FL_MAGIC);
@@ -204,7 +199,7 @@ diff --git a/drivers/net/optical/airoha/en7571_main.c b/drivers/net/optical/airo
  	}
  
  	en7571_reg_init(priv);
-@@ -200,6 +202,17 @@ int en7571_init(struct en7571_priv *priv)
+@@ -200,6 +202,17 @@ int en7571_init(struct en7571_priv *priv
  		 priv->lddla.pon_mode == EN7571_PON_GPON ? "GPON" : "EPON",
  		 priv->ver, priv->kt, priv->internal_ddmi);
  	return 0;
@@ -222,7 +217,6 @@ diff --git a/drivers/net/optical/airoha/en7571_main.c b/drivers/net/optical/airo
  }
  
  /* ------------------------------------------------------------------ */
-diff --git a/drivers/net/optical/airoha/en7571_regs.h b/drivers/net/optical/airoha/en7571_regs.h
 --- a/drivers/net/optical/airoha/en7571_regs.h
 +++ b/drivers/net/optical/airoha/en7571_regs.h
 @@ -309,10 +309,8 @@
@@ -238,4 +232,3 @@ diff --git a/drivers/net/optical/airoha/en7571_regs.h b/drivers/net/optical/airo
  
  /* xPON mode enumeration (struct en7571_priv .pon_mode). */
  #define EN7571_PON_UNKNOWN		(-1)
-

@@ -20,10 +20,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 3 +++
  1 file changed, 3 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -2253,6 +2253,7 @@ static struct sk_buff *airoha_qdma_lro_rx_skb(struct airoha_queue *q,
+@@ -2253,6 +2253,7 @@ static struct sk_buff *airoha_qdma_lro_r
  
  	switch (q->qdma->eth->soc->version) {
  	case econet_en751221:
@@ -31,7 +30,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	case econet_en7528:
  	case econet_en7580:
  		return NULL;
-@@ -5885,6 +5886,7 @@ static void airoha_fe_lro_rxq_enable(struct airoha_eth *eth, int qdma_id,
+@@ -5885,6 +5886,7 @@ static void airoha_fe_lro_rxq_enable(str
  
  	switch (eth->soc->version) {
  	case econet_en751221:
@@ -39,7 +38,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	case econet_en7528:
  	case econet_en7580:
  		break;
-@@ -5912,6 +5914,7 @@ static void airoha_fe_lro_disable(struct airoha_eth *eth, int qdma_id)
+@@ -5912,6 +5914,7 @@ static void airoha_fe_lro_disable(struct
  
  	switch (eth->soc->version) {
  	case econet_en751221:
@@ -47,4 +46,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	case econet_en7528:
  	case econet_en7580:
  		break;
-

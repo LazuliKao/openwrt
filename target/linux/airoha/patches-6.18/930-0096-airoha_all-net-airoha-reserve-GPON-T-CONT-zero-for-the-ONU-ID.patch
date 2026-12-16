@@ -23,7 +23,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 246 ++++++++++++++++++++++++------
  1 file changed, 200 insertions(+), 46 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
 @@ -24,6 +24,7 @@
@@ -34,7 +33,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  #include <linux/netdevice.h>
  #include <linux/of.h>
  #include <linux/of_net.h>
-@@ -556,6 +557,8 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -556,6 +557,8 @@ static void airoha_xpon_phy_stop(struct
  
  #define GPON_MAX_GEM_ID		4096
  #define GPON_MAX_TCONT		32
@@ -55,7 +54,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	/* EqD state for O5 incremental adjustment */
  	u32			byte_delay;
  	u32			bit_delay;
-@@ -851,6 +859,10 @@ static int gpon_dev_init(struct gpon_priv *priv)
+@@ -851,6 +859,10 @@ static int gpon_dev_init(struct gpon_pri
  	 * command engine may not acknowledge those accesses during startup.
  	 */
  	gpon_reset_activation_context(priv);
@@ -66,7 +65,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	dev_info(priv->dev,
  		 "GPON activation reset: onu=%#x state=%#x rsp=%#x pre=%#x eqd=%#x\n",
  		 gpon_read(priv, GPON_ONU_ID),
-@@ -979,8 +991,8 @@ static int __gpon_set_tcont_hw(struct gpon_priv *priv, unsigned int index,
+@@ -979,8 +991,8 @@ static int __gpon_set_tcont_hw(struct gp
  	return -EINVAL;
  }
  
@@ -77,7 +76,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  {
  	int ret;
  
-@@ -1006,6 +1018,75 @@ static int gpon_set_tcont_hw(struct gpon_priv *priv, unsigned int index,
+@@ -1006,6 +1018,75 @@ static int gpon_set_tcont_hw(struct gpon
  	return ret;
  }
  
@@ -153,7 +152,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static int gpon_read_gem_port_hw(struct gpon_priv *priv, u16 gem_port_id,
  				 bool *valid, bool *encrypted)
  {
-@@ -1070,41 +1151,93 @@ static int gpon_set_gem_port_hw(struct gpon_priv *priv, u16 gem_port_id,
+@@ -1070,41 +1151,93 @@ static int gpon_set_gem_port_hw(struct g
  	return ret ?: -EIO;
  }
  
@@ -276,7 +275,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  /* -----------------------------------------------------------------------
-@@ -1585,28 +1718,37 @@ static void gpon_cb_set_gem_encryption(void *hw_priv, u16 port_id,
+@@ -1585,28 +1718,37 @@ static void gpon_cb_set_gem_encryption(v
  static void gpon_cb_set_alloc_id(void *hw_priv, u16 alloc_id, bool allocate)
  {
  	struct gpon_priv *priv = hw_priv;
@@ -323,7 +322,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	return ret;
  }
  
-@@ -1617,10 +1759,10 @@ int airoha_gpon_omci_hw_set_gem_port(void *hw_priv, u16 entity_id,
+@@ -1617,10 +1759,10 @@ int airoha_gpon_omci_hw_set_gem_port(voi
  	struct gpon_priv *priv = hw_priv;
  	struct airoha_xpon_service_cfg service = {
  		.gem_port_id = gem_port_id,
@@ -335,7 +334,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	int ret;
  
  	ret = gpon_set_gem_port_hw(priv, gem_port_id, valid, encrypted);
-@@ -1630,18 +1772,26 @@ int airoha_gpon_omci_hw_set_gem_port(void *hw_priv, u16 entity_id,
+@@ -1630,18 +1772,26 @@ int airoha_gpon_omci_hw_set_gem_port(voi
  	airoha_eth_xpon_del_service(priv->gdm_dev, gem_port_id);
  
  	if (valid && direction != OMCI_GEM_PORT_DIRECTION_ANI_TO_UNI) {
@@ -367,7 +366,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  int airoha_gpon_omci_hw_set_uni(void *hw_priv, u16 entity_id, bool enable)
-@@ -2449,6 +2599,10 @@ static int gpon_probe(struct platform_device *pdev)
+@@ -2449,6 +2599,10 @@ static int gpon_probe(struct platform_de
  		goto err_put_eth_node;
  	}
  
@@ -378,4 +377,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	INIT_WORK(&priv->irq_work, gpon_irq_work_fn);
  	INIT_DELAYED_WORK(&priv->to1_work, gpon_to1_work_fn);
  	INIT_DELAYED_WORK(&priv->to2_work, gpon_to2_work_fn);
-

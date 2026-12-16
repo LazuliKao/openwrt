@@ -15,7 +15,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/pinctrl/airoha/pinctrl-en751221.c | 419 ++++++++++++++++++++++++++++++
  4 files changed, 432 insertions(+), 1 deletion(-)
 
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -20349,7 +20349,7 @@ S:	Maintained
@@ -27,7 +26,6 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  
  PIN CONTROLLER - AMD
  M:	Basavaraj Natikar <Basavaraj.Natikar@amd.com>
-diff --git a/drivers/pinctrl/airoha/Kconfig b/drivers/pinctrl/airoha/Kconfig
 --- a/drivers/pinctrl/airoha/Kconfig
 +++ b/drivers/pinctrl/airoha/Kconfig
 @@ -18,6 +18,7 @@ config PINCTRL_AIROHA
@@ -53,16 +51,13 @@ diff --git a/drivers/pinctrl/airoha/Kconfig b/drivers/pinctrl/airoha/Kconfig
 +	  the common Airoha pin controller implementation.
 +
  endmenu
-diff --git a/drivers/pinctrl/airoha/Makefile b/drivers/pinctrl/airoha/Makefile
 --- a/drivers/pinctrl/airoha/Makefile
 +++ b/drivers/pinctrl/airoha/Makefile
-@@ -9,3 +9,4 @@ obj-$(CONFIG_PINCTRL_AIROHA_AN7581)	+= pinctrl-an7581.o
+@@ -9,3 +9,4 @@ obj-$(CONFIG_PINCTRL_AIROHA_AN7581)	+= p
  obj-$(CONFIG_PINCTRL_AIROHA_AN7583)	+= pinctrl-an7583.o
  obj-$(CONFIG_PINCTRL_AIROHA_EN7523)	+= pinctrl-en7523.o
  obj-$(CONFIG_PINCTRL_AIROHA_EN7528)	+= pinctrl-en7528.o
 +obj-$(CONFIG_PINCTRL_AIROHA_EN751221)	+= pinctrl-en751221.o
-diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/pinctrl-en751221.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/pinctrl/airoha/pinctrl-en751221.c
 @@ -0,0 +1,419 @@
@@ -485,4 +480,3 @@ new file mode 100644
 +MODULE_LICENSE("GPL");
 +MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
 +MODULE_DESCRIPTION("Pinctrl driver for EcoNet EN7512/EN7521 SoCs");
-

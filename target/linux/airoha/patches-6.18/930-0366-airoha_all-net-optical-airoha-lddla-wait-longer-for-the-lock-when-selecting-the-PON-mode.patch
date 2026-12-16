@@ -18,10 +18,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/optical/airoha/airoha_lddla_core.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
-diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optical/airoha/airoha_lddla_core.c
 --- a/drivers/net/optical/airoha/airoha_lddla_core.c
 +++ b/drivers/net/optical/airoha/airoha_lddla_core.c
-@@ -500,7 +500,7 @@ airoha_lddla_frontend_set_mode(struct optical_frontend *frontend,
+@@ -500,7 +500,7 @@ airoha_lddla_frontend_set_mode(struct op
  		return -EOPNOTSUPP;
  	}
  
@@ -30,4 +29,3 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  	if (ret)
  		return ret;
  
-

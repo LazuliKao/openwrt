@@ -24,7 +24,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/internal.h       | 133 +++++++
  7 files changed, 1556 insertions(+), 86 deletions(-)
 
-diff --git a/include/net/omci.h b/include/net/omci.h
 --- a/include/net/omci.h
 +++ b/include/net/omci.h
 @@ -10,12 +10,20 @@ struct omci_device;
@@ -49,7 +48,7 @@ diff --git a/include/net/omci.h b/include/net/omci.h
  };
  
  struct omci_device *
-@@ -26,6 +34,9 @@ void omci_device_unregister(struct omci_device *odev);
+@@ -26,6 +34,9 @@ void omci_device_unregister(struct omci_
  void *omci_device_priv(const struct omci_device *odev);
  u32 omci_device_id(const struct omci_device *odev);
  
@@ -59,7 +58,6 @@ diff --git a/include/net/omci.h b/include/net/omci.h
  void omci_device_set_onu_id(struct omci_device *odev, u16 onu_id);
  void omci_device_set_channel(struct omci_device *odev, u16 gem_port_id,
  			     bool valid);
-diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
 --- a/include/uapi/linux/omci.h
 +++ b/include/uapi/linux/omci.h
 @@ -3,18 +3,17 @@
@@ -169,7 +167,6 @@ diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
 +#define OMCI_CAP_BASELINE_AGENT	(1U << 1)
  
  #endif /* _UAPI_LINUX_OMCI_H */
-diff --git a/net/omci/Kconfig b/net/omci/Kconfig
 --- a/net/omci/Kconfig
 +++ b/net/omci/Kconfig
 @@ -1,9 +1,13 @@
@@ -191,7 +188,6 @@ diff --git a/net/omci/Kconfig b/net/omci/Kconfig
 +
 +	  Extended OMCI parsing and hardware-specific provisioning remain
 +	  optional capabilities supplied by the GPON hardware driver.
-diff --git a/net/omci/Makefile b/net/omci/Makefile
 --- a/net/omci/Makefile
 +++ b/net/omci/Makefile
 @@ -1,4 +1,3 @@
@@ -200,8 +196,6 @@ diff --git a/net/omci/Makefile b/net/omci/Makefile
 -
 -omci-y := core.o
 +omci-y := core.o agent.o
-diff --git a/net/omci/agent.c b/net/omci/agent.c
-new file mode 100644
 --- /dev/null
 +++ b/net/omci/agent.c
 @@ -0,0 +1,913 @@
@@ -1118,7 +1112,6 @@ new file mode 100644
 +	mutex_unlock(&agent->lock);
 +	return ret;
 +}
-diff --git a/net/omci/core.c b/net/omci/core.c
 --- a/net/omci/core.c
 +++ b/net/omci/core.c
 @@ -1,10 +1,9 @@
@@ -1152,7 +1145,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
 -#include <net/net_namespace.h>
  #include <net/netlink.h>
 -#include <net/omci.h>
--
+ 
 -#define OMCI_RX_QUEUE_LEN		256
 -#define OMCI_BASELINE_DEV_ID		0x0a
 -#define OMCI_EXTENDED_DEV_ID		0x0b
@@ -1183,7 +1176,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
 -	struct mutex owner_lock;
 -	struct net *owner_net;
 -	u32 owner_portid;
- 
+-
 -	/* Protect channel state accessed from the hardware RX path. */
 -	spinlock_t state_lock;
 -	u16 onu_id;
@@ -1206,7 +1199,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  
  static LIST_HEAD(omci_devices);
  static DEFINE_MUTEX(omci_devices_lock);
-@@ -87,6 +32,22 @@ static const struct nla_policy omci_policy[OMCI_ATTR_MAX + 1] = {
+@@ -87,6 +32,22 @@ static const struct nla_policy omci_poli
  		.type = NLA_BINARY,
  		.len = OMCI_MAX_PDU_LEN,
  	},
@@ -1229,7 +1222,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  };
  
  static struct omci_device *omci_find_locked(u32 id)
-@@ -152,7 +113,7 @@ static int omci_put_status(struct sk_buff *msg, struct omci_device *odev)
+@@ -152,7 +113,7 @@ static int omci_put_status(struct sk_buf
  			      atomic64_read(&odev->tx_errors), OMCI_ATTR_PAD))
  		return -EMSGSIZE;
  
@@ -1238,7 +1231,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  }
  
  static int omci_cmd_get(struct sk_buff *skb, struct genl_info *info)
-@@ -266,7 +227,7 @@ static int omci_cmd_unbind(struct sk_buff *skb, struct genl_info *info)
+@@ -266,7 +227,7 @@ out_unlock_devices:
  	return ret;
  }
  
@@ -1247,7 +1240,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  {
  	const u8 *data = skb->data;
  	u16 content_len;
-@@ -305,6 +266,44 @@ static int omci_validate_tx(struct omci_device *odev, struct sk_buff *skb)
+@@ -305,6 +266,44 @@ static int omci_validate_tx(struct omci_
  	return 0;
  }
  
@@ -1292,7 +1285,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  static int omci_cmd_tx(struct sk_buff *skb, struct genl_info *info)
  {
  	struct nlattr *pdu_attr = info->attrs[OMCI_ATTR_PDU];
-@@ -375,6 +374,294 @@ static int omci_cmd_tx(struct sk_buff *skb, struct genl_info *info)
+@@ -375,6 +374,294 @@ out_unlock_devices:
  	return ret;
  }
  
@@ -1587,7 +1580,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  static const struct genl_ops omci_genl_ops[] = {
  	{
  		.cmd = OMCI_CMD_GET,
-@@ -399,6 +686,51 @@ static const struct genl_ops omci_genl_ops[] = {
+@@ -399,6 +686,51 @@ static const struct genl_ops omci_genl_o
  		.policy = omci_policy,
  		.doit = omci_cmd_tx,
  	},
@@ -1639,7 +1632,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  };
  
  static struct genl_family omci_genl_family __ro_after_init = {
-@@ -458,6 +790,8 @@ static void omci_rx_work(struct work_struct *work)
+@@ -458,6 +790,8 @@ static void omci_rx_work(struct work_str
  		}
  		spin_unlock_bh(&odev->state_lock);
  
@@ -1648,7 +1641,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  		mutex_lock(&odev->owner_lock);
  		if (odev->owner_portid && odev->owner_net) {
  			portid = odev->owner_portid;
-@@ -466,8 +800,8 @@ static void omci_rx_work(struct work_struct *work)
+@@ -466,8 +800,8 @@ static void omci_rx_work(struct work_str
  		mutex_unlock(&odev->owner_lock);
  
  		if (!net) {
@@ -1659,7 +1652,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  		}
  
  		msg = genlmsg_new(NLMSG_DEFAULT_SIZE + skb->len, GFP_KERNEL);
-@@ -504,7 +838,7 @@ static void omci_rx_work(struct work_struct *work)
+@@ -504,7 +838,7 @@ static void omci_rx_work(struct work_str
  	}
  }
  
@@ -1668,7 +1661,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  {
  	struct net *net = NULL;
  	struct sk_buff *msg;
-@@ -592,18 +926,23 @@ omci_device_register(struct device *parent, u32 ifindex, u32 capabilities,
+@@ -592,18 +926,23 @@ omci_device_register(struct device *pare
  	INIT_WORK(&odev->rx_work, omci_rx_work);
  	odev->parent = parent;
  	odev->ifindex = ifindex;
@@ -1694,7 +1687,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	return odev;
  }
  EXPORT_SYMBOL_GPL(omci_device_register);
-@@ -629,6 +968,7 @@ void omci_device_unregister(struct omci_device *odev)
+@@ -629,6 +968,7 @@ void omci_device_unregister(struct omci_
  	mutex_unlock(&odev->owner_lock);
  	if (owner_net)
  		put_net(owner_net);
@@ -1702,7 +1695,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	kfree(odev);
  }
  EXPORT_SYMBOL_GPL(omci_device_unregister);
-@@ -645,6 +985,21 @@ u32 omci_device_id(const struct omci_device *odev)
+@@ -645,6 +985,21 @@ u32 omci_device_id(const struct omci_dev
  }
  EXPORT_SYMBOL_GPL(omci_device_id);
  
@@ -1724,7 +1717,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  void omci_device_set_onu_id(struct omci_device *odev, u16 onu_id)
  {
  	spin_lock_bh(&odev->state_lock);
-@@ -670,8 +1025,10 @@ void omci_device_set_channel(struct omci_device *odev, u16 gem_port_id,
+@@ -670,8 +1025,10 @@ void omci_device_set_channel(struct omci
  
  	if (!valid)
  		skb_queue_purge(&odev->rx_queue);
@@ -1737,7 +1730,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  }
  EXPORT_SYMBOL_GPL(omci_device_set_channel);
  
-@@ -685,7 +1042,7 @@ void omci_device_set_state(struct omci_device *odev, u8 state)
+@@ -685,7 +1042,7 @@ void omci_device_set_state(struct omci_d
  	spin_unlock_bh(&odev->state_lock);
  
  	if (changed)
@@ -1753,8 +1746,6 @@ diff --git a/net/omci/core.c b/net/omci/core.c
 -MODULE_DESCRIPTION("Generic OMCI transport");
 +MODULE_DESCRIPTION("Generic in-kernel OMCI agent");
  MODULE_LICENSE("GPL");
-diff --git a/net/omci/internal.h b/net/omci/internal.h
-new file mode 100644
 --- /dev/null
 +++ b/net/omci/internal.h
 @@ -0,0 +1,133 @@
@@ -1891,4 +1882,3 @@ new file mode 100644
 +const char *omci_agent_class_name(u16 class_id);
 +
 +#endif /* _NET_OMCI_INTERNAL_H */
-

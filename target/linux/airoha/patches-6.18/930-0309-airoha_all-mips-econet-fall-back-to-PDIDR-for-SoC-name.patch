@@ -9,7 +9,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/soc/airoha/pkgids.h | 170 ++++++++++++++++++++++++++++++++++++++
  2 files changed, 184 insertions(+), 1 deletion(-)
 
-diff --git a/arch/mips/econet/init.c b/arch/mips/econet/init.c
 --- a/arch/mips/econet/init.c
 +++ b/arch/mips/econet/init.c
 @@ -18,8 +18,11 @@
@@ -43,10 +42,9 @@ diff --git a/arch/mips/econet/init.c b/arch/mips/econet/init.c
  }
  
  /* 4. Initialize the IRQ subsystem */
-diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids.h
 --- a/include/linux/soc/airoha/pkgids.h
 +++ b/include/linux/soc/airoha/pkgids.h
-@@ -302,6 +302,176 @@ static inline const char *airoha_pkg_id_name(enum airoha_pkg_ids id)
+@@ -302,6 +302,176 @@ static inline const char *airoha_pkg_id_
  	return airoha_pkg_id_names[id];
  }
  
@@ -223,4 +221,3 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
  static inline u32 airoha_pkgid_from_screg(u32 value)
  {
  	u32 pkgid = FIELD_GET(AIROHA_NP_SCU_PACKAGE_ID_MASK, value);
-

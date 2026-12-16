@@ -32,10 +32,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/xpon/omci/agent.c | 12 +++++++++++-
  1 file changed, 11 insertions(+), 1 deletion(-)
 
-diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
 --- a/net/xpon/omci/agent.c
 +++ b/net/xpon/omci/agent.c
-@@ -4595,6 +4595,7 @@ __omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -4595,6 +4595,7 @@ __omci_agent_config_set_source(struct om
  	u8 old_force;
  	u8 scalar;
  	bool profile_key = false;
@@ -43,7 +42,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  	bool operational_changed = false;
  	bool changed = false;
  	int ret = 0;
-@@ -4805,12 +4806,21 @@ __omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -4805,12 +4806,21 @@ __omci_agent_config_set_source(struct om
  	}
  	if (!ret && profile_key) {
  		olt = omci_agent_olt_g_locked(agent);
@@ -66,4 +65,3 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  		}
  	}
  	if (!ret && changed && !profile_key) {
-

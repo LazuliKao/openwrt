@@ -17,7 +17,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_ppe.c      | 136 ++++++++++++++++++---
  2 files changed, 162 insertions(+), 142 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 --- a/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 @@ -29,8 +29,6 @@
@@ -29,7 +28,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  /* Generation-1 GDM/netdev backend. */
  struct econet_hw_stats {
  	/* protect concurrent hw_stats accesses */
-@@ -401,61 +399,38 @@ static int econet_xpon_lookup_service(struct econet_gdm_port *port,
+@@ -401,61 +399,38 @@ static int econet_xpon_lookup_service(st
  	return fallback ? 0 : -ENOENT;
  }
  
@@ -111,7 +110,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  static netdev_tx_t econet_dev_xmit(struct sk_buff *skb, struct net_device *dev)
  {
  	struct econet_gdm_port *port = netdev_priv(dev);
-@@ -470,22 +445,8 @@ static netdev_tx_t econet_dev_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -470,22 +445,8 @@ static netdev_tx_t econet_dev_xmit(struc
  	if (READ_ONCE(port->xpon_managed)) {
  		switch (READ_ONCE(port->xpon_mode)) {
  		case AIROHA_XPON_MODE_GPON:
@@ -135,11 +134,10 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  			xpon = true;
  			break;
  		case AIROHA_XPON_MODE_EPON:
-@@ -538,6 +499,25 @@ static netdev_tx_t econet_dev_xmit(struct sk_buff *skb, struct net_device *dev)
- 	if (skb_linearize(skb))
+@@ -539,6 +500,25 @@ static netdev_tx_t econet_dev_xmit(struc
  		goto drop;
  
-+	/*
+ 	/*
 +	 * Keep the EN751221 PWAN descriptor layout unchanged, but make sure
 +	 * short GPON Ethernet data frames meet the minimum Ethernet payload
 +	 * size before they enter QDMA/GDM2.  The control/OAM path has its own
@@ -158,10 +156,11 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
 +		len = skb->len;
 +	}
 +
- 	/*
++	/*
  	 * EN751221 keeps the MediaTek DSA special tag in-band, unlike newer
  	 * Airoha QDMA which can move it to descriptor metadata. The logical
-@@ -567,47 +547,7 @@ static netdev_tx_t econet_dev_xmit(struct sk_buff *skb, struct net_device *dev)
+ 	 * port-mask/channel classification is nevertheless shared.
+@@ -567,47 +547,7 @@ static netdev_tx_t econet_dev_xmit(struc
  
  	netdev_tx_sent_queue(txq, len);
  
@@ -209,7 +208,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	if (ret == -EBUSY) {
  		netdev_tx_completed_queue(txq, 1, len);
  		netif_tx_stop_queue(txq);
-@@ -1405,28 +1345,7 @@ static int econet_xmit_xpon_oam(struct net_device *netdev, struct sk_buff *skb,
+@@ -1405,28 +1345,7 @@ static int econet_xmit_xpon_oam(struct n
  	txq = netdev_get_tx_queue(netdev, 0);
  	netdev_tx_sent_queue(txq, len);
  
@@ -238,7 +237,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	if (ret < 0) {
  		netdev_tx_completed_queue(txq, 1, len);
  		return ret;
-@@ -1489,13 +1408,6 @@ static int econet_xpon_add_service(struct net_device *netdev,
+@@ -1489,13 +1408,6 @@ static int econet_xpon_add_service(struc
  	port->xpon_services[empty].valid = true;
  	spin_unlock_bh(&port->xpon_service_lock);
  
@@ -252,10 +251,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	return 0;
  }
  
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -2608,6 +2608,70 @@ static void econet_foe_entry_set_pse_port(struct econet_foe_entry *entry, u8 por
+@@ -2608,6 +2608,70 @@ static void econet_foe_entry_set_pse_por
  		entry->ipv4.ib2 |= EN751221_FOE_IB2_PSE_QOS;
  }
  
@@ -326,7 +324,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  static void econet_foe_entry_set_dsa(struct econet_foe_entry *entry, int port,
  				     bool passthrough)
  {
-@@ -2886,12 +2950,13 @@ static int econet_ppe_engine_arm(struct econet_ppe *ppe)
+@@ -2886,12 +2950,13 @@ static int econet_ppe_engine_arm(struct
  	airoha_fe_wr(ppe->common.eth, REG_PPE_VPM_TPID(0), ETH_P_8021Q);
  	airoha_fe_wr(ppe->common.eth, REG_CDM_VLAN_CTRL(1),
  		     FIELD_PREP(CDM_VLAN_MASK, ETH_P_8021Q) | STAG_EN);
@@ -346,7 +344,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	airoha_fe_wr(ppe->common.eth, REG_PPE_DFT_CPORT_BASE(0),
  		     FIELD_PREP(DFT_CPORT_MASK(2), 5));
  	WRITE_ONCE(ppe->armed, true);
-@@ -2903,10 +2968,7 @@ static void econet_ppe_engine_disarm(struct econet_ppe *ppe)
+@@ -2903,10 +2968,7 @@ static void econet_ppe_engine_disarm(str
  	if (!ppe || !READ_ONCE(ppe->armed))
  		return;
  
@@ -358,7 +356,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	WRITE_ONCE(ppe->armed, false);
  	econet_ppe_flush(ppe);
  	econet_ppe_engine_set(ppe, false);
-@@ -2979,12 +3041,15 @@ static struct econet_ppe *econet_ppe_from_netdev(struct net_device *netdev)
+@@ -2979,12 +3041,15 @@ static struct econet_ppe *econet_ppe_fro
  }
  
  static int econet_flow_set_output(struct econet_foe_entry *entry,
@@ -375,11 +373,10 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	if (!odev)
  		return -EOPNOTSUPP;
  
-@@ -3004,6 +3069,27 @@ static int econet_flow_set_output(struct econet_foe_entry *entry,
- 	if (!gdm || gdm->family != AIROHA_ETH_FAMILY_ECONET)
+@@ -3005,6 +3070,27 @@ static int econet_flow_set_output(struct
  		return -EOPNOTSUPP;
  
-+	/*
+ 	/*
 +	 * Probe the xPON service API before using direct GDM2 egress. A managed
 +	 * GPON port needs QDMA_HW plus GEM/T-CONT metadata; sending a FoE flow
 +	 * straight to GDM2 bypasses exactly the metadata which the CPU PWAN
@@ -400,10 +397,11 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
 +	if (vlan_valid)
 +		return -EOPNOTSUPP;
 +
- 	/*
++	/*
  	 * Keep direct GDM egress on the default queue. The EN751221 PPE
  	 * flow path does not enable PSE_QOS for GDM1/GDM2 destinations,
-@@ -3045,8 +3131,10 @@ static int econet_flow_offload_replace(struct net_device *dev,
+ 	 * and the previous 3 + DSA-port QID mapping is not part of the
+@@ -3045,8 +3131,10 @@ static int econet_flow_offload_replace(s
  	struct net_device *odev = NULL;
  	__be32 src_addr, dest_addr, new_src_addr, new_dest_addr;
  	__be16 src_port, dest_port, new_src_port, new_dest_port;
@@ -416,7 +414,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	int i, err;
  
  	if (!ppe)
-@@ -3114,6 +3202,17 @@ static int econet_flow_offload_replace(struct net_device *dev,
+@@ -3114,6 +3202,17 @@ static int econet_flow_offload_replace(s
  				return -EOPNOTSUPP;
  			}
  			break;
@@ -434,7 +432,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		case FLOW_ACTION_PPPOE_PUSH:
  			pppoe_sid = act->pppoe.sid;
  			break;
-@@ -3142,11 +3241,20 @@ static int econet_flow_offload_replace(struct net_device *dev,
+@@ -3142,11 +3241,20 @@ static int econet_flow_offload_replace(s
  					dest_addr, dest_port);
  	econet_foe_entry_set_ipv4_tuple(&entry, true, new_src_addr, new_src_port,
  					new_dest_addr, new_dest_port);
@@ -456,4 +454,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	/*
  	 * The engine's lookup key uses the opposite word lane order on the
-

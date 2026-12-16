@@ -22,7 +22,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/phy/airoha/phy-airoha-xpon.c | 201 +++++++++++++++++++++++++----------
  1 file changed, 142 insertions(+), 59 deletions(-)
 
-diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoha-xpon.c
 --- a/drivers/phy/airoha/phy-airoha-xpon.c
 +++ b/drivers/phy/airoha/phy-airoha-xpon.c
 @@ -21,15 +21,15 @@
@@ -96,7 +95,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	bool has_integrated_pma;
  	bool needs_chip_scu;
  	bool manages_fw_ready;
-@@ -406,11 +414,13 @@ int airoha_xpon_phy_set_gpon_bit_delay(struct phy *phy, u8 delay)
+@@ -406,11 +414,13 @@ int airoha_xpon_phy_set_gpon_bit_delay(s
  	if (ret)
  		return ret;
  
@@ -114,7 +113,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	return 0;
  }
  EXPORT_SYMBOL_GPL(airoha_xpon_phy_set_gpon_bit_delay);
-@@ -667,61 +677,126 @@ static int airoha_en7523_xpon_phy_configure(struct airoha_xpon_phy *priv)
+@@ -667,61 +677,126 @@ static int airoha_en7523_xpon_phy_config
  	return airoha_xpon_phy_configure_integrated_pma(priv);
  }
  
@@ -274,7 +273,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  }
  
  static int econet_en751221_xpon_phy_configure(struct airoha_xpon_phy *priv)
-@@ -753,14 +828,14 @@ static int econet_en751221_xpon_phy_configure(struct airoha_xpon_phy *priv)
+@@ -753,14 +828,14 @@ static int econet_en751221_xpon_phy_conf
  	/* Preserve the vendor phy_dev_init() ordering around PHYSET3[2]. */
  	airoha_xpon_phy_rmw(priv, XPON_PHYSET3, BIT(2), 0);
  
@@ -293,7 +292,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	if (ret)
  		return dev_err_probe(priv->dev, ret,
  				     "failed to enable EN751221 xPON PHY control 0\n");
-@@ -769,11 +844,11 @@ static int econet_en751221_xpon_phy_configure(struct airoha_xpon_phy *priv)
+@@ -769,11 +844,11 @@ static int econet_en751221_xpon_phy_conf
  	 * Complete the counter side of vendor phy_dev_init().  This was missing
  	 * from the initial EN751221 port and left 0x0230 disabled.
  	 */
@@ -308,7 +307,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  
  	/*
  	 * EN751221 phy_mode_config(): bit 5 is cleared while switching mode,
-@@ -1065,7 +1140,10 @@ static int airoha_xpon_phy_probe(struct platform_device *pdev)
+@@ -1065,7 +1140,10 @@ static int airoha_xpon_phy_probe(struct
  
  static const struct airoha_xpon_phy_soc_data econet_en751221_xpon_phy_data = {
  	.name = "EN751221",
@@ -320,7 +319,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	.needs_chip_scu = true,
  	.manages_fw_ready = true,
  	.configure = econet_en751221_xpon_phy_configure,
-@@ -1074,14 +1152,19 @@ static const struct airoha_xpon_phy_soc_data econet_en751221_xpon_phy_data = {
+@@ -1074,14 +1152,19 @@ static const struct airoha_xpon_phy_soc_
  static const struct airoha_xpon_phy_soc_data airoha_en7523_xpon_phy_data = {
  	.name = "EN7523",
  	.min_size = EN7523_XPON_PHY_MIN_SIZE,
@@ -342,4 +341,3 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	.configure = airoha_en7528_xpon_phy_configure,
  };
  
-

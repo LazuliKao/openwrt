@@ -12,7 +12,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  .../bindings/phy/airoha,en7523-xpon-phy.yaml       | 24 ++++++++++++++++++++--
  1 file changed, 22 insertions(+), 2 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml b/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml
 --- a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml
 +++ b/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml
 @@ -13,10 +13,14 @@ description: |
@@ -78,4 +77,3 @@ diff --git a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml b
  additionalProperties: false
  
  examples:
-

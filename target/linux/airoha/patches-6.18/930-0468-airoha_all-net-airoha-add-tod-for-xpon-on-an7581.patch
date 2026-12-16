@@ -19,10 +19,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/xpon/omci/agent.c                         |  15 +-
  12 files changed, 576 insertions(+), 20 deletions(-)
 
-diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha/an7581.dtsi
 --- a/arch/arm64/boot/dts/airoha/an7581.dtsi
 +++ b/arch/arm64/boot/dts/airoha/an7581.dtsi
-@@ -934,12 +934,14 @@ xpon_phy: phy@1faf0000 {
+@@ -934,12 +934,14 @@
  		xpon: xmac@1fb60000 {
  			compatible = "airoha,an7581-xpon";
  
@@ -41,7 +40,6 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  
  			resets = <&scuclk EN7581_XPON_MAC_RST>;
  			reset-names = "mac";
-diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha/an7583.dtsi
 --- a/arch/arm64/boot/dts/airoha/an7583.dtsi
 +++ b/arch/arm64/boot/dts/airoha/an7583.dtsi
 @@ -7,6 +7,7 @@
@@ -52,7 +50,7 @@ diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha
  #include <dt-bindings/thermal/thermal.h>
  
  / {
-@@ -700,12 +701,14 @@ xpon_phy: phy@1faf0000 {
+@@ -700,12 +701,14 @@
  
  		xpon: xmac@1fb60000 {
  			compatible = "airoha,an7583-xpon";
@@ -71,7 +69,6 @@ diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha
  
  			resets = <&scuclk AN7583_XPON_MAC_RST>;
  			reset-names = "mac";
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -80,6 +80,7 @@ config AIROHA_XPON
@@ -82,20 +79,18 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
  	select PHY_AIROHA_XPON
  	select XPON
  	select XPON_OMCI
-diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/Makefile
 --- a/drivers/net/ethernet/airoha/Makefile
 +++ b/drivers/net/ethernet/airoha/Makefile
-@@ -11,5 +11,5 @@ airoha-eth-$(CONFIG_NET_AIROHA_WHNAT) += airoha_whnat.o
+@@ -11,5 +11,5 @@ airoha-eth-$(CONFIG_NET_AIROHA_WHNAT) +=
  airoha-eth-$(CONFIG_NET_AIROHA_TSO) += airoha_tso.o
  obj-$(CONFIG_NET_AIROHA_NPU) += airoha_npu.o
  obj-$(CONFIG_AIROHA_XPON) += airoha-xpon.o
 -airoha-xpon-y := airoha_xpon.o airoha_ploam.o airoha_omci.o
 +airoha-xpon-y := airoha_xpon.o airoha_ploam.o airoha_omci.o airoha_xpon_tod.o
  obj-$(CONFIG_AIROHA_XDSL) += airoha_xdsl.o
-diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/airoha/airoha_omci.c
 --- a/drivers/net/ethernet/airoha/airoha_omci.c
 +++ b/drivers/net/ethernet/airoha/airoha_omci.c
-@@ -147,6 +147,15 @@ airoha_gpon_omci_config_changed(struct omci_device *odev, u16 key,
+@@ -147,6 +147,15 @@ airoha_gpon_omci_config_changed(struct o
  	airoha_gpon_omci_hw_config_changed(omci->hw_priv, key, identity);
  }
  
@@ -111,7 +106,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  static const struct omci_device_ops airoha_gpon_omci_ops = {
  	.start = airoha_gpon_omci_start_transport,
  	.stop = airoha_gpon_omci_stop_transport,
-@@ -168,15 +177,18 @@ int airoha_gpon_omci_register(struct airoha_gpon_omci *omci,
+@@ -168,15 +177,18 @@ int airoha_gpon_omci_register(struct air
  			      struct xpon_device *xpon,
  			      struct net_device *gdm_dev,
  			      void *hw_priv,
@@ -132,7 +127,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  	if (IS_ERR(omci->odev))
  		return PTR_ERR(omci->odev);
  
-diff --git a/drivers/net/ethernet/airoha/airoha_omci.h b/drivers/net/ethernet/airoha/airoha_omci.h
 --- a/drivers/net/ethernet/airoha/airoha_omci.h
 +++ b/drivers/net/ethernet/airoha/airoha_omci.h
 @@ -3,6 +3,7 @@
@@ -151,7 +145,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.h b/drivers/net/ethernet/ai
  	struct net_device *gdm_dev;
  	void *hw_priv;
  };
-@@ -25,7 +27,7 @@ int airoha_gpon_omci_register(struct airoha_gpon_omci *omci,
+@@ -25,7 +27,7 @@ int airoha_gpon_omci_register(struct air
  			      struct xpon_device *xpon,
  			      struct net_device *gdm_dev,
  			      void *hw_priv,
@@ -160,7 +154,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.h b/drivers/net/ethernet/ai
  int airoha_gpon_omci_start(struct airoha_gpon_omci *omci);
  void airoha_gpon_omci_stop(struct airoha_gpon_omci *omci);
  void airoha_gpon_omci_unregister(struct airoha_gpon_omci *omci);
-@@ -59,6 +61,8 @@ int airoha_gpon_omci_hw_get_telemetry(void *hw_priv,
+@@ -59,6 +61,8 @@ int airoha_gpon_omci_hw_get_telemetry(vo
  				      struct omci_telemetry *telemetry);
  int airoha_gpon_omci_hw_set_olt_profile(void *hw_priv,
  					const struct omci_olt_profile_state *state);
@@ -169,7 +163,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.h b/drivers/net/ethernet/ai
  void airoha_gpon_omci_hw_set_operational(void *hw_priv, bool operational);
  void airoha_gpon_omci_hw_config_changed(void *hw_priv, u16 key,
  					const struct omci_identity *identity);
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
 @@ -50,6 +50,7 @@
@@ -180,7 +173,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  #include "airoha_omci.h"
  #include "airoha_regs.h"
  #include "airoha_ploam.h"
-@@ -2372,8 +2373,11 @@ static void gpon_cb_state_changed(void *hw_priv, enum gpon_state state)
+@@ -2372,8 +2373,11 @@ static void gpon_cb_state_changed(void *
  	}
  
  	mutex_lock(&priv->link_state_lock);
@@ -193,7 +186,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	gpon_refresh_netdev_link(priv, false);
  
  	if (state != GPON_O5_OPERATION)
-@@ -2713,6 +2717,7 @@ static void gpon_disable(struct xpon_priv *priv)
+@@ -2713,6 +2717,7 @@ static void gpon_disable(struct xpon_pri
  	 * remains enabled so no activation edge is lost across a restart.
  	 */
  	WRITE_ONCE(priv->mac_enabled, false);
@@ -201,7 +194,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	gpon_bip_set_active(priv, false);
  	if (mac_enabled) {
  		gpon_write(priv, GPON_INT_ENABLE, 0);
-@@ -4510,7 +4515,7 @@ static int airoha_xpon_register_gpon_omci(struct xpon_priv *priv)
+@@ -4510,7 +4515,7 @@ static int airoha_xpon_register_gpon_omc
  
  	dev_info(priv->dev, "EN7528 test: registering OMCI device\n");
  	ret = airoha_gpon_omci_register(&priv->omci, priv->xpon, priv->gdm_dev,
@@ -210,7 +203,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	dev_info(priv->dev, "EN7528 test: OMCI register returned %d\n", ret);
  	if (ret)
  		goto err_unregister_oam;
-@@ -5424,18 +5429,17 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -5424,18 +5429,17 @@ static int airoha_xpon_probe(struct plat
  	}
  
  	link_ops = airoha_xpon_get_link_ops(priv);
@@ -232,7 +225,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		ret = airoha_xpon_register_gpon_omci(priv);
  		if (ret) {
  			ret = dev_err_probe(dev, ret, "error on register OMCI");
-@@ -5477,6 +5481,7 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -5477,6 +5481,7 @@ err_put_sfp:
  	if (priv->sfp_bus)
  		sfp_bus_put(priv->sfp_bus);
  err_unregister_core:
@@ -240,7 +233,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	airoha_xpon_unregister_epon_oam(priv);
  	xpon_device_unregister(priv->xpon);
  	priv->xpon = NULL;
-@@ -5538,6 +5543,7 @@ static void airoha_xpon_remove(struct platform_device *pdev)
+@@ -5538,6 +5543,7 @@ static void airoha_xpon_remove(struct pl
  		cancel_delayed_work_sync(&priv->to2_work);
  	}
  
@@ -248,7 +241,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	airoha_xpon_unregister_epon_oam(priv);
  	xpon_device_unregister(priv->xpon);
  	priv->xpon = NULL;
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/airoha/airoha_xpon.h
 --- a/drivers/net/ethernet/airoha/airoha_xpon.h
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.h
 @@ -428,6 +428,8 @@ struct epon_llid {
@@ -268,8 +260,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/ai
  	struct airoha_xpon_oam_handler omci_handler;
  	struct sfp_bus *sfp_bus;
  	struct optical_frontend *frontend;
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon_tod.c b/drivers/net/ethernet/airoha/airoha_xpon_tod.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_xpon_tod.c
 @@ -0,0 +1,481 @@
@@ -754,8 +744,6 @@ new file mode 100644
 +		 tod->clock ? ptp_clock_index(tod->clock) : -1);
 +	return 0;
 +}
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon_tod.h b/drivers/net/ethernet/airoha/airoha_xpon_tod.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_xpon_tod.h
 @@ -0,0 +1,12 @@
@@ -771,7 +759,6 @@ new file mode 100644
 +void airoha_xpon_tod_remove(struct xpon_priv *priv);
 +
 +#endif /* _AIROHA_XPON_TOD_H */
-diff --git a/include/net/xpon/omci.h b/include/net/xpon/omci.h
 --- a/include/net/xpon/omci.h
 +++ b/include/net/xpon/omci.h
 @@ -68,13 +68,27 @@ enum omci_gem_port_direction {
@@ -829,7 +816,6 @@ diff --git a/include/net/xpon/omci.h b/include/net/xpon/omci.h
  	void (*set_operational)(struct omci_device *odev, bool operational);
  	void (*config_changed)(struct omci_device *odev, u16 key,
  			       const struct omci_identity *identity);
-diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
 --- a/net/xpon/omci/agent.c
 +++ b/net/xpon/omci/agent.c
 @@ -20,6 +20,7 @@
@@ -840,7 +826,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  #include <linux/unaligned.h>
  #include <net/netlink.h>
  #include <net/xpon.h>
-@@ -292,8 +293,13 @@ static int omci_olt_g_parse_set(struct omci_mib_object *object, u16 mask,
+@@ -292,8 +293,13 @@ static int omci_olt_g_parse_set(struct o
  	if (mask & OMCI_OLT_G_TIME_OF_DAY_MASK) {
  		value = omci_olt_g_consume(&data, &len,
  					   OMCI_OLT_G_TIME_OF_DAY_LEN);
@@ -855,7 +841,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  	}
  	olt->valid = olt->vendor_id_valid || olt->equipment_id_valid ||
  		     olt->version_valid;
-@@ -3407,6 +3413,13 @@ static u8 omci_agent_set_locked(struct omci_device *odev, u16 class_id,
+@@ -3407,6 +3413,13 @@ static u8 omci_agent_set_locked(struct o
  		if (ret)
  			goto rollback_processing;
  	}
@@ -869,4 +855,3 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  	omci_agent_increment_mib_sync_locked(agent);
  	ret = OMCI_RESULT_SUCCESS;
  	goto out_free_previous;
-

@@ -12,7 +12,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/soc/airoha/pkgids.h       |  447 +++++++--
  5 files changed, 1986 insertions(+), 66 deletions(-)
 
-diff --git a/arch/mips/econet/Kconfig b/arch/mips/econet/Kconfig
 --- a/arch/mips/econet/Kconfig
 +++ b/arch/mips/econet/Kconfig
 @@ -46,6 +46,26 @@ choice
@@ -42,7 +41,6 @@ diff --git a/arch/mips/econet/Kconfig b/arch/mips/econet/Kconfig
  endchoice
  
  choice
-diff --git a/drivers/pinctrl/airoha/Kconfig b/drivers/pinctrl/airoha/Kconfig
 --- a/drivers/pinctrl/airoha/Kconfig
 +++ b/drivers/pinctrl/airoha/Kconfig
 @@ -20,6 +20,7 @@ config PINCTRL_AIROHA
@@ -67,16 +65,13 @@ diff --git a/drivers/pinctrl/airoha/Kconfig b/drivers/pinctrl/airoha/Kconfig
 +	  implementation.
 +
  endmenu
-diff --git a/drivers/pinctrl/airoha/Makefile b/drivers/pinctrl/airoha/Makefile
 --- a/drivers/pinctrl/airoha/Makefile
 +++ b/drivers/pinctrl/airoha/Makefile
-@@ -10,3 +10,4 @@ obj-$(CONFIG_PINCTRL_AIROHA_AN7583)	+= pinctrl-an7583.o
+@@ -10,3 +10,4 @@ obj-$(CONFIG_PINCTRL_AIROHA_AN7583)	+= p
  obj-$(CONFIG_PINCTRL_AIROHA_EN7523)	+= pinctrl-en7523.o
  obj-$(CONFIG_PINCTRL_AIROHA_EN7528)	+= pinctrl-en7528.o
  obj-$(CONFIG_PINCTRL_AIROHA_EN751221)	+= pinctrl-en751221.o
 +obj-$(CONFIG_PINCTRL_AIROHA_EN7580)	+= pinctrl-en7580.o
-diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pinctrl-en7580.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/pinctrl/airoha/pinctrl-en7580.c
 @@ -0,0 +1,1574 @@
@@ -1654,7 +1649,6 @@ new file mode 100644
 +MODULE_AUTHOR("Benjamin Larsson <benjamin.larsson@genexis.eu>");
 +MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
 +MODULE_DESCRIPTION("Pinctrl driver for EcoNet EN7580 SoCs");
-diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids.h
 --- a/include/linux/soc/airoha/pkgids.h
 +++ b/include/linux/soc/airoha/pkgids.h
 @@ -13,18 +13,72 @@
@@ -1824,7 +1818,7 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
  	AIROHA_PKG_ID_NAME(EN7529DU),
  	AIROHA_PKG_ID_NAME(EN7529DT),
  	AIROHA_PKG_ID_NAME(EN7529CU),
-@@ -203,54 +265,45 @@ static const char *const airoha_pkg_id_names[] = {
+@@ -203,54 +265,45 @@ static const char *const airoha_pkg_id_n
  	AIROHA_PKG_ID_NAME(EN7529CTM),
  	AIROHA_PKG_ID_NAME(EN7562CTM),
  	AIROHA_PKG_ID_NAME(EN7523DTM),
@@ -1888,7 +1882,7 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
  	AIROHA_PKG_ID_NAME(AN7581GT),
  	AIROHA_PKG_ID_NAME(AN7566GT),
  	AIROHA_PKG_ID_NAME(AN7581PT),
-@@ -265,15 +318,11 @@ static const char *const airoha_pkg_id_names[] = {
+@@ -265,15 +318,11 @@ static const char *const airoha_pkg_id_n
  	AIROHA_PKG_ID_NAME(AN7566PT),
  	AIROHA_PKG_ID_NAME(AN7581IT),
  	AIROHA_PKG_ID_NAME(AN7581SIT),
@@ -1904,7 +1898,7 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
  	AIROHA_PKG_ID_NAME(AN7583GT),
  	AIROHA_PKG_ID_NAME(AN7583GIT),
  	AIROHA_PKG_ID_NAME(AN7583CT),
-@@ -293,30 +342,55 @@ static const char *const airoha_pkg_id_names[] = {
+@@ -293,30 +342,55 @@ static const char *const airoha_pkg_id_n
  	AIROHA_PKG_ID_NAME(AN7583FF),
  };
  
@@ -1965,7 +1959,7 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
  }
  
  static inline enum airoha_pkg airoha_pkg_from_id(u32 id)
-@@ -401,44 +475,253 @@ static inline const char *airoha_pkg_family_name(enum airoha_pkg pkg)
+@@ -401,44 +475,253 @@ static inline const char *airoha_pkg_fam
  	}
  }
  
@@ -2210,7 +2204,7 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
 -static inline const char *airoha_soc_name(enum airoha_pkg pkg, u32 pkgid)
 +static inline const char *
 +airoha_soc_variant_name_from_id_regs(const struct airoha_soc_id_regs *regs)
-+{
+ {
 +	enum airoha_pkg_ids id = airoha_soc_variant_id(regs);
 +
 +	if (id == END_PACKAGE_ID)
@@ -2221,7 +2215,7 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
 +
 +static inline const char *
 +airoha_soc_name_from_id_regs(const struct airoha_soc_id_regs *regs)
- {
++{
 +	enum airoha_pkg pkg;
  	const char *name;
  
@@ -2237,7 +2231,7 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
  	name = airoha_pkg_family_name(pkg);
  	if (name)
  		return name;
-@@ -446,26 +729,53 @@ static inline const char *airoha_soc_name(enum airoha_pkg pkg, u32 pkgid)
+@@ -446,26 +729,53 @@ static inline const char *airoha_soc_nam
  	return "unknown";
  }
  
@@ -2299,7 +2293,7 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
  	if (name)
  		return name;
  
-@@ -541,4 +851,9 @@ static inline u32 get_pdidr_mem(void __iomem *np_scu)
+@@ -541,4 +851,9 @@ static inline u32 get_pdidr_mem(void __i
  			 readl(np_scu + AIROHA_NP_SCU_PDIDR));
  }
  
@@ -2309,4 +2303,3 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
 +}
 +
  #endif
-

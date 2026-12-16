@@ -16,10 +16,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 15 ++++++++++-----
  1 file changed, 10 insertions(+), 5 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -424,8 +424,10 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -424,8 +424,10 @@ static void airoha_xpon_phy_stop(struct
  #define INT_DYING_GASP		BIT(11)
  /*
   * G_INT_STATUS layout from the vendor EN7521/EN7523 register header.
@@ -31,7 +30,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  #define INT_RX_ERR		BIT(16)
  #define INT_FIFO_ERR		BIT(17)
  #define INT_BST_SGL_DIFF	BIT(18)
-@@ -447,12 +449,15 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -447,12 +449,15 @@ static void airoha_xpon_phy_stop(struct
  				 INT_SN_ONU_SEND_O3 | INT_RANGING_REQ_RECV | \
  				 INT_SN_ONU_SEND_O4 | INT_SN_REQ_CRS | \
  				 INT_LOS_GEM_DEL | INT_AES_KEY_SWITCH_DONE | \
@@ -51,4 +50,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  #define GPON_INT_DEFAULT_MASK		(GPON_INT_ACTIVATION_MASK | \
  				 GPON_INT_ERROR_MASK)
  
-

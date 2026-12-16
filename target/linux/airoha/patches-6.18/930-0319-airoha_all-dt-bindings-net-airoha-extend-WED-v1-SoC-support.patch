@@ -11,7 +11,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  .../devicetree/bindings/net/airoha,en7523-wed.yaml | 26 ++++++++++++++++++----
  1 file changed, 22 insertions(+), 4 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-wed.yaml b/Documentation/devicetree/bindings/net/airoha,en7523-wed.yaml
 --- a/Documentation/devicetree/bindings/net/airoha,en7523-wed.yaml
 +++ b/Documentation/devicetree/bindings/net/airoha,en7523-wed.yaml
 @@ -4,7 +4,7 @@
@@ -67,4 +66,3 @@ diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-wed.yaml b/Docu
  additionalProperties: false
  
  examples:
-

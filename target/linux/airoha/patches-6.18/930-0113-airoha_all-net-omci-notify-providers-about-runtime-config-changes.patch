@@ -15,7 +15,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/agent.c   | 85 +++++++++++++++++++++++++++++++++++++++++++++++-------
  2 files changed, 77 insertions(+), 11 deletions(-)
 
-diff --git a/include/net/omci.h b/include/net/omci.h
 --- a/include/net/omci.h
 +++ b/include/net/omci.h
 @@ -227,6 +227,7 @@ struct omci_telemetry {
@@ -35,10 +34,9 @@ diff --git a/include/net/omci.h b/include/net/omci.h
  };
  
  struct omci_device *
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
-@@ -1176,6 +1176,33 @@ static void omci_agent_apply_identity(struct omci_agent *agent,
+@@ -1176,6 +1176,33 @@ static void omci_agent_apply_identity(st
  	}
  }
  
@@ -72,7 +70,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  static int omci_agent_populate_defaults(struct omci_agent *agent)
  {
  	u8 data[OMCI_MAX_ATTR_DATA] = {};
-@@ -2204,10 +2231,13 @@ int omci_agent_config_get(struct omci_device *odev, u16 key,
+@@ -2204,10 +2231,13 @@ int omci_agent_config_get(struct omci_de
  	return 0;
  }
  
@@ -88,7 +86,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	struct omci_olt_g *olt;
  	u8 normalized[OMCI_MAX_CONFIG_VALUE];
  	size_t normalized_len = sizeof(normalized);
-@@ -2218,6 +2248,7 @@ int omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -2218,6 +2248,7 @@ int omci_agent_config_set_source(struct
  	u8 scalar;
  	bool profile_key = false;
  	bool operational_changed = false;
@@ -96,7 +94,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	int ret = 0;
  
  	if (key >= OMCI_CONFIG_SERIAL_NUMBER &&
-@@ -2241,6 +2272,7 @@ int omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -2241,6 +2272,7 @@ int omci_agent_config_set_source(struct
  			ret = -EINVAL;
  			break;
  		}
@@ -104,7 +102,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		memcpy(agent->config.serial_number, value, len);
  		agent->config.serial_source = source;
  		memcpy(agent->config.vendor_id, value,
-@@ -2252,6 +2284,7 @@ int omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -2252,6 +2284,7 @@ int omci_agent_config_set_source(struct
  			ret = -EINVAL;
  			break;
  		}
@@ -112,7 +110,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		memcpy(agent->config.vendor_id, value, len);
  		agent->config.vendor_source = source;
  		memcpy(agent->config.serial_number, value,
-@@ -2264,6 +2297,9 @@ int omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -2264,6 +2297,9 @@ int omci_agent_config_set_source(struct
  			ret = -EINVAL;
  			break;
  		}
@@ -122,7 +120,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		memset(agent->config.version, 0, sizeof(agent->config.version));
  		memcpy(agent->config.version, value, len);
  		agent->config.version_source = source;
-@@ -2273,6 +2309,9 @@ int omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -2273,6 +2309,9 @@ int omci_agent_config_set_source(struct
  			ret = -EINVAL;
  			break;
  		}
@@ -132,7 +130,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		memset(agent->config.equipment_id, 0,
  		       sizeof(agent->config.equipment_id));
  		memcpy(agent->config.equipment_id, value, len);
-@@ -2283,6 +2322,7 @@ int omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -2283,6 +2322,7 @@ int omci_agent_config_set_source(struct
  			ret = -EINVAL;
  			break;
  		}
@@ -140,7 +138,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		memcpy(agent->config.password, value, len);
  		agent->config.password_source = source;
  		break;
-@@ -2296,6 +2336,7 @@ int omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -2296,6 +2336,7 @@ int omci_agent_config_set_source(struct
  			ret = -EINVAL;
  			break;
  		}
@@ -148,7 +146,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		agent->config.olt_profile = scalar;
  		agent->config.olt_profile_source = source;
  		profile_key = true;
-@@ -2310,6 +2351,7 @@ int omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -2310,6 +2351,7 @@ int omci_agent_config_set_source(struct
  			ret = -EINVAL;
  			break;
  		}
@@ -156,7 +154,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		agent->config.olt_profile_force = scalar;
  		agent->config.olt_profile_force_source = source;
  		profile_key = true;
-@@ -2320,6 +2362,7 @@ int omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -2320,6 +2362,7 @@ int omci_agent_config_set_source(struct
  			break;
  		}
  		scalar = *(const u8 *)value;
@@ -164,7 +162,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		agent->dying_gasp = !!scalar;
  		agent->config.dying_gasp_source = source;
  		agent->last_request_len = 0;
-@@ -2337,22 +2380,30 @@ int omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -2337,22 +2380,30 @@ int omci_agent_config_set_source(struct
  			break;
  		}
  		scalar = *(const u8 *)value;
@@ -202,7 +200,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		agent->last_request_len = 0;
  		agent->last_response_len = 0;
  		agent->last_response_fake = false;
-@@ -2378,18 +2429,30 @@ int omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -2378,18 +2429,30 @@ int omci_agent_config_set_source(struct
  		agent->last_response_len = 0;
  		agent->last_response_fake = false;
  		agent->mib_sync++;
@@ -235,4 +233,3 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  }
  
  int omci_agent_config_source_get(struct omci_device *odev, u16 key, u8 *source)
-

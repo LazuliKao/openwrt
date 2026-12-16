@@ -27,10 +27,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/phy/phy-airoha-xpon.h       |   1 +
  3 files changed, 106 insertions(+), 19 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -553,6 +553,7 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -553,6 +553,7 @@ static void airoha_xpon_phy_stop(struct
  /* Restart delay after an OLT Deactivate_ONU-ID request. */
  #define GPON_DEACTIVATE_RESTART_MS	500
  #define GPON_REARM_RETRY_MS		1000
@@ -49,7 +48,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	/*
  	 * The IRQ top half drains the hardware FIFO into this single-producer,
-@@ -1829,37 +1832,58 @@ static const struct ploam_ops gpon_ploam_ops = {
+@@ -1829,37 +1832,58 @@ static const struct ploam_ops gpon_ploam
  static int gpon_enable(struct gpon_priv *priv)
  {
  	u32 fifo_depth, known, pending, unknown;
@@ -60,11 +59,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 -		 gpon_state_name(ploam_get_state(priv->ploam)));
 +	if (READ_ONCE(priv->irq_enabled))
 +		return 0;
- 
--	ret = airoha_xpon_phy_start(priv->dev, priv->phy,
--				     AIROHA_XPON_MODE_GPON,
--				     &priv->phy_initialized,
--				     &priv->phy_powered);
++
 +	if (!priv->phy_powered) {
 +		dev_info(priv->dev, "starting GPON MAC from state %s\n",
 +			 gpon_state_name(ploam_get_state(priv->ploam)));
@@ -76,7 +71,11 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +		if (ret)
 +			return ret;
 +	}
-+
+ 
+-	ret = airoha_xpon_phy_start(priv->dev, priv->phy,
+-				     AIROHA_XPON_MODE_GPON,
+-				     &priv->phy_initialized,
+-				     &priv->phy_powered);
 +	ret = airoha_xpon_phy_get_link_status(priv->phy, &ready, &los);
  	if (ret)
 -		return ret;
@@ -125,7 +124,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	}
  
  	gpon_set_serial_number_regs(priv);
-@@ -1909,6 +1933,30 @@ static int gpon_enable(struct gpon_priv *priv)
+@@ -1909,6 +1933,30 @@ static int gpon_enable(struct gpon_priv
  		 gpon_read(priv, GPON_INT_ENABLE));
  
  	return 0;
@@ -156,7 +155,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static void gpon_disable(struct gpon_priv *priv)
-@@ -1921,6 +1969,12 @@ static void gpon_disable(struct gpon_priv *priv)
+@@ -1921,6 +1969,12 @@ static void gpon_disable(struct gpon_pri
  		 priv->irq_enabled, gpon_read(priv, GPON_MBI_MPI_STOP),
  		 gpon_read(priv, GPON_INT_STATUS));
  
@@ -169,7 +168,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	/*
  	 * Stop new IRQ snapshots before cancelling queued FSM work.  This
  	 * function may itself run from irq_work or to2_work.
-@@ -2042,6 +2096,9 @@ static void gpon_to2_work_fn(struct work_struct *work)
+@@ -2042,6 +2096,9 @@ static void gpon_to2_work_fn(struct work
  	if (ploam_get_state(priv->ploam) == GPON_O6_POPUP) {
  		dev_warn(priv->dev, "GPON TO2 expired in O6, resetting\n");
  		gpon_disable(priv);
@@ -179,7 +178,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	}
  }
  
-@@ -2242,8 +2299,10 @@ static void gpon_sfp_module_remove(void *upstream)
+@@ -2242,8 +2299,10 @@ static void gpon_sfp_module_remove(void
  	struct gpon_priv *priv = upstream;
  
  	dev_info(priv->dev, "GPON SFP module removed\n");
@@ -191,7 +190,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		gpon_disable(priv);
  }
  
-@@ -2275,6 +2334,7 @@ static void gpon_sfp_module_stop(void *upstream)
+@@ -2275,6 +2334,7 @@ static void gpon_sfp_module_stop(void *u
  	struct gpon_priv *priv = upstream;
  
  	dev_info(priv->dev, "GPON SFP module stop\n");
@@ -199,7 +198,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	cancel_delayed_work_sync(&priv->restart_work);
  	gpon_disable(priv);
  }
-@@ -2292,6 +2352,10 @@ static void gpon_sfp_link_up(void *upstream)
+@@ -2292,6 +2352,10 @@ static void gpon_sfp_link_up(void *upstr
  	struct gpon_priv *priv = upstream;
  
  	dev_info(priv->dev, "GPON optical link up\n");
@@ -218,7 +217,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	cancel_delayed_work_sync(&priv->restart_work);
  	airoha_eth_xpon_set_carrier(priv->gdm_dev, false);
  	if (priv->sfp_bus)
-@@ -2437,6 +2502,7 @@ static int gpon_probe(struct platform_device *pdev)
+@@ -2437,6 +2502,7 @@ static int gpon_probe(struct platform_de
  	INIT_WORK(&priv->irq_work, gpon_irq_work_fn);
  	INIT_DELAYED_WORK(&priv->to1_work, gpon_to1_work_fn);
  	INIT_DELAYED_WORK(&priv->to2_work, gpon_to2_work_fn);
@@ -226,7 +225,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	INIT_DELAYED_WORK(&priv->restart_work, gpon_restart_work_fn);
  	atomic_set(&priv->pending_irqs, 0);
  
-@@ -2549,9 +2615,10 @@ static void gpon_remove(struct platform_device *pdev)
+@@ -2549,9 +2615,10 @@ static void gpon_remove(struct platform_
  	struct gpon_priv *priv = platform_get_drvdata(pdev);
  
  	dev_info(priv->dev, "removing GPON MAC driver\n");
@@ -238,10 +237,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		gpon_disable(priv);
  	else {
  		cancel_work_sync(&priv->irq_work);
-diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoha-xpon.c
 --- a/drivers/phy/airoha/phy-airoha-xpon.c
 +++ b/drivers/phy/airoha/phy-airoha-xpon.c
-@@ -166,6 +166,25 @@ static int airoha_xpon_phy_get_active_gpon(
+@@ -166,6 +166,25 @@ static int airoha_xpon_phy_get_active_gp
  	return 0;
  }
  
@@ -267,7 +265,6 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  int airoha_xpon_phy_get_gpon_tx_counters(struct phy *phy,
  					 u32 *frame_count,
  					 u32 *burst_count)
-diff --git a/include/linux/phy/phy-airoha-xpon.h b/include/linux/phy/phy-airoha-xpon.h
 --- a/include/linux/phy/phy-airoha-xpon.h
 +++ b/include/linux/phy/phy-airoha-xpon.h
 @@ -24,6 +24,7 @@ enum airoha_xpon_phy_gpon_oper_state {
@@ -278,4 +275,3 @@ diff --git a/include/linux/phy/phy-airoha-xpon.h b/include/linux/phy/phy-airoha-
  int airoha_xpon_phy_get_gpon_tx_counters(struct phy *phy,
  					 u32 *frame_count,
  					 u32 *burst_count);
-

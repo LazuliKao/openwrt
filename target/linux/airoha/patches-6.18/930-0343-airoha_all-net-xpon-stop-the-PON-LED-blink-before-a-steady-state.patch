@@ -24,7 +24,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/xpon/leds.c     | 70 ++++++++++++++++++++++++++++++++++++++++++++---------
  2 files changed, 61 insertions(+), 11 deletions(-)
 
-diff --git a/net/xpon/internal.h b/net/xpon/internal.h
 --- a/net/xpon/internal.h
 +++ b/net/xpon/internal.h
 @@ -33,6 +33,8 @@ struct xpon_device {
@@ -36,7 +35,6 @@ diff --git a/net/xpon/internal.h b/net/xpon/internal.h
  
  	void *omci;
  	void *oam;
-diff --git a/net/xpon/leds.c b/net/xpon/leds.c
 --- a/net/xpon/leds.c
 +++ b/net/xpon/leds.c
 @@ -5,12 +5,52 @@
@@ -92,7 +90,7 @@ diff --git a/net/xpon/leds.c b/net/xpon/leds.c
  static struct led_classdev *
  xpon_led_get_optional(struct xpon_device *xpon, char *name)
  {
-@@ -49,32 +89,40 @@ int xpon_leds_register(struct xpon_device *xpon)
+@@ -49,32 +89,40 @@ int xpon_leds_register(struct xpon_devic
  void xpon_leds_update(struct xpon_device *xpon,
  		      const struct xpon_state *state)
  {
@@ -144,4 +142,3 @@ diff --git a/net/xpon/leds.c b/net/xpon/leds.c
  		break;
  	}
  }
-

@@ -19,10 +19,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 3 ++-
  1 file changed, 2 insertions(+), 1 deletion(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -9660,7 +9660,8 @@ static int airoha_alloc_gdm_device(struct airoha_eth *eth,
+@@ -9660,7 +9660,8 @@ static int airoha_alloc_gdm_device(struc
  		netdev->vlan_features = AIROHA_HW_FEATURES;
  	}
  	if (airoha_is(eth, airoha_an7552)) {
@@ -32,4 +31,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  		netdev->hw_features &= ~unsupported;
  		netdev->features &= ~unsupported;
-

@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/optical/airoha/airoha_lddla_core.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
-diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optical/airoha/airoha_lddla_core.c
 --- a/drivers/net/optical/airoha/airoha_lddla_core.c
 +++ b/drivers/net/optical/airoha/airoha_lddla_core.c
-@@ -278,7 +278,7 @@ static int lddla_bob_import(struct airoha_lddla *lddla, const u8 *data,
+@@ -278,7 +278,7 @@ static int lddla_bob_import(struct airoh
  
  	if (!expected || expected > sizeof(lddla->bob))
  		return -EINVAL;
@@ -20,4 +19,3 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  		dev_err(lddla->dev, "%s BOB is too small (%zu < %zu bytes)\n",
  			source, len, expected);
  		return -EINVAL;
-

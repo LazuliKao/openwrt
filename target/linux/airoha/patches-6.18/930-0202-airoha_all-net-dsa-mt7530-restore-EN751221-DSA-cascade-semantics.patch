@@ -21,10 +21,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/dsa/mt7530.h |  1 +
  2 files changed, 42 insertions(+), 24 deletions(-)
 
-diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
 --- a/drivers/net/dsa/mt7530.c
 +++ b/drivers/net/dsa/mt7530.c
-@@ -470,8 +470,17 @@ static bool mt7530_is_en751221_mcm(struct mt7530_priv *priv)
+@@ -470,8 +470,17 @@ static bool mt7530_is_en751221_mcm(struc
  
  static void mt7530_en751221_mcm_restore_p6_pvc(struct mt7530_priv *priv)
  {
@@ -44,7 +43,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  }
  
  static struct mt7530_priv *
-@@ -661,14 +670,16 @@ static void en751221_trgmii_pair_setup(struct mt7530_priv *ext,
+@@ -661,14 +670,16 @@ static void en751221_trgmii_pair_setup(s
  	mt7530_write(ondie, MT7530_PSC_P(6), 0x000fff10);
  
  	/*
@@ -63,7 +62,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  		   PVC_EG_TAG(MT7530_VLAN_EG_CONSISTENT));
  	mt7530_rmw(ondie, MT7530_PCR_P(5), PCR_MATRIX_MASK | PCR_PORT_VLAN_MASK,
  		   PCR_MATRIX(BIT(6)) | MT7530_PORT_FALLBACK_MODE);
-@@ -1556,13 +1567,11 @@ mt753x_cpu_port_enable(struct dsa_switch *ds, int port)
+@@ -1556,13 +1567,11 @@ mt753x_cpu_port_enable(struct dsa_switch
  {
  	struct mt7530_priv *priv = ds->priv;
  
@@ -137,7 +136,6 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  			mt753x_cpu_port_enable(ds, i);
  		} else {
  			mt7530_port_disable(ds, i);
-diff --git a/drivers/net/dsa/mt7530.h b/drivers/net/dsa/mt7530.h
 --- a/drivers/net/dsa/mt7530.h
 +++ b/drivers/net/dsa/mt7530.h
 @@ -321,6 +321,7 @@ enum mt7530_port_mode {
@@ -148,4 +146,3 @@ diff --git a/drivers/net/dsa/mt7530.h b/drivers/net/dsa/mt7530.h
  #define  PORT_SPEC_TAG			BIT(5)
  #define  PVC_EG_TAG(x)			(((x) & 0x7) << 8)
  #define  PVC_EG_TAG_MASK		PVC_EG_TAG(7)
-

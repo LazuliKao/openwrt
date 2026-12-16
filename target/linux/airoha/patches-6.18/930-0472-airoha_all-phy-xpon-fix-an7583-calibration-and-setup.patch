@@ -10,7 +10,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/phy/airoha/xpon/core.c   |   25 +-
  3 files changed, 749 insertions(+), 886 deletions(-)
 
-diff --git a/drivers/phy/airoha/xpon/Kconfig b/drivers/phy/airoha/xpon/Kconfig
 --- a/drivers/phy/airoha/xpon/Kconfig
 +++ b/drivers/phy/airoha/xpon/Kconfig
 @@ -45,8 +45,7 @@ config PHY_AIROHA_XPON_AN7581
@@ -23,7 +22,6 @@ diff --git a/drivers/phy/airoha/xpon/Kconfig b/drivers/phy/airoha/xpon/Kconfig
  	default y
  	depends on PHY_AIROHA_XPON
  	depends on ARCH_AIROHA || COMPILE_TEST
-diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
 --- a/drivers/phy/airoha/xpon/an7583.c
 +++ b/drivers/phy/airoha/xpon/an7583.c
 @@ -1,5 +1,9 @@
@@ -75,8 +73,6 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
 -#define AN7581_INT1			0xb284
 -#define AN7581_BIST			0xb210
 -#define AN7581_TX_SOURCE		0xb414
--
--struct an7581_xpon_phy {
 +#define AN7583_ANA_OFFSET		0xf000
 +#define AN7583_PMA_OFFSET		0xe000
 +#define AN7583_SCU_WAN_CONF		0x070
@@ -96,7 +92,8 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
 +#define AN7583_INT1			0xe284
 +#define AN7583_BIST			0xe210
 +#define AN7583_TX_SOURCE		0xe414
-+
+ 
+-struct an7581_xpon_phy {
 +struct an7583_xpon_phy {
  	/* Protects calibration, LOS recovery, power transitions and TX gating. */
  	struct mutex lock;
@@ -426,79 +423,6 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
 -	{ 0xb260, 0x00000100, 0x00000100 },
 -	{ 0xb260, 0x00000001, 0x00000001 },
 -	{ 0xffff, 0x00000000, 0x00000064 },
--};
--
--static const struct airoha_xpon_phy_step an7581_rx_start_seq[] = {
--	{ 0xa114, 0x00000300, 0x00000200 },
--	{ 0xa114, 0x001f0000, 0x00020000 },
--	{ 0xa110, 0x03000000, 0x03000000 },
--	{ 0xa10c, 0x00080000, 0x00000000 },
--	{ 0xa10c, 0x00070000, 0x00070000 },
--	{ 0xb114, 0x00000100, 0x00000000 },
--	{ 0xb10c, 0x00000100, 0x00000000 },
--	{ 0xb818, 0x00000001, 0x00000000 },
--	{ 0xb818, 0x00000100, 0x00000000 },
--	{ 0xb768, 0x01000000, 0x01000000 },
--	{ 0xb768, 0x000f0000, 0x00040000 },
--	{ 0xb330, 0x00000100, 0x00000100 },
--	{ 0xb33c, 0x00000100, 0x00000000 },
--	{ 0xb330, 0x00010000, 0x00000000 },
--	{ 0xb33c, 0x00010000, 0x00000000 },
--	{ 0xb338, 0x00000001, 0x00000000 },
--	{ 0xb32c, 0x00000001, 0x00000000 },
--	{ 0xb10c, 0x00010000, 0x00010000 },
--	{ 0xb114, 0x00010000, 0x00010000 },
--	{ 0xb794, 0x01000000, 0x01000000 },
--	{ 0xb034, 0x00000100, 0x00000100 },
--	{ 0xb864, 0x00000100, 0x00000100 },
--	{ 0xb864, 0x00000001, 0x00000000 },
--	{ 0xb864, 0x00000001, 0x00000001 },
--	{ 0xb02c, 0x00000001, 0x00000000 },
--	{ 0xb010, 0x00000001, 0x00000000 },
--	{ 0xb88c, 0x00000100, 0x00000100 },
--	{ 0xb88c, 0x00000003, 0x00000003 },
--	{ 0xa0d4, 0x0000ffff, 0x000018b0 },
--	{ 0xb824, 0x01000000, 0x01000000 },
--	{ 0xb824, 0x00010000, 0x00010000 },
--	{ 0xb824, 0x00000100, 0x00000100 },
--	{ 0xb824, 0x00000001, 0x00000001 },
--	{ 0xb81c, 0x01000000, 0x00000000 },
--	{ 0xb81c, 0x00010000, 0x00000000 },
--	{ 0xb81c, 0x00000100, 0x00000100 },
--	{ 0xb81c, 0x00000001, 0x00000001 },
--	{ 0xb894, 0x00000100, 0x00000100 },
--	{ 0xb894, 0x00000001, 0x00000001 },
--	{ 0xb84c, 0x01000000, 0x01000000 },
--	{ 0xb84c, 0x00010000, 0x00010000 },
--	{ 0xb84c, 0x00000100, 0x00000000 },
--	{ 0xb84c, 0x00000001, 0x00000000 },
--	{ 0xb818, 0x01000000, 0x01000000 },
--	{ 0xb818, 0x00010000, 0x00010000 },
--	{ 0xb34c, 0x01000000, 0x01000000 },
--	{ 0xb34c, 0x00010000, 0x00010000 },
--	{ 0xb34c, 0x00000100, 0x00000100 },
--	{ 0xb34c, 0x00000001, 0x00000001 },
--	{ 0xb350, 0x00000001, 0x00000001 },
--	{ 0xb38c, 0x00000003, 0x00000001 },
--	{ 0xa0fc, 0x03000000, 0x00000000 },
--	{ 0xa0fc, 0x001f0000, 0x00080000 },
--	{ 0xa0fc, 0x00000700, 0x00000500 },
--	{ 0xa0fc, 0x00000007, 0x00000005 },
--	{ 0xb108, 0x00000100, 0x00000000 },
--	{ 0xb108, 0x00010000, 0x00000000 },
--	{ 0xb108, 0x01000000, 0x00000000 },
--	{ 0xb10c, 0x00000001, 0x00000000 },
--	{ 0xb108, 0x00000001, 0x00000000 },
--	{ 0xb10c, 0x00010000, 0x00000000 },
--	{ 0xb808, 0x00000100, 0x00000100 },
--	{ 0xb808, 0x00000001, 0x00000000 },
--	{ 0xa100, 0x00000003, 0x00000000 },
--	{ 0xa108, 0x03000000, 0x00000000 },
--	{ 0xb460, 0x00000002, 0x00000002 },
--	{ 0xb460, 0x00000020, 0x00000020 },
--	{ 0xb818, 0x00010000, 0x00000000 },
--	{ 0xffff, 0x00000000, 0x00000064 },
--	{ 0xb818, 0x00010000, 0x00010000 },
 +static const struct airoha_xpon_phy_step an7583_init_seq[] = {
 +	/* pon_DIG_reset_hold() */
 +	{ 0xe460, 0x00000001, 0x00000000 },
@@ -740,6 +664,157 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
 +	{ AIROHA_XPON_PHY_DELAY, 0, 100 },
  };
  
+-static const struct airoha_xpon_phy_step an7581_rx_start_seq[] = {
+-	{ 0xa114, 0x00000300, 0x00000200 },
+-	{ 0xa114, 0x001f0000, 0x00020000 },
+-	{ 0xa110, 0x03000000, 0x03000000 },
+-	{ 0xa10c, 0x00080000, 0x00000000 },
+-	{ 0xa10c, 0x00070000, 0x00070000 },
+-	{ 0xb114, 0x00000100, 0x00000000 },
+-	{ 0xb10c, 0x00000100, 0x00000000 },
+-	{ 0xb818, 0x00000001, 0x00000000 },
+-	{ 0xb818, 0x00000100, 0x00000000 },
+-	{ 0xb768, 0x01000000, 0x01000000 },
+-	{ 0xb768, 0x000f0000, 0x00040000 },
+-	{ 0xb330, 0x00000100, 0x00000100 },
+-	{ 0xb33c, 0x00000100, 0x00000000 },
+-	{ 0xb330, 0x00010000, 0x00000000 },
+-	{ 0xb33c, 0x00010000, 0x00000000 },
+-	{ 0xb338, 0x00000001, 0x00000000 },
+-	{ 0xb32c, 0x00000001, 0x00000000 },
+-	{ 0xb10c, 0x00010000, 0x00010000 },
+-	{ 0xb114, 0x00010000, 0x00010000 },
+-	{ 0xb794, 0x01000000, 0x01000000 },
+-	{ 0xb034, 0x00000100, 0x00000100 },
+-	{ 0xb864, 0x00000100, 0x00000100 },
+-	{ 0xb864, 0x00000001, 0x00000000 },
+-	{ 0xb864, 0x00000001, 0x00000001 },
+-	{ 0xb02c, 0x00000001, 0x00000000 },
+-	{ 0xb010, 0x00000001, 0x00000000 },
+-	{ 0xb88c, 0x00000100, 0x00000100 },
+-	{ 0xb88c, 0x00000003, 0x00000003 },
+-	{ 0xa0d4, 0x0000ffff, 0x000018b0 },
+-	{ 0xb824, 0x01000000, 0x01000000 },
+-	{ 0xb824, 0x00010000, 0x00010000 },
+-	{ 0xb824, 0x00000100, 0x00000100 },
+-	{ 0xb824, 0x00000001, 0x00000001 },
+-	{ 0xb81c, 0x01000000, 0x00000000 },
+-	{ 0xb81c, 0x00010000, 0x00000000 },
+-	{ 0xb81c, 0x00000100, 0x00000100 },
+-	{ 0xb81c, 0x00000001, 0x00000001 },
+-	{ 0xb894, 0x00000100, 0x00000100 },
+-	{ 0xb894, 0x00000001, 0x00000001 },
+-	{ 0xb84c, 0x01000000, 0x01000000 },
+-	{ 0xb84c, 0x00010000, 0x00010000 },
+-	{ 0xb84c, 0x00000100, 0x00000000 },
+-	{ 0xb84c, 0x00000001, 0x00000000 },
+-	{ 0xb818, 0x01000000, 0x01000000 },
+-	{ 0xb818, 0x00010000, 0x00010000 },
+-	{ 0xb34c, 0x01000000, 0x01000000 },
+-	{ 0xb34c, 0x00010000, 0x00010000 },
+-	{ 0xb34c, 0x00000100, 0x00000100 },
+-	{ 0xb34c, 0x00000001, 0x00000001 },
+-	{ 0xb350, 0x00000001, 0x00000001 },
+-	{ 0xb38c, 0x00000003, 0x00000001 },
+-	{ 0xa0fc, 0x03000000, 0x00000000 },
+-	{ 0xa0fc, 0x001f0000, 0x00080000 },
+-	{ 0xa0fc, 0x00000700, 0x00000500 },
+-	{ 0xa0fc, 0x00000007, 0x00000005 },
+-	{ 0xb108, 0x00000100, 0x00000000 },
+-	{ 0xb108, 0x00010000, 0x00000000 },
+-	{ 0xb108, 0x01000000, 0x00000000 },
+-	{ 0xb10c, 0x00000001, 0x00000000 },
+-	{ 0xb108, 0x00000001, 0x00000000 },
+-	{ 0xb10c, 0x00010000, 0x00000000 },
+-	{ 0xb808, 0x00000100, 0x00000100 },
+-	{ 0xb808, 0x00000001, 0x00000000 },
+-	{ 0xa100, 0x00000003, 0x00000000 },
+-	{ 0xa108, 0x03000000, 0x00000000 },
+-	{ 0xb460, 0x00000002, 0x00000002 },
+-	{ 0xb460, 0x00000020, 0x00000020 },
+-	{ 0xb818, 0x00010000, 0x00000000 },
+-	{ 0xffff, 0x00000000, 0x00000064 },
+-	{ 0xb818, 0x00010000, 0x00010000 },
++static const struct airoha_xpon_phy_step an7583_rx_start_seq[] = {
++	/* XPON_RX_preset() */
++	{ 0xf114, 0x00000300, 0x00000200 },
++	{ 0xf114, 0x001f0000, 0x00020000 },
++	{ 0xf110, 0x03000000, 0x03000000 },
++	{ 0xf10c, 0x00080000, 0x00000000 },
++	{ 0xf10c, 0x00070000, 0x00070000 },
++	{ 0xe114, 0x00000100, 0x00000000 },
++	{ 0xe10c, 0x00000100, 0x00000000 },
++	{ 0xe818, 0x00000001, 0x00000000 },
++	{ 0xe818, 0x00000100, 0x00000100 },
++	{ 0xe768, 0x01000000, 0x01000000 },
++	{ 0xe768, 0x000f0000, 0x00000000 },
++	{ 0xe88c, 0x00000100, 0x00000100 },
++	{ 0xe88c, 0x00000003, 0x00000001 },
++	{ 0xe330, 0x00000100, 0x00000100 },
++	{ 0xe33c, 0x00000100, 0x00000000 },
++	{ 0xe330, 0x00010000, 0x00000000 },
++	{ 0xe33c, 0x00010000, 0x00000000 },
++	{ 0xe338, 0x00000001, 0x00000000 },
++	{ 0xe32c, 0x00000001, 0x00000000 },
++	{ 0xe10c, 0x00010000, 0x00010000 },
++	{ 0xe114, 0x00010000, 0x00010000 },
++	/* XPON_TDC_off() */
++	{ 0xe034, 0x00000100, 0x00000100 },
++	{ 0xe02c, 0x00000001, 0x00000000 },
++	{ 0xe010, 0x00000001, 0x00000000 },
++	{ AIROHA_XPON_PHY_DELAY, 0, 1000 },
++	/* XPON_RX_on() */
++	{ 0xe824, 0x01000000, 0x01000000 },
++	{ 0xe824, 0x00010000, 0x00010000 },
++	{ 0xe824, 0x00000100, 0x00000100 },
++	{ 0xe824, 0x00000001, 0x00000001 },
++	{ 0xe81c, 0x01000000, 0x00000000 },
++	{ 0xe81c, 0x00010000, 0x00000000 },
++	{ 0xe81c, 0x00000100, 0x00000100 },
++	{ 0xe81c, 0x00000001, 0x00000001 },
++	{ 0xe894, 0x00000100, 0x00000100 },
++	{ 0xe894, 0x00000001, 0x00000001 },
++	{ 0xe84c, 0x01000000, 0x01000000 },
++	{ 0xe84c, 0x00010000, 0x00010000 },
++	{ 0xe84c, 0x00000100, 0x00000000 },
++	{ 0xe84c, 0x00000001, 0x00000000 },
++	{ 0xe818, 0x01000000, 0x01000000 },
++	{ 0xe818, 0x00010000, 0x00010000 },
++	{ 0xe34c, 0x01000000, 0x01000000 },
++	{ 0xe34c, 0x00010000, 0x00010000 },
++	{ 0xe34c, 0x00000100, 0x00000100 },
++	{ 0xe34c, 0x00000001, 0x00000001 },
++	{ 0xe350, 0x00000001, 0x00000001 },
++	{ 0xe38c, 0x00000003, 0x00000001 },
++	{ 0xf0fc, 0x03000000, 0x00000000 },
++	{ 0xf0fc, 0x001f0000, 0x00080000 },
++	{ 0xf0fc, 0x00000700, 0x00000500 },
++	{ 0xf0fc, 0x00000007, 0x00000005 },
++	{ 0xe108, 0x00000100, 0x00000000 },
++	{ 0xe108, 0x00010000, 0x00000000 },
++	{ 0xe108, 0x01000000, 0x00000000 },
++	{ 0xe10c, 0x00000001, 0x00000000 },
++	{ 0xe108, 0x00000001, 0x00000000 },
++	{ 0xe10c, 0x00010000, 0x00000000 },
++	{ 0xf100, 0x00000003, 0x00000000 },
++	{ 0xf108, 0x03000000, 0x00000000 },
++	{ 0xe460, 0x00000002, 0x00000002 },
++	{ 0xe460, 0x00000020, 0x00000020 },
++	{ 0xe818, 0x00010000, 0x00000000 },
++	{ AIROHA_XPON_PHY_DELAY, 0, 100 },
++	{ 0xe818, 0x00010000, 0x00010000 },
++	/* XPON_RX_L2R() */
++	{ 0xe818, 0x00000001, 0x00000000 },
++	{ 0xe818, 0x00000100, 0x00000100 },
++	{ AIROHA_XPON_PHY_DELAY, 0, 100 },
++	{ 0xe818, 0x01000000, 0x01000000 },
++	{ 0xe818, 0x00010000, 0x00000000 },
++	{ 0xe818, 0x00010000, 0x00010000 },
++	/* pon_DIG_ref_release() */
++	{ 0xe460, 0x00000020, 0x00000020 },
++	{ AIROHA_XPON_PHY_DELAY, 0, 100 },
+ };
+ 
 -static const struct airoha_xpon_phy_step an7581_rx_cal_seq[] = {
 -	{ 0xb818, 0x00000001, 0x00000000 },
 -	{ 0xb818, 0x00000100, 0x00000100 },
@@ -825,106 +900,6 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
 -	{ 0xb084, 0x00000001, 0x00000001 },
 -	{ 0xb894, 0x01000000, 0x01000000 },
 -	{ 0xb894, 0x00010000, 0x00000000 },
-+static const struct airoha_xpon_phy_step an7583_rx_start_seq[] = {
-+	/* XPON_RX_preset() */
-+	{ 0xf114, 0x00000300, 0x00000200 },
-+	{ 0xf114, 0x001f0000, 0x00020000 },
-+	{ 0xf110, 0x03000000, 0x03000000 },
-+	{ 0xf10c, 0x00080000, 0x00000000 },
-+	{ 0xf10c, 0x00070000, 0x00070000 },
-+	{ 0xe114, 0x00000100, 0x00000000 },
-+	{ 0xe10c, 0x00000100, 0x00000000 },
-+	{ 0xe818, 0x00000001, 0x00000000 },
-+	{ 0xe818, 0x00000100, 0x00000100 },
-+	{ 0xe768, 0x01000000, 0x01000000 },
-+	{ 0xe768, 0x000f0000, 0x00000000 },
-+	{ 0xe88c, 0x00000100, 0x00000100 },
-+	{ 0xe88c, 0x00000003, 0x00000001 },
-+	{ 0xe330, 0x00000100, 0x00000100 },
-+	{ 0xe33c, 0x00000100, 0x00000000 },
-+	{ 0xe330, 0x00010000, 0x00000000 },
-+	{ 0xe33c, 0x00010000, 0x00000000 },
-+	{ 0xe338, 0x00000001, 0x00000000 },
-+	{ 0xe32c, 0x00000001, 0x00000000 },
-+	{ 0xe10c, 0x00010000, 0x00010000 },
-+	{ 0xe114, 0x00010000, 0x00010000 },
-+	/* XPON_TDC_off() */
-+	{ 0xe034, 0x00000100, 0x00000100 },
-+	{ 0xe02c, 0x00000001, 0x00000000 },
-+	{ 0xe010, 0x00000001, 0x00000000 },
-+	{ AIROHA_XPON_PHY_DELAY, 0, 1000 },
-+	/* XPON_RX_on() */
-+	{ 0xe824, 0x01000000, 0x01000000 },
-+	{ 0xe824, 0x00010000, 0x00010000 },
-+	{ 0xe824, 0x00000100, 0x00000100 },
-+	{ 0xe824, 0x00000001, 0x00000001 },
-+	{ 0xe81c, 0x01000000, 0x00000000 },
-+	{ 0xe81c, 0x00010000, 0x00000000 },
-+	{ 0xe81c, 0x00000100, 0x00000100 },
-+	{ 0xe81c, 0x00000001, 0x00000001 },
-+	{ 0xe894, 0x00000100, 0x00000100 },
-+	{ 0xe894, 0x00000001, 0x00000001 },
-+	{ 0xe84c, 0x01000000, 0x01000000 },
-+	{ 0xe84c, 0x00010000, 0x00010000 },
-+	{ 0xe84c, 0x00000100, 0x00000000 },
-+	{ 0xe84c, 0x00000001, 0x00000000 },
-+	{ 0xe818, 0x01000000, 0x01000000 },
-+	{ 0xe818, 0x00010000, 0x00010000 },
-+	{ 0xe34c, 0x01000000, 0x01000000 },
-+	{ 0xe34c, 0x00010000, 0x00010000 },
-+	{ 0xe34c, 0x00000100, 0x00000100 },
-+	{ 0xe34c, 0x00000001, 0x00000001 },
-+	{ 0xe350, 0x00000001, 0x00000001 },
-+	{ 0xe38c, 0x00000003, 0x00000001 },
-+	{ 0xf0fc, 0x03000000, 0x00000000 },
-+	{ 0xf0fc, 0x001f0000, 0x00080000 },
-+	{ 0xf0fc, 0x00000700, 0x00000500 },
-+	{ 0xf0fc, 0x00000007, 0x00000005 },
-+	{ 0xe108, 0x00000100, 0x00000000 },
-+	{ 0xe108, 0x00010000, 0x00000000 },
-+	{ 0xe108, 0x01000000, 0x00000000 },
-+	{ 0xe10c, 0x00000001, 0x00000000 },
-+	{ 0xe108, 0x00000001, 0x00000000 },
-+	{ 0xe10c, 0x00010000, 0x00000000 },
-+	{ 0xf100, 0x00000003, 0x00000000 },
-+	{ 0xf108, 0x03000000, 0x00000000 },
-+	{ 0xe460, 0x00000002, 0x00000002 },
-+	{ 0xe460, 0x00000020, 0x00000020 },
-+	{ 0xe818, 0x00010000, 0x00000000 },
-+	{ AIROHA_XPON_PHY_DELAY, 0, 100 },
-+	{ 0xe818, 0x00010000, 0x00010000 },
-+	/* XPON_RX_L2R() */
-+	{ 0xe818, 0x00000001, 0x00000000 },
-+	{ 0xe818, 0x00000100, 0x00000100 },
-+	{ AIROHA_XPON_PHY_DELAY, 0, 100 },
-+	{ 0xe818, 0x01000000, 0x01000000 },
-+	{ 0xe818, 0x00010000, 0x00000000 },
-+	{ 0xe818, 0x00010000, 0x00010000 },
-+	/* pon_DIG_ref_release() */
-+	{ 0xe460, 0x00000020, 0x00000020 },
-+	{ AIROHA_XPON_PHY_DELAY, 0, 100 },
- };
- 
--static const struct airoha_xpon_phy_step an7581_rx_feos_seq[] = {
--	{ 0xb114, 0x00000100, 0x00000000 },
--	{ 0xb10c, 0x00000100, 0x00000000 },
--	{ 0xb308, 0x00010000, 0x00010000 },
--	{ 0xb32c, 0x00000001, 0x00000000 },
--	{ 0xb338, 0x00000001, 0x00000000 },
--	{ 0xb144, 0x000000ff, 0x00000030 },
--	{ 0xb32c, 0x00010000, 0x00000000 },
--	{ 0xb338, 0x00010000, 0x00000000 },
--	{ 0xb204, 0x00000100, 0x00000000 },
--	{ 0xb110, 0x01000000, 0x00000000 },
--	{ 0xb108, 0x01000000, 0x00000000 },
--	{ 0xb110, 0x00000001, 0x00000001 },
--	{ 0xb108, 0x00000001, 0x00000000 },
--	{ 0xb32c, 0x00010000, 0x00010000 },
--	{ 0xb204, 0x00000100, 0x00000100 },
--	{ 0xb110, 0x01000000, 0x01000000 },
--	{ 0xffff, 0x00000000, 0x000003e8 },
--	{ 0xb110, 0x01000000, 0x00000000 },
--	{ 0xb110, 0x00000001, 0x00000000 },
 +static const struct airoha_xpon_phy_step an7583_rx_cal_seq[] = {
 +	/* XPON_RX_OSCal() */
 +	{ 0xe33c, 0x00000001, 0x00000000 },
@@ -1050,6 +1025,90 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
 +	{ 0xe840, 0x00000001, 0x00000000 },
  };
  
+-static const struct airoha_xpon_phy_step an7581_rx_feos_seq[] = {
+-	{ 0xb114, 0x00000100, 0x00000000 },
+-	{ 0xb10c, 0x00000100, 0x00000000 },
+-	{ 0xb308, 0x00010000, 0x00010000 },
+-	{ 0xb32c, 0x00000001, 0x00000000 },
+-	{ 0xb338, 0x00000001, 0x00000000 },
+-	{ 0xb144, 0x000000ff, 0x00000030 },
+-	{ 0xb32c, 0x00010000, 0x00000000 },
+-	{ 0xb338, 0x00010000, 0x00000000 },
+-	{ 0xb204, 0x00000100, 0x00000000 },
+-	{ 0xb110, 0x01000000, 0x00000000 },
+-	{ 0xb108, 0x01000000, 0x00000000 },
+-	{ 0xb110, 0x00000001, 0x00000001 },
+-	{ 0xb108, 0x00000001, 0x00000000 },
+-	{ 0xb32c, 0x00010000, 0x00010000 },
+-	{ 0xb204, 0x00000100, 0x00000100 },
+-	{ 0xb110, 0x01000000, 0x01000000 },
+-	{ 0xffff, 0x00000000, 0x000003e8 },
+-	{ 0xb110, 0x01000000, 0x00000000 },
+-	{ 0xb110, 0x00000001, 0x00000000 },
++static const struct airoha_xpon_phy_step an7583_rx_finish_seq[] = {
++	/* XPON_phy_status() */
++	{ 0xe114, 0x00000100, 0x00000100 },
++	{ 0xe10c, 0x00000100, 0x00000000 },
++	{ AIROHA_XPON_PHY_DELAY, 0, 1 },
++	/* XPON_DIG_reset() */
++	{ 0xe460, 0x00000001, 0x00000000 },
++	{ 0xe460, 0x00000040, 0x00000000 },
++	{ 0xe460, 0x00000020, 0x00000000 },
++	{ 0xe460, 0x00000010, 0x00000000 },
++	{ 0xe460, 0x00000004, 0x00000000 },
++	{ 0xe460, 0x00000002, 0x00000000 },
++	{ 0xe460, 0x00000008, 0x00000000 },
++	{ AIROHA_XPON_PHY_DELAY, 0, 10 },
++	{ 0xe460, 0x00000020, 0x00000020 },
++	{ 0xe460, 0x00000010, 0x00000010 },
++	{ 0xe460, 0x00000008, 0x00000008 },
++	{ 0xe460, 0x00000001, 0x00000001 },
++	{ 0xe460, 0x00000040, 0x00000040 },
++	{ 0xe460, 0x00000004, 0x00000004 },
++	{ 0xe460, 0x00000002, 0x00000002 },
++	/* XPON_RX_L2D() */
++	{ 0xe818, 0x01000000, 0x01000000 },
++	{ 0xe818, 0x00010000, 0x00000000 },
++	{ 0xe818, 0x00010000, 0x00010000 },
++	{ 0xe818, 0x00000001, 0x00000001 },
++	{ 0xe818, 0x00000100, 0x00000100 },
++	{ AIROHA_XPON_PHY_DELAY, 0, 200 },
++	/* XPON_TDC_on() */
++	{ 0xe040, 0x00000300, 0x00000000 },
++	{ 0xe028, 0x00000003, 0x00000001 },
++	{ 0xe864, 0x00000100, 0x00000000 },
++	{ 0xe794, 0x01000000, 0x00000000 },
++	{ 0xe024, 0x00010000, 0x00010000 },
++	{ 0xe034, 0x00000100, 0x00000000 },
++	{ AIROHA_XPON_PHY_DELAY, 0, 100 },
++	{ 0xe03c, 0x00010000, 0x00000000 },
++	{ AIROHA_XPON_PHY_DELAY, 0, 100 },
++	{ 0xe02c, 0x00000001, 0x00000001 },
++	{ 0xe010, 0x00000001, 0x00000001 },
++	{ AIROHA_XPON_PHY_DELAY, 0, 500 },
++	{ 0xe818, 0x01000000, 0x01000000 },
++	{ 0xe818, 0x00010000, 0x00000000 },
++	{ 0xe818, 0x00010000, 0x00010000 },
++	/* XPON_RX_rxrdy() */
++	{ 0xe114, 0x01000000, 0x01000000 },
++	{ 0xe10c, 0x01000000, 0x00000000 },
++	{ AIROHA_XPON_PHY_DELAY, 0, 10 },
++	{ 0xe460, 0x00000001, 0x00000000 },
++	{ 0xe460, 0x00000001, 0x00000001 },
++	{ AIROHA_XPON_PHY_DELAY, 0, 100 },
++	/* XPON_BIST_setting() */
++	{ 0xe214, 0xffffffff, 0x8ff1fd53 },
++	{ 0xe224, 0xffffffff, 0x0ff1fd53 },
++	{ 0xe230, 0x0000ffff, 0x00000001 },
++	{ 0xe210, 0x0000001f, 0x00000005 },
++	{ 0xe220, 0x00010000, 0x00010000 },
++	{ 0xe344, 0x00000001, 0x00000000 },
++	{ 0xe344, 0x01000000, 0x00000000 },
++	/* XPON_R2T_sel() */
++	{ 0xe414, 0x00010000, 0x00000000 },
++	{ 0xe414, 0x00000100, 0x00000000 },
+ };
+ 
 -static const struct airoha_xpon_phy_step an7581_rx_finish_seq[] = {
 -	{ 0xb898, 0x00000100, 0x00000100 },
 -	{ 0xb898, 0x00000001, 0x00000000 },
@@ -1118,68 +1177,19 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
 -	{ 0xb344, 0x01000000, 0x00000000 },
 -	{ 0xb414, 0x00010000, 0x00000000 },
 -	{ 0xb414, 0x00000100, 0x00000000 },
-+static const struct airoha_xpon_phy_step an7583_rx_finish_seq[] = {
-+	/* XPON_phy_status() */
-+	{ 0xe114, 0x00000100, 0x00000100 },
-+	{ 0xe10c, 0x00000100, 0x00000000 },
-+	{ AIROHA_XPON_PHY_DELAY, 0, 1 },
-+	/* XPON_DIG_reset() */
-+	{ 0xe460, 0x00000001, 0x00000000 },
-+	{ 0xe460, 0x00000040, 0x00000000 },
-+	{ 0xe460, 0x00000020, 0x00000000 },
-+	{ 0xe460, 0x00000010, 0x00000000 },
-+	{ 0xe460, 0x00000004, 0x00000000 },
-+	{ 0xe460, 0x00000002, 0x00000000 },
-+	{ 0xe460, 0x00000008, 0x00000000 },
-+	{ AIROHA_XPON_PHY_DELAY, 0, 10 },
-+	{ 0xe460, 0x00000020, 0x00000020 },
-+	{ 0xe460, 0x00000010, 0x00000010 },
-+	{ 0xe460, 0x00000008, 0x00000008 },
-+	{ 0xe460, 0x00000001, 0x00000001 },
-+	{ 0xe460, 0x00000040, 0x00000040 },
-+	{ 0xe460, 0x00000004, 0x00000004 },
-+	{ 0xe460, 0x00000002, 0x00000002 },
-+	/* XPON_RX_L2D() */
-+	{ 0xe818, 0x01000000, 0x01000000 },
-+	{ 0xe818, 0x00010000, 0x00000000 },
-+	{ 0xe818, 0x00010000, 0x00010000 },
-+	{ 0xe818, 0x00000001, 0x00000001 },
++static const struct airoha_xpon_phy_step an7583_rx_disconnect_seq[] = {
++	/* XPON_TDC_off() */
++	{ 0xe034, 0x00000100, 0x00000100 },
++	{ 0xe02c, 0x00000001, 0x00000000 },
++	{ 0xe010, 0x00000001, 0x00000000 },
++	{ AIROHA_XPON_PHY_DELAY, 0, 1000 },
++	/* XPON_RX_L2R() */
++	{ 0xe818, 0x00000001, 0x00000000 },
 +	{ 0xe818, 0x00000100, 0x00000100 },
-+	{ AIROHA_XPON_PHY_DELAY, 0, 200 },
-+	/* XPON_TDC_on() */
-+	{ 0xe040, 0x00000300, 0x00000000 },
-+	{ 0xe028, 0x00000003, 0x00000001 },
-+	{ 0xe864, 0x00000100, 0x00000000 },
-+	{ 0xe794, 0x01000000, 0x00000000 },
-+	{ 0xe024, 0x00010000, 0x00010000 },
-+	{ 0xe034, 0x00000100, 0x00000000 },
 +	{ AIROHA_XPON_PHY_DELAY, 0, 100 },
-+	{ 0xe03c, 0x00010000, 0x00000000 },
-+	{ AIROHA_XPON_PHY_DELAY, 0, 100 },
-+	{ 0xe02c, 0x00000001, 0x00000001 },
-+	{ 0xe010, 0x00000001, 0x00000001 },
-+	{ AIROHA_XPON_PHY_DELAY, 0, 500 },
 +	{ 0xe818, 0x01000000, 0x01000000 },
 +	{ 0xe818, 0x00010000, 0x00000000 },
 +	{ 0xe818, 0x00010000, 0x00010000 },
-+	/* XPON_RX_rxrdy() */
-+	{ 0xe114, 0x01000000, 0x01000000 },
-+	{ 0xe10c, 0x01000000, 0x00000000 },
-+	{ AIROHA_XPON_PHY_DELAY, 0, 10 },
-+	{ 0xe460, 0x00000001, 0x00000000 },
-+	{ 0xe460, 0x00000001, 0x00000001 },
-+	{ AIROHA_XPON_PHY_DELAY, 0, 100 },
-+	/* XPON_BIST_setting() */
-+	{ 0xe214, 0xffffffff, 0x8ff1fd53 },
-+	{ 0xe224, 0xffffffff, 0x0ff1fd53 },
-+	{ 0xe230, 0x0000ffff, 0x00000001 },
-+	{ 0xe210, 0x0000001f, 0x00000005 },
-+	{ 0xe220, 0x00010000, 0x00010000 },
-+	{ 0xe344, 0x00000001, 0x00000000 },
-+	{ 0xe344, 0x01000000, 0x00000000 },
-+	/* XPON_R2T_sel() */
-+	{ 0xe414, 0x00010000, 0x00000000 },
-+	{ 0xe414, 0x00000100, 0x00000000 },
  };
  
 -static const struct airoha_xpon_phy_step an7581_rx_connect_seq[] = {
@@ -1228,41 +1238,6 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
 -	{ 0xffff, 0x00000000, 0x00000001 },
 -	{ 0xb414, 0x00010000, 0x00000000 },
 -	{ 0xb414, 0x00000100, 0x00000000 },
-+static const struct airoha_xpon_phy_step an7583_rx_disconnect_seq[] = {
-+	/* XPON_TDC_off() */
-+	{ 0xe034, 0x00000100, 0x00000100 },
-+	{ 0xe02c, 0x00000001, 0x00000000 },
-+	{ 0xe010, 0x00000001, 0x00000000 },
-+	{ AIROHA_XPON_PHY_DELAY, 0, 1000 },
-+	/* XPON_RX_L2R() */
-+	{ 0xe818, 0x00000001, 0x00000000 },
-+	{ 0xe818, 0x00000100, 0x00000100 },
-+	{ AIROHA_XPON_PHY_DELAY, 0, 100 },
-+	{ 0xe818, 0x01000000, 0x01000000 },
-+	{ 0xe818, 0x00010000, 0x00000000 },
-+	{ 0xe818, 0x00010000, 0x00010000 },
- };
- 
--static const struct airoha_xpon_phy_step an7581_rx_disconnect_seq[] = {
--	{ 0xb794, 0x01000000, 0x01000000 },
--	{ 0xb034, 0x00000100, 0x00000100 },
--	{ 0xb864, 0x00000100, 0x00000100 },
--	{ 0xb864, 0x00000001, 0x00000000 },
--	{ 0xb864, 0x00000001, 0x00000001 },
--	{ 0xb02c, 0x00000001, 0x00000000 },
--	{ 0xb010, 0x00000001, 0x00000000 },
--	{ 0xb818, 0x00000001, 0x00000000 },
--	{ 0xb818, 0x00000100, 0x00000100 },
--	{ 0xffff, 0x00000000, 0x00000064 },
--	{ 0xb818, 0x01000000, 0x01000000 },
--	{ 0xb818, 0x00010000, 0x00000000 },
--	{ 0xb818, 0x00010000, 0x00010000 },
--	{ 0xb17c, 0x00000001, 0x00000000 },
--	{ 0xffff, 0x00000000, 0x000001f4 },
--	{ 0xb17c, 0x00000001, 0x00000001 },
--	{ 0xb17c, 0x00000100, 0x00000000 },
--	{ 0xffff, 0x00000000, 0x000001f4 },
--	{ 0xb17c, 0x00000100, 0x00000100 },
 +static const struct airoha_xpon_phy_step an7583_rx_connect_seq[] = {
 +	/* pon_DIG_reset_hold() */
 +	{ 0xe460, 0x00000001, 0x00000000 },
@@ -1321,13 +1296,35 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
 +	{ 0xe414, 0x00000100, 0x00000000 },
  };
  
--#define an7581_run(priv, name) \
--	airoha_xpon_phy_run(priv, an7581_##name##_seq, \
--			    ARRAY_SIZE(an7581_##name##_seq))
+-static const struct airoha_xpon_phy_step an7581_rx_disconnect_seq[] = {
+-	{ 0xb794, 0x01000000, 0x01000000 },
+-	{ 0xb034, 0x00000100, 0x00000100 },
+-	{ 0xb864, 0x00000100, 0x00000100 },
+-	{ 0xb864, 0x00000001, 0x00000000 },
+-	{ 0xb864, 0x00000001, 0x00000001 },
+-	{ 0xb02c, 0x00000001, 0x00000000 },
+-	{ 0xb010, 0x00000001, 0x00000000 },
+-	{ 0xb818, 0x00000001, 0x00000000 },
+-	{ 0xb818, 0x00000100, 0x00000100 },
+-	{ 0xffff, 0x00000000, 0x00000064 },
+-	{ 0xb818, 0x01000000, 0x01000000 },
+-	{ 0xb818, 0x00010000, 0x00000000 },
+-	{ 0xb818, 0x00010000, 0x00010000 },
+-	{ 0xb17c, 0x00000001, 0x00000000 },
+-	{ 0xffff, 0x00000000, 0x000001f4 },
+-	{ 0xb17c, 0x00000001, 0x00000001 },
+-	{ 0xb17c, 0x00000100, 0x00000000 },
+-	{ 0xffff, 0x00000000, 0x000001f4 },
+-	{ 0xb17c, 0x00000100, 0x00000100 },
+-};
 +#define an7583_run(priv, name) \
 +	airoha_xpon_phy_run(priv, an7583_##name##_seq, \
 +			    ARRAY_SIZE(an7583_##name##_seq))
  
+-#define an7581_run(priv, name) \
+-	airoha_xpon_phy_run(priv, an7581_##name##_seq, \
+-			    ARRAY_SIZE(an7581_##name##_seq))
+-
 -static bool an7581_los(struct airoha_xpon_phy *priv)
 +static bool an7583_los(struct airoha_xpon_phy *priv)
  {
@@ -1383,7 +1380,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	int ret = 0;
  
  	mutex_lock(&an->lock);
-@@ -750,154 +688,92 @@ static int an7581_set_tx_enable(struct airoha_xpon_phy *priv, bool enable)
+@@ -750,154 +688,92 @@ static int an7581_set_tx_enable(struct a
  		goto out;
  	}
  	an->tx_requested = enable;
@@ -1424,15 +1421,10 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
 -	airoha_xpon_phy_rmw(priv, AN7581_RX_FREQ_CTRL, GENMASK(2, 0), 3);
 -	usleep_range(5000, 5500);
 -	return airoha_xpon_phy_read(priv, AN7581_RX_FREQ) >> 16;
-+	/* PRBS23 uses the normal MAC burst slots. */
-+	airoha_xpon_phy_rmw(priv, AN7583_BIST, GENMASK(4, 0) | BIT(8),
-+			    4 | BIT(8));
-+	airoha_xpon_phy_rmw(priv, AN7583_TX_SOURCE, BIT(16) | BIT(8), BIT(16));
- }
- 
+-}
+-
 -static int an7581_calibrate_cdr(struct airoha_xpon_phy *priv)
-+static void an7583_connect(struct airoha_xpon_phy *priv)
- {
+-{
 -	u32 idac = 0, candidate, frequency;
 -	int coarse, bit;
 -	bool locked;
@@ -1475,10 +1467,15 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
 -	airoha_xpon_phy_rmw(priv, AN7581_CDR_POWER, BIT(24), BIT(24));
 -
 -	return locked ? 0 : -ETIMEDOUT;
--}
--
++	/* PRBS23 uses the normal MAC burst slots. */
++	airoha_xpon_phy_rmw(priv, AN7583_BIST, GENMASK(4, 0) | BIT(8),
++			    4 | BIT(8));
++	airoha_xpon_phy_rmw(priv, AN7583_TX_SOURCE, BIT(16) | BIT(8), BIT(16));
+ }
+ 
 -static int an7581_connect(struct airoha_xpon_phy *priv)
--{
++static void an7583_connect(struct airoha_xpon_phy *priv)
+ {
 -	struct an7581_xpon_phy *an = priv->soc_priv;
 -	int ret;
 +	struct an7583_xpon_phy *an = priv->soc_priv;
@@ -1576,7 +1573,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	int ret = 0;
  
  	mutex_lock(&an->lock);
-@@ -909,10 +785,10 @@ static int an7581_power_off(struct airoha_xpon_phy *priv)
+@@ -909,10 +785,10 @@ static int an7581_power_off(struct airoh
  
  	mutex_lock(&an->lock);
  	if (an->configured) {
@@ -1589,7 +1586,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  		ret = reset_control_assert(priv->reset);
  	}
  	airoha_xpon_phy_set_vcc_enabled(priv, false);
-@@ -925,23 +801,23 @@ static int an7581_power_off(struct airoha_xpon_phy *priv)
+@@ -925,23 +801,23 @@ static int an7581_power_off(struct airoh
  	return ret;
  }
  
@@ -1648,7 +1645,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	int ret = 0;
  
  	if (mode != PHY_MODE_ETHERNET || submode != AIROHA_XPON_PHY_SUBMODE_GPON)
-@@ -979,10 +855,10 @@ static int an7581_set_mode(struct phy *phy, enum phy_mode mode, int submode)
+@@ -979,10 +855,10 @@ static int an7581_set_mode(struct phy *p
  	return ret;
  }
  
@@ -1661,7 +1658,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	u32 value;
  	int ret;
  
-@@ -998,17 +874,17 @@ static int an7581_power_on(struct phy *phy)
+@@ -998,17 +874,17 @@ static int an7581_power_on(struct phy *p
  	airoha_xpon_phy_set_tx_gpio(priv, false);
  	an->tx_requested = false;
  	airoha_xpon_phy_set_vcc_enabled(priv, true);
@@ -1686,7 +1683,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	if (ret)
  		goto err_power;
  	ret = reset_control_assert(priv->reset);
-@@ -1020,21 +896,21 @@ static int an7581_power_on(struct phy *phy)
+@@ -1020,21 +896,21 @@ static int an7581_power_on(struct phy *p
  		goto err_power;
  	an->configured = true;
  	udelay(1);
@@ -1716,7 +1713,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	if (ret) {
  		dev_err(priv->dev, "GPON TX PLL lock timeout: %#08x\n", value);
  		goto err_power;
-@@ -1043,7 +919,7 @@ static int an7581_power_on(struct phy *phy)
+@@ -1043,7 +919,7 @@ static int an7581_power_on(struct phy *p
  			    XPON_PHYSET10_GPON);
  	airoha_xpon_phy_rmw(priv, XPON_SETTING, XPON_SETTING_INV_MASK,
  			    priv->trans_invert);
@@ -1725,7 +1722,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  			    !!(priv->trans_invert & XPON_SETTING_BURST_EN_INV) * BIT(8) |
  			    !!(priv->trans_invert & XPON_SETTING_TX_FAULT_INV) * BIT(24));
  	airoha_xpon_phy_write(priv, XPON_GPON_DELIMITER_GUARD,
-@@ -1059,48 +935,41 @@ static int an7581_power_on(struct phy *phy)
+@@ -1059,48 +935,41 @@ static int an7581_power_on(struct phy *p
  			    BIT(2) | XPON_GPON_TX_COUNTER_ENABLE);
  	an->calibrated = false;
  	an->parked = true;
@@ -1787,7 +1784,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	airoha_xpon_phy_set_vcc_enabled(priv, false);
  	an->configured = false;
  	an->calibrated = false;
-@@ -1110,15 +979,15 @@ static int an7581_power_on(struct phy *phy)
+@@ -1110,15 +979,15 @@ out:
  	return ret;
  }
  
@@ -1807,7 +1804,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	int ret = 0;
  
  	mutex_lock(&an->lock);
-@@ -1129,15 +998,12 @@ static int an7581_set_tx_calibration_mode(struct airoha_xpon_phy *priv,
+@@ -1129,15 +998,12 @@ static int an7581_set_tx_calibration_mod
  	if (enable == an->tx_calibration)
  		goto out;
  	if (enable) {
@@ -1828,7 +1825,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	}
  	an->tx_calibration = enable;
  out:
-@@ -1145,19 +1011,18 @@ static int an7581_set_tx_calibration_mode(struct airoha_xpon_phy *priv,
+@@ -1145,19 +1011,18 @@ out:
  	return ret;
  }
  
@@ -1856,7 +1853,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	int ret;
  
  	an = devm_kzalloc(priv->dev, sizeof(*an), GFP_KERNEL);
-@@ -1166,50 +1031,46 @@ static int an7581_probe(struct airoha_xpon_phy *priv, struct platform_device *pd
+@@ -1166,50 +1031,46 @@ static int an7581_probe(struct airoha_xp
  	mutex_init(&an->lock);
  	an->parked = true;
  	priv->soc_priv = an;
@@ -1925,7 +1922,6 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  
  MODULE_DESCRIPTION("Airoha AN7583 xPON PHY driver");
  MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
-diff --git a/drivers/phy/airoha/xpon/core.c b/drivers/phy/airoha/xpon/core.c
 --- a/drivers/phy/airoha/xpon/core.c
 +++ b/drivers/phy/airoha/xpon/core.c
 @@ -20,25 +20,28 @@
@@ -1968,4 +1964,3 @@ diff --git a/drivers/phy/airoha/xpon/core.c b/drivers/phy/airoha/xpon/core.c
  }
  EXPORT_SYMBOL_GPL(airoha_xpon_phy_write);
  
-

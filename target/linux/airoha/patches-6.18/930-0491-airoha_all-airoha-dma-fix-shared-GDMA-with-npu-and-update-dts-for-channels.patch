@@ -16,7 +16,6 @@ Subject: [PATCH] airoha: dma: fix shared GDMA with npu and update dts for
  drivers/dma/airoha-gdma.c               | 84 +++++++++++++++++++++++++++++----
  9 files changed, 398 insertions(+), 13 deletions(-)
 
-diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7552.dtsi
 --- a/arch/arm/boot/dts/airoha/an7552.dtsi
 +++ b/arch/arm/boot/dts/airoha/an7552.dtsi
 @@ -6,6 +6,7 @@
@@ -27,7 +26,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  #include <dt-bindings/soc/airoha,scu-ssr.h>
  #include <dt-bindings/thermal/thermal.h>
  #include <dt-bindings/phy/phy.h>
-@@ -308,6 +309,42 @@ gdma: dma-controller@1fb30000 {
+@@ -308,6 +309,42 @@
  
  		#dma-cells = <1>;
  		dma-channels = <8>;
@@ -70,7 +69,6 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  	};
  
  	hsdma: dma-controller@1fa01800 {
-diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7523.dtsi
 --- a/arch/arm/boot/dts/airoha/en7523.dtsi
 +++ b/arch/arm/boot/dts/airoha/en7523.dtsi
 @@ -6,6 +6,7 @@
@@ -81,7 +79,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  #include <dt-bindings/soc/airoha,scu-ssr.h>
  #include <dt-bindings/thermal/thermal.h>
  #include <dt-bindings/phy/phy.h>
-@@ -39,12 +40,12 @@ npu_pkt: npu-pkt@84d00000 {
+@@ -39,12 +40,12 @@
  
  		qdma0_buf: qdma0-buf@86400000 {
  			no-map;
@@ -96,7 +94,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  		};
  	};
  
-@@ -612,6 +613,42 @@ gdma: dma-controller@1fb30000 {
+@@ -612,6 +613,42 @@
  
  		#dma-cells = <1>;
  		dma-channels = <8>;
@@ -139,7 +137,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  	};
  
  	hsdma: dma-controller@1fa01800 {
-@@ -942,6 +979,9 @@ npu: npu@1e800000 {
+@@ -942,6 +979,9 @@
  		interrupt-names = "mbox", "wlan0", "wlan1", "wlan2",
  				  "wlan3", "wlan4", "wlan5";
  
@@ -149,10 +147,9 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  		airoha,scu = <&scuclk>;
  		memory-region = <&npu_binary>, <&npu_pkt>;
  		memory-region-names = "binary", "pkt";
-diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha/an7581.dtsi
 --- a/arch/arm64/boot/dts/airoha/an7581.dtsi
 +++ b/arch/arm64/boot/dts/airoha/an7581.dtsi
-@@ -557,6 +557,54 @@ pbus_csr: syscon@1fbe3400 {
+@@ -557,6 +557,54 @@
  			reg = <0x0 0x1fbe3400 0x0 0xff>;
  		};
  
@@ -207,7 +204,7 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  		scuclk: clock-controller@1fb00000 {
  			compatible = "airoha,en7581-scu", "syscon";
  			reg = <0x0 0x1fb00000 0x0 0x970>;
-@@ -1000,7 +1048,7 @@ pcie2_slot2: pcie@2,0 {
+@@ -1000,7 +1048,7 @@
  		};
  
  		npu: npu@1e900000 {
@@ -216,10 +213,9 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  			reg = <0x0 0x1e900000 0x0 0x313000>;
  
  			interrupts = <GIC_SPI 125 IRQ_TYPE_LEVEL_HIGH>,
-diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha/an7583.dtsi
 --- a/arch/arm64/boot/dts/airoha/an7583.dtsi
 +++ b/arch/arm64/boot/dts/airoha/an7583.dtsi
-@@ -366,6 +366,54 @@ pbus_csr: syscon@1fbe3400 {
+@@ -366,6 +366,54 @@
  			reg = <0x0 0x1fbe3400 0x0 0xff>;
  		};
  
@@ -274,10 +270,9 @@ diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha
  		scuclk: system-controller@1fb00000 {
  			compatible = "airoha,an7583-scu", "syscon";
  			reg = <0x0 0x1fb00000 0x0 0x970>;
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
-@@ -155,6 +155,52 @@ scu_efuse: syscon@1fbf8200 {
+@@ -155,6 +155,52 @@
  			reg = <0x1fbf8200 0x1c>;
  		};
  
@@ -330,10 +325,9 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  		scuclk: system-controller@1fb00000 {
  			compatible = "econet,en751221-scu", "syscon";
  			reg = <0x1fb00000 0x1000>;
-diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet/en751627.dtsi
 --- a/arch/mips/boot/dts/econet/en751627.dtsi
 +++ b/arch/mips/boot/dts/econet/en751627.dtsi
-@@ -455,6 +455,40 @@ gdma: dma-controller@1fb30000 {
+@@ -455,6 +455,40 @@
  
  			#dma-cells = <1>;
  			dma-channels = <8>;
@@ -374,10 +368,9 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  		};
  
  		xpon_phy: phy@1faf0000 {
-diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/en7528.dtsi
 --- a/arch/mips/boot/dts/econet/en7528.dtsi
 +++ b/arch/mips/boot/dts/econet/en7528.dtsi
-@@ -177,6 +177,40 @@ gdma: dma-controller@1fb30000 {
+@@ -177,6 +177,40 @@
  
  			#dma-cells = <1>;
  			dma-channels = <8>;
@@ -418,10 +411,9 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  		};
  
  		pcie_phy1: pcie-phy@1fac0000 {
-diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/en7580.dtsi
 --- a/arch/mips/boot/dts/econet/en7580.dtsi
 +++ b/arch/mips/boot/dts/econet/en7580.dtsi
-@@ -806,6 +806,40 @@ gdma: dma-controller@1fb30000 {
+@@ -806,6 +806,40 @@
  
  			#dma-cells = <1>;
  			dma-channels = <8>;
@@ -462,7 +454,6 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  		};
  
  		hsdma: dma-controller@1fa01800 {
-diff --git a/drivers/dma/airoha-gdma.c b/drivers/dma/airoha-gdma.c
 --- a/drivers/dma/airoha-gdma.c
 +++ b/drivers/dma/airoha-gdma.c
 @@ -17,6 +17,7 @@
@@ -481,7 +472,7 @@ diff --git a/drivers/dma/airoha-gdma.c b/drivers/dma/airoha-gdma.c
  	int irq;
  };
  
-@@ -175,6 +177,10 @@ static irqreturn_t airoha_gdma_irq(int irq, void *data)
+@@ -175,6 +177,10 @@ static irqreturn_t airoha_gdma_irq(int i
  
  	for (i = 0; i < GDMA_CHANNELS; i++) {
  		struct airoha_gdma_chan *chan = &gdma->chan[i];
@@ -492,7 +483,7 @@ diff --git a/drivers/dma/airoha-gdma.c b/drivers/dma/airoha-gdma.c
  		spin_lock(&chan->vc.lock);
  
  		/* Read and acknowledge under the lock also used for cancellation. */
-@@ -315,12 +321,56 @@ static void airoha_gdma_cleanup_channels(struct airoha_gdma *gdma)
+@@ -315,12 +321,56 @@ static void airoha_gdma_cleanup_channels
  	unsigned int i;
  
  	for (i = 0; i < GDMA_CHANNELS; i++) {
@@ -549,7 +540,7 @@ diff --git a/drivers/dma/airoha-gdma.c b/drivers/dma/airoha-gdma.c
  static int airoha_gdma_probe(struct platform_device *pdev)
  {
  	struct device *dev = &pdev->dev;
-@@ -337,6 +387,10 @@ static int airoha_gdma_probe(struct platform_device *pdev)
+@@ -337,6 +387,10 @@ static int airoha_gdma_probe(struct plat
  	if (!gdma->soc)
  		return -ENODEV;
  
@@ -560,7 +551,7 @@ diff --git a/drivers/dma/airoha-gdma.c b/drivers/dma/airoha-gdma.c
  	gdma->base = devm_platform_ioremap_resource(pdev, 0);
  	if (IS_ERR(gdma->base))
  		return PTR_ERR(gdma->base);
-@@ -344,18 +398,23 @@ static int airoha_gdma_probe(struct platform_device *pdev)
+@@ -344,18 +398,23 @@ static int airoha_gdma_probe(struct plat
  	gdma->irq = platform_get_irq_optional(pdev, 0);
  	if (gdma->irq < 0 && gdma->irq != -ENXIO && gdma->irq != -ENODEV)
  		return dev_err_probe(dev, gdma->irq, "error on get gdma irq");
@@ -591,7 +582,7 @@ diff --git a/drivers/dma/airoha-gdma.c b/drivers/dma/airoha-gdma.c
  
  	dma = &gdma->dma;
  	dma->dev = dev;
-@@ -373,6 +432,8 @@ static int airoha_gdma_probe(struct platform_device *pdev)
+@@ -373,6 +432,8 @@ static int airoha_gdma_probe(struct plat
  	for (i = 0; i < GDMA_CHANNELS; i++) {
  		struct airoha_gdma_chan *chan = &gdma->chan[i];
  
@@ -600,7 +591,7 @@ diff --git a/drivers/dma/airoha-gdma.c b/drivers/dma/airoha-gdma.c
  		chan->gdma = gdma;
  		chan->id = i;
  		chan->vc.desc_free = airoha_gdma_desc_free;
-@@ -383,7 +444,7 @@ static int airoha_gdma_probe(struct platform_device *pdev)
+@@ -383,7 +444,7 @@ static int airoha_gdma_probe(struct plat
  		airoha_gdma_write(gdma, GDMA_CTRL1(i), GDMA_CTRL1_MASK);
  	}
  
@@ -609,7 +600,7 @@ diff --git a/drivers/dma/airoha-gdma.c b/drivers/dma/airoha-gdma.c
  	if (gdma->irq >= 0) {
  		ret = devm_request_irq(dev, gdma->irq, airoha_gdma_irq, 0,
  				       dev_name(dev), gdma);
-@@ -395,12 +456,14 @@ static int airoha_gdma_probe(struct platform_device *pdev)
+@@ -395,12 +456,14 @@ static int airoha_gdma_probe(struct plat
  	if (ret)
  		goto err_irq;
  
@@ -626,7 +617,7 @@ diff --git a/drivers/dma/airoha-gdma.c b/drivers/dma/airoha-gdma.c
  		 gdma->irq >= 0 ? "IRQ" : "polled");
  
  	return 0;
-@@ -426,6 +489,7 @@ static void airoha_gdma_remove(struct platform_device *pdev)
+@@ -426,6 +489,7 @@ static void airoha_gdma_remove(struct pl
  		devm_free_irq(&pdev->dev, gdma->irq, gdma);
  
  	airoha_gdma_cleanup_channels(gdma);
@@ -634,4 +625,3 @@ diff --git a/drivers/dma/airoha-gdma.c b/drivers/dma/airoha-gdma.c
  	reset_control_assert(gdma->reset);
  }
  
-

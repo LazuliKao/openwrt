@@ -8,7 +8,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_npu.c | 753 ++++++++++++++++++++++++++++++-
  1 file changed, 744 insertions(+), 9 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/airoha/airoha_npu.c
 --- a/drivers/net/ethernet/airoha/airoha_npu.c
 +++ b/drivers/net/ethernet/airoha/airoha_npu.c
 @@ -13,6 +13,9 @@
@@ -107,7 +106,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  static int __airoha_npu_send_msg(struct airoha_npu *npu, int func_id,
  				 const void *data, int len, void *reply,
  				 u16 reply_len)
-@@ -193,6 +257,8 @@ static int __airoha_npu_send_msg(struct airoha_npu *npu, int func_id,
+@@ -193,6 +257,8 @@ static int __airoha_npu_send_msg(struct
  	if (npu->soc_data->version == NPU_V1 && func_id > NPU_FUNC_TR471)
  		return -EOPNOTSUPP;
  
@@ -116,7 +115,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	/*
  	 * Mailbox payloads are bidirectional (CPU request, NPU response).
  	 * On EN7581+MT7996, streaming DMA_BIDIRECTIONAL against the
-@@ -216,8 +282,17 @@ static int __airoha_npu_send_msg(struct airoha_npu *npu, int func_id,
+@@ -216,8 +282,17 @@ static int __airoha_npu_send_msg(struct
  					      REG_CR_MBQ0_CTRL(3) + offset,
  					      val, (val & MBOX_MSG_DONE),
  					      100, 100 * MSEC_PER_SEC);
@@ -135,7 +134,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  
  	/* Copy the trailing reply_len bytes of the response. */
  	if (!ret && reply)
-@@ -225,6 +300,10 @@ static int __airoha_npu_send_msg(struct airoha_npu *npu, int func_id,
+@@ -225,6 +300,10 @@ static int __airoha_npu_send_msg(struct
  
  	spin_unlock_bh(&core->lock);
  
@@ -146,7 +145,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	return ret;
  }
  
-@@ -319,6 +398,8 @@ static irqreturn_t airoha_npu_mbox_handler(int irq, void *npu_instance)
+@@ -319,6 +398,8 @@ static irqreturn_t airoha_npu_mbox_handl
  {
  	struct airoha_npu *npu = npu_instance;
  
@@ -155,7 +154,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	/* clear mbox interrupt status */
  	regmap_write(npu->regmap, REG_CR_MBOX_INT_STATUS,
  		     MBOX_INT_STATUS_MASK);
-@@ -360,6 +441,8 @@ static irqreturn_t airoha_npu_wdt_handler(int irq, void *core_instance)
+@@ -360,6 +441,8 @@ static irqreturn_t airoha_npu_wdt_handle
  	int c = core - &npu->cores[0];
  	u32 val;
  
@@ -164,7 +163,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	regmap_set_bits(npu->regmap, REG_WDT_TIMER_CTRL(c), WDT_INTR_MASK);
  	if (!regmap_read(npu->regmap, REG_WDT_TIMER_CTRL(c), &val) &&
  	    FIELD_GET(WDT_EN_MASK, val))
-@@ -654,6 +737,645 @@ static void airoha_npu_wlan_irq_disable(struct airoha_npu *npu, int q)
+@@ -654,6 +737,645 @@ static void airoha_npu_wlan_irq_disable(
  	regmap_clear_bits(npu->regmap, REG_IRQ_RXDONE(q), NPU_IRQ_RX_MASK(q));
  }
  
@@ -810,7 +809,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  struct airoha_npu *airoha_npu_get(struct device *dev)
  {
  	struct platform_device *pdev;
-@@ -991,7 +1713,8 @@ static int airoha_npu_probe(struct platform_device *pdev)
+@@ -991,7 +1713,8 @@ static int airoha_npu_probe(struct platf
  	struct device_node *np;
  	struct airoha_npu *npu;
  	void __iomem *base;
@@ -820,7 +819,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	int i, irq, err;
  
  	base = devm_platform_ioremap_resource(pdev, 0);
-@@ -1122,17 +1845,29 @@ static int airoha_npu_probe(struct platform_device *pdev)
+@@ -1122,17 +1845,29 @@ static int airoha_npu_probe(struct platf
  				      WLAN_FUNC_GET_WAIT_NPU_VERSION,
  				      &npu_version, sizeof(npu_version),
  				      GFP_KERNEL);
@@ -853,4 +852,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	.driver = {
  		.name = "airoha-npu",
  		.of_match_table = of_airoha_npu_match,
-

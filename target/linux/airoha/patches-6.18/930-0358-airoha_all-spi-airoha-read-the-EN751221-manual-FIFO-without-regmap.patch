@@ -30,7 +30,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/spi/spi-airoha-snfi.c | 47 +++++++++++++++++++++++++++++++++++++++++++
  1 file changed, 47 insertions(+)
 
-diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 --- a/drivers/spi/spi-airoha-snfi.c
 +++ b/drivers/spi/spi-airoha-snfi.c
 @@ -13,6 +13,7 @@
@@ -49,7 +48,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	struct regmap *regmap_ctrl;
  	struct regmap *regmap_nfi;
  	struct regmap *scuclk;
-@@ -407,11 +409,55 @@ static int airoha_spi_write_data_to_fifo(struct airoha_spi_ctrl *as_ctrl,
+@@ -407,11 +409,55 @@ static int airoha_spi_write_data_to_fifo
  	return 0;
  }
  
@@ -105,7 +104,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	for (i = 0; i < len; i++) {
  		int err;
  		u32 val;
-@@ -990,6 +1036,7 @@ static int airoha_spi_probe(struct platform_device *pdev)
+@@ -990,6 +1036,7 @@ static int airoha_spi_probe(struct platf
  	if (IS_ERR(base))
  		return PTR_ERR(base);
  
@@ -113,4 +112,3 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	as_ctrl->regmap_ctrl = devm_regmap_init_mmio(dev, base,
  					     &spi_ctrl_regmap_config);
  	if (IS_ERR(as_ctrl->regmap_ctrl))
-

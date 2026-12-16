@@ -27,10 +27,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/agent.c                               |  1 +
  6 files changed, 23 insertions(+), 13 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -3291,6 +3291,8 @@ airoha_eth_xpon_classify(struct airoha_gdm_dev *dev, struct sk_buff *skb,
+@@ -3291,6 +3291,8 @@ airoha_eth_xpon_classify(struct airoha_g
  			continue;
  		if (service->default_service)
  			fallback = service;
@@ -39,10 +38,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		if (service->vlan_valid &&
  		    (!vlan_valid || service->vlan_id != vlan_id))
  			continue;
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 --- a/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 +++ b/drivers/net/ethernet/airoha/airoha_gpon_omci.c
-@@ -31,16 +31,17 @@ static int airoha_gpon_omci_set_tcont(struct omci_device *odev,
+@@ -31,16 +31,17 @@ static int airoha_gpon_omci_set_tcont(st
  
  static int airoha_gpon_omci_set_gem_port(struct omci_device *odev,
  					 u16 entity_id,
@@ -65,10 +63,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethern
  }
  
  static int airoha_gpon_omci_set_uni(struct omci_device *odev,
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethernet/airoha/airoha_gpon_omci.h
 --- a/drivers/net/ethernet/airoha/airoha_gpon_omci.h
 +++ b/drivers/net/ethernet/airoha/airoha_gpon_omci.h
-@@ -34,7 +34,7 @@ int airoha_gpon_omci_hw_set_tcont(void *hw_priv, u16 entity_id,
+@@ -34,7 +34,7 @@ int airoha_gpon_omci_hw_set_tcont(void *
  				  u16 alloc_id, bool valid);
  int airoha_gpon_omci_hw_set_gem_port(void *hw_priv, u16 entity_id,
  				     u16 gem_port_id, u16 tcont_entity_id,
@@ -77,10 +74,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethern
  int airoha_gpon_omci_hw_set_uni(void *hw_priv, u16 entity_id, bool enable);
  int airoha_gpon_omci_hw_get_telemetry(void *hw_priv,
  				      struct omci_telemetry *telemetry);
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1620,7 +1620,7 @@ int airoha_gpon_omci_hw_set_tcont(void *hw_priv, u16 entity_id,
+@@ -1620,7 +1620,7 @@ int airoha_gpon_omci_hw_set_tcont(void *
  
  int airoha_gpon_omci_hw_set_gem_port(void *hw_priv, u16 entity_id,
  				     u16 gem_port_id, u16 tcont_entity_id,
@@ -89,7 +85,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  {
  	struct gpon_priv *priv = hw_priv;
  	struct airoha_xpon_service_cfg service = {
-@@ -1635,20 +1635,20 @@ int airoha_gpon_omci_hw_set_gem_port(void *hw_priv, u16 entity_id,
+@@ -1635,20 +1635,20 @@ int airoha_gpon_omci_hw_set_gem_port(voi
  	if (ret)
  		return ret;
  
@@ -115,7 +111,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	return 0;
  }
  
-diff --git a/include/net/omci.h b/include/net/omci.h
 --- a/include/net/omci.h
 +++ b/include/net/omci.h
 @@ -9,6 +9,12 @@ struct device;
@@ -140,10 +135,9 @@ diff --git a/include/net/omci.h b/include/net/omci.h
  	int (*set_uni)(struct omci_device *odev, u16 entity_id, bool enable);
  	int (*get_telemetry)(struct omci_device *odev,
  			     struct omci_telemetry *telemetry);
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
-@@ -345,6 +345,7 @@ static int omci_agent_hw_update(struct omci_device *odev,
+@@ -345,6 +345,7 @@ static int omci_agent_hw_update(struct o
  		return ops->set_gem_port(odev, object->entity_id,
  					 get_unaligned_be16(object->data),
  					 get_unaligned_be16(object->data + 2),
@@ -151,4 +145,3 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  					 action != OMCI_MSG_TYPE_DELETE, false);
  	case OMCI_CLASS_PPTP_ETHERNET_UNI:
  	case OMCI_CLASS_VEIP:
-

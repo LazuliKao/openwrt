@@ -16,8 +16,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/serial_8250.h                        |   1 -
  8 files changed, 627 insertions(+), 77 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/serial/airoha,en7523-uart.yaml b/Documentation/devicetree/bindings/serial/airoha,en7523-uart.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/serial/airoha,en7523-uart.yaml
 @@ -0,0 +1,243 @@
@@ -264,10 +262,9 @@ new file mode 100644
 +
 +      status = "disabled";
 +    };
-diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha/an7581.dtsi
 --- a/arch/arm64/boot/dts/airoha/an7581.dtsi
 +++ b/arch/arm64/boot/dts/airoha/an7581.dtsi
-@@ -404,12 +404,12 @@ uart2: serial@1fbf0300 {
+@@ -404,12 +404,12 @@
  		};
  
  		hsuart3: serial@1fbe1000 {
@@ -282,10 +279,9 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  
  			status = "disabled";
  		};
-diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha/an7583.dtsi
 --- a/arch/arm64/boot/dts/airoha/an7583.dtsi
 +++ b/arch/arm64/boot/dts/airoha/an7583.dtsi
-@@ -519,12 +519,12 @@ uart2: serial@1fbf0300 {
+@@ -519,12 +519,12 @@
  		};
  
  		hsuart3: serial@1fbe1000 {
@@ -300,7 +296,6 @@ diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha
  
  			status = "disabled";
  		};
-diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/8250_en7523.c
 --- a/drivers/tty/serial/8250/8250_en7523.c
 +++ b/drivers/tty/serial/8250/8250_en7523.c
 @@ -1,96 +1,411 @@
@@ -357,30 +352,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
 +#define AIROHA_UART_MISCC_CTSHWFC	BIT(3)
 +#define AIROHA_UART_MISCC_HWFC		(AIROHA_UART_MISCC_RTSHWFC | \
 +					 AIROHA_UART_MISCC_CTSHWFC)
- 
--/* The Airoha UART is 16550-compatible except for the baud rate calculation.
-- *
-- * crystal_clock = 20 MHz
-- * xindiv_clock = crystal_clock / clock_div
-- * (x/y) = XYD, 32 bit register with 16 bits of x and and then 16 bits of y
-- * clock_div = XINCLK_DIVCNT (default set to 10 (0x4)),
-- *           - 3 bit register [ 1, 2, 4, 8, 10, 12, 16, 20 ]
-- *
-- * baud_rate = ((xindiv_clock) * (x/y)) / ([BRDH,BRDL] * 16)
-- *
-- * XYD_y seems to need to be larger then XYD_x for things to work.
-- * Setting [BRDH,BRDL] to [0,1] and XYD_y to 65000 give even values
-- * for usual baud rates.
-- *
-- * Selecting divider needs to fulfill
-- * 1.8432 MHz <= xindiv_clk <= APB clock / 2
-- * The clocks are unknown but a divider of value 1 did not work.
-- *
-- * Optimally the XYD, BRD and XINCLK_DIVCNT registers could be searched to
-- * find values that gives the least error for every baud rate. But searching
-- * the space takes time and in practise only a few rates are of interest.
-- * With some value combinations not working a tested subset is used giving
-- * a usable range from 110 to 460800 baud.
++
 +static const unsigned int clock_div[] = { 10, 4, 2 };
 +static const unsigned int clock_div_reg[] = { 4, 2, 1 };
 +
@@ -408,7 +380,30 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
 +	struct clk *bus_clk;
 +	int line;
 +};
-+
+ 
+-/* The Airoha UART is 16550-compatible except for the baud rate calculation.
+- *
+- * crystal_clock = 20 MHz
+- * xindiv_clock = crystal_clock / clock_div
+- * (x/y) = XYD, 32 bit register with 16 bits of x and and then 16 bits of y
+- * clock_div = XINCLK_DIVCNT (default set to 10 (0x4)),
+- *           - 3 bit register [ 1, 2, 4, 8, 10, 12, 16, 20 ]
+- *
+- * baud_rate = ((xindiv_clock) * (x/y)) / ([BRDH,BRDL] * 16)
+- *
+- * XYD_y seems to need to be larger then XYD_x for things to work.
+- * Setting [BRDH,BRDL] to [0,1] and XYD_y to 65000 give even values
+- * for usual baud rates.
+- *
+- * Selecting divider needs to fulfill
+- * 1.8432 MHz <= xindiv_clk <= APB clock / 2
+- * The clocks are unknown but a divider of value 1 did not work.
+- *
+- * Optimally the XYD, BRD and XINCLK_DIVCNT registers could be searched to
+- * find values that gives the least error for every baud rate. But searching
+- * the space takes time and in practise only a few rates are of interest.
+- * With some value combinations not working a tested subset is used giving
+- * a usable range from 110 to 460800 baud.
 +/*
 + * The UART baud rate is XTAL / XINCLKDR * XYD_X / XYD_Y / (samples * BRD).
 + * The normal UART samples at 16x and the EN7581 HSUART samples at 8x.
@@ -449,13 +444,13 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
 +			if (xyd_x < xyd_y)
 +				break;
 +		}
- 
++
 +		if (i == ARRAY_SIZE(clock_div))
 +			i = ARRAY_SIZE(clock_div) - 1;
 +		clk_div_reg = clock_div_reg[i];
 +	}
 +	xyd_x = min(xyd_x, xyd_y - 1);
-+
+ 
 +	serial_port_out(port, UART_LCR, lcr | UART_LCR_DLAB);
 +	serial_port_out(port, UART_DLL, brd & 0xff);
 +	serial_port_out(port, UART_DLM, brd >> 8);
@@ -497,19 +492,14 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
 +		serial_port_out(port, AIROHA_UART_MISCC, miscc);
 +		value &= ~UART_MCR_AFE;
 +	}
- 
--	/* calculate XYD_x and XINCLKDR register */
++
 +	if (port->iotype == UPIO_MEM32BE)
 +		iowrite32be(value, reg);
 +	else
 +		writel(value, reg);
 +}
  
--	for (i = 0 ; i < CLOCK_DIV_TAB_ELEMS ; i++) {
--		denom = (XINDIV_CLOCK/40) / clock_div_tab[i];
--		nom = (baud * (XYD_Y/40));
--		xyd_x = ((nom/denom) << 4);
--		if (xyd_x < XYD_Y) break;
+-	/* calculate XYD_x and XINCLKDR register */
 +static unsigned int airoha_uart_get_mctrl(struct uart_port *port)
 +{
 +	struct uart_8250_port *up = up_to_u8250p(port);
@@ -589,12 +579,8 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
 +	    up.port.mapsize < 0x30) {
 +		ret = dev_err_probe(dev, -EINVAL, "invalid UART register layout\n");
 +		goto err_pm_put;
- 	}
--	if (i >= CLOCK_DIV_TAB_ELEMS)
--		i = CLOCK_DIV_TAB_ELEMS - 1;
- 
--	serial_port_out(port, UART_XINCLKDR, clock_div_reg[i]);
--	serial_port_out(port, UART_XYD, (xyd_x<<16) | XYD_Y);
++	}
++
 +	data->bus_clk = devm_clk_get_optional_enabled(dev, "bus");
 +	if (IS_ERR(data->bus_clk)) {
 +		ret = dev_err_probe(dev, PTR_ERR(data->bus_clk),
@@ -609,8 +595,11 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
 +		goto err_pm_put;
 +	}
  
--	/* unset DLAB */
--	serial_port_out(port, UART_LCR, up->lcr);
+-	for (i = 0 ; i < CLOCK_DIV_TAB_ELEMS ; i++) {
+-		denom = (XINDIV_CLOCK/40) / clock_div_tab[i];
+-		nom = (baud * (XYD_Y/40));
+-		xyd_x = ((nom/denom) << 4);
+-		if (xyd_x < XYD_Y) break;
 +	/*
 +	 * XYD is sourced by the fixed 20 MHz crystal. Advertise an
 +	 * equivalent 16x clock so 8250 accepts the entire fractional baud range,
@@ -624,8 +613,12 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
 +		ret = dev_err_probe(dev, PTR_ERR(data->rst),
 +				    "failed to get UART reset\n");
 +		goto err_pm_put;
-+	}
-+
+ 	}
+-	if (i >= CLOCK_DIV_TAB_ELEMS)
+-		i = CLOCK_DIV_TAB_ELEMS - 1;
+ 
+-	serial_port_out(port, UART_XINCLKDR, clock_div_reg[i]);
+-	serial_port_out(port, UART_XYD, (xyd_x<<16) | XYD_Y);
 +	ret = reset_control_deassert(data->rst);
 +	if (ret)
 +		goto err_pm_put;
@@ -646,11 +639,13 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
 +	ret = serial8250_register_8250_port(&up);
 +	if (ret < 0)
 +		goto err_reset;
-+
+ 
+-	/* unset DLAB */
+-	serial_port_out(port, UART_LCR, up->lcr);
 +	data->line = ret;
 +	platform_set_drvdata(pdev, data);
-+
-+	return 0;
+ 
+ 	return 0;
 +
 +err_reset:
 +	reset_control_assert(data->rst);
@@ -749,11 +744,10 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
 +		port->serial_out = airoha_uart_serial_out;
 +		airoha_uart_set_baud(port, device->baud, UART_LCR_WLEN8, variant);
 +	}
- 
- 	return 0;
- }
- 
--EXPORT_SYMBOL_GPL(en7523_set_uart_baud_rate);
++
++	return 0;
++}
++
 +static int __init airoha_uart_early_setup(struct earlycon_device *device,
 +					  const char *options)
 +{
@@ -764,8 +758,9 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
 +					    const char *options)
 +{
 +	return airoha_uart_early_setup_variant(device, options, &en7581_hsuart);
-+}
-+
+ }
+ 
+-EXPORT_SYMBOL_GPL(en7523_set_uart_baud_rate);
 +OF_EARLYCON_DECLARE(airoha, "airoha,en7523-uart", airoha_uart_early_setup);
 +OF_EARLYCON_DECLARE(airoha_hsuart, "airoha,en7581-hsuart", airoha_hsuart_early_setup);
 +#endif
@@ -775,10 +770,9 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
 +MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
 +MODULE_DESCRIPTION("Airoha fractional baud rate 8250 UART driver");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/tty/serial/8250/8250_of.c b/drivers/tty/serial/8250/8250_of.c
 --- a/drivers/tty/serial/8250/8250_of.c
 +++ b/drivers/tty/serial/8250/8250_of.c
-@@ -390,7 +390,6 @@ static const struct of_device_id of_platform_serial_table[] = {
+@@ -390,7 +390,6 @@ static const struct of_device_id of_plat
  	{ .compatible = "ti,da830-uart", .data = (void *)PORT_DA830, },
  	{ .compatible = "nuvoton,wpcm450-uart", .data = (void *)PORT_NPCM, },
  	{ .compatible = "nuvoton,npcm750-uart", .data = (void *)PORT_NPCM, },
@@ -786,10 +780,9 @@ diff --git a/drivers/tty/serial/8250/8250_of.c b/drivers/tty/serial/8250/8250_of
  	{ /* end of list */ },
  };
  MODULE_DEVICE_TABLE(of, of_platform_serial_table);
-diff --git a/drivers/tty/serial/8250/8250_port.c b/drivers/tty/serial/8250/8250_port.c
 --- a/drivers/tty/serial/8250/8250_port.c
 +++ b/drivers/tty/serial/8250/8250_port.c
-@@ -2791,12 +2791,6 @@ serial8250_do_set_termios(struct uart_port *port, struct ktermios *termios,
+@@ -2791,12 +2791,6 @@ serial8250_do_set_termios(struct uart_po
  	baud = serial8250_get_baud_rate(port, termios, old);
  	quot = serial8250_get_divisor(port, baud, &frac);
  
@@ -802,7 +795,6 @@ diff --git a/drivers/tty/serial/8250/8250_port.c b/drivers/tty/serial/8250/8250_
  	/*
  	 * Ok, we're now changing the port state. Do it with interrupts disabled.
  	 *
-diff --git a/drivers/tty/serial/8250/Kconfig b/drivers/tty/serial/8250/Kconfig
 --- a/drivers/tty/serial/8250/Kconfig
 +++ b/drivers/tty/serial/8250/Kconfig
 @@ -360,11 +360,11 @@ config SERIAL_8250_AIROHA
@@ -822,10 +814,9 @@ diff --git a/drivers/tty/serial/8250/Kconfig b/drivers/tty/serial/8250/Kconfig
  
  config SERIAL_8250_BCM2835AUX
  	tristate "BCM2835 auxiliar mini UART support"
-diff --git a/include/linux/serial_8250.h b/include/linux/serial_8250.h
 --- a/include/linux/serial_8250.h
 +++ b/include/linux/serial_8250.h
-@@ -195,7 +195,6 @@ void serial8250_do_set_mctrl(struct uart_port *port, unsigned int mctrl);
+@@ -195,7 +195,6 @@ void serial8250_do_set_mctrl(struct uart
  void serial8250_do_set_divisor(struct uart_port *port, unsigned int baud,
  			       unsigned int quot);
  int fsl8250_handle_irq(struct uart_port *port);
@@ -833,4 +824,3 @@ diff --git a/include/linux/serial_8250.h b/include/linux/serial_8250.h
  void serial8250_handle_irq_locked(struct uart_port *port, unsigned int iir);
  int serial8250_handle_irq(struct uart_port *port, unsigned int iir);
  u16 serial8250_rx_chars(struct uart_8250_port *up, u16 lsr);
-

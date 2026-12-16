@@ -21,10 +21,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/xpon/tests.c                 |  40 ++-
  13 files changed, 969 insertions(+), 167 deletions(-)
 
-diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
 --- a/drivers/net/optical/core.c
 +++ b/drivers/net/optical/core.c
-@@ -116,11 +116,12 @@ static ssize_t supported_protocols_show(struct device *dev,
+@@ -116,11 +116,12 @@ static ssize_t supported_protocols_show(
  	struct optical_frontend *frontend =
  		container_of(dev, struct optical_frontend, dev);
  	ssize_t len = 0;
@@ -39,7 +38,7 @@ diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
  			continue;
  		len += sysfs_emit_at(buf, len, "%s%s", len ? " " : "",
  				     optical_frontend_protocol_name(protocol));
-@@ -513,6 +514,27 @@ int optical_frontend_get_mode(struct optical_frontend *frontend,
+@@ -513,6 +514,27 @@ int optical_frontend_get_mode(struct opt
  }
  EXPORT_SYMBOL_GPL(optical_frontend_get_mode);
  
@@ -67,7 +66,6 @@ diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
  int optical_frontend_tx_enable(struct optical_frontend *frontend, bool enable)
  {
  	int ret;
-diff --git a/include/linux/optical_frontend.h b/include/linux/optical_frontend.h
 --- a/include/linux/optical_frontend.h
 +++ b/include/linux/optical_frontend.h
 @@ -184,6 +184,7 @@ struct optical_frontend_desc {
@@ -86,7 +84,7 @@ diff --git a/include/linux/optical_frontend.h b/include/linux/optical_frontend.h
  	int (*tx_enable)(struct optical_frontend *frontend, bool enable);
  	int (*tx_rearm)(struct optical_frontend *frontend);
  	int (*tx_timing_calibrate)(struct optical_frontend *frontend);
-@@ -229,6 +231,8 @@ int optical_frontend_set_mode(struct optical_frontend *frontend,
+@@ -229,6 +231,8 @@ int optical_frontend_set_mode(struct opt
  			      const struct optical_frontend_mode *mode);
  int optical_frontend_get_mode(struct optical_frontend *frontend,
  			      struct optical_frontend_mode *mode);
@@ -95,7 +93,6 @@ diff --git a/include/linux/optical_frontend.h b/include/linux/optical_frontend.h
  int optical_frontend_tx_enable(struct optical_frontend *frontend, bool enable);
  int optical_frontend_tx_rearm(struct optical_frontend *frontend);
  int optical_frontend_tx_timing_calibrate(struct optical_frontend *frontend);
-diff --git a/include/net/xpon.h b/include/net/xpon.h
 --- a/include/net/xpon.h
 +++ b/include/net/xpon.h
 @@ -14,6 +14,7 @@ struct led_classdev;
@@ -106,7 +103,7 @@ diff --git a/include/net/xpon.h b/include/net/xpon.h
  
  #define XPON_MODE_CAP(_mode)	((unsigned long)(_mode))
  
-@@ -26,6 +27,15 @@ static inline bool xpon_mode_valid(u32 mode)
+@@ -26,6 +27,15 @@ static inline bool xpon_mode_valid(u32 m
  #define XPON_STATE_F_SIGNAL	BIT(0)
  #define XPON_STATE_F_LOS	BIT(1)
  
@@ -229,7 +226,7 @@ diff --git a/include/net/xpon.h b/include/net/xpon.h
  void xpon_device_unregister(struct xpon_device *xpon);
  
  struct device *xpon_device_dev(struct xpon_device *xpon);
-@@ -133,6 +201,20 @@ struct net_device *xpon_device_netdev(struct xpon_device *xpon);
+@@ -133,6 +201,20 @@ struct net_device *xpon_device_netdev(st
  void *xpon_device_priv(struct xpon_device *xpon);
  unsigned long xpon_device_modes(struct xpon_device *xpon);
  enum xpon_mode xpon_device_mode(struct xpon_device *xpon);
@@ -250,7 +247,6 @@ diff --git a/include/net/xpon.h b/include/net/xpon.h
  
  int xpon_device_set_mode(struct xpon_device *xpon, enum xpon_mode mode);
  void xpon_device_report_registration(struct xpon_device *xpon,
-diff --git a/include/uapi/linux/xpon.h b/include/uapi/linux/xpon.h
 --- a/include/uapi/linux/xpon.h
 +++ b/include/uapi/linux/xpon.h
 @@ -31,16 +31,24 @@ enum xpon_link_state {
@@ -288,7 +284,6 @@ diff --git a/include/uapi/linux/xpon.h b/include/uapi/linux/xpon.h
  
  	__XPON_MODE_MAX,
  };
-diff --git a/net/xpon/core.c b/net/xpon/core.c
 --- a/net/xpon/core.c
 +++ b/net/xpon/core.c
 @@ -11,8 +11,12 @@
@@ -326,7 +321,7 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
  static void xpon_release(struct kref *ref)
  {
  	struct xpon_device *xpon = container_of(ref, struct xpon_device, ref);
-@@ -28,7 +47,9 @@ static void xpon_release(struct kref *ref)
+@@ -28,7 +47,9 @@ static void xpon_release(struct kref *re
  	xa_destroy(&xpon->endpoints);
  	xa_destroy(&xpon->rx_endpoints);
  	xa_destroy(&xpon->pending_endpoints);
@@ -336,7 +331,7 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
  	kfree(xpon);
  }
  
-@@ -77,87 +98,330 @@ static void xpon_queue_event(struct xpon_device *xpon, unsigned long changed)
+@@ -77,87 +98,330 @@ static void xpon_queue_event(struct xpon
  	schedule_work(&xpon->notify_work);
  }
  
@@ -719,7 +714,7 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
  
  void xpon_device_unregister(struct xpon_device *xpon)
  {
-@@ -165,9 +429,14 @@ void xpon_device_unregister(struct xpon_device *xpon)
+@@ -165,9 +429,14 @@ void xpon_device_unregister(struct xpon_
  		return;
  
  	rtnl_lock();
@@ -734,7 +729,7 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
  	mutex_unlock(&xpon_devices_lock);
  	xpon_endpoints_cleanup(xpon);
  	rtnl_unlock();
-@@ -209,49 +478,207 @@ enum xpon_mode xpon_device_mode(struct xpon_device *xpon)
+@@ -209,49 +478,207 @@ enum xpon_mode xpon_device_mode(struct x
  }
  EXPORT_SYMBOL_GPL(xpon_device_mode);
  
@@ -756,7 +751,8 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
  
 -	if (!xpon || !xpon_mode_valid(mode))
 +	if (!xpon || profile > XPON_XEPON_1G_1G)
-+		return -EINVAL;
+ 		return -EINVAL;
+-	if (!(xpon->modes & XPON_MODE_CAP(mode)))
 +	mutex_lock(&xpon->mode_lock);
 +	if (!xpon->registered || xpon->unregistering ||
 +	    xpon->mode_changing || xpon->mode_faulted ||
@@ -789,8 +785,7 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
 +	int ret;
 +
 +	if (!xpon || !mode)
- 		return -EINVAL;
--	if (!(xpon->modes & XPON_MODE_CAP(mode)))
++		return -EINVAL;
 +	if (!xpon->ops || !xpon->ops->get_mode)
  		return -EOPNOTSUPP;
 +	mutex_lock(&xpon->mode_lock);
@@ -812,7 +807,7 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
 +	return path ? path->frontend : NULL;
 +}
 +EXPORT_SYMBOL_GPL(xpon_device_optical_frontend);
-+
+ 
 +struct device *xpon_device_optical(struct xpon_device *xpon)
 +{
 +	struct xpon_optical_path *path;
@@ -849,7 +844,7 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
 +	enum xpon_mode old = READ_ONCE(xpon->state.mode);
 +	unsigned long flags;
 +	bool had_links;
- 
++
 +	/* hw_pre_shutdown has drained the old provider. Still serialize against
 +	 * outstanding LLID reporters and readers of the state/limits snapshot.
 +	 */
@@ -927,10 +922,8 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
 +	if (!ret) {
 +		xpon_commit_mode(xpon, mode);
 +		goto out_changing;
- 	}
- 
--	WRITE_ONCE(xpon->state.mode, mode);
--	xpon_queue_event(xpon, XPON_EVENT_MODE);
++	}
++
 +	/* A failed teardown may already have modified the old hardware. The
 +	 * driver must either rebuild a safe mode or report unrecoverable failure.
 +	 */
@@ -949,15 +942,18 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
 +		dev_warn(xpon->parent,
 +			 "xPON mode transition failed (%d), recovered mode %u\n",
 +			 ret, recovered);
-+	}
+ 	}
  
+-	WRITE_ONCE(xpon->state.mode, mode);
+-	xpon_queue_event(xpon, XPON_EVENT_MODE);
+-
  out_changing:
  	xpon->mode_changing = false;
 +	xpon->transition_target = READ_ONCE(xpon->state.mode);
  out:
  	mutex_unlock(&xpon->mode_lock);
  	return ret;
-@@ -381,7 +808,7 @@ int xpon_oam_transmit(struct xpon_device *xpon, u32 id, const void *frame,
+@@ -381,7 +808,7 @@ int xpon_oam_transmit(struct xpon_device
  	ASSERT_RTNL();
  	if (!xpon->oam || !xpon->ops || !xpon->ops->oam_xmit)
  		return -EOPNOTSUPP;
@@ -966,7 +962,7 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
  	    len > XPON_OAM_FRAME_MAX || eth->h_proto != htons(ETH_P_SLOW) ||
  	    ((const u8 *)frame)[ETH_HLEN] != 3)
  		return -EINVAL;
-@@ -416,9 +843,13 @@ void xpon_link_report(struct xpon_device *xpon, u32 id, u16 llid, u8 state,
+@@ -416,9 +843,13 @@ void xpon_link_report(struct xpon_device
  {
  	unsigned long flags;
  
@@ -981,10 +977,9 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
  	xpon->links[id - 1].llid = llid;
  	xpon->links[id - 1].state = state;
  	xpon->links[id - 1].enabled = enabled;
-diff --git a/net/xpon/endpoint.c b/net/xpon/endpoint.c
 --- a/net/xpon/endpoint.c
 +++ b/net/xpon/endpoint.c
-@@ -23,7 +23,7 @@ static bool xpon_endpoint_ready(struct xpon_endpoint *ep)
+@@ -23,7 +23,7 @@ static bool xpon_endpoint_ready(struct x
  	cfg = ep->config;
  	ready = cfg.enabled && !xpon->state.los && xpon->state.carrier;
  	if (cfg.type == XPON_ENDPOINT_LLID)
@@ -993,7 +988,7 @@ diff --git a/net/xpon/endpoint.c b/net/xpon/endpoint.c
  			xpon->links[cfg.channel].state ==
  				XPON_LINK_REGISTERED &&
  			xpon->links[cfg.channel].llid == cfg.wire_id;
-@@ -151,11 +151,11 @@ int xpon_endpoint_set(struct xpon_device *xpon,
+@@ -151,11 +151,11 @@ int xpon_endpoint_set(struct xpon_device
  		return -EOPNOTSUPP;
  	if (!config->id || config->id == U32_MAX ||
  	    config->type > XPON_ENDPOINT_LLID ||
@@ -1007,7 +1002,7 @@ diff --git a/net/xpon/endpoint.c b/net/xpon/endpoint.c
  			return -EINVAL;
  	} else if (xpon->state.mode == XPON_MODE_EPON) {
  		return -EINVAL;
-@@ -176,7 +176,7 @@ int xpon_endpoint_set(struct xpon_device *xpon,
+@@ -176,7 +176,7 @@ int xpon_endpoint_set(struct xpon_device
  
  		xa_for_each(&xpon->endpoints, index, other)
  			count++;
@@ -1016,10 +1011,9 @@ diff --git a/net/xpon/endpoint.c b/net/xpon/endpoint.c
  			return -ENOSPC;
  		dev = alloc_netdev(sizeof(*ep), "pon%d", NET_NAME_ENUM,
  				   xpon_endpoint_setup);
-diff --git a/net/xpon/genl.c b/net/xpon/genl.c
 --- a/net/xpon/genl.c
 +++ b/net/xpon/genl.c
-@@ -30,10 +30,12 @@ static struct genl_family xpon_genl_family;
+@@ -30,10 +30,12 @@ static struct genl_family xpon_genl_fami
  static int xpon_genl_put_state(struct sk_buff *msg, struct xpon_device *xpon)
  {
  	struct xpon_state state;
@@ -1032,7 +1026,7 @@ diff --git a/net/xpon/genl.c b/net/xpon/genl.c
  	spin_unlock_bh(&xpon->state_lock);
  	if (xpon->ops) {
  		if (xpon->ops->xmit)
-@@ -55,10 +57,10 @@ static int xpon_genl_put_state(struct sk_buff *msg, struct xpon_device *xpon)
+@@ -55,10 +57,10 @@ static int xpon_genl_put_state(struct sk
  	    ((state.valid & XPON_STATE_F_LOS) &&
  	     nla_put_u8(msg, XPON_ATTR_LOS, state.los)) ||
  	    nla_put_u32(msg, XPON_ATTR_CAPABILITIES, caps) ||
@@ -1047,7 +1041,7 @@ diff --git a/net/xpon/genl.c b/net/xpon/genl.c
  	    nla_put_u8(msg, XPON_ATTR_ONU_TYPE, xpon->onu_type) ||
  	    nla_put_u8(msg, XPON_ATTR_UNI_COUNT, xpon->uni_count))
  		return -EMSGSIZE;
-@@ -92,7 +94,7 @@ static int xpon_genl_put_object(struct sk_buff *msg, struct xpon_device *xpon,
+@@ -92,7 +94,7 @@ static int xpon_genl_put_object(struct s
  		put_device(&dev->dev);
  		return ret ? -EMSGSIZE : 0;
  	case XPON_CMD_LINK_GET:
@@ -1056,7 +1050,7 @@ diff --git a/net/xpon/genl.c b/net/xpon/genl.c
  			return -ENOENT;
  		spin_lock_bh(&xpon->state_lock);
  		link = xpon->links[id - 1];
-@@ -160,7 +162,7 @@ static int xpon_genl_doit(struct sk_buff *skb, struct genl_info *info)
+@@ -160,7 +162,7 @@ static int xpon_genl_doit(struct sk_buff
  			      -EINVAL;
  		goto out;
  	case XPON_CMD_LINK_SET:
@@ -1065,7 +1059,7 @@ diff --git a/net/xpon/genl.c b/net/xpon/genl.c
  			ret = -EINVAL;
  			goto out;
  		}
-@@ -216,15 +218,15 @@ static int xpon_genl_doit(struct sk_buff *skb, struct genl_info *info)
+@@ -216,15 +218,15 @@ static int xpon_genl_doit(struct sk_buff
  		goto out;
  	case XPON_CMD_REPORT_GET:
  	case XPON_CMD_REPORT_SET:
@@ -1084,7 +1078,7 @@ diff --git a/net/xpon/genl.c b/net/xpon/genl.c
  			ret = -EINVAL;
  			goto out;
  		}
-@@ -237,7 +239,7 @@ static int xpon_genl_doit(struct sk_buff *skb, struct genl_info *info)
+@@ -237,7 +239,7 @@ static int xpon_genl_doit(struct sk_buff
  			report.sets = nla_get_u8(a[XPON_ATTR_REPORT_SETS]);
  			report.threshold_tq =
  				nla_get_u32(a[XPON_ATTR_THRESHOLD_TQ]);
@@ -1093,7 +1087,7 @@ diff --git a/net/xpon/genl.c b/net/xpon/genl.c
  			    report.set >= report.sets) {
  				ret = -EINVAL;
  				goto out;
-@@ -313,7 +315,7 @@ static int xpon_genl_dump(struct sk_buff *msg, struct netlink_callback *cb)
+@@ -313,7 +315,7 @@ static int xpon_genl_dump(struct sk_buff
  		ret = -ENODEV;
  		goto unlock;
  	}
@@ -1102,7 +1096,6 @@ diff --git a/net/xpon/genl.c b/net/xpon/genl.c
  	for (;;) {
  		if (cmd == XPON_CMD_ENDPOINT_GET) {
  			if (!xa_find(&xpon->endpoints, &id, U32_MAX,
-diff --git a/net/xpon/internal.h b/net/xpon/internal.h
 --- a/net/xpon/internal.h
 +++ b/net/xpon/internal.h
 @@ -32,10 +32,12 @@ struct xpon_device {
@@ -1155,7 +1148,6 @@ diff --git a/net/xpon/internal.h b/net/xpon/internal.h
  void xpon_sysfs_unregister(struct xpon_device *xpon);
  void xpon_sysfs_notify(struct xpon_device *xpon, unsigned long changed);
  
-diff --git a/net/xpon/mode_test.c b/net/xpon/mode_test.c
 --- a/net/xpon/mode_test.c
 +++ b/net/xpon/mode_test.c
 @@ -11,6 +11,11 @@ struct xpon_mode_test_ctx {
@@ -1170,7 +1162,7 @@ diff --git a/net/xpon/mode_test.c b/net/xpon/mode_test.c
  	enum xpon_mode requested;
  };
  
-@@ -23,13 +28,64 @@ static int xpon_test_set_mode(struct xpon_device *xpon, enum xpon_mode mode)
+@@ -23,13 +28,64 @@ static int xpon_test_set_mode(struct xpo
  	return ctx->error;
  }
  
@@ -1236,7 +1228,7 @@ diff --git a/net/xpon/mode_test.c b/net/xpon/mode_test.c
  	struct xpon_mode_test_ctx *ctx;
  	int ret;
  
-@@ -46,20 +102,26 @@ static int xpon_mode_test_init(struct kunit *test)
+@@ -46,20 +102,26 @@ static int xpon_mode_test_init(struct ku
  		goto unregister_parent;
  	}
  	strscpy(ctx->netdev->name, "xpon-test");
@@ -1272,7 +1264,7 @@ diff --git a/net/xpon/mode_test.c b/net/xpon/mode_test.c
  unregister_parent:
  	root_device_unregister(ctx->parent);
  	return ret;
-@@ -92,6 +154,42 @@ static void xpon_mode_high_bits(struct kunit *test)
+@@ -92,6 +154,42 @@ static void xpon_mode_high_bits(struct k
  				  XPON_MODE_50GEPON));
  }
  
@@ -1315,7 +1307,7 @@ diff --git a/net/xpon/mode_test.c b/net/xpon/mode_test.c
  static void xpon_mode_invalid_requests(struct kunit *test)
  {
  	struct xpon_mode_test_ctx *ctx = test->priv;
-@@ -125,11 +223,39 @@ static void xpon_mode_backend_failure(struct kunit *test)
+@@ -125,11 +223,39 @@ static void xpon_mode_backend_failure(st
  	KUNIT_EXPECT_EQ(test, xpon_device_set_mode(ctx->xpon, XPON_MODE_XGSPON),
  			-EIO);
  	KUNIT_EXPECT_EQ(test, xpon_device_mode(ctx->xpon), XPON_MODE_GPON);
@@ -1355,7 +1347,7 @@ diff --git a/net/xpon/mode_test.c b/net/xpon/mode_test.c
  static void xpon_mode_running(struct kunit *test)
  {
  	struct xpon_mode_test_ctx *ctx = test->priv;
-@@ -144,27 +270,25 @@ static void xpon_mode_running(struct kunit *test)
+@@ -144,27 +270,25 @@ static void xpon_mode_running(struct kun
  static void xpon_mode_invalid_registration(struct kunit *test)
  {
  	struct xpon_mode_test_ctx *ctx = test->priv;
@@ -1397,7 +1389,7 @@ diff --git a/net/xpon/mode_test.c b/net/xpon/mode_test.c
  }
  
  static struct device_attribute *xpon_test_attr(struct device *dev,
-@@ -204,14 +328,38 @@ static void xpon_mode_sysfs(struct kunit *test)
+@@ -204,14 +328,38 @@ static void xpon_mode_sysfs(struct kunit
  	KUNIT_EXPECT_STREQ(test, buf, "50gepon\n");
  }
  
@@ -1436,10 +1428,9 @@ diff --git a/net/xpon/mode_test.c b/net/xpon/mode_test.c
  	{}
  };
  
-diff --git a/net/xpon/oam/core.c b/net/xpon/oam/core.c
 --- a/net/xpon/oam/core.c
 +++ b/net/xpon/oam/core.c
-@@ -15,9 +15,21 @@ struct xpon_oam *xpon_oam_register(struct xpon_device *xpon,
+@@ -15,9 +15,21 @@ struct xpon_oam *xpon_oam_register(struc
  				   void *priv)
  {
  	struct xpon_oam *oam;
@@ -1462,7 +1453,7 @@ diff --git a/net/xpon/oam/core.c b/net/xpon/oam/core.c
  		return ERR_PTR(-EINVAL);
  	if (xpon->oam)
  		return ERR_PTR(-EBUSY);
-@@ -78,7 +90,7 @@ void xpon_oam_receive(struct xpon_oam *oam, struct sk_buff *skb, u8 index)
+@@ -78,7 +90,7 @@ void xpon_oam_receive(struct xpon_oam *o
  	if (!oam || !skb)
  		goto free;
  	xpon = oam->xpon;
@@ -1471,10 +1462,9 @@ diff --git a/net/xpon/oam/core.c b/net/xpon/oam/core.c
  	    !pskb_may_pull(skb, ETH_HLEN + 4) ||
  	    ((struct ethhdr *)skb->data)->h_proto != htons(ETH_P_SLOW) ||
  	    skb->data[ETH_HLEN] != XPON_OAM_SUBTYPE)
-diff --git a/net/xpon/omci/access_test.c b/net/xpon/omci/access_test.c
 --- a/net/xpon/omci/access_test.c
 +++ b/net/xpon/omci/access_test.c
-@@ -260,12 +260,7 @@ static void omci_access_pon_registration(struct kunit *test)
+@@ -260,12 +260,7 @@ static void omci_access_pon_registration
  	};
  	static const struct xpon_device_ops xpon_ops = {};
  	struct omci_access_test_ctx *ctx = test->priv;
@@ -1488,7 +1478,7 @@ diff --git a/net/xpon/omci/access_test.c b/net/xpon/omci/access_test.c
  	struct omci_line_status status;
  	struct omci_device *odev;
  	struct xpon_device *xpon;
-@@ -274,8 +269,15 @@ static void omci_access_pon_registration(struct kunit *test)
+@@ -274,8 +269,15 @@ static void omci_access_pon_registration
  	/* Replace the copper registration with a real OMCI core registration. */
  	omci_line_unregister(ctx->line);
  	ctx->line = NULL;
@@ -1505,7 +1495,6 @@ diff --git a/net/xpon/omci/access_test.c b/net/xpon/omci/access_test.c
  	odev = omci_device_register(xpon, 0, &transport_ops, NULL);
  	KUNIT_EXPECT_FALSE(test, IS_ERR(odev));
  	if (IS_ERR(odev))
-diff --git a/net/xpon/sysfs.c b/net/xpon/sysfs.c
 --- a/net/xpon/sysfs.c
 +++ b/net/xpon/sysfs.c
 @@ -2,6 +2,7 @@
@@ -1516,7 +1505,7 @@ diff --git a/net/xpon/sysfs.c b/net/xpon/sysfs.c
  #include <linux/string.h>
  #include <net/xpon.h>
  
-@@ -110,11 +111,56 @@ static ssize_t mode_current_store(struct device *dev,
+@@ -110,11 +111,56 @@ static ssize_t mode_current_store(struct
  	else
  		return -EINVAL;
  
@@ -1581,7 +1570,7 @@ diff --git a/net/xpon/sysfs.c b/net/xpon/sysfs.c
  	&dev_attr_state.attr,
  	&dev_attr_carrier.attr,
  	&dev_attr_signal_detect.attr,
-@@ -226,9 +273,9 @@ int xpon_sysfs_register(struct xpon_device *xpon)
+@@ -226,9 +273,9 @@ int xpon_sysfs_register(struct xpon_devi
  		return ret;
  	}
  
@@ -1593,7 +1582,7 @@ diff --git a/net/xpon/sysfs.c b/net/xpon/sysfs.c
  		if (ret)
  			dev_warn(xpon->parent,
  				 "failed to create optical xPON link: %d\n", ret);
-@@ -237,11 +284,30 @@ int xpon_sysfs_register(struct xpon_device *xpon)
+@@ -237,11 +284,30 @@ int xpon_sysfs_register(struct xpon_devi
  	return 0;
  }
  
@@ -1625,10 +1614,9 @@ diff --git a/net/xpon/sysfs.c b/net/xpon/sysfs.c
  		sysfs_remove_link(&xpon->class_dev->kobj, "optical");
  	device_unregister(xpon->class_dev);
  	xpon->class_dev = NULL;
-diff --git a/net/xpon/tests.c b/net/xpon/tests.c
 --- a/net/xpon/tests.c
 +++ b/net/xpon/tests.c
-@@ -31,22 +31,27 @@ static const struct net_device_ops xpon_test_netdev_ops = {
+@@ -31,22 +31,27 @@ static const struct net_device_ops xpon_
  	.ndo_start_xmit = xpon_test_parent_xmit,
  };
  
@@ -1665,7 +1653,7 @@ diff --git a/net/xpon/tests.c b/net/xpon/tests.c
  	int ret;
  
  	ctx = kunit_kzalloc(test, sizeof(*ctx), GFP_KERNEL);
-@@ -67,11 +72,20 @@ static int xpon_test_init(struct kunit *test)
+@@ -67,11 +72,20 @@ static int xpon_test_init(struct kunit *
  	ret = register_netdev(ctx->netdev);
  	if (ret)
  		goto free;
@@ -1690,4 +1678,3 @@ diff --git a/net/xpon/tests.c b/net/xpon/tests.c
  	unregister_netdev(ctx->netdev);
  free:
  	free_netdev(ctx->netdev);
-

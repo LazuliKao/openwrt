@@ -14,7 +14,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/optical_frontend.h          | 16 ++++++++--------
  7 files changed, 36 insertions(+), 32 deletions(-)
 
-diff --git a/drivers/net/optical/airoha/airoha_lddla.h b/drivers/net/optical/airoha/airoha_lddla.h
 --- a/drivers/net/optical/airoha/airoha_lddla.h
 +++ b/drivers/net/optical/airoha/airoha_lddla.h
 @@ -141,7 +141,7 @@ airoha_lddla_default_thresholds;
@@ -26,10 +25,9 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla.h b/drivers/net/optical/air
   * @thresholds: normalized alarm thresholds for this chip/firmware family.
   * @bob_format: calibration layout; defaults to the EN7570/EN7571 word table.
   * @bob_size_min: minimum BOB/calibration image size in bytes.
-diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airoha/en7570_main.c
 --- a/drivers/net/optical/airoha/en7570_main.c
 +++ b/drivers/net/optical/airoha/en7570_main.c
-@@ -400,8 +400,8 @@ static const struct airoha_lddla_ops en7570_ops = {
+@@ -400,8 +400,8 @@ static const struct airoha_lddla_ops en7
  	.part_number = "EN7570-LDDLA",
  	.serial = "EN7570SN00000001",
  	.date_code = "260608",
@@ -40,10 +38,9 @@ diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airo
  	.thresholds = &airoha_lddla_default_thresholds,
  	.bob_size_min = AIROHA_LDDLA_BOB_MIN_SIZE,
  	.bob_size_max = AIROHA_LDDLA_BOB_MAX_SIZE,
-diff --git a/drivers/net/optical/airoha/en7571_main.c b/drivers/net/optical/airoha/en7571_main.c
 --- a/drivers/net/optical/airoha/en7571_main.c
 +++ b/drivers/net/optical/airoha/en7571_main.c
-@@ -444,8 +444,8 @@ static const struct airoha_lddla_ops en7571_ops = {
+@@ -444,8 +444,8 @@ static const struct airoha_lddla_ops en7
  	.part_number = "EN7571-LDDLA",
  	.serial = "EN7571SN00000001",
  	.date_code = "260609",
@@ -54,10 +51,9 @@ diff --git a/drivers/net/optical/airoha/en7571_main.c b/drivers/net/optical/airo
  	.thresholds = &airoha_lddla_default_thresholds,
  	.bob_size_min = AIROHA_LDDLA_BOB_MIN_SIZE,
  	.bob_size_max = AIROHA_LDDLA_BOB_MAX_SIZE,
-diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airoha/en7572_main.c
 --- a/drivers/net/optical/airoha/en7572_main.c
 +++ b/drivers/net/optical/airoha/en7572_main.c
-@@ -454,11 +454,11 @@ static const struct airoha_lddla_ops en7572_ops = {
+@@ -454,11 +454,11 @@ static const struct airoha_lddla_ops en7
  	.part_number	= "EN7572",
  	.serial		= "0000000000000000",
  	.date_code	= "000000",
@@ -74,7 +70,7 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  	.thresholds	= &en7572_thresholds,
  	.bob_format	= AIROHA_LDDLA_BOB_FORMAT_A0A2,
  	.bob_size_min	= EN7572_BOB_SIZE,
-@@ -476,11 +476,10 @@ static const struct airoha_lddla_ops en7573_ops = {
+@@ -476,11 +476,10 @@ static const struct airoha_lddla_ops en7
  	.part_number	= "EN7573",
  	.serial		= "0000000000000000",
  	.date_code	= "000000",
@@ -90,7 +86,6 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  	.thresholds	= &en7572_thresholds,
  	.bob_format	= AIROHA_LDDLA_BOB_FORMAT_A0A2,
  	.bob_size_min	= EN7572_BOB_SIZE,
-diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
 --- a/drivers/net/optical/core.c
 +++ b/drivers/net/optical/core.c
 @@ -15,6 +15,7 @@
@@ -101,7 +96,7 @@ diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
  #include <linux/module.h>
  #include <linux/minmax.h>
  #include <linux/mutex.h>
-@@ -51,6 +52,8 @@ static const char *optical_frontend_protocol_name(enum optical_frontend_protocol
+@@ -51,6 +52,8 @@ static const char *optical_frontend_prot
  		return "ethernet";
  	case OPTICAL_FRONTEND_PROTO_EPON:
  		return "epon";
@@ -110,7 +105,7 @@ diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
  	case OPTICAL_FRONTEND_PROTO_GPON:
  		return "gpon";
  	case OPTICAL_FRONTEND_PROTO_XGPON:
-@@ -116,14 +119,14 @@ static ssize_t supported_protocols_show(struct device *dev,
+@@ -116,14 +119,14 @@ static ssize_t supported_protocols_show(
  	unsigned int protocol;
  
  	for (protocol = OPTICAL_FRONTEND_PROTO_ETHERNET;
@@ -128,7 +123,7 @@ diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
  }
  static DEVICE_ATTR_RO(supported_protocols);
  
-@@ -472,8 +475,10 @@ int optical_frontend_set_mode(struct optical_frontend *frontend,
+@@ -472,8 +475,10 @@ int optical_frontend_set_mode(struct opt
  	if (!frontend || !mode)
  		return -EINVAL;
  
@@ -141,10 +136,9 @@ diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
  		return -EOPNOTSUPP;
  
  	mutex_lock(&frontend->op_lock);
-diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech/gn25l95.c
 --- a/drivers/net/optical/semtech/gn25l95.c
 +++ b/drivers/net/optical/semtech/gn25l95.c
-@@ -188,8 +188,8 @@ static const struct gn25l95_chip_data gn25l95_data = {
+@@ -188,8 +188,8 @@ static const struct gn25l95_chip_data gn
  				OPTICAL_FRONTEND_CAP_RX_LOS |
  				OPTICAL_FRONTEND_CAP_BURST_TX |
  				OPTICAL_FRONTEND_CAP_APD,
@@ -155,7 +149,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  		.thresholds = &gn25l95_thresholds,
  		.telemetry_cache_ms = 100,
  	},
-@@ -219,8 +219,8 @@ static const struct gn25l95_chip_data gn25l98_data = {
+@@ -219,8 +219,8 @@ static const struct gn25l95_chip_data gn
  				OPTICAL_FRONTEND_CAP_RX_LOS |
  				OPTICAL_FRONTEND_CAP_BURST_TX |
  				OPTICAL_FRONTEND_CAP_APD,
@@ -166,7 +160,6 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  		.thresholds = &gn25l95_thresholds,
  		.telemetry_cache_ms = 100,
  	},
-diff --git a/include/linux/optical_frontend.h b/include/linux/optical_frontend.h
 --- a/include/linux/optical_frontend.h
 +++ b/include/linux/optical_frontend.h
 @@ -52,13 +52,13 @@ struct optical_frontend;
@@ -199,4 +192,3 @@ diff --git a/include/linux/optical_frontend.h b/include/linux/optical_frontend.h
   * @thresholds: optional normalized alarm thresholds
   * @telemetry_cache_ms: core telemetry cache lifetime; zero disables caching
   * @groups: optional provider-specific sysfs groups on the frontend class device
-

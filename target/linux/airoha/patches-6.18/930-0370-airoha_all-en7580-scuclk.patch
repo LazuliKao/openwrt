@@ -16,7 +16,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/dt-bindings/reset/econet,en7580-scu.h      | 49 ++++++++++++++++++++++
  9 files changed, 154 insertions(+), 31 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 --- a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 +++ b/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 @@ -29,6 +29,7 @@ properties:
@@ -62,7 +61,6 @@ diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Do
      then:
        properties:
          reg:
-diff --git a/Documentation/devicetree/bindings/spi/airoha,en7581-snand.yaml b/Documentation/devicetree/bindings/spi/airoha,en7581-snand.yaml
 --- a/Documentation/devicetree/bindings/spi/airoha,en7581-snand.yaml
 +++ b/Documentation/devicetree/bindings/spi/airoha,en7581-snand.yaml
 @@ -4,7 +4,7 @@
@@ -100,10 +98,9 @@ diff --git a/Documentation/devicetree/bindings/spi/airoha,en7581-snand.yaml b/Do
    clocks:
      maxItems: 1
  
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -8883,8 +8883,10 @@ F:	drivers/clocksource/timer-econet-en751221.c
+@@ -8883,8 +8883,10 @@ F:	drivers/clocksource/timer-econet-en75
  F:	drivers/irqchip/irq-econet-en751221.c
  F:	include/dt-bindings/clock/econet,en751221-scu.h
  F:	include/dt-bindings/clock/econet,en7528-scu.h
@@ -114,7 +111,6 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  
  ECONET PCIE PHY DRIVER
  M:	Caleb James DeLisle <cjd@cjdns.fr>
-diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/en7580.dtsi
 --- a/arch/mips/boot/dts/econet/en7580.dtsi
 +++ b/arch/mips/boot/dts/econet/en7580.dtsi
 @@ -3,9 +3,9 @@
@@ -129,7 +125,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  #include <dt-bindings/leds/common.h>
  #include <dt-bindings/soc/airoha,scu-ssr.h>
  #include <dt-bindings/soc/airoha,soc-variant.h>
-@@ -131,7 +131,7 @@ pcie_phy1: pcie-phy@1fac0000 {
+@@ -131,7 +131,7 @@
  		};
  
  		chip_scu: syscon@1fa20000 {
@@ -138,7 +134,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			reg = <0x1fa20000 0x400>;
  		};
  
-@@ -161,7 +161,7 @@ pinctrl: pinctrl {
+@@ -161,7 +161,7 @@
  				interrupt-controller;
  				#interrupt-cells = <2>;
  
@@ -147,7 +143,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  
  				pcie0_rst_pins: pcie0-rst-pins {
  					conf {
-@@ -290,15 +290,15 @@ timer_hpt: timer@1fbf0400 {
+@@ -290,15 +290,15 @@
  		};
  
  		spi0: spi@1fa10000 {
@@ -167,7 +163,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  
  			#address-cells = <1>;
  			#size-cells = <0>;
-@@ -308,7 +308,7 @@ watchdog: watchdog@1fbf0100 {
+@@ -308,7 +308,7 @@
  			compatible = "econet,en751221-wdt";
  			reg = <0x1fbf0100 0x3c>;
  
@@ -176,7 +172,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			clock-names = "bus";
  
  			interrupts = <GIC_SHARED 9 IRQ_TYPE_LEVEL_HIGH>;
-@@ -467,7 +467,7 @@ pcie0: pcie@1fb81000 {
+@@ -467,7 +467,7 @@
  			#size-cells = <2>;
  			interrupts = <GIC_SHARED 23 IRQ_TYPE_LEVEL_HIGH>;
  			interrupt-names = "pcie_irq";
@@ -185,7 +181,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			clock-names = "sys_ck0";
  			phys = <&pcie_phy0>;
  			phy-names = "pcie-phy0";
-@@ -507,7 +507,7 @@ pcie1: pcie@1fb83000 {
+@@ -507,7 +507,7 @@
  			#size-cells = <2>;
  			interrupts = <GIC_SHARED 24 IRQ_TYPE_LEVEL_HIGH>;
  			interrupt-names = "pcie_irq";
@@ -194,7 +190,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			clock-names = "sys_ck1";
  			phys = <&pcie_phy1>;
  			phy-names = "pcie-phy1";
-@@ -556,7 +556,9 @@ xpon_phy: phy@1faf0000 {
+@@ -556,7 +556,9 @@
  			pinctrl-names = "default";
  			pinctrl-0 = <&pon_pinctrl>;
  
@@ -205,7 +201,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			reset-names = "phy";
  
  			interrupts = <GIC_SHARED 27 IRQ_TYPE_LEVEL_HIGH>;
-@@ -578,7 +580,7 @@ xpon: xmac@1fb60000 {
+@@ -578,7 +580,7 @@
  			             <GIC_SHARED 18 IRQ_TYPE_LEVEL_HIGH>;
  			interrupt-names = "mac", "dying-gasp";
  
@@ -214,7 +210,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			reset-names = "mac";
  			phys = <&xpon_phy>;
  			phy-names = "xpon";
-@@ -623,10 +625,10 @@ eth: ethernet@1fb50000 {
+@@ -623,10 +625,10 @@
  			      <0x1fbf9000 0x1000>;
  			reg-names = "fe", "qdma0", "qdma1", "gdmp";
  
@@ -229,7 +225,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			reset-names = "fe", "pdma", "qdma", "gdmp";
  
  			airoha,wed = <&wed0>, <&wed1>;
-@@ -678,7 +680,7 @@ gdm3: ethernet@3 {
+@@ -678,7 +680,7 @@
  		switch: switch@1fb58000 {
  			compatible = "airoha,en7580-switch", "econet,en7580-switch";
  			reg = <0x1fb58000 0x8000>;
@@ -238,7 +234,6 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  
  			interrupt-controller;
  			#interrupt-cells = <1>;
-diff --git a/arch/mips/econet/Kconfig b/arch/mips/econet/Kconfig
 --- a/arch/mips/econet/Kconfig
 +++ b/arch/mips/econet/Kconfig
 @@ -54,6 +54,9 @@ choice
@@ -260,7 +255,6 @@ diff --git a/arch/mips/econet/Kconfig b/arch/mips/econet/Kconfig
  		  Requires MIPS_RAW_APPENDED_DTB=y for boot.
  endchoice
  
-diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
 @@ -19,6 +19,7 @@
@@ -286,7 +280,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  enum en_hir {
  	HIR_UNKNOWN	= -1,
  	HIR_TC3169	= 0,
-@@ -1813,6 +1822,9 @@ static int econet_register_clocks(struct device *dev,
+@@ -1813,6 +1822,9 @@ static int econet_register_clocks(struct
  				     "Failed reading fixed clk rate bus\n");
  
  	rate = FIELD_GET(EN751221_REG_BUS_MASK, val) * 1000000;
@@ -296,7 +290,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	err = econet_register_fixed_rate(dev, ECONET_CLK_BUS, clk_data,
  					 "bus", rate);
  	if (err)
-@@ -2011,6 +2023,18 @@ static const struct econet_clk_soc_data en7528_econet_data = {
+@@ -2011,6 +2023,18 @@ static const struct econet_clk_soc_data
  	.shared_unzip_val = EN7528_SHARED_UNZIPMENT_FE,
  };
  
@@ -315,7 +309,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  static const struct en_clk_soc_data en751221_data = {
  	.num_clocks = EN751221_MAX_CLKS,
  	.rst_map = en751221_rst_map,
-@@ -2040,12 +2064,28 @@ static const struct en_clk_soc_data en7528_data = {
+@@ -2040,12 +2064,28 @@ static const struct en_clk_soc_data en75
  	.hw_init = econet_clk_hw_init,
  };
  
@@ -344,10 +338,9 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	{ /* sentinel */ }
  };
  
-diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 --- a/drivers/spi/spi-airoha-snfi.c
 +++ b/drivers/spi/spi-airoha-snfi.c
-@@ -918,16 +918,18 @@ static int airoha_spi_probe(struct platform_device *pdev)
+@@ -918,16 +918,18 @@ static int airoha_spi_probe(struct platf
  	if (!as_ctrl->soc)
  		return -EINVAL;
  
@@ -370,7 +363,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  			base = devm_platform_ioremap_resource(pdev, 1);
  		if (IS_ERR(base))
  			return PTR_ERR(base);
-@@ -1036,8 +1038,14 @@ static const struct airoha_spi_soc_data en7523_spi_data = {
+@@ -1036,8 +1038,14 @@ static const struct airoha_spi_soc_data
  	.has_boot_trp = true,
  };
  
@@ -385,8 +378,6 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	{ .compatible = "airoha,en7523-spi", .data = &en7523_spi_data },
  	{ /* sentinel */ }
  };
-diff --git a/include/dt-bindings/clock/econet,en7580-scu.h b/include/dt-bindings/clock/econet,en7580-scu.h
-new file mode 100644
 --- /dev/null
 +++ b/include/dt-bindings/clock/econet,en7580-scu.h
 @@ -0,0 +1,12 @@
@@ -402,8 +393,6 @@ new file mode 100644
 +#define EN7580_CLK_GSW		4
 +
 +#endif /* _DT_BINDINGS_CLOCK_ECONET_EN7580_SCU_H_ */
-diff --git a/include/dt-bindings/reset/econet,en7580-scu.h b/include/dt-bindings/reset/econet,en7580-scu.h
-new file mode 100644
 --- /dev/null
 +++ b/include/dt-bindings/reset/econet,en7580-scu.h
 @@ -0,0 +1,49 @@
@@ -456,4 +445,3 @@ new file mode 100644
 +#define EN7580_USB_PHY_P1_RST		41
 +
 +#endif /* __DT_BINDINGS_RESET_CONTROLLER_ECONET_EN7580_H_ */
-

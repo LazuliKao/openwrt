@@ -11,7 +11,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  Documentation/devicetree/bindings/net/omci.yaml | 6 ++++++
  1 file changed, 6 insertions(+)
 
-diff --git a/Documentation/devicetree/bindings/net/omci.yaml b/Documentation/devicetree/bindings/net/omci.yaml
 --- a/Documentation/devicetree/bindings/net/omci.yaml
 +++ b/Documentation/devicetree/bindings/net/omci.yaml
 @@ -84,5 +84,11 @@ properties:
@@ -26,4 +25,3 @@ diff --git a/Documentation/devicetree/bindings/net/omci.yaml b/Documentation/dev
 +
  additionalProperties: true
  ...
-

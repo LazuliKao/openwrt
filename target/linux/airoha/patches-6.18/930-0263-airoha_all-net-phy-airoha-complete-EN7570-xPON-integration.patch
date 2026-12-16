@@ -18,10 +18,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/phy/airoha/en7570_main.c  | 12 ++++++++++++
  2 files changed, 13 insertions(+), 1 deletion(-)
 
-diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airoha_lddla.c
 --- a/drivers/net/phy/airoha/airoha_lddla.c
 +++ b/drivers/net/phy/airoha/airoha_lddla.c
-@@ -253,7 +253,7 @@ int lddla_flash_load(struct airoha_lddla *lddla)
+@@ -253,7 +253,7 @@ int lddla_flash_load(struct airoha_lddla
  	size_t words, i;
  	int ret;
  
@@ -30,10 +29,9 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airo
  	if (ret) {
  		dev_warn(lddla->dev,
  			 "calibration NVM '%s' not found (%d); using defaults\n",
-diff --git a/drivers/net/phy/airoha/en7570_main.c b/drivers/net/phy/airoha/en7570_main.c
 --- a/drivers/net/phy/airoha/en7570_main.c
 +++ b/drivers/net/phy/airoha/en7570_main.c
-@@ -322,6 +322,17 @@ static u16 en7570_op_rx_power(struct airoha_lddla *lddla)
+@@ -322,6 +322,17 @@ static u16 en7570_op_rx_power(struct air
  	return en7570_rx_power_ddmi(container_of(lddla, struct en7570_priv, lddla));
  }
  
@@ -51,7 +49,7 @@ diff --git a/drivers/net/phy/airoha/en7570_main.c b/drivers/net/phy/airoha/en757
  static void en7570_op_diag(struct airoha_lddla *lddla, struct seq_file *s)
  {
  	struct en7570_priv *priv = container_of(lddla, struct en7570_priv, lddla);
-@@ -355,6 +366,7 @@ static const struct airoha_lddla_ops en7570_ops = {
+@@ -355,6 +366,7 @@ static const struct airoha_lddla_ops en7
  	.tx_power_refresh = en7570_op_tx_power,
  	.rx_power_refresh = en7570_op_rx_power,
  	.diag_show = en7570_op_diag,
@@ -59,4 +57,3 @@ diff --git a/drivers/net/phy/airoha/en7570_main.c b/drivers/net/phy/airoha/en757
  };
  
  static int en7570_lut_show(struct seq_file *s, void *unused)
-

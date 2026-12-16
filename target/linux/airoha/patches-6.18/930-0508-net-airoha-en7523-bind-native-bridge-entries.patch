@@ -25,7 +25,7 @@ data GEM as the native key does not explicitly identify the GEM.
  	unsigned long cookie;
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -2243,12 +2243,28 @@ static int airoha_ppe_foe_commit_entry(struct airoha_ppe *ppe,
+@@ -2243,12 +2243,28 @@ static int airoha_ppe_foe_commit_entry(s
  	return err;
  }
  
@@ -54,7 +54,7 @@ data GEM as the native key does not explicitly identify the GEM.
  	if (e->hash != 0xffff) {
  		e->data.ib1 &= ~AIROHA_FOE_IB1_BIND_STATE;
  		e->data.ib1 |= FIELD_PREP(AIROHA_FOE_IB1_BIND_STATE,
-@@ -2937,6 +2953,132 @@ airoha_ppe_find_pending_flow_by_skb(struct airoha_ppe *ppe, struct sk_buff *skb,
+@@ -2937,6 +2953,132 @@ airoha_ppe_find_pending_flow_by_skb(stru
  	return NULL;
  }
  
@@ -187,7 +187,7 @@ data GEM as the native key does not explicitly identify the GEM.
  static void airoha_ppe_foe_insert_entry(struct airoha_ppe *ppe,
  					struct sk_buff *skb,
  					u32 sw_idx, bool rx_wlan, u16 gem)
-@@ -2959,6 +3101,26 @@ static void airoha_ppe_foe_insert_entry(struct airoha_ppe *ppe,
+@@ -2959,6 +3101,26 @@ static void airoha_ppe_foe_insert_entry(
  	if (state == AIROHA_FOE_STATE_BIND)
  		goto unlock;
  
@@ -214,7 +214,7 @@ data GEM as the native key does not explicitly identify the GEM.
  	if (airoha_is(ppe->common.eth, airoha_en7523, airoha_an7552)) {
  		/* Match EN7523/AN7552 flows by tuple, using the hardware-learned
  		 * slot instead of assuming the software and hardware hash modes
-@@ -3043,6 +3205,9 @@ airoha_ppe_foe_l2_flow_commit_entry(struct airoha_ppe *ppe,
+@@ -3043,6 +3205,9 @@ airoha_ppe_foe_l2_flow_commit_entry(stru
  		return PTR_ERR(prev);
  	}
  
@@ -224,7 +224,7 @@ data GEM as the native key does not explicitly identify the GEM.
  	return rhashtable_replace_fast(&ppe->l2_flows, &prev->l2_node,
  				       &e->l2_node,
  				       airoha_l2_flow_table_params);
-@@ -3110,7 +3275,9 @@ airoha_ppe_foe_flow_l2_entry_update(struct airoha_ppe *ppe,
+@@ -3110,7 +3275,9 @@ airoha_ppe_foe_flow_l2_entry_update(stru
  
  		ib1 = READ_ONCE(hwe->ib1);
  		state = FIELD_GET(AIROHA_FOE_IB1_BIND_STATE, ib1);
@@ -235,7 +235,7 @@ data GEM as the native key does not explicitly identify the GEM.
  			iter->hash = 0xffff;
  			airoha_ppe_foe_remove_flow(ppe, iter);
  			continue;
-@@ -3176,6 +3343,53 @@ static int airoha_ppe_entry_idle_time(struct airoha_ppe *ppe,
+@@ -3176,6 +3343,53 @@ static int airoha_ppe_entry_idle_time(st
  	return airoha_ppe_get_entry_idle_time(ppe, e->data.ib1);
  }
  
@@ -289,7 +289,7 @@ data GEM as the native key does not explicitly identify the GEM.
  static int airoha_ppe_flow_offload_replace(struct airoha_eth *eth,
  					   struct flow_cls_offload *f)
  {
-@@ -3188,6 +3402,7 @@ static int airoha_ppe_flow_offload_replace(struct airoha_eth *eth,
+@@ -3188,6 +3402,7 @@ static int airoha_ppe_flow_offload_repla
  	struct airoha_foe_entry hwe;
  	u8 dsfield = 0, l4proto = 0;
  	int err, i, offload_type;
@@ -297,7 +297,7 @@ data GEM as the native key does not explicitly identify the GEM.
  	u16 addr_type = 0;
  
  	if (rhashtable_lookup(&eth->flow_table, &f->cookie,
-@@ -3296,6 +3511,11 @@ static int airoha_ppe_flow_offload_replace(struct airoha_eth *eth,
+@@ -3296,6 +3511,11 @@ static int airoha_ppe_flow_offload_repla
  				   offload_type == PPE_PKT_TYPE_BRIDGE, &vlan_path, NULL);
  	if (err)
  		return err;
@@ -309,7 +309,7 @@ data GEM as the native key does not explicitly identify the GEM.
  	if (airoha_ppe_vlan_affected(&vlan_path)) {
  		data.vlan.num = vlan_path.output_tagged;
  		data.vlan.hdr[0].id = vlan_path.output_tci & VLAN_VID_MASK;
-@@ -3382,6 +3602,11 @@ static int airoha_ppe_flow_offload_replace(struct airoha_eth *eth,
+@@ -3382,6 +3602,11 @@ static int airoha_ppe_flow_offload_repla
  
  	e->cookie = f->cookie;
  	e->vlan_path = vlan_path;

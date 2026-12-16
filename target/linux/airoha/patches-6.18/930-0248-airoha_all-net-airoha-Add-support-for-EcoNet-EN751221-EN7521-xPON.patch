@@ -20,7 +20,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c          | 191 ++++-
  6 files changed, 1109 insertions(+), 94 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 --- a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 +++ b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 @@ -4,21 +4,29 @@
@@ -148,7 +147,6 @@ diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Doc
  
  additionalProperties: true
  
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -619,6 +619,11 @@ struct airoha_xpon_oam_handler {
@@ -163,7 +161,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  };
  
  /**
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 --- a/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 @@ -8,13 +8,17 @@
@@ -225,7 +222,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  static void econet_set_macaddr(struct econet_gdm_port *port, const u8 *addr)
  {
  	struct gdm_mymac_msb msb;
-@@ -207,11 +238,14 @@ static int econet_dev_open(struct net_device *dev)
+@@ -207,11 +238,14 @@ static int econet_dev_open(struct net_de
  	struct gdm_len_th rlt;
  	int err;
  
@@ -241,7 +238,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  
  	/* The MT7530 CPU port is represented by ethernet = <&gdm1>. Keep
  	 * the MTK special tag on the DSA conduit and disable it on a direct
-@@ -254,6 +288,14 @@ static int econet_dev_open(struct net_device *dev)
+@@ -254,6 +288,14 @@ static int econet_dev_open(struct net_de
  
  	netif_tx_start_all_queues(dev);
  
@@ -256,7 +253,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	return 0;
  }
  
-@@ -262,6 +304,7 @@ static int econet_dev_stop(struct net_device *dev)
+@@ -262,6 +304,7 @@ static int econet_dev_stop(struct net_de
  	struct econet_gdm_port *port = netdev_priv(dev);
  
  	netif_tx_disable(dev);
@@ -264,7 +261,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	airoha_gdm_phylink_disconnect(&port->common);
  
  	scoped_guard(spinlock, &port->reg_lock) {
-@@ -294,17 +337,145 @@ static int econet_dev_change_mtu(struct net_device *dev, int mtu)
+@@ -294,17 +337,145 @@ static int econet_dev_change_mtu(struct
  	return 0;
  }
  
@@ -411,7 +408,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  		/*
  		 * The EN751221 vendor LAN path does not map Linux flow/hash
  		 * queues onto QDMA's eight hardware QoS queues.  Unless QoS
-@@ -333,7 +504,7 @@ static netdev_tx_t econet_dev_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -333,7 +504,7 @@ static netdev_tx_t econet_dev_xmit(struc
  	 * Airoha QDMA which can move it to descriptor metadata. The logical
  	 * port-mask/channel classification is nevertheless shared.
  	 */
@@ -420,7 +417,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  		airoha_qdma_skb_get_mtk_meta(skb, dev, AIROHA_MTK_TAG_IN_SKB,
  					     &skb_meta);
  		if (skb_meta.has_mtk_tag &&
-@@ -555,8 +726,34 @@ static int econet_ethtool_get_link_ksettings(struct net_device *dev,
+@@ -555,8 +726,34 @@ static int econet_ethtool_get_link_ksett
  					     struct ethtool_link_ksettings *cmd)
  {
  	struct econet_gdm_port *port = netdev_priv(dev);
@@ -456,7 +453,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  }
  
  static int econet_ethtool_set_link_ksettings(struct net_device *dev,
-@@ -564,6 +761,9 @@ static int econet_ethtool_set_link_ksettings(struct net_device *dev,
+@@ -564,6 +761,9 @@ static int econet_ethtool_set_link_ksett
  {
  	struct econet_gdm_port *port = netdev_priv(dev);
  
@@ -466,7 +463,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	return phylink_ethtool_ksettings_set(port->common.phylink, cmd);
  }
  
-@@ -571,6 +771,9 @@ static int econet_ethtool_nway_reset(struct net_device *dev)
+@@ -571,6 +771,9 @@ static int econet_ethtool_nway_reset(str
  {
  	struct econet_gdm_port *port = netdev_priv(dev);
  
@@ -476,7 +473,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	return phylink_ethtool_nway_reset(port->common.phylink);
  }
  
-@@ -667,6 +870,9 @@ struct net_device *econet_alloc_gdm_port(struct airoha_eth *eth,
+@@ -667,6 +870,9 @@ struct net_device *econet_alloc_gdm_port
  	u64_stats_init(&port->stats.syncp);
  	spin_lock_init(&port->stats.lock);
  	spin_lock_init(&port->reg_lock);
@@ -486,7 +483,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	port->stats.g2_stats = has_g2_stats;
  	port->dev = ndev;
  	port->regs = regs;
-@@ -774,6 +980,576 @@ int econet_rx_before_recv(struct airoha_eth *eth, struct sk_buff *skb,
+@@ -774,6 +980,576 @@ int econet_rx_before_recv(struct airoha_
  	return 0;
  }
  
@@ -1063,7 +1060,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  static int econet_init_port(struct airoha_eth *eth, struct device_node *np)
  {
  	struct airoha_eth_gen1 *priv = airoha_eth_gen1_priv(eth);
-@@ -1028,6 +1804,7 @@ static const struct airoha_eth_ops airoha_eth_gen1_ops = {
+@@ -1028,6 +1804,7 @@ static const struct airoha_eth_ops airoh
  const struct airoha_eth_soc_data econet_en751221_soc_data = {
  	.version = econet_en751221,
  	.eth_ops = &airoha_eth_gen1_ops,
@@ -1071,7 +1068,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	.num_ppe = 1,
  	.ppe_dram_entries = 16 * 1024,
  };
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.h b/drivers/net/ethernet/airoha/airoha_eth_gen1.h
 --- a/drivers/net/ethernet/airoha/airoha_eth_gen1.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth_gen1.h
 @@ -67,6 +67,11 @@ struct etx {
@@ -1086,7 +1082,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.h b/drivers/net/etherne
  #define ETX_OAM						BIT(11)
  #define ETX_CHANNEL_MASK				GENMASK(10, 3)
  #define ETX_QUEUE_MASK					GENMASK(2, 0)
-@@ -95,6 +100,16 @@ static inline void set_etx_sp_tag(struct etx *x, u16 v)
+@@ -95,6 +100,16 @@ static inline void set_etx_sp_tag(struct
  	x->bitfield_0 = FIELD_SET(x->bitfield_0, ETX_SP_TAG_MASK, v);
  }
  
@@ -1133,10 +1129,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.h b/drivers/net/etherne
  struct econet_qdma *airoha_qdma_gen1_new(struct airoha_eth *eth,
  				void __iomem *qdma_regs,
  				int id,
-diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/airoha/airoha_qdma.c
 --- a/drivers/net/ethernet/airoha/airoha_qdma.c
 +++ b/drivers/net/ethernet/airoha/airoha_qdma.c
-@@ -285,6 +285,15 @@ static void econet_qdma_rx_process_one(struct econet_q_rx *q, u32 cpu_i,
+@@ -285,6 +285,15 @@ static void econet_qdma_rx_process_one(s
  	skb_mark_for_recycle(skb);
  	skb->ip_summed = CHECKSUM_NONE;
  
@@ -1152,7 +1147,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  	hash = get_erx_ppe_entry(&desc.msg.erx);
  	skb_set_hash(skb, jhash_1word(hash, 0),
  		     PKT_HASH_TYPE_L4);
-@@ -455,6 +464,37 @@ static void econet_qdma_set_irqmask(struct econet_qdma *qdma, union irq_bit b, b
+@@ -455,6 +464,37 @@ static void econet_qdma_set_irqmask(stru
  	econet_rreg(irq->mask_reg[b.reg_idx]);
  }
  
@@ -1190,7 +1185,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  static int econet_qdma_rx_napi_poll(struct napi_struct *napi, int budget)
  {
  	struct econet_q_rx *q = container_of(napi, struct econet_q_rx, napi);
-@@ -482,53 +522,76 @@ static irqreturn_t econet_irq_handler(int irq_num, void *dev_instance)
+@@ -482,53 +522,76 @@ static irqreturn_t econet_irq_handler(in
  {
  	struct econet_irq *irq = dev_instance;
  	struct econet_qdma *qdma = irq->qdma;
@@ -1198,48 +1193,31 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  	int i;
  
 -	guard(spinlock)(&irq->lock_irq);
--
++	{
++		guard(spinlock)(&irq->lock_irq);
+ 
 -	for (i = 0; i < ARRAY_SIZE(irq->irqmask); i++) {
 -		unsigned long regval;
 -		u32 disable_int = 0;
 -		u8 bit;
-+	{
-+		guard(spinlock)(&irq->lock_irq);
- 
+-
 -		regval = econet_rreg(irq->status_reg[i]);
 -		regval &= irq->irqmask[i];
-+		for (i = 0; i < ARRAY_SIZE(irq->irqmask); i++) {
-+			unsigned long regval;
-+			u32 disable_int = 0;
-+			u8 bit;
- 
+-
 -		/* You must write the bits back to the status register
 -		 * or you will keep receiving the same interrupt. */
 -		econet_wreg((u32)regval, irq->status_reg[i]);
-+			regval = econet_rreg(irq->status_reg[i]);
-+			regval &= irq->irqmask[i];
- 
+-
 -		for_each_set_bit(bit, &regval, 32) {
 -			union econet_irq_purpose p;
-+			/* You must write the bits back to the status register
-+			 * or you will keep receiving the same interrupt.
-+			 */
-+			econet_wreg((u32)regval, irq->status_reg[i]);
- 
-+			for_each_set_bit(bit, &regval, 32) {
-+				union econet_irq_purpose p;
- 
+-
+-
 -			p = en751221_irq_purpose((union irq_bit){
 -				.irq_idx = irq - &qdma->irqs[0],
 -				.reg_idx = i,
 -				.bit_idx = bit,
 -			});
-+				p = en751221_irq_purpose((union irq_bit){
-+					.irq_idx = irq - &qdma->irqs[0],
-+					.reg_idx = i,
-+					.bit_idx = bit,
-+				});
- 
+-
 -			if (p.type == IPS_DONE && p.source == IPSC_RX) {
 -				napi_schedule_irqoff(&qdma->q_rx[p.chain].napi);
 -				disable_int |= BIT(bit);
@@ -1249,6 +1227,28 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
 -				napi_schedule_irqoff(&qdma->q_tx_done[i].napi);
 -				disable_int |= BIT(bit);
 -				continue;
++		for (i = 0; i < ARRAY_SIZE(irq->irqmask); i++) {
++			unsigned long regval;
++			u32 disable_int = 0;
++			u8 bit;
++
++			regval = econet_rreg(irq->status_reg[i]);
++			regval &= irq->irqmask[i];
++
++			/* You must write the bits back to the status register
++			 * or you will keep receiving the same interrupt.
++			 */
++			econet_wreg((u32)regval, irq->status_reg[i]);
++
++			for_each_set_bit(bit, &regval, 32) {
++				union econet_irq_purpose p;
++
++				p = en751221_irq_purpose((union irq_bit){
++					.irq_idx = irq - &qdma->irqs[0],
++					.reg_idx = i,
++					.bit_idx = bit,
++				});
++
 +				if (p.type == IPS_DONE && p.source == IPSC_RX) {
 +					napi_schedule_irqoff(&qdma->q_rx[p.chain].napi);
 +					disable_int |= BIT(bit);
@@ -1302,7 +1302,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  	return IRQ_HANDLED;
  }
  
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
 @@ -1,8 +1,8 @@
@@ -1343,7 +1342,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  };
  
  static struct device *airoha_xpon_find_lddla(struct device *dev)
-@@ -144,6 +151,30 @@ static const char *airoha_xpon_mode_name(enum airoha_xpon_mode mode)
+@@ -144,6 +151,30 @@ static const char *airoha_xpon_mode_name
  	}
  }
  
@@ -1374,7 +1373,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static void airoha_xpon_update_netdev_link(struct net_device *netdev,
  					   enum airoha_xpon_mode mode,
  					   bool link)
-@@ -222,13 +253,16 @@ static int airoha_xpon_set_fe_datapath(struct device *dev,
+@@ -222,13 +253,16 @@ static int airoha_xpon_set_fe_datapath(s
  }
  
  static int airoha_xpon_select_wan(struct regmap *scu,
@@ -1404,7 +1403,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	struct reset_control	*mac_reset;
  	struct phy		*phy;
  	enum airoha_xpon_mode	mode;
-@@ -863,7 +898,8 @@ static int gpon_prepare_hardware(struct xpon_priv *priv)
+@@ -863,7 +898,8 @@ static int gpon_prepare_hardware(struct
  
  	/* Select GPON instead of EPON on the shared xPON WAN interface. */
  	dev_info(priv->dev, "selecting GPON on SCU WAN mux\n");
@@ -1414,7 +1413,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (ret)
  		return dev_err_probe(priv->dev, ret,
  				     "failed to select GPON WAN mode\n");
-@@ -888,29 +924,26 @@ static int gpon_prepare_hardware(struct xpon_priv *priv)
+@@ -888,29 +924,26 @@ static int gpon_prepare_hardware(struct
  	gpon_write(priv, GPON_DBG_GRP_1, ~0U);
  
  	/*
@@ -1475,7 +1474,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  };
  
  /* -------------------------------------------------------------------------
-@@ -3382,7 +3421,8 @@ static int epon_prepare_hardware(struct xpon_priv *priv)
+@@ -3382,7 +3421,8 @@ static int epon_prepare_hardware(struct
  		return ret;
  
  	dev_info(priv->dev, "selecting EPON on SCU WAN mux\n");
@@ -1553,7 +1552,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  };
  
  static bool airoha_xpon_is_gpon(struct xpon_priv *priv)
-@@ -3884,6 +3973,14 @@ static int airoha_xpon_request_mac_irq(struct platform_device *pdev,
+@@ -3884,6 +3973,14 @@ static int airoha_xpon_request_mac_irq(s
  	struct device *dev = &pdev->dev;
  	int ret;
  
@@ -1568,7 +1567,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	priv->irq = platform_get_irq_byname(pdev, "mac");
  	if (priv->irq < 0)
  		priv->irq = platform_get_irq(pdev, 0);
-@@ -4083,7 +4180,10 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -4083,7 +4180,10 @@ static int airoha_xpon_probe(struct plat
  	if (!priv)
  		return -ENOMEM;
  	priv->dev = dev;
@@ -1580,7 +1579,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	INIT_DELAYED_WORK(&priv->phy_link_work,
  			  airoha_xpon_phy_link_work_fn);
  
-@@ -4160,8 +4260,23 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -4160,8 +4260,23 @@ static int airoha_xpon_probe(struct plat
  				    res);
  		goto err_put_gdm;
  	}
@@ -1606,7 +1605,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	case AIROHA_XPON_MODE_XGSPON:
  		priv->xgspon_reg = priv->base + XGSPON_REG_OFFSET;
  		fallthrough;
-@@ -4312,10 +4427,8 @@ static void airoha_xpon_remove(struct platform_device *pdev)
+@@ -4312,10 +4427,8 @@ static void airoha_xpon_remove(struct pl
  }
  
  static const struct of_device_id airoha_xpon_of_match[] = {
@@ -1619,4 +1618,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	{}
  };
  MODULE_DEVICE_TABLE(of, airoha_xpon_of_match);
-

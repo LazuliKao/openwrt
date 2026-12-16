@@ -12,7 +12,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.c    | 24 ++++-----
  5 files changed, 129 insertions(+), 72 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_common.c b/drivers/net/ethernet/airoha/airoha_common.c
 --- a/drivers/net/ethernet/airoha/airoha_common.c
 +++ b/drivers/net/ethernet/airoha/airoha_common.c
 @@ -3,17 +3,94 @@
@@ -110,7 +109,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_common.c b/drivers/net/ethernet/
  u32 airoha_rr(void __iomem *base, u32 offset)
  {
  	return readl(base + offset);
-diff --git a/drivers/net/ethernet/airoha/airoha_common.h b/drivers/net/ethernet/airoha/airoha_common.h
 --- a/drivers/net/ethernet/airoha/airoha_common.h
 +++ b/drivers/net/ethernet/airoha/airoha_common.h
 @@ -10,8 +10,39 @@
@@ -153,10 +151,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_common.h b/drivers/net/ethernet/
  enum airoha_eth_family {
  	AIROHA_ETH_FAMILY_AIROHA,
  	AIROHA_ETH_FAMILY_ECONET,
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -3504,56 +3504,6 @@ static u16 airoha_dev_select_queue(struct net_device *netdev,
+@@ -3504,56 +3504,6 @@ static u16 airoha_dev_select_queue(struc
  	return queue % dev->eth->soc->tx_ring;
  }
  
@@ -213,7 +210,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  int airoha_get_fe_port(struct airoha_gdm_dev *dev)
  {
  	struct airoha_gdm_port *port = dev->port;
-@@ -3838,6 +3788,7 @@ static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
+@@ -3838,6 +3788,7 @@ static netdev_tx_t __airoha_dev_xmit(str
  {
  	struct airoha_gdm_dev *dev = netdev_priv(netdev);
  	struct airoha_xpon_tx_info classified;
@@ -221,7 +218,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	bool xpon_oam = xpon && xpon->oam;
  	u32 nr_frags, tag = 0, msg0, msg1, len;
  	struct airoha_queue_entry *e;
-@@ -3870,13 +3821,19 @@ static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
+@@ -3870,13 +3821,19 @@ static netdev_tx_t __airoha_dev_xmit(str
  		if (xpon->oam)
  			msg0 |= QDMA_ETH_TXMSG_OAM_MASK;
  	} else if (airoha_is(qdma->eth, en7523)) {
@@ -245,7 +242,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		msg0 = FIELD_PREP(QDMA_ETH_TXMSG_CHAN_MASK,
  				  qid / AIROHA_NUM_QOS_QUEUES) |
  		       FIELD_PREP(QDMA_ETH_TXMSG_QUEUE_MASK,
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -90,10 +90,6 @@
@@ -259,7 +255,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  enum {
  	QDMA_INT_REG_IDX0,
  	QDMA_INT_REG_IDX1,
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
 @@ -19,7 +19,6 @@
@@ -270,7 +265,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  #include <net/dsa.h>
  #include <net/page_pool/helpers.h>
  
-@@ -1321,7 +1320,6 @@ static int econet_dev_set_macaddr(struct net_device *dev, void *p)
+@@ -1321,7 +1320,6 @@ static int econet_dev_set_macaddr(struct
  #define EN751221_CDM_STAG_EN		BIT(0)
  #define EN751221_GDM_STAG_EN		BIT(24)
  #define EN751221_GDM_UNTAG_EN		BIT(25)
@@ -278,7 +273,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  static void econet_set_gdm_port_fwd_cfg(struct econet_gdm_port *port,
  				      enum etx_fport val)
-@@ -1465,6 +1463,7 @@ static int econet_dev_change_mtu(struct net_device *dev, int mtu)
+@@ -1465,6 +1463,7 @@ static int econet_dev_change_mtu(struct
  static netdev_tx_t econet_dev_xmit(struct sk_buff *skb, struct net_device *dev)
  {
  	struct econet_gdm_port *port = netdev_priv(dev);
@@ -286,7 +281,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	int qid, ret = 0, len = skb->len;
  	struct netdev_queue *txq;
  	union desc_msg msg = {0};
-@@ -1483,19 +1482,16 @@ static netdev_tx_t econet_dev_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -1483,19 +1482,16 @@ static netdev_tx_t econet_dev_xmit(struc
  		goto drop;
  
  	/*
@@ -315,4 +310,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	}
  
  	set_etx_channel(&msg.etx, channel);
-

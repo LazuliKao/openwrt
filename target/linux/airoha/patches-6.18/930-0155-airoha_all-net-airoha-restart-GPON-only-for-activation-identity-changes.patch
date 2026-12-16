@@ -18,10 +18,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 29 ++++++++++++++++++++++++-----
  1 file changed, 24 insertions(+), 5 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1893,6 +1893,18 @@ void airoha_gpon_omci_hw_set_operational(void *hw_priv, bool operational)
+@@ -1893,6 +1893,18 @@ void airoha_gpon_omci_hw_set_operational
  	gpon_refresh_netdev_link(priv, false);
  }
  
@@ -40,7 +39,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  void airoha_gpon_omci_hw_config_changed(void *hw_priv, u16 key,
  					const struct omci_identity *identity)
  {
-@@ -1902,11 +1914,18 @@ void airoha_gpon_omci_hw_config_changed(void *hw_priv, u16 key,
+@@ -1902,11 +1914,18 @@ void airoha_gpon_omci_hw_config_changed(
  		return;
  
  	/*
@@ -63,7 +62,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	mutex_lock(&priv->omci_config_lock);
  	priv->pending_identity = *identity;
  	priv->config_restart_key = key;
-@@ -1914,7 +1933,7 @@ void airoha_gpon_omci_hw_config_changed(void *hw_priv, u16 key,
+@@ -1914,7 +1933,7 @@ void airoha_gpon_omci_hw_config_changed(
  	mutex_unlock(&priv->omci_config_lock);
  
  	dev_info(priv->dev,
@@ -72,4 +71,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		 key);
  	mod_delayed_work(priv->fsm_wq, &priv->restart_work, 0);
  }
-

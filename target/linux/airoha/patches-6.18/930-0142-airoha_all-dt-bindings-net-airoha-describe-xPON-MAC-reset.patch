@@ -12,7 +12,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  .../devicetree/bindings/net/airoha,en7523-xpon.yaml       | 15 +++++++++++++++
  1 file changed, 15 insertions(+)
 
-diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 --- a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 +++ b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 @@ -53,6 +53,16 @@ properties:
@@ -58,4 +57,3 @@ diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Doc
          airoha,scu = <&scuclk>;
          airoha,pon-mode = "gpon";
          airoha,gpon-serial-number = [49 4e 56 50 71 43 86 02];
-

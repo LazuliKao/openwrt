@@ -15,8 +15,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  .../devicetree/bindings/vendor-prefixes.yaml       |  2 +
  2 files changed, 72 insertions(+)
 
-diff --git a/Documentation/devicetree/bindings/net/ux,ux3320b1.yaml b/Documentation/devicetree/bindings/net/ux,ux3320b1.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/net/ux,ux3320b1.yaml
 @@ -0,0 +1,70 @@
@@ -90,7 +88,6 @@ new file mode 100644
 +            firmware-name = "ux/aot4221nk-ux3320b1-hwconfig.bin";
 +        };
 +    };
-diff --git a/Documentation/devicetree/bindings/vendor-prefixes.yaml b/Documentation/devicetree/bindings/vendor-prefixes.yaml
 --- a/Documentation/devicetree/bindings/vendor-prefixes.yaml
 +++ b/Documentation/devicetree/bindings/vendor-prefixes.yaml
 @@ -1711,6 +1711,8 @@ patternProperties:
@@ -102,4 +99,3 @@ diff --git a/Documentation/devicetree/bindings/vendor-prefixes.yaml b/Documentat
    "^v3,.*":
      description: V3 Semiconductor
    "^vaisala,.*":
-

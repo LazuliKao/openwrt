@@ -19,8 +19,6 @@ Signed-off-by: Stephen Boyd <sboyd@kernel.org>
  include/dt-bindings/reset/econet,en751221-scu.h    | 49 ++++++++++++++++++++++
  5 files changed, 70 insertions(+), 1 deletion(-)
 
-diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
-index a8471367175b14feb46dd9f1539a2000ca33b7fd..eb24a5687639e064752faab71305d7bbcba7bd1f 100644
 --- a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 +++ b/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 @@ -32,6 +32,7 @@ properties:
@@ -47,8 +45,6 @@ index a8471367175b14feb46dd9f1539a2000ca33b7fd..eb24a5687639e064752faab71305d7bb
        };
      };
 +
-diff --git a/Documentation/devicetree/bindings/mfd/syscon.yaml b/Documentation/devicetree/bindings/mfd/syscon.yaml
-index 657c38175fba2188d067b19153c004119f93d4df..61656ac3f13d580286183c8ace41e3afbe829afb 100644
 --- a/Documentation/devicetree/bindings/mfd/syscon.yaml
 +++ b/Documentation/devicetree/bindings/mfd/syscon.yaml
 @@ -61,6 +61,7 @@ select:
@@ -67,8 +63,6 @@ index 657c38175fba2188d067b19153c004119f93d4df..61656ac3f13d580286183c8ace41e3af
            - freecom,fsg-cs2-system-controller
            - fsl,imx93-aonmix-ns-syscfg
            - fsl,imx93-wakeupmix-syscfg
-diff --git a/MAINTAINERS b/MAINTAINERS
-index 2315875b818b4bbd6195d851eca88371fbb702bd..1e680fe20828e5b565155fd05d13ddc9e67a002f 100644
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -8870,6 +8870,8 @@ F:	arch/mips/boot/dts/econet/
@@ -80,9 +74,6 @@ index 2315875b818b4bbd6195d851eca88371fbb702bd..1e680fe20828e5b565155fd05d13ddc9
  
  ECONET PCIE PHY DRIVER
  M:	Caleb James DeLisle <cjd@cjdns.fr>
-diff --git a/include/dt-bindings/clock/econet,en751221-scu.h b/include/dt-bindings/clock/econet,en751221-scu.h
-new file mode 100644
-index 0000000000000000000000000000000000000000..318ec8a4670e8b11f288712d596f599747321f51
 --- /dev/null
 +++ b/include/dt-bindings/clock/econet,en751221-scu.h
 @@ -0,0 +1,12 @@
@@ -98,9 +89,6 @@ index 0000000000000000000000000000000000000000..318ec8a4670e8b11f288712d596f5997
 +#define EN751221_CLK_GSW	4
 +
 +#endif /* _DT_BINDINGS_CLOCK_ECONET_EN751221_SCU_H_ */
-diff --git a/include/dt-bindings/reset/econet,en751221-scu.h b/include/dt-bindings/reset/econet,en751221-scu.h
-new file mode 100644
-index 0000000000000000000000000000000000000000..bad499d4d50a18a6d7e3d4b03dcfff3a76b2ecf8
 --- /dev/null
 +++ b/include/dt-bindings/reset/econet,en751221-scu.h
 @@ -0,0 +1,49 @@

@@ -17,10 +17,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  arch/arm/boot/dts/airoha/an7552.dtsi | 22 +++++++++++++++++-----
  1 file changed, 17 insertions(+), 5 deletions(-)
 
-diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7552.dtsi
 --- a/arch/arm/boot/dts/airoha/an7552.dtsi
 +++ b/arch/arm/boot/dts/airoha/an7552.dtsi
-@@ -163,6 +163,10 @@ pinctrl: pinctrl {
+@@ -163,6 +163,10 @@
  			#address-cells = <0>;
  
  			pcie0_rst_pins: pcie0-rst-pins {
@@ -31,7 +30,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  				conf {
  					pins = "pcie_reset0";
  					drive-open-drain = <1>;
-@@ -170,6 +174,10 @@ conf {
+@@ -170,6 +174,10 @@
  			};
  
  			pcie1_rst_pins: pcie1-rst-pins {
@@ -42,7 +41,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  				conf {
  					pins = "pcie_reset1";
  					drive-open-drain = <1>;
-@@ -355,13 +363,17 @@ usb0_phy: phy@1fac0000 {
+@@ -355,13 +363,17 @@
  		#phy-cells = <1>;
  	};
  
@@ -61,7 +60,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  	};
  
  	pcie0: pcie@1fa91000 {
-@@ -383,10 +395,10 @@ pcie0: pcie@1fa91000 {
+@@ -383,10 +395,10 @@
  		pinctrl-names = "default";
  		pinctrl-0 = <&pcie0_rst_pins>;
  
@@ -74,7 +73,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  
  		#interrupt-cells = <1>;
  		interrupt-map-mask = <0 0 0 7>;
-@@ -420,10 +432,10 @@ pcie1: pcie@1fa92000 {
+@@ -420,10 +432,10 @@
  		pinctrl-names = "default";
  		pinctrl-0 = <&pcie1_rst_pins>;
  
@@ -87,4 +86,3 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  
  		#interrupt-cells = <1>;
  		interrupt-map-mask = <0 0 0 7>;
-

@@ -15,7 +15,6 @@ Subject: [PATCH] net: omci: prepare for xdsl line
  net/xpon/omci/internal.h    |  19 +++
  9 files changed, 857 insertions(+), 4 deletions(-)
 
-diff --git a/include/net/xpon/omci.h b/include/net/xpon/omci.h
 --- a/include/net/xpon/omci.h
 +++ b/include/net/xpon/omci.h
 @@ -7,10 +7,51 @@
@@ -70,7 +69,6 @@ diff --git a/include/net/xpon/omci.h b/include/net/xpon/omci.h
  #define OMCI_IDENTITY_F_SERIAL_NUMBER	BIT(0)
  #define OMCI_IDENTITY_F_VENDOR_ID	BIT(1)
  #define OMCI_IDENTITY_F_PASSWORD	BIT(2)
-diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
 --- a/include/uapi/linux/omci.h
 +++ b/include/uapi/linux/omci.h
 @@ -3,7 +3,7 @@
@@ -136,7 +134,6 @@ diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
  /**
   * enum omci_vlan_filter_attr - VLAN tagging filter data attributes
   *
-diff --git a/net/xpon/Kconfig b/net/xpon/Kconfig
 --- a/net/xpon/Kconfig
 +++ b/net/xpon/Kconfig
 @@ -31,12 +31,25 @@ config XPON_PLOAM_KUNIT_TEST
@@ -167,8 +164,6 @@ diff --git a/net/xpon/Kconfig b/net/xpon/Kconfig
  
  config XPON_OMCI_KUNIT_TEST
  	bool "OMCI service reconciliation tests" if !KUNIT_ALL_TESTS
-diff --git a/net/xpon/omci/.kunitconfig b/net/xpon/omci/.kunitconfig
-new file mode 100644
 --- /dev/null
 +++ b/net/xpon/omci/.kunitconfig
 @@ -0,0 +1,7 @@
@@ -179,7 +174,6 @@ new file mode 100644
 +CONFIG_XPON_OMCI=y
 +CONFIG_XPON_OMCI_ACCESS_KUNIT_TEST=y
 +CONFIG_XPON_OMCI_KUNIT_TEST=y
-diff --git a/net/xpon/omci/Makefile b/net/xpon/omci/Makefile
 --- a/net/xpon/omci/Makefile
 +++ b/net/xpon/omci/Makefile
 @@ -1,4 +1,5 @@
@@ -189,8 +183,6 @@ diff --git a/net/xpon/omci/Makefile b/net/xpon/omci/Makefile
 +omci-y := core.o access.o agent.o services.o me.o wire.o identity.o profiles.o sysfs.o
  omci-$(CONFIG_XPON_OMCI_KUNIT_TEST) += services_test.o
 +omci-$(CONFIG_XPON_OMCI_ACCESS_KUNIT_TEST) += access_test.o
-diff --git a/net/xpon/omci/access.c b/net/xpon/omci/access.c
-new file mode 100644
 --- /dev/null
 +++ b/net/xpon/omci/access.c
 @@ -0,0 +1,310 @@
@@ -504,8 +496,6 @@ new file mode 100644
 +		return ret;
 +	return skb->len ? skb->len : ret;
 +}
-diff --git a/net/xpon/omci/access_test.c b/net/xpon/omci/access_test.c
-new file mode 100644
 --- /dev/null
 +++ b/net/xpon/omci/access_test.c
 @@ -0,0 +1,370 @@
@@ -879,10 +869,9 @@ new file mode 100644
 +};
 +
 +kunit_test_suite(omci_access_test_suite);
-diff --git a/net/xpon/omci/core.c b/net/xpon/omci/core.c
 --- a/net/xpon/omci/core.c
 +++ b/net/xpon/omci/core.c
-@@ -62,6 +62,10 @@ static const struct nla_policy omci_policy[OMCI_ATTR_MAX + 1] = {
+@@ -62,6 +62,10 @@ static const struct nla_policy omci_poli
  	[OMCI_ATTR_OLT_PROFILE_FORCED] = { .type = NLA_U8 },
  };
  
@@ -893,7 +882,7 @@ diff --git a/net/xpon/omci/core.c b/net/xpon/omci/core.c
  static struct omci_device *omci_find_locked(u32 id)
  {
  	struct omci_device *odev;
-@@ -170,6 +174,8 @@ static int omci_put_status(struct sk_buff *msg, struct omci_device *odev)
+@@ -170,6 +174,8 @@ static int omci_put_status(struct sk_buf
  
  	if (omci_put_telemetry(msg, odev))
  		return -EMSGSIZE;
@@ -902,7 +891,7 @@ diff --git a/net/xpon/omci/core.c b/net/xpon/omci/core.c
  
  	return omci_agent_put_status(msg, odev);
  }
-@@ -1046,7 +1052,29 @@ static int omci_cmd_mib_next(struct sk_buff *skb, struct genl_info *info)
+@@ -1046,8 +1052,30 @@ out:
  	return ret;
  }
  
@@ -917,7 +906,7 @@ diff --git a/net/xpon/omci/core.c b/net/xpon/omci/core.c
 +}
 +
  static const struct genl_ops omci_genl_ops[] = {
-+	{
+ 	{
 +		.cmd = OMCI_CMD_LINE_GET,
 +		.policy = omci_line_policy,
 +		.doit = omci_cmd_line_get,
@@ -929,10 +918,11 @@ diff --git a/net/xpon/omci/core.c b/net/xpon/omci/core.c
 +		.policy = omci_line_policy,
 +		.doit = omci_line_cmd_retrain,
 +	},
- 	{
++	{
  		.cmd = OMCI_CMD_GET,
  		.policy = omci_policy,
-@@ -1301,6 +1329,23 @@ static struct notifier_block omci_netlink_nb = {
+ 		.doit = omci_cmd_get,
+@@ -1301,6 +1329,23 @@ static struct notifier_block omci_netlin
  	.notifier_call = omci_netlink_notify,
  };
  
@@ -956,7 +946,7 @@ diff --git a/net/xpon/omci/core.c b/net/xpon/omci/core.c
  struct omci_device *
  omci_device_register(struct xpon_device *xpon, u32 capabilities,
  		     const struct omci_device_ops *ops, void *priv)
-@@ -1348,6 +1393,17 @@ omci_device_register(struct xpon_device *xpon, u32 capabilities,
+@@ -1348,6 +1393,17 @@ omci_device_register(struct xpon_device
  			kfree(odev);
  			return ERR_PTR(ret);
  		}
@@ -974,7 +964,7 @@ diff --git a/net/xpon/omci/core.c b/net/xpon/omci/core.c
  	}
  
  	mutex_lock(&omci_devices_lock);
-@@ -1414,6 +1470,8 @@ void omci_device_unregister(struct omci_device *odev)
+@@ -1414,6 +1470,8 @@ void omci_device_unregister(struct omci_
  	mutex_lock(&omci_devices_lock);
  	list_del_init(&odev->list);
  	mutex_unlock(&omci_devices_lock);
@@ -983,7 +973,6 @@ diff --git a/net/xpon/omci/core.c b/net/xpon/omci/core.c
  	omci_device_stop(odev);
  
  	cancel_work_sync(&odev->rx_work);
-diff --git a/net/xpon/omci/internal.h b/net/xpon/omci/internal.h
 --- a/net/xpon/omci/internal.h
 +++ b/net/xpon/omci/internal.h
 @@ -122,6 +122,8 @@ struct omci_agent {
@@ -1019,4 +1008,3 @@ diff --git a/net/xpon/omci/internal.h b/net/xpon/omci/internal.h
  int omci_validate_tx(struct omci_device *odev, struct sk_buff *skb);
  int omci_device_xmit(struct omci_device *odev, const void *data, size_t len);
  void omci_device_notify(struct omci_device *odev, u8 event);
-

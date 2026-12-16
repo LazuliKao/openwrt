@@ -56,10 +56,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c |   2 +
  4 files changed, 154 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -3945,6 +3945,9 @@ static netdev_tx_t econet_qdma_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -3945,6 +3945,9 @@ static netdev_tx_t econet_qdma_xmit(stru
  	u8 channel;
  
  	if ((READ_ONCE(port->flags) & AIROHA_PRIV_F_XPON_MANAGED)) {
@@ -69,7 +68,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		switch (READ_ONCE(port->xpon_mode)) {
  		case AIROHA_XPON_MODE_GPON:
  			if (econet_xpon_classify(port, skb, &xpon_info))
-@@ -4513,6 +4516,8 @@ static int econet_xmit_xpon_oam(struct net_device *netdev, struct sk_buff *skb,
+@@ -4513,6 +4516,8 @@ static int econet_xmit_xpon_oam(struct n
  	if (!skb || gem_port_id > FIELD_MAX(ETX_XPON_GEM_MASK) ||
  	    !READ_ONCE(port->xpon_control_started))
  		return -EINVAL;
@@ -78,7 +77,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	if (skb_linearize(skb))
  		return -ENOMEM;
  
-@@ -4727,6 +4732,119 @@ static void econet_xpon_flush_services(struct net_device *netdev)
+@@ -4727,6 +4732,119 @@ static void econet_xpon_flush_services(s
  	spin_unlock_bh(&port->xpon_service_lock);
  }
  
@@ -198,7 +197,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  bool econet_rx_xpon_oam(struct airoha_eth *eth, u8 qdma_id,
  				 struct sk_buff *skb, union desc_msg *msg)
  {
-@@ -7468,6 +7586,14 @@ static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
+@@ -7468,6 +7586,14 @@ static netdev_tx_t __airoha_dev_xmit(str
  	u16 index;
  	u8 fport;
  
@@ -213,7 +212,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	rcu_read_lock();
  	qdma = rcu_dereference(dev->qdma);
  	if (!xpon && (dev->flags & AIROHA_PRIV_F_XPON_MANAGED) &&
-@@ -9719,6 +9845,7 @@ static const struct airoha_eth_xpon_ops econet_xpon_ops = {
+@@ -9719,6 +9845,7 @@ static const struct airoha_eth_xpon_ops
  	.del_service = econet_xpon_del_service,
  	.has_gem_service = econet_xpon_has_gem_service,
  	.flush_services = econet_xpon_flush_services,
@@ -221,7 +220,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  };
  
  static const struct airoha_eth_xpon_ops airoha_xpon_ops = {
-@@ -9739,6 +9866,7 @@ static const struct airoha_eth_xpon_ops airoha_xpon_ops = {
+@@ -9739,6 +9866,7 @@ static const struct airoha_eth_xpon_ops
  	.del_service = airoha_xpon_del_service,
  	.has_gem_service = airoha_xpon_has_gem_service,
  	.flush_services = airoha_xpon_flush_services,
@@ -229,7 +228,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  };
  
  /*
-@@ -9767,6 +9895,7 @@ static const struct airoha_eth_xpon_ops en7528_xpon_ops = {
+@@ -9767,6 +9895,7 @@ static const struct airoha_eth_xpon_ops
  	.del_service = econet_xpon_del_service,
  	.has_gem_service = econet_xpon_has_gem_service,
  	.flush_services = econet_xpon_flush_services,
@@ -237,7 +236,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  };
  
  const struct airoha_eth_soc_data econet_en751221_soc_data = {
-@@ -10296,6 +10425,15 @@ void airoha_eth_xpon_flush_services(struct net_device *netdev)
+@@ -10296,6 +10425,15 @@ void airoha_eth_xpon_flush_services(stru
  }
  EXPORT_SYMBOL_GPL(airoha_eth_xpon_flush_services);
  
@@ -253,7 +252,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static const struct of_device_id airoha_eth_of_match[] = {
  	{ .compatible = "econet,en751221-eth", .data = &econet_en751221_soc_data },
  	{ .compatible = "econet,en7528-eth", .data = &econet_en7528_soc_data },
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -46,6 +46,10 @@ struct gdm;
@@ -284,7 +282,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  };
  
  enum airoha_mac_addr_mode {
-@@ -1391,6 +1398,7 @@ bool airoha_eth_xpon_del_service(struct net_device *netdev, u32 cookie,
+@@ -1391,6 +1398,7 @@ bool airoha_eth_xpon_del_service(struct
  bool airoha_eth_xpon_has_gem_service(struct net_device *netdev,
  				     u16 gem_port_id);
  void airoha_eth_xpon_flush_services(struct net_device *netdev);
@@ -292,7 +290,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  int airoha_eth_set_xpon_mode(struct net_device *netdev,
  			      enum airoha_xpon_mode mode);
  int airoha_eth_set_xpon_datapath(struct net_device *netdev,
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -161,6 +161,10 @@
@@ -315,10 +312,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  
  /* GPON downstream traffic uses GDM2 receive channels 0 and 1. */
  #define EN7523_GDM2_GPON_RX_CHN_MASK	GENMASK(1, 0)
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -2607,6 +2607,8 @@ static void gpon_disable(struct xpon_priv *priv)
+@@ -2607,6 +2607,8 @@ static void gpon_disable(struct xpon_pri
  				 "failed to stop GPON MPI: %d\n", ret);
  		dev_dbg(priv->dev, "GPON MBI/MPI stopped: %#08x\n",
  			gpon_read(priv, GPON_MBI_MPI_STOP));
@@ -327,4 +323,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	}
  
  	if (phy_active)
-

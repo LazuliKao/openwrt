@@ -16,7 +16,8 @@ keep reporting what the operator configured.
 
 --- a/net/xpon/omci/agent.c
 +++ b/net/xpon/omci/agent.c
-@@ -3528,4 +3528,15 @@
+@@ -3676,6 +3676,17 @@ static u8 omci_agent_set_locked(struct o
+ 	     class_id == OMCI_CLASS_EXTENDED_VLAN))
  		ret = omci_mib_parse_set(object, mask, content + 2,
  					 content_len - 2);
 +	if (!ret && class_id == OMCI_CLASS_ONU_G) {
@@ -32,3 +33,4 @@ keep reporting what the operator configured.
 +	}
  	if (ret)
  		goto rollback_parameter;
+ 

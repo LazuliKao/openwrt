@@ -32,7 +32,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/optical/ux/ux3320.c | 548 ++++++++++++++++++++++++++++++++++++++++
  5 files changed, 565 insertions(+)
 
-diff --git a/drivers/net/optical/Kconfig b/drivers/net/optical/Kconfig
 --- a/drivers/net/optical/Kconfig
 +++ b/drivers/net/optical/Kconfig
 @@ -29,5 +29,6 @@ endif
@@ -42,16 +41,13 @@ diff --git a/drivers/net/optical/Kconfig b/drivers/net/optical/Kconfig
 +source "drivers/net/optical/ux/Kconfig"
  
  endmenu
-diff --git a/drivers/net/optical/Makefile b/drivers/net/optical/Makefile
 --- a/drivers/net/optical/Makefile
 +++ b/drivers/net/optical/Makefile
-@@ -5,3 +5,4 @@ optical_frontend-$(CONFIG_OPTICAL_FRONTEND_HWMON) += hwmon.o
+@@ -5,3 +5,4 @@ optical_frontend-$(CONFIG_OPTICAL_FRONTE
  
  obj-y += airoha/
  obj-y += semtech/
 +obj-y += ux/
-diff --git a/drivers/net/optical/ux/Kconfig b/drivers/net/optical/ux/Kconfig
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/optical/ux/Kconfig
 @@ -0,0 +1,13 @@
@@ -68,15 +64,11 @@ new file mode 100644
 +	  image from NVMEM or firmware; no generic laser/APD calibration is used.
 +	  Missing calibration permits diagnostics but keeps the transmitter off.
 +	  UX3320S and EPON mode programming are not implemented.
-diff --git a/drivers/net/optical/ux/Makefile b/drivers/net/optical/ux/Makefile
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/optical/ux/Makefile
 @@ -0,0 +1,2 @@
 +# SPDX-License-Identifier: GPL-2.0-only
 +obj-$(CONFIG_OPTICAL_FRONTEND_UX3320) += ux3320.o
-diff --git a/drivers/net/optical/ux/ux3320.c b/drivers/net/optical/ux/ux3320.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/optical/ux/ux3320.c
 @@ -0,0 +1,548 @@
@@ -628,4 +620,3 @@ new file mode 100644
 +MODULE_FIRMWARE(UX3320_FW_NAME);
 +MODULE_DESCRIPTION("Xiamen UX UX3320B1 optical frontend");
 +MODULE_LICENSE("GPL");
-

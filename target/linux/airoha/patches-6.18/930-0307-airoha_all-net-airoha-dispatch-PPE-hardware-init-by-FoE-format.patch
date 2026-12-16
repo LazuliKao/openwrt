@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_ppe.c | 14 +++++++-------
  1 file changed, 7 insertions(+), 7 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -227,9 +227,13 @@ static void airoha_ppe_hw_init(struct airoha_ppe *ppe)
+@@ -227,9 +227,13 @@ static void airoha_ppe_hw_init(struct ai
  	struct airoha_eth *eth = ppe->common.eth;
  	int i, sram_num_stats_entries;
  
@@ -26,7 +25,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	}
  
  	dev_info(eth->dev, "Initializing PPE Hardware\n");
-@@ -261,8 +265,7 @@ static void airoha_ppe_hw_init(struct airoha_ppe *ppe)
+@@ -261,8 +265,7 @@ static void airoha_ppe_hw_init(struct ai
  			      FIELD_PREP(PPE_BIND_AGE1_DELTA_TCP_FIN, 1) |
  			      FIELD_PREP(PPE_BIND_AGE1_DELTA_TCP, 60));
  
@@ -36,7 +35,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			/**
  			 * the airoha_en7523 support for 64 and 80 bytes, current use 80 bytes for ppe
  			 * 0 = 64 Bytes
-@@ -361,9 +364,7 @@ static void airoha_ppe_hw_init(struct airoha_ppe *ppe)
+@@ -361,9 +364,7 @@ static void airoha_ppe_hw_init(struct ai
  			airoha_fe_wr(eth, REG_PPE_MTU_BASE(i) + 0x08, 0x07e407e0);
  			airoha_fe_wr(eth, REG_PPE_MTU_BASE(i) + 0x0c, 0x07f007e8);
  
@@ -47,7 +46,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			airoha_fe_rmw(eth, REG_PPE_TB_HASH_CFG(i),
  				      EN7581_PPE_SRAM_TABLE_EN_MASK |
  				      EN7581_PPE_SRAM_HASH1_EN_MASK |
-@@ -400,7 +401,6 @@ static void airoha_ppe_hw_init(struct airoha_ppe *ppe)
+@@ -400,7 +401,6 @@ static void airoha_ppe_hw_init(struct ai
  				      PPE_FLOW_CFG_IP6_3T_ROUTE_MASK |
  				      PPE_FLOW_CFG_IP6_5T_ROUTE_MASK |
  				      PPE_FLOW_CFG_L2_BRIDGE_MASK);
@@ -55,4 +54,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		}
  
  		airoha_fe_rmw(eth, REG_PPE_BIND_RATE(i),
-

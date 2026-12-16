@@ -30,10 +30,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.h |  1 +
  3 files changed, 31 insertions(+), 11 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -2583,7 +2583,7 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -2583,7 +2583,7 @@ static int airoha_qdma_rx_process(struct
  
  		desc = airoha_qdma_rx_frame_desc(q, desc, &frame_desc);
  		msg0 = le32_to_cpu(READ_ONCE(desc->msg0));
@@ -42,7 +41,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		    q - &q->qdma->q_rx[0] == 15) {
  			u32 msg2 = le32_to_cpu(READ_ONCE(desc->msg2));
  			u32 msg3 = le32_to_cpu(READ_ONCE(desc->msg3));
-@@ -2599,7 +2599,7 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -2599,7 +2599,7 @@ static int airoha_qdma_rx_process(struct
  					     channel, gem_port_id,
  					     !!(msg0 & EN7523_QDMA_ETH_RXMSG_NO_MIC_MASK));
  		}
@@ -51,7 +50,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			   (msg0 & EN7523_QDMA_ETH_RXMSG_OAM_MASK);
  
  		/* GPON OAM descriptors are not required to carry an Ethernet
-@@ -2640,7 +2640,7 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -2640,7 +2640,7 @@ static int airoha_qdma_rx_process(struct
  		if (FIELD_GET(QDMA_DESC_MORE_MASK, desc_ctrl))
  			continue;
  
@@ -60,7 +59,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			struct airoha_xpon_oam_handler *handler;
  
  			if (xpon_oam) {
-@@ -2655,8 +2655,7 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -2655,8 +2655,7 @@ static int airoha_qdma_rx_process(struct
  				channel = FIELD_GET(EN7523_QDMA_ETH_RXMSG_CHAN_MASK,
  						    msg0);
  				msg1 = le32_to_cpu(READ_ONCE(desc->msg1));
@@ -70,7 +69,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  				if (!(msg0 & EN7523_QDMA_ETH_RXMSG_NO_MIC_MASK))
  					flags |= AIROHA_XPON_OAM_RX_F_MIC_PRESENT;
  				if (!(msg0 & EN7523_QDMA_ETH_RXMSG_CRC_ERR_MASK))
-@@ -2705,7 +2704,7 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -2705,7 +2704,7 @@ static int airoha_qdma_rx_process(struct
  			}
  		}
  
@@ -79,7 +78,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		    (READ_ONCE(dev->flags) & AIROHA_PRIV_F_XPON_MANAGED)) {
  			bool consumed;
  			u8 channel = FIELD_GET(EN7523_QDMA_ETH_RXMSG_CHAN_MASK, msg0);
-@@ -5553,11 +5552,11 @@ static int airoha_validate_xpon_link_gdm2(struct net_device *netdev,
+@@ -5553,11 +5552,11 @@ static int airoha_validate_xpon_link_gdm
  		return -ENODEV;
  
  	/*
@@ -93,7 +92,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			return -EOPNOTSUPP;
  	} else if (common->family == AIROHA_ETH_FAMILY_ECONET) {
  		if (!airoha_is(common->eth, econet_en7528, econet_en7580))
-@@ -5747,8 +5746,12 @@ static int airoha_xpon_set_tcont_channel(struct net_device *netdev,
+@@ -5747,8 +5746,12 @@ static int airoha_xpon_set_tcont_channel
  	if (channel >= 32)
  		return -EINVAL;
  
@@ -107,7 +106,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	/*
  	 * gpon_qos_init() in the EN7523 SDK configures both egress trTCM
-@@ -8113,7 +8116,7 @@ static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
+@@ -8113,7 +8116,7 @@ static netdev_tx_t __airoha_dev_xmit(str
  	qid = airoha_qdma_get_txq(qdma, xpon ? xpon->queue :
  				    skb_get_queue_mapping(skb));
  	if (xpon) {
@@ -116,7 +115,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			goto error;
  
  		msg0 = FIELD_PREP(QDMA_ETH_TXMSG_QUEUE_MASK, xpon->queue) |
-@@ -10650,7 +10653,7 @@ const struct airoha_eth_soc_data airoha_en7523_soc_data = {
+@@ -10650,7 +10653,7 @@ const struct airoha_eth_soc_data airoha_
  
  static const struct airoha_eth_soc_data an7552_soc_data = {
  	.version = airoha_an7552,
@@ -125,10 +124,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	// .xsi_rsts_names = en7523_xsi_rsts_names,
  	// .num_xsi_rsts = ARRAY_SIZE(en7523_xsi_rsts_names),
  	.rx_ring = 16,
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -5608,12 +5608,28 @@ static const struct airoha_xpon_match_data en7523_xpon_data = {
+@@ -5608,12 +5608,28 @@ static const struct airoha_xpon_match_da
  			  XPON_MODE_EPON,
  };
  
@@ -157,7 +155,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	{}
  };
  MODULE_DEVICE_TABLE(of, airoha_xpon_of_match);
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/airoha/airoha_xpon.h
 --- a/drivers/net/ethernet/airoha/airoha_xpon.h
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.h
 @@ -365,6 +365,7 @@ struct airoha_xpon_match_data {
@@ -168,4 +165,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/ai
  
  /* TO1 timer: 10 seconds in O3/O4 without Ranging_Time → return to O2 */
  #define GPON_TO1_MS			10000
-

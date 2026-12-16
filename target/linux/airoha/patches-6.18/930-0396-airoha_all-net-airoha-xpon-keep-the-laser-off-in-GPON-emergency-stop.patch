@@ -32,10 +32,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.h  |  2 ++
  3 files changed, 54 insertions(+), 4 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_ploam.c b/drivers/net/ethernet/airoha/airoha_ploam.c
 --- a/drivers/net/ethernet/airoha/airoha_ploam.c
 +++ b/drivers/net/ethernet/airoha/airoha_ploam.c
-@@ -358,7 +358,13 @@ static void handle_disable_sn(struct ploam_priv *pp,
+@@ -358,7 +358,13 @@ static void handle_disable_sn(struct plo
  		    (mode == PLOAM_DISABLE_PARTICIPATE &&
  		     memcmp(&c[1], pp->sn, 8) == 0)) {
  			pp->emergency_state = false;
@@ -69,7 +68,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ploam.c b/drivers/net/ethernet/a
  }
  
  void ploam_handle_downstream(struct ploam_priv *pp,
-@@ -721,7 +735,9 @@ void ploam_handle_downstream(struct ploam_priv *pp,
+@@ -721,7 +735,9 @@ void ploam_handle_downstream(struct ploa
  
  void ploam_notify_dying_gasp(struct ploam_priv *pp)
  {
@@ -80,10 +79,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ploam.c b/drivers/net/ethernet/a
  		ploam_send_dying_gasp(pp);
  }
  
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -2250,7 +2250,22 @@ static void gpon_cb_state_changed(void *hw_priv, enum gpon_state state)
+@@ -2250,7 +2250,22 @@ static void gpon_cb_state_changed(void *
  				dev_warn(priv->dev,
  					 "failed to disable optical transmitter in GPON O2: %d\n",
  					 ret);
@@ -106,7 +104,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		/*
  		 * Match the stock SDK for this generation: 0x058b is the
  		 * reset/O1 value, and activation starts from O2 with the
-@@ -2295,6 +2310,23 @@ static void gpon_cb_state_changed(void *hw_priv, enum gpon_state state)
+@@ -2295,6 +2310,23 @@ static void gpon_cb_state_changed(void *
  	case GPON_O7_EMERGENCY_STOP:
  		cancel_delayed_work(&priv->to1_work);
  		cancel_delayed_work(&priv->to2_work);
@@ -130,7 +128,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		break;
  	case GPON_O1_INITIAL:
  		cancel_delayed_work(&priv->to1_work);
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/airoha/airoha_xpon.h
 --- a/drivers/net/ethernet/airoha/airoha_xpon.h
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.h
 @@ -386,6 +386,8 @@ struct xpon_priv {
@@ -142,4 +139,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/ai
  	bool			phy_link_known;
  	bool			phy_link_up;
  	struct xpon_device	*xpon;
-

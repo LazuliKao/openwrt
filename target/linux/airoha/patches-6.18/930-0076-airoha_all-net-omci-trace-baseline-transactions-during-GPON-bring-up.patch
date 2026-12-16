@@ -19,10 +19,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/agent.c | 18 ++++++++++++++++++
  1 file changed, 18 insertions(+)
 
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
-@@ -496,6 +496,21 @@ static int omci_agent_upload_next_locked(struct omci_agent *agent,
+@@ -496,6 +496,21 @@ static int omci_agent_upload_next_locked
  	return 0;
  }
  
@@ -44,7 +43,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  static bool omci_agent_build_response_locked(struct omci_device *odev,
  					     const u8 *request,
  					      u8 *response,
-@@ -594,6 +609,8 @@ void omci_agent_receive(struct omci_device *odev, const struct sk_buff *skb)
+@@ -594,6 +609,8 @@ void omci_agent_receive(struct omci_devi
  	if (skb->data[3] != OMCI_BASELINE_DEV_ID)
  		return;
  
@@ -53,7 +52,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	mutex_lock(&agent->lock);
  	if (!agent->enabled) {
  		mutex_unlock(&agent->lock);
-@@ -617,6 +634,7 @@ void omci_agent_receive(struct omci_device *odev, const struct sk_buff *skb)
+@@ -617,6 +634,7 @@ void omci_agent_receive(struct omci_devi
  	}
  	mutex_unlock(&agent->lock);
  
@@ -61,4 +60,3 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	ret = omci_device_xmit(odev, response, sizeof(response));
  	if (!ret)
  		atomic64_inc(&agent->responses);
-

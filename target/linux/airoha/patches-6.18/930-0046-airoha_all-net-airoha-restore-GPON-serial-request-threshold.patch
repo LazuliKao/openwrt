@@ -15,10 +15,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 16 +++++++++++++++-
  1 file changed, 15 insertions(+), 1 deletion(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -532,6 +532,7 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -532,6 +532,7 @@ static void airoha_xpon_phy_stop(struct
  
  #define GPON_MAX_GEM_ID		4096
  #define GPON_MAX_TCONT		32
@@ -26,7 +25,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  #define GPON_PLOAM_RX_QUEUE_LEN	128
  #define GPON_PLOAM_RX_QUEUE_MASK	(GPON_PLOAM_RX_QUEUE_LEN - 1)
-@@ -800,13 +801,26 @@ static int gpon_prepare_hardware(struct gpon_priv *priv)
+@@ -800,13 +801,26 @@ static int gpon_prepare_hardware(struct
  
  static void gpon_reset_activation_context(struct gpon_priv *priv)
  {
@@ -54,4 +53,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	priv->byte_delay = 0;
  	priv->bit_delay = 0;
  }
-

@@ -12,10 +12,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/phy/airoha/phy-airoha-xpon.c    | 107 +++++++++++++++++++++++++++++++-
  2 files changed, 116 insertions(+), 1 deletion(-)
 
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
-@@ -76,6 +76,9 @@ xpon_phy: phy@1faf0000 {
+@@ -76,6 +76,9 @@
  		compatible = "econet,en751221-xpon-phy";
  		reg = <0x1faf0000 0x600>;
  
@@ -25,7 +24,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  		resets = <&scuclk EN751221_XPON_PHY_RST>;
  		reset-names = "phy";
  
-@@ -203,6 +206,13 @@ pinctrl: pinctrl {
+@@ -203,6 +206,13 @@
  
  			interrupt-controller;
  			#interrupt-cells = <2>;
@@ -39,7 +38,6 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  		};
  	};
  
-diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoha-xpon.c
 --- a/drivers/phy/airoha/phy-airoha-xpon.c
 +++ b/drivers/phy/airoha/phy-airoha-xpon.c
 @@ -25,7 +25,7 @@
@@ -107,7 +105,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	int (*configure)(struct airoha_xpon_phy *priv);
  };
  
-@@ -154,11 +170,23 @@ static u32 airoha_xpon_phy_state(struct airoha_xpon_phy *priv)
+@@ -154,11 +170,23 @@ static u32 airoha_xpon_phy_state(struct
  			 airoha_xpon_phy_read(priv, XPON_PHYSTA1));
  }
  
@@ -131,7 +129,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  static bool airoha_xpon_phy_los(struct airoha_xpon_phy *priv)
  {
  	return airoha_xpon_phy_read(priv, XPON_TRANS_STATUS) &
-@@ -395,6 +423,18 @@ static void airoha_xpon_phy_dump(struct airoha_xpon_phy *priv,
+@@ -395,6 +423,18 @@ static void airoha_xpon_phy_dump(struct
  		 airoha_xpon_phy_read(priv, XPON_INT_STATUS),
  		 airoha_xpon_phy_read(priv, XPON_INT_ENABLE));
  
@@ -150,7 +148,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	if (priv->soc->has_integrated_pma)
  		dev_info(priv->dev,
  			 "PMA: ctrl0=%#010x serdes0=%#010x ben=%#010x int=%#010x/%#010x\n",
-@@ -572,6 +612,42 @@ static int airoha_en7523_xpon_phy_configure(struct airoha_xpon_phy *priv)
+@@ -572,6 +612,42 @@ static int airoha_en7523_xpon_phy_config
  	return 0;
  }
  
@@ -193,7 +191,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  static int econet_en751221_xpon_phy_configure(struct airoha_xpon_phy *priv)
  {
  	u32 val;
-@@ -590,6 +666,14 @@ static int econet_en751221_xpon_phy_configure(struct airoha_xpon_phy *priv)
+@@ -590,6 +666,14 @@ static int econet_en751221_xpon_phy_conf
  		return dev_err_probe(priv->dev, ret,
  				     "failed to enable EN751221 PON I/O mux\n");
  
@@ -208,7 +206,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	/* Preserve the vendor phy_dev_init() ordering around PHYSET3[2]. */
  	airoha_xpon_phy_rmw(priv, XPON_PHYSET3, BIT(2), 0);
  
-@@ -604,8 +688,16 @@ static int econet_en751221_xpon_phy_configure(struct airoha_xpon_phy *priv)
+@@ -604,8 +688,16 @@ static int econet_en751221_xpon_phy_conf
  	if (ret)
  		return dev_err_probe(priv->dev, ret,
  				     "failed to enable EN751221 xPON PHY control 0\n");
@@ -225,7 +223,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  
  	/*
  	 * EN751221 phy_mode_config(): bit 5 is cleared while switching mode,
-@@ -639,6 +731,14 @@ static int econet_en751221_xpon_phy_configure(struct airoha_xpon_phy *priv)
+@@ -639,6 +731,14 @@ static int econet_en751221_xpon_phy_conf
  	airoha_xpon_phy_write(priv, XPON_INT_STATUS_CLR, val);
  	airoha_xpon_phy_write(priv, XPON_INT_ENABLE, 0);
  
@@ -240,7 +238,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	return 0;
  }
  
-@@ -760,6 +860,10 @@ static int airoha_xpon_phy_power_off(struct phy *phy)
+@@ -760,6 +860,10 @@ static int airoha_xpon_phy_power_off(str
  	cancel_delayed_work_sync(&priv->ready_work);
  	priv->ready_reported = false;
  
@@ -251,7 +249,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	airoha_xpon_phy_write(priv, XPON_INT_ENABLE, 0);
  	if (priv->soc->has_integrated_pma)
  		airoha_xpon_phy_write(priv, XPON_PMA_INT_ENABLE, 0);
-@@ -852,6 +956,7 @@ static const struct airoha_xpon_phy_soc_data econet_en751221_xpon_phy_data = {
+@@ -852,6 +956,7 @@ static const struct airoha_xpon_phy_soc_
  	.name = "EN751221",
  	.min_size = EN751221_XPON_PHY_MIN_SIZE,
  	.needs_chip_scu = true,
@@ -259,4 +257,3 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	.configure = econet_en751221_xpon_phy_configure,
  };
  
-

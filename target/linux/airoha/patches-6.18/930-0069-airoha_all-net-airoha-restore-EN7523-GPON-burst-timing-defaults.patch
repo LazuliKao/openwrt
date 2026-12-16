@@ -17,10 +17,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 28 +++++++++++++++++++++-------
  1 file changed, 21 insertions(+), 7 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -384,6 +384,7 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -384,6 +384,7 @@ static void airoha_xpon_phy_stop(struct
  /* EN7523 GPON debug and timing registers */
  #define GPON_DBG_DLY		0x208
  #define GPON_DBG_IDLE_GEM_THLD	0x20C
@@ -28,7 +27,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  #define GPON_DBG_GRP_0		0x228
  #define GPON_DBG_GRP_1		0x22C
  /* Debug / TX sync (EN7521 EqD adjustment) */
-@@ -513,15 +514,17 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -513,15 +514,17 @@ static void airoha_xpon_phy_stop(struct
  /* DBG_DLY */
  #define DBG_DLY_FINE_INT_MASK	GENMASK(15, 8)
  #define DBG_DLY_FINE_INT_DEFAULT	0x0D
@@ -50,7 +49,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
   */
  #define GPON_RSP_TIME_RESET		0x058b
  #define GPON_RSP_TIME_ACTIVATION	0x0577
-@@ -766,21 +769,32 @@ static int gpon_prepare_hardware(struct gpon_priv *priv)
+@@ -766,21 +769,32 @@ static int gpon_prepare_hardware(struct
  	gpon_write(priv, GPON_DBG_GRP_0, ~0U);
  	gpon_write(priv, GPON_DBG_GRP_1, ~0U);
  
@@ -86,4 +85,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	return 0;
  }
  
-

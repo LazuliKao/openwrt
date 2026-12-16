@@ -7,10 +7,9 @@ Subject: [PATCH] dts: airoha: resize qdma alloc
  arch/arm/boot/dts/airoha/en7523.dtsi | 14 +++++++-------
  1 file changed, 7 insertions(+), 7 deletions(-)
 
-diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7523.dtsi
 --- a/arch/arm/boot/dts/airoha/en7523.dtsi
 +++ b/arch/arm/boot/dts/airoha/en7523.dtsi
-@@ -35,17 +35,17 @@ npu_binary: npu-binary@84000000 {
+@@ -35,17 +35,17 @@
  
  		npu_pkt: npu-pkt@84d00000 {
  			no-map;
@@ -31,7 +30,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  		};
  	};
  
-@@ -699,7 +699,7 @@ pciephy: phy@1fa93700 {
+@@ -699,7 +699,7 @@
  		      <0x1fa95700 0x568>;
  		reg-names = "pcie0", "pcie1";
  		#phy-cells = <0>;
@@ -40,7 +39,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  	};
  
  	pcie0: pcie@1fa91000 {
-@@ -979,12 +979,12 @@ npu: npu@1e800000 {
+@@ -979,12 +979,12 @@
  		interrupt-names = "mbox", "wlan0", "wlan1", "wlan2",
  				  "wlan3", "wlan4", "wlan5";
  
@@ -56,4 +55,3 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  	};
  
  	wed0: wed@1fa02000 {
-

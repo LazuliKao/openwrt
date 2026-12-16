@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.c | 89 +++++++++++++++++++++++---------
  1 file changed, 66 insertions(+), 23 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -137,15 +137,15 @@ static void econet_fill_rx_queue(struct econet_q_rx *q, u32 end_i)
+@@ -137,15 +137,15 @@ static void econet_fill_rx_queue(struct
  		int i;
  
  		page = page_pool_dev_alloc_frag(q->page_pool, &offset,
@@ -30,7 +29,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  		e->dma_len = pkt_len + rx_offset;
  
  		WRITE_ONCE(pdesc->info, ((struct desc_info) {
-@@ -186,7 +186,8 @@ static void econet_qdma_rx_process_one(struct econet_q_rx *q, u32 cpu_i,
+@@ -186,7 +186,8 @@ static void econet_qdma_rx_process_one(s
  	WRITE_ONCE(q->desc[cpu_i].pkt_addr, 0);
  
  	len = get_desc_info_pkt_len(&desc.info);
@@ -40,7 +39,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  		goto return_page;
  
  	if (WARN_ON_ONCE(is_desc_info_nls(&desc.info)))
-@@ -196,6 +197,8 @@ static void econet_qdma_rx_process_one(struct econet_q_rx *q, u32 cpu_i,
+@@ -196,6 +197,8 @@ static void econet_qdma_rx_process_one(s
  	if (!skb)
  		goto return_page;
  
@@ -49,7 +48,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	__skb_put(skb, len);
  	skb_mark_for_recycle(skb);
  	skb->ip_summed = CHECKSUM_NONE;
-@@ -455,12 +458,11 @@ static int econet_poll_tx_complete(struct napi_struct *napi, int budget)
+@@ -455,12 +458,11 @@ static int econet_poll_tx_complete(struc
  	struct qregs_doneq_state state;
  	struct econet_tx_doneq *done_q;
  	struct econet_qdma *qdma;
@@ -63,7 +62,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  	state = econet_rreg(&done_q->regs->state);
  	head = get_qregs_doneq_state_head_index(&state);
-@@ -542,10 +544,22 @@ static int econet_poll_tx_complete(struct napi_struct *napi, int budget)
+@@ -542,10 +544,22 @@ static int econet_poll_tx_complete(struc
  	}
  
  	if (done < budget && napi_complete(napi)) {
@@ -89,7 +88,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	}
  
  	return done;
-@@ -621,8 +635,7 @@ static int econet_init_rx_queue(struct econet_q_rx *q,
+@@ -621,8 +635,7 @@ static int econet_init_rx_queue(struct e
  		.dev = qdma->dev,
  		.napi = &q->napi,
  	};
@@ -99,7 +98,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	struct qregs_rxring_size rrs;
  	struct qregs_rxring_low rrl;
  	dma_addr_t dma_addr;
-@@ -630,6 +643,12 @@ static int econet_init_rx_queue(struct econet_q_rx *q,
+@@ -630,6 +643,12 @@ static int econet_init_rx_queue(struct e
  	q->buf_size = ECONET_MAX_PACKET_SIZE;
  	q->ndesc = ndesc;
  	q->qdma = qdma;
@@ -112,7 +111,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	q->qchain_regs = (q == &qdma->q_rx[0]) ?
  			 &qdma->regs->qchain0 :
  			 &qdma->regs->qchain1;
-@@ -868,6 +887,17 @@ static int econet_init_hw_fwd(struct econet_qdma *qdma)
+@@ -868,6 +887,17 @@ static int econet_init_hw_fwd(struct eco
  				 &rmem->size, qdma->cfg.num_fwd_descs,
  				 buf_size, num_desc);
  	} else {
@@ -130,7 +129,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  		size = buf_size * num_desc;
  		if (!dmam_alloc_coherent(qdma->dev, size, &dma_addr,
  					 GFP_KERNEL))
-@@ -930,22 +960,24 @@ static int econet_init_hw_fwd(struct econet_qdma *qdma)
+@@ -930,22 +960,24 @@ static int econet_init_hw_fwd(struct eco
  #define EN751221_TXQ_MAX_THR_MASK	GENMASK(31, 16)
  #define EN751221_TXQ_MIN_THR_MASK	GENMASK(15, 0)
  
@@ -165,7 +164,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  	/* Match qdma_dev.c: 16-byte WRR scale, accounting weights by byte. */
  	set_qregs_wrr_mode_use_16b(&wrr, true);
-@@ -1093,8 +1125,8 @@ static int econet_init_final(struct econet_qdma *qdma)
+@@ -1093,8 +1125,8 @@ static int econet_init_final(struct econ
  
  	econet_wreg(0U, &qdma->regs->rx_int_delay);
  
@@ -176,7 +175,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	} else {
  		struct qregs_tx_congest_cfg cngst_cfg = { 0 };
  
-@@ -2206,6 +2238,17 @@ static void econet_prepare_qdma_cfg(struct econet_qdma_cfg *cfg,
+@@ -2206,6 +2238,17 @@ static void econet_prepare_qdma_cfg(stru
  		cfg->num_fwd_descs = 1024;
  		cfg->fwd_low_threshold = 128;
  		cfg->num_channels = 8;
@@ -194,4 +193,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	}
  }
  
-

@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/identity.c | 8 +++++++-
  1 file changed, 7 insertions(+), 1 deletion(-)
 
-diff --git a/net/omci/identity.c b/net/omci/identity.c
 --- a/net/omci/identity.c
 +++ b/net/omci/identity.c
-@@ -98,9 +98,15 @@ static int omci_normalize_serial(const u8 *data, size_t len, u8 serial[8])
+@@ -98,9 +98,15 @@ static int omci_normalize_serial(const u
  	u8 suffix[4];
  	int ret;
  
@@ -28,4 +27,3 @@ diff --git a/net/omci/identity.c b/net/omci/identity.c
  	}
  	len = omci_trim_input(&trimmed, len);
  	if (len == 12 && omci_all_hex(trimmed + 4, 8)) {
-

@@ -10,7 +10,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_ppe_debugfs.c |  43 ++-
  3 files changed, 356 insertions(+), 104 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -830,10 +830,30 @@ struct econet_foe_ipv4 {
@@ -44,7 +43,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  		u32 data[19];
  	};
  };
-@@ -851,6 +871,14 @@ static_assert(offsetof(struct econet_foe_entry, ipv4.l2.dest_mac_lo) == 52);
+@@ -851,6 +871,14 @@ static_assert(offsetof(struct econet_foe
  static_assert(offsetof(struct econet_foe_entry, ipv4.l2.vlan2) == 54);
  static_assert(offsetof(struct econet_foe_entry, ipv4.l2.src_mac_lo) == 60);
  static_assert(offsetof(struct econet_foe_entry, ipv4.l2.pppoe_id) == 62);
@@ -72,10 +71,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  };
  
  struct econet_ppe {
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -2589,31 +2589,58 @@ static void econet_ppe_cache_clean(struct econet_ppe *ppe)
+@@ -2589,31 +2589,58 @@ static void econet_ppe_cache_clean(struc
  		     gate | EN751221_PPE_CAH_GATE_EN);
  }
  
@@ -149,7 +147,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  }
  
  static void econet_foe_entry_set_ipv4_tuple(struct econet_foe_entry *entry,
-@@ -2630,18 +2657,38 @@ static void econet_foe_entry_set_ipv4_tuple(struct econet_foe_entry *entry,
+@@ -2630,18 +2657,38 @@ static void econet_foe_entry_set_ipv4_tu
  	tuple->dest_port = be16_to_cpu(dest_port);
  }
  
@@ -193,7 +191,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  }
  
  static int econet_foe_entry_set_xpon(struct econet_foe_entry *entry,
-@@ -2667,11 +2714,11 @@ static int econet_foe_entry_set_xpon(struct econet_foe_entry *entry,
+@@ -2667,11 +2714,11 @@ static int econet_foe_entry_set_xpon(str
  	 */
  	econet_foe_entry_set_pse_port(entry, EN751221_DPORT_QDMA_HW);
  	econet_foe_entry_set_queue(entry, info.queue);
@@ -210,7 +208,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	return 0;
  }
-@@ -2687,7 +2734,7 @@ static int econet_foe_entry_set_vlan(struct econet_foe_entry *entry, u16 vid,
+@@ -2687,7 +2734,7 @@ static int econet_foe_entry_set_vlan(str
  			AIROHA_FOE_IB1_BIND_VPM);
  	entry->ib1 |= FIELD_PREP(EN751221_FOE_IB1_BIND_VLAN_LAYER, 1) |
  		      FIELD_PREP(AIROHA_FOE_IB1_BIND_VPM, 1);
@@ -219,7 +217,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	return 0;
  }
-@@ -2695,7 +2742,7 @@ static int econet_foe_entry_set_vlan(struct econet_foe_entry *entry, u16 vid,
+@@ -2695,7 +2742,7 @@ static int econet_foe_entry_set_vlan(str
  static void econet_foe_entry_set_dsa(struct econet_foe_entry *entry, int port,
  				     bool passthrough)
  {
@@ -228,7 +226,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	l2->etype = BIT(port) & GENMASK(5, 0);
  	if (passthrough)
-@@ -2710,7 +2757,7 @@ static void econet_foe_entry_set_dsa(struct econet_foe_entry *entry, int port,
+@@ -2710,7 +2757,7 @@ static void econet_foe_entry_set_dsa(str
  
  static void econet_foe_entry_set_pppoe(struct econet_foe_entry *entry, u16 sid)
  {
@@ -237,7 +235,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	if (!(entry->ib1 & EN751221_FOE_IB1_BIND_VLAN_LAYER) ||
  	    (entry->ib1 & EN751221_FOE_IB1_BIND_VLAN_TAG))
-@@ -2721,16 +2768,17 @@ static void econet_foe_entry_set_pppoe(struct econet_foe_entry *entry, u16 sid)
+@@ -2721,16 +2768,17 @@ static void econet_foe_entry_set_pppoe(s
  
  static void econet_foe_entry_set_bind_metadata(struct econet_foe_entry *entry)
  {
@@ -259,7 +257,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  }
  
  static u32 econet_ppe_raw_packet_type(const struct econet_foe_entry *raw)
-@@ -2760,22 +2808,28 @@ static void econet_ppe_commit_entry(struct econet_ppe *ppe,
+@@ -2760,22 +2808,28 @@ static void econet_ppe_commit_entry(stru
  	econet_ppe_encode_entry(entry, &raw);
  
  	/*
@@ -301,7 +299,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	}
  	words = (const u32 *)&raw;
  
-@@ -2899,16 +2953,29 @@ static u16 econet_ppe_find_bind_way(struct econet_ppe *ppe,
+@@ -2899,16 +2953,29 @@ static u16 econet_ppe_find_bind_way(stru
  	return EN751221_PPE_INVALID_HASH;
  }
  
@@ -336,7 +334,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	if (len < ETH_HLEN)
  		return false;
-@@ -2919,7 +2986,8 @@ static bool econet_ppe_parse_ipv4_tuple(struct sk_buff *skb, u32 *src_ip,
+@@ -2919,7 +2986,8 @@ static bool econet_ppe_parse_ipv4_tuple(
  			return false;
  		proto_off += VLAN_HLEN;
  		proto = get_unaligned_be16(data + proto_off);
@@ -346,7 +344,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		/* MTK special tag occupies the ethertype/TCI position. */
  		if (len < ETH_HLEN + 4)
  			return false;
-@@ -2929,39 +2997,101 @@ static bool econet_ppe_parse_ipv4_tuple(struct sk_buff *skb, u32 *src_ip,
+@@ -2929,39 +2997,101 @@ static bool econet_ppe_parse_ipv4_tuple(
  	off = proto_off + sizeof(__be16);
  
  	if (proto == ETH_P_PPP_SES) {
@@ -467,7 +465,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	if (!ppe || !READ_ONCE(ppe->armed) ||
  	    hash >= ppe->common.eth->soc->ppe_dram_entries)
-@@ -2970,14 +3100,12 @@ static void econet_ppe_rx_check(struct econet_ppe *ppe, struct sk_buff *skb,
+@@ -2970,14 +3100,12 @@ static void econet_ppe_rx_check(struct e
  	    reason != AIROHA_PPE_CPU_REASON_HIT_UNBIND &&
  	    reason != AIROHA_PPE_CPU_REASON_HIT_UNBIND_RATE_REACHED)
  		return;
@@ -484,7 +482,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			continue;
  
  		bind_hash = econet_ppe_find_bind_way(ppe, flow, hash,
-@@ -3328,59 +3456,90 @@ static int econet_flow_offload_replace(struct net_device *dev,
+@@ -3328,59 +3456,90 @@ static int econet_flow_offload_replace(s
  	struct econet_ppe *ppe = econet_ppe_from_netdev(dev);
  	struct flow_rule *rule = flow_cls_offload_flow_rule(cls);
  	struct flow_match_basic basic;
@@ -527,8 +525,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
 +		return -EOPNOTSUPP;
 +	if (basic.mask->n_proto != htons(0xffff) ||
 +	    basic.mask->ip_proto != 0xff)
-+		return -EOPNOTSUPP;
-+
+ 		return -EOPNOTSUPP;
+ 
+-	flow_rule_match_ipv4_addrs(rule, &addrs);
 +	if (basic.key->n_proto == htons(ETH_P_IP)) {
 +		struct flow_match_ipv4_addrs addrs;
 +
@@ -564,10 +563,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
 +		addr_type = FLOW_DISSECTOR_KEY_IPV6_ADDRS;
 +		pkt_type = PPE_PKT_TYPE_IPV6_ROUTE_5T;
 +	} else {
- 		return -EOPNOTSUPP;
++		return -EOPNOTSUPP;
 +	}
- 
--	flow_rule_match_ipv4_addrs(rule, &addrs);
++
  	flow_rule_match_ports(rule, &ports);
 -	if (basic.mask->n_proto != htons(0xffff) ||
 -	    basic.mask->ip_proto != 0xff ||
@@ -594,7 +592,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	new_src_port = src_port;
  	new_dest_port = dest_port;
  
-@@ -3392,6 +3551,8 @@ static int econet_flow_offload_replace(struct net_device *dev,
+@@ -3392,6 +3551,8 @@ static int econet_flow_offload_replace(s
  				econet_flow_mangle_eth(act, &eth);
  				break;
  			case FLOW_ACT_MANGLE_HDR_TYPE_IP4:
@@ -603,7 +601,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  				err = econet_flow_mangle_ipv4(act, &new_src_addr,
  							      &new_dest_addr);
  				if (err)
-@@ -3399,11 +3560,18 @@ static int econet_flow_offload_replace(struct net_device *dev,
+@@ -3399,11 +3560,18 @@ static int econet_flow_offload_replace(s
  				break;
  			case FLOW_ACT_MANGLE_HDR_TYPE_TCP:
  			case FLOW_ACT_MANGLE_HDR_TYPE_UDP:
@@ -622,7 +620,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			default:
  				return -EOPNOTSUPP;
  			}
-@@ -3441,20 +3609,26 @@ static int econet_flow_offload_replace(struct net_device *dev,
+@@ -3441,20 +3609,26 @@ static int econet_flow_offload_replace(s
  		return -EOPNOTSUPP;
  	}
  
@@ -657,7 +655,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		if (err)
  			return err;
  	}
-@@ -3473,8 +3647,14 @@ static int econet_flow_offload_replace(struct net_device *dev,
+@@ -3473,8 +3647,14 @@ static int econet_flow_offload_replace(s
  		return -ENOMEM;
  	flow->data = entry;
  	flow->cookie = cls->cookie;
@@ -674,10 +672,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	flow->src_port = ntohs(src_port);
  	flow->dest_port = ntohs(dest_port);
  	flow->hash = EN751221_PPE_INVALID_HASH;
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
-@@ -399,6 +399,30 @@ static void econet_ppe_debugfs_print_ipv4(struct seq_file *m,
+@@ -399,6 +399,30 @@ static void econet_ppe_debugfs_print_ipv
  	seq_printf(m, " ib1=%08x ib2=%08x", entry->ib1, ipv4->ib2);
  }
  
@@ -708,7 +705,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  static int econet_ppe_debugfs_foe_show(struct seq_file *m, bool bind_only)
  {
  	struct econet_ppe *ppe = m->private;
-@@ -428,6 +452,8 @@ static int econet_ppe_debugfs_foe_show(struct seq_file *m, bool bind_only)
+@@ -428,6 +452,8 @@ static int econet_ppe_debugfs_foe_show(s
  		if (type == PPE_PKT_TYPE_IPV4_HNAPT ||
  		    type == PPE_PKT_TYPE_IPV4_ROUTE)
  			econet_ppe_debugfs_print_ipv4(m, &entry);
@@ -717,7 +714,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  		else
  			seq_printf(m, " ib1=%08x", entry.ib1);
  
-@@ -514,9 +540,15 @@ static int econet_ppe_debugfs_flows_show(struct seq_file *m, void *private)
+@@ -514,9 +540,15 @@ static int econet_ppe_debugfs_flows_show
  	spin_unlock_bh(&ppe->lock);
  
  	for (i = 0; i < n; i++) {
@@ -734,7 +731,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  		seq_putc(m, '\n');
  	}
  
-@@ -614,6 +646,15 @@ static int econet_ppe_debugfs_foe_json_show(struct seq_file *m, void *private)
+@@ -614,6 +646,15 @@ static int econet_ppe_debugfs_foe_json_s
  				&ipv4->new.src_port,
  				&ipv4->new.dest_port, false);
  			seq_printf(m, ",\"ib2\":\"0x%08x\"", ipv4->ib2);
@@ -750,4 +747,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  		}
  
  		seq_putc(m, '}');
-

@@ -32,10 +32,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/optical/airoha/en7570_regs.h    |  3 ++
  4 files changed, 61 insertions(+), 22 deletions(-)
 
-diff --git a/drivers/net/optical/airoha/en7570.h b/drivers/net/optical/airoha/en7570.h
 --- a/drivers/net/optical/airoha/en7570.h
 +++ b/drivers/net/optical/airoha/en7570.h
-@@ -128,10 +128,10 @@ void en7570_fiber_plug(struct en7570_priv *priv);
+@@ -128,10 +128,10 @@ void en7570_fiber_plug(struct en7570_pri
  /* --- ADC (en7570_adcloop.c) --- */
  int en7570_adc_calibrate(struct en7570_priv *priv);
  int en7570_adc_sample(struct en7570_priv *priv, u8 channel, int samples, u32 *out);
@@ -48,7 +47,6 @@ diff --git a/drivers/net/optical/airoha/en7570.h b/drivers/net/optical/airoha/en
  
  /* --- Tx path (en7570_txrx.c) --- */
  void en7570_tx_load_init_current(struct en7570_priv *priv);
-diff --git a/drivers/net/optical/airoha/en7570_adcloop.c b/drivers/net/optical/airoha/en7570_adcloop.c
 --- a/drivers/net/optical/airoha/en7570_adcloop.c
 +++ b/drivers/net/optical/airoha/en7570_adcloop.c
 @@ -30,14 +30,14 @@
@@ -72,7 +70,7 @@ diff --git a/drivers/net/optical/airoha/en7570_adcloop.c b/drivers/net/optical/a
  }
  
  /* Restore the SVADC_PD channel field to its default (cleared). */
-@@ -66,22 +66,28 @@ int en7570_adc_sample(struct en7570_priv *priv, u8 channel, int samples,
+@@ -66,22 +66,28 @@ int en7570_adc_sample(struct en7570_priv
  	if (samples < 1)
  		samples = 1;
  
@@ -104,7 +102,7 @@ diff --git a/drivers/net/optical/airoha/en7570_adcloop.c b/drivers/net/optical/a
  
  	*out = (sum + samples / 2) / samples;	/* round to nearest */
  	return 0;
-@@ -130,12 +136,9 @@ int en7570_adc_calibrate(struct en7570_priv *priv)
+@@ -130,12 +136,9 @@ int en7570_adc_calibrate(struct en7570_p
  }
  
  /* Averaged on-die temperature ADC code. */
@@ -119,7 +117,7 @@ diff --git a/drivers/net/optical/airoha/en7570_adcloop.c b/drivers/net/optical/a
  }
  
  /* Averaged supply-voltage ADC code (toggles the Rx high-Z control). */
-@@ -160,15 +163,40 @@ u16 en7570_adc_vcc(struct en7570_priv *priv)
+@@ -160,15 +163,40 @@ u16 en7570_adc_vcc(struct en7570_priv *p
   *   IC_temp        = T_V_offset - T_V_slope * sensor_voltage
   * with T_V_offset / T_V_slope held x10 (default 4958 / 3275 = 495.8 / 327.5).
   */
@@ -131,8 +129,7 @@ diff --git a/drivers/net/optical/airoha/en7570_adcloop.c b/drivers/net/optical/a
 +	s64 sensor_uv, ic_temp_mc;
 +	u32 raw;
 +	int ret;
- 
--	priv->ic_temp_mc = 100 * priv->temp_offset_x10 -
++
 +	/*
 +	 * Keep the previous temperatures when a read fails or decodes to
 +	 * something no working part reports: a failed read used to decode as
@@ -142,7 +139,8 @@ diff --git a/drivers/net/optical/airoha/en7570_adcloop.c b/drivers/net/optical/a
 +	ret = en7570_adc_temp(priv, &raw);
 +	if (ret)
 +		goto fail;
-+
+ 
+-	priv->ic_temp_mc = 100 * priv->temp_offset_x10 -
 +	sensor_uv = en7570_adc_code_to_uv(priv, raw);
 +	ic_temp_mc = 100LL * priv->temp_offset_x10 -
  		div_s64((s64)priv->temp_slope_x10 * sensor_uv, 10000);
@@ -164,10 +162,9 @@ diff --git a/drivers/net/optical/airoha/en7570_adcloop.c b/drivers/net/optical/a
  }
  
  /* ------------------------------------------------------------------ */
-diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airoha/en7570_main.c
 --- a/drivers/net/optical/airoha/en7570_main.c
 +++ b/drivers/net/optical/airoha/en7570_main.c
-@@ -143,6 +143,13 @@ int en7570_init(struct en7570_priv *priv)
+@@ -143,6 +143,13 @@ int en7570_init(struct en7570_priv *priv
  	ret = en7570_adc_calibrate(priv);
  	if (ret)
  		return -EIO;
@@ -181,7 +178,7 @@ diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airo
  	en7570_temp_update(priv);
  	en7570_rssi_cal(priv);
  
-@@ -235,8 +242,9 @@ void en7570_tick(struct en7570_priv *priv)
+@@ -235,8 +242,9 @@ void en7570_tick(struct en7570_priv *pri
  	/* APD voltage tracking (GPON only) every T_APD seconds. */
  	if (priv->lddla.pon_mode == EN7570_PON_GPON &&
  	    (c % priv->t_apd) == priv->t_apd - 1) {
@@ -193,7 +190,6 @@ diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airo
  	}
  
  	/* Staggered DDMI refresh (only when internal DDMI is enabled). */
-diff --git a/drivers/net/optical/airoha/en7570_regs.h b/drivers/net/optical/airoha/en7570_regs.h
 --- a/drivers/net/optical/airoha/en7570_regs.h
 +++ b/drivers/net/optical/airoha/en7570_regs.h
 @@ -263,6 +263,9 @@
@@ -206,4 +202,3 @@ diff --git a/drivers/net/optical/airoha/en7570_regs.h b/drivers/net/optical/airo
  #define EN7570_APD_ZERO_CODE_MV_DEF	30000	/* legacy: 30.0 V at DAC code 0 */
  #define EN7570_APD_STEP_UV_DEF		93750	/* legacy: 0.09375 V/code, in uV */
  #define EN7570_T_APD_DEFAULT		600	/* APD update interval (s) */
-

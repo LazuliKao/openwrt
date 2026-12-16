@@ -13,7 +13,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  .../devicetree/bindings/net/airoha,en7523-xpon.yaml         | 13 +++++++++++++
  1 file changed, 13 insertions(+)
 
-diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 --- a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 +++ b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 @@ -89,6 +89,15 @@ properties:
@@ -43,4 +42,3 @@ diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Doc
  allOf:
    - $ref: /schemas/net/omci.yaml#
    - if:
-

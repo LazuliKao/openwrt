@@ -22,7 +22,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 71 +++++++++++++++++++++++++------
  2 files changed, 60 insertions(+), 12 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -54,6 +54,7 @@ config AIROHA_XPON
@@ -33,7 +32,6 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
  	help
  	  Driver for the shared xPON MAC complex found in Airoha/EcoNet SoCs.
  	  GPON and EPON are implemented by one platform driver and selected by
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
 @@ -37,6 +37,7 @@
@@ -84,7 +82,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static void gpon_refresh_netdev_link(struct xpon_priv *priv, bool force)
  {
  	bool started, o5, omci, service, link, changed;
-@@ -1855,15 +1882,12 @@ void airoha_gpon_omci_hw_config_changed(void *hw_priv, u16 key,
+@@ -1855,15 +1882,12 @@ void airoha_gpon_omci_hw_config_changed(
  	if (!identity)
  		return;
  
@@ -106,7 +104,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	mutex_lock(&priv->omci_config_lock);
  	priv->pending_identity = *identity;
  	priv->config_restart_key = key;
-@@ -1871,7 +1895,7 @@ void airoha_gpon_omci_hw_config_changed(void *hw_priv, u16 key,
+@@ -1871,7 +1895,7 @@ void airoha_gpon_omci_hw_config_changed(
  	mutex_unlock(&priv->omci_config_lock);
  
  	dev_info(priv->dev,
@@ -115,7 +113,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		 key);
  	mod_delayed_work(priv->fsm_wq, &priv->restart_work, 0);
  }
-@@ -2236,6 +2260,15 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2236,6 +2260,15 @@ static int gpon_enable(struct xpon_priv
  	dev_info(priv->dev, "starting GPON MAC from state %s\n",
  		 gpon_state_name(ploam_get_state(priv->ploam)));
  
@@ -131,7 +129,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	ret = airoha_xpon_phy_start(priv->dev, priv->phy,
  				    AIROHA_XPON_MODE_GPON,
  				    &priv->phy_initialized,
-@@ -3518,6 +3551,10 @@ static int epon_enable(struct xpon_priv *priv)
+@@ -3518,6 +3551,10 @@ static int epon_enable(struct xpon_priv
  		return 0;
  
  	dev_info(priv->dev, "starting EPON MAC\n");
@@ -142,7 +140,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	ret = airoha_xpon_phy_start(priv->dev, priv->phy,
  				     AIROHA_XPON_MODE_EPON,
  				     &priv->phy_initialized,
-@@ -3999,6 +4036,16 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -3999,6 +4036,16 @@ static int airoha_xpon_probe(struct plat
  		goto err_put_gdm;
  	}
  
@@ -159,7 +157,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	priv->phy = devm_phy_get(dev, "xpon");
  	if (IS_ERR(priv->phy)) {
  		ret = dev_err_probe(dev, PTR_ERR(priv->phy),
-@@ -4125,9 +4172,9 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -4125,9 +4172,9 @@ static int airoha_xpon_probe(struct plat
  	platform_set_drvdata(pdev, priv);
  	if (airoha_xpon_is_gpon(priv))
  		dev_info(dev,
@@ -171,4 +169,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  			 gpon_state_name(ploam_get_state(priv->ploam)));
  	else
  		dev_info(dev, "EPON probe complete: datapath=%s irq=%d\n",
-

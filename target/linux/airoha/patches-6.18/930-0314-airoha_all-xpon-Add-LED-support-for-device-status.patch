@@ -14,10 +14,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/xpon/leds.c                           | 36 +++++++++++++++++++++++++++++++
  4 files changed, 46 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -2349,6 +2349,8 @@ static void airoha_xpon_phy_link_work_fn(struct work_struct *work)
+@@ -2349,6 +2349,8 @@ static void airoha_xpon_phy_link_work_fn
  		  READ_ONCE(priv->phy_link_up) != link;
  	WRITE_ONCE(priv->phy_link_known, true);
  	WRITE_ONCE(priv->phy_link_up, link);
@@ -26,10 +25,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	if (changed)
  		dev_info(priv->dev,
-diff --git a/net/xpon/core.c b/net/xpon/core.c
 --- a/net/xpon/core.c
 +++ b/net/xpon/core.c
-@@ -95,6 +95,12 @@ xpon_device_register(struct device *parent,
+@@ -95,6 +95,12 @@ xpon_device_register(struct device *pare
  	xpon->state.valid = 0;
  	xpon->notify_old = xpon->state;
  
@@ -42,7 +40,7 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
  	ret = xpon_sysfs_register(xpon);
  	if (ret) {
  		kfree(xpon);
-@@ -105,6 +111,7 @@ xpon_device_register(struct device *parent,
+@@ -105,6 +111,7 @@ xpon_device_register(struct device *pare
  	list_add_tail(&xpon->list, &xpon_devices);
  	mutex_unlock(&xpon_devices_lock);
  
@@ -50,10 +48,9 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
  	dev_info(parent, "registered xPON device for %s\n", desc->netdev->name);
  	return xpon;
  }
-diff --git a/net/xpon/internal.h b/net/xpon/internal.h
 --- a/net/xpon/internal.h
 +++ b/net/xpon/internal.h
-@@ -46,6 +46,7 @@ int xpon_sysfs_register(struct xpon_device *xpon);
+@@ -46,6 +46,7 @@ int xpon_sysfs_register(struct xpon_devi
  void xpon_sysfs_unregister(struct xpon_device *xpon);
  void xpon_sysfs_notify(struct xpon_device *xpon, unsigned long changed);
  
@@ -61,7 +58,6 @@ diff --git a/net/xpon/internal.h b/net/xpon/internal.h
  void xpon_leds_update(struct xpon_device *xpon,
  		      const struct xpon_state *state);
  
-diff --git a/net/xpon/leds.c b/net/xpon/leds.c
 --- a/net/xpon/leds.c
 +++ b/net/xpon/leds.c
 @@ -1,5 +1,6 @@
@@ -71,7 +67,7 @@ diff --git a/net/xpon/leds.c b/net/xpon/leds.c
  #include <linux/leds.h>
  
  #include "internal.h"
-@@ -10,6 +11,41 @@ static void xpon_led_set(struct led_classdev *led, enum led_brightness value)
+@@ -10,6 +11,41 @@ static void xpon_led_set(struct led_clas
  		led_set_brightness(led, value);
  }
  
@@ -113,4 +109,3 @@ diff --git a/net/xpon/leds.c b/net/xpon/leds.c
  void xpon_leds_update(struct xpon_device *xpon,
  		      const struct xpon_state *state)
  {
-

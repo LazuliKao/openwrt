@@ -22,10 +22,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 54 +++++++++++++++++++++++---------
  1 file changed, 39 insertions(+), 15 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -1967,44 +1967,60 @@ static int airoha_qdma_tx_napi_poll(struct napi_struct *napi, int budget)
+@@ -1967,44 +1967,60 @@ static int airoha_qdma_tx_napi_poll(stru
  	irq_queued = FIELD_GET(IRQ_ENTRY_LEN_MASK, status);
  
  	while (irq_queued > 0 && done < budget) {
@@ -100,7 +99,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  		e = &q->entry[index];
  		skb = e->skb;
-@@ -2038,13 +2054,21 @@ static int airoha_qdma_tx_napi_poll(struct napi_struct *napi, int budget)
+@@ -2038,13 +2054,21 @@ static int airoha_qdma_tx_napi_poll(stru
  			airoha_qdma_wake_netdev_txqs(q);
  		}
  
@@ -123,4 +122,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		for (i = 0; i < len; i++)
  			airoha_qdma_rmw(qdma, REG_IRQ_CLEAR_LEN(id),
  					IRQ_CLEAR_LEN_MASK, 0x80);
-

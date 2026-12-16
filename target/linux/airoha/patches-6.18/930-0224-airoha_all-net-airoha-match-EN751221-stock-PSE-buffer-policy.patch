@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.c | 27 +++++++++++++++++++++------
  1 file changed, 21 insertions(+), 6 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -936,7 +936,11 @@ static int econet_init_hw_fwd(struct econet_qdma *qdma)
+@@ -936,7 +936,11 @@ static int econet_init_hw_fwd(struct eco
  	return ret;
  }
  
@@ -23,7 +22,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  #define EN751221_TX_RATE_METER_EN	BIT(31)
  #define EN751221_TX_RATE_METER_DIV_MASK	GENMASK(17, 16)
-@@ -954,15 +958,26 @@ static void econet_init_en751221_qdma(struct econet_qdma *qdma)
+@@ -954,15 +958,26 @@ static void econet_init_en751221_qdma(st
  	u32 physical_size, val;
  
  	/*
@@ -56,4 +55,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  	/* Match qdma_dev.c: 16-byte WRR scale, accounting weights by byte. */
  	set_qregs_wrr_mode_use_16b(&wrr, true);
-

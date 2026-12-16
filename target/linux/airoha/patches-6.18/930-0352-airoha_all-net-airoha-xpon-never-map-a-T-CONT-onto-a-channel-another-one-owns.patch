@@ -27,10 +27,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 10 +++++++++-
  1 file changed, 9 insertions(+), 1 deletion(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -950,8 +950,16 @@ static int gpon_tcont_entity_to_index(struct xpon_priv *priv, u16 entity_id,
+@@ -950,8 +950,16 @@ static int gpon_tcont_entity_to_index(st
  	    entity_id < 0x8000 + GPON_MAX_TCONT - 1) {
  		unsigned int fallback = (entity_id - 0x8000) + 1;
  
@@ -48,4 +47,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  			found = fallback;
  	}
  	if (found >= 0)
-

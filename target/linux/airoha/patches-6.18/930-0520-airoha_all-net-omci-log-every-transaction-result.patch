@@ -20,7 +20,8 @@ kernel log buffer.
 Signed-off-by: HL202 diagnostics <noreply@openwrt.org>
 --- a/net/xpon/omci/agent.c
 +++ b/net/xpon/omci/agent.c
-@@ -4663,4 +4663,9 @@
+@@ -4660,6 +4660,11 @@ void omci_agent_receive(struct omci_devi
+ 	}
  	if (fake)
  		atomic64_inc(&agent->fake_responses);
 +	dev_info(odev->parent,
@@ -30,3 +31,4 @@ Signed-off-by: HL202 diagnostics <noreply@openwrt.org>
 +		 response_len > 8 ? response[8] : 0xffff);
  	if (profile_changed)
  		omci_device_notify(odev, OMCI_EVENT_PROFILE_CHANGE);
+ 	if (operational_changed)

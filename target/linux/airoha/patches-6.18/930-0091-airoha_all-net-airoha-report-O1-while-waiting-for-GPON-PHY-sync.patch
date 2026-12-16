@@ -16,10 +16,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 6 ++++++
  1 file changed, 6 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -2564,6 +2564,12 @@ static int gpon_probe(struct platform_device *pdev)
+@@ -2564,6 +2564,12 @@ static int gpon_probe(struct platform_de
  	if (ret)
  		goto err_put_gdm;
  
@@ -32,4 +31,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	priv->omci_handler.rx = airoha_gpon_omci_receive;
  	priv->omci_handler.priv = &priv->omci;
  	ret = airoha_eth_register_xpon_oam(priv->gdm_dev,
-

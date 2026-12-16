@@ -23,10 +23,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 31 +++++++++++++++++++++++++------
  1 file changed, 25 insertions(+), 6 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -548,6 +548,8 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -548,6 +548,8 @@ static void airoha_xpon_phy_stop(struct
  #define GPON_TO2_MS		100
  /* Restart delay after an OLT Deactivate_ONU-ID request. */
  #define GPON_DEACTIVATE_RESTART_MS	500
@@ -35,7 +34,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  #define XPON_LINK_POLL_MS		250
  #define GPON_REARM_RETRY_MS		1000
  
-@@ -1898,7 +1900,19 @@ static bool airoha_gpon_config_requires_restart(u16 key)
+@@ -1898,7 +1900,19 @@ static bool airoha_gpon_config_requires_
  	switch (key) {
  	case OMCI_CONFIG_SERIAL_NUMBER:
  	case OMCI_CONFIG_VENDOR_ID:
@@ -55,7 +54,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		return true;
  	default:
  		return false;
-@@ -1914,10 +1928,14 @@ void airoha_gpon_omci_hw_config_changed(void *hw_priv, u16 key,
+@@ -1914,10 +1928,14 @@ void airoha_gpon_omci_hw_config_changed(
  		return;
  
  	/*
@@ -74,7 +73,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	 */
  	if (!airoha_gpon_config_requires_restart(key)) {
  		dev_dbg(priv->dev,
-@@ -1933,9 +1951,10 @@ void airoha_gpon_omci_hw_config_changed(void *hw_priv, u16 key,
+@@ -1933,9 +1951,10 @@ void airoha_gpon_omci_hw_config_changed(
  	mutex_unlock(&priv->omci_config_lock);
  
  	dev_info(priv->dev,
@@ -87,4 +86,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  int airoha_gpon_omci_hw_get_ani_topology(void *hw_priv,
-

@@ -13,10 +13,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.h |  1 +
  2 files changed, 26 insertions(+), 9 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -1337,10 +1337,12 @@ static int econet_en751221_slm_init(struct airoha_qdma_mips *qdma,
+@@ -1337,10 +1337,12 @@ static int econet_en751221_slm_init(stru
  	 * and the board has already completed DRAM/arbiter initialisation.
  	 */
  	glo_cfg = readl(&qdma->slm.regs->glo_cfg);
@@ -33,7 +32,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	ret = econet_en751221_slm_wait_idle(qdma);
  	if (ret)
-@@ -1414,9 +1416,20 @@ static int econet_qdma_init_hfwd(struct airoha_qdma_mips *qdma)
+@@ -1414,9 +1416,20 @@ static int econet_qdma_init_hfwd(struct
  	if (econet_en751221_use_slm(qdma)) {
  		size = buf_size * num_desc;
  		ret = econet_en751221_slm_init(qdma, size, &hwf_data_addr);
@@ -56,7 +55,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	}
  
  	index = of_property_match_string(qdma->qdma->eth->dev->of_node,
-@@ -9008,9 +9021,11 @@ static void airoha_eth_cleanup(struct airoha_eth *eth)
+@@ -9008,9 +9021,11 @@ static void airoha_eth_cleanup(struct ai
  	int i;
  
  	airoha_wed_exit();
@@ -71,7 +70,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	}
  
  	if (eth->ports) {
-@@ -9699,6 +9714,7 @@ static int airoha_eth_probe(struct platform_device *pdev)
+@@ -9699,6 +9714,7 @@ static int airoha_eth_probe(struct platf
  
  	for (i = 0; i < AIROHA_MAX_NUM_QDMA; i++)
  		airoha_qdma_start_napi(&eth->qdma[i]);
@@ -79,7 +78,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	err = airoha_register_gdm_devices(eth);
  	if (err)
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -305,6 +305,7 @@ enum {
@@ -90,4 +88,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  };
  
  enum {
-

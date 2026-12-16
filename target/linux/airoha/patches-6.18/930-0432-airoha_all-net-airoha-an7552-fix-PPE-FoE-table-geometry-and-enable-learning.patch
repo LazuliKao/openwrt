@@ -30,10 +30,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_regs.h |  1 +
  2 files changed, 22 insertions(+), 1 deletion(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -100,7 +100,7 @@ static int airoha_ppe_hw_to_sw_idx(struct airoha_ppe *ppe, u32 hw_idx,
+@@ -100,7 +100,7 @@ static int airoha_ppe_hw_to_sw_idx(struc
  {
  	u32 sram_num_entries = airoha_ppe_get_total_sram_num_entries(ppe);
  	u32 dram_num_entries = ppe->common.eth->soc->ppe_dram_entries;
@@ -42,7 +41,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	if (!airoha_is(ppe->common.eth, airoha_en7523)) {
  		if (hw_idx >= ppe_num_entries)
-@@ -138,6 +138,14 @@ u32 airoha_ppe_get_total_num_entries(struct airoha_ppe *ppe)
+@@ -138,6 +138,14 @@ u32 airoha_ppe_get_total_num_entries(str
  {
  	u32 sram_num_entries = airoha_ppe_get_total_sram_num_entries(ppe);
  
@@ -57,7 +56,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	return sram_num_entries + ppe->common.eth->soc->ppe_dram_entries;
  }
  
-@@ -415,6 +423,18 @@ static void airoha_ppe_hw_init(struct airoha_ppe *ppe)
+@@ -415,6 +423,18 @@ static void airoha_ppe_hw_init(struct ai
  			airoha_fe_clear(eth, REG_PPE_TB_CFG(i),
  					PPE_TB_CFG_FIN_FAST_RP_MASK);
  
@@ -76,7 +75,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		airoha_fe_rmw(eth, REG_PPE_BIND_RATE(i),
  			      PPE_BIND_RATE_L2B_BIND_MASK |
  			      PPE_BIND_RATE_BIND_MASK,
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -454,6 +454,7 @@
@@ -87,4 +85,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  #define EN7523_PPE_SRAM_HASH1_MODE_MASK		GENMASK(23, 22)
  #define EN7581_PPE_SRAM_HASH1_MODE_MASK		GENMASK(15, 12)
  #define EN7523_PPE_SRAM_HASH1_EN_MASK		BIT(29)
-

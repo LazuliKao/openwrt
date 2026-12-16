@@ -9,10 +9,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  arch/mips/boot/compressed/ld.script | 2 +-
  2 files changed, 8 insertions(+), 2 deletions(-)
 
-diff --git a/arch/mips/boot/compressed/Makefile b/arch/mips/boot/compressed/Makefile
 --- a/arch/mips/boot/compressed/Makefile
 +++ b/arch/mips/boot/compressed/Makefile
-@@ -96,12 +96,18 @@ VMLINUZ_LOAD_ADDRESS = $(shell $(obj)/calc_vmlinuz_load_addr \
+@@ -96,12 +96,18 @@ VMLINUZ_LOAD_ADDRESS = $(shell $(obj)/ca
  endif
  UIMAGE_LOADADDR = $(VMLINUZ_LOAD_ADDRESS)
  
@@ -32,7 +31,6 @@ diff --git a/arch/mips/boot/compressed/Makefile b/arch/mips/boot/compressed/Make
  quiet_cmd_strip = STRIP   $@
        cmd_strip = $(STRIP) -s $@
  
-diff --git a/arch/mips/boot/compressed/ld.script b/arch/mips/boot/compressed/ld.script
 --- a/arch/mips/boot/compressed/ld.script
 +++ b/arch/mips/boot/compressed/ld.script
 @@ -35,7 +35,7 @@ SECTIONS
@@ -44,4 +42,3 @@ diff --git a/arch/mips/boot/compressed/ld.script b/arch/mips/boot/compressed/ld.
  	}
  
  	_edata = .;
-

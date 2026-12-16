@@ -18,10 +18,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/agent.c | 125 ++++++++++++++++++++++++++++++++++++++++++++++++++++++-
  1 file changed, 124 insertions(+), 1 deletion(-)
 
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
-@@ -151,6 +151,50 @@ static bool omci_agent_result_can_be_faked(u8 result)
+@@ -151,6 +151,50 @@ static bool omci_agent_result_can_be_fak
  #define OMCI_OLT_G_TIME_OF_DAY_MASK	0x1000
  #define OMCI_OLT_G_TIME_OF_DAY_LEN	14
  
@@ -72,7 +71,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  static const u8 *omci_olt_g_consume(const u8 **data, size_t *len,
  				    size_t size)
  {
-@@ -1280,9 +1324,24 @@ omci_mib_add_traffic_scheduler_default(struct omci_agent *agent,
+@@ -1280,9 +1324,24 @@ omci_mib_add_traffic_scheduler_default(s
  					 data, OMCI_MAX_ATTR_DATA);
  }
  
@@ -97,7 +96,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  
  	object = omci_mib_lookup(agent, OMCI_CLASS_ONU_G, 0);
  	if (object) {
-@@ -1293,6 +1352,7 @@ static void omci_agent_refresh_identity_locked(struct omci_agent *agent)
+@@ -1293,6 +1352,7 @@ static void omci_agent_refresh_identity_
  		       sizeof(agent->config.version));
  		memcpy(object->data + 18, agent->config.serial_number,
  		       sizeof(agent->config.serial_number));
@@ -105,7 +104,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	}
  
  	object = omci_mib_lookup(agent, OMCI_CLASS_ONU2_G, 0);
-@@ -1302,7 +1362,12 @@ static void omci_agent_refresh_identity_locked(struct omci_agent *agent)
+@@ -1302,7 +1362,12 @@ static void omci_agent_refresh_identity_
  		       min(sizeof(agent->config.equipment_id),
  			   sizeof(object->data)));
  		object->data[20] = 0xa0; /* Baseline and extended OMCI capability. */
@@ -119,7 +118,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	}
  }
  
-@@ -1901,6 +1966,46 @@ static bool omci_agent_get_uses_ani_g_telemetry(u16 class_id, u16 entity_id,
+@@ -1901,6 +1966,46 @@ static bool omci_agent_get_uses_ani_g_te
  	       !(mask & ~OMCI_ANI_G_OPTICAL_LEVEL_MASK);
  }
  
@@ -166,7 +165,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  static u8 omci_agent_get_locked(struct omci_device *odev, u16 class_id,
  				u16 entity_id, const u8 *content,
  				u8 *response_content)
-@@ -1919,6 +2024,24 @@ static u8 omci_agent_get_locked(struct omci_device *odev, u16 class_id,
+@@ -1919,6 +2024,24 @@ static u8 omci_agent_get_locked(struct o
  					   agent->fake_omci);
  	if (!object)
  		return OMCI_RESULT_UNKNOWN_INSTANCE;
@@ -191,4 +190,3 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	response_content[0] = OMCI_RESULT_SUCCESS;
  	put_unaligned_be16(mask, response_content + 1);
  	if (class_id == OMCI_CLASS_PRIORITY_QUEUE) {
-

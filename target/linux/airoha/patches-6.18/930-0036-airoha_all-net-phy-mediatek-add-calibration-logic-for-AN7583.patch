@@ -16,7 +16,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/phy/mediatek/mtk.h           |   1 +
  2 files changed, 225 insertions(+), 3 deletions(-)
 
-diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek/airoha-ge-soc.c
 --- a/drivers/net/phy/mediatek/airoha-ge-soc.c
 +++ b/drivers/net/phy/mediatek/airoha-ge-soc.c
 @@ -159,6 +159,106 @@ static u8 an7581_zcal_to_r45ohm[64] = {
@@ -126,7 +125,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  static int airoha_cal_cycle(struct phy_device *phydev, int devad,
  			    u32 regnum, u16 mask, u16 cal_val)
  {
-@@ -766,8 +866,9 @@ static int airoha_rx_offset_cal_sw(struct phy_device *phydev)
+@@ -766,8 +866,9 @@ static int airoha_rx_offset_cal_sw(struc
  	phy_clear_bits_mmd(phydev, MDIO_MMD_VEND1, 0x171,
  			   BIT(8) | BIT(7));
  
@@ -138,7 +137,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  
  	return 0;
  }
-@@ -1540,8 +1641,126 @@ static int an7581_phy_led_polarity_set(struct phy_device *phydev, int index,
+@@ -1540,8 +1641,126 @@ static int an7581_phy_led_polarity_set(s
  
  static int an7583_phy_config_init(struct phy_device *phydev)
  {
@@ -266,7 +265,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  }
  
  static struct phy_driver mtk_socphy_driver[] = {
-@@ -1572,6 +1791,8 @@ static struct phy_driver mtk_socphy_driver[] = {
+@@ -1572,6 +1791,8 @@ static struct phy_driver mtk_socphy_driv
  		.led_hw_control_set = mt798x_phy_led_hw_control_set,
  		.led_hw_control_get = mt798x_phy_led_hw_control_get,
  		.led_polarity_set = an7581_phy_led_polarity_set,
@@ -275,7 +274,6 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  	},
  };
  
-diff --git a/drivers/net/phy/mediatek/mtk.h b/drivers/net/phy/mediatek/mtk.h
 --- a/drivers/net/phy/mediatek/mtk.h
 +++ b/drivers/net/phy/mediatek/mtk.h
 @@ -13,6 +13,7 @@
@@ -286,4 +284,3 @@ diff --git a/drivers/net/phy/mediatek/mtk.h b/drivers/net/phy/mediatek/mtk.h
  #define MTK_PHY_PAGE_STANDARD			0x0000
  #define MTK_PHY_PAGE_EXTENDED_52B5		0x52b5
  
-

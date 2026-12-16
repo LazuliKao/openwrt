@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -9197,7 +9197,6 @@ airoha_en751221_get_dev_from_sport(struct airoha_eth *eth, u32 sport,
+@@ -9197,7 +9197,6 @@ airoha_en751221_get_dev_from_sport(struc
  				    u16 *port, u16 *dev)
  {
  	*dev = 0;
@@ -19,7 +18,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	if (sport == ETX_FPORT_GDM2 || sport == ETX_FPORT_QDMA1_CPU) {
  		*port = AIROHA_GDM2_IDX - 1;
-@@ -9210,6 +9209,7 @@ airoha_en751221_get_dev_from_sport(struct airoha_eth *eth, u32 sport,
+@@ -9210,6 +9209,7 @@ airoha_en751221_get_dev_from_sport(struc
  		return 0;
  	}
  
@@ -27,4 +26,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	return -EINVAL;
  }
  
-

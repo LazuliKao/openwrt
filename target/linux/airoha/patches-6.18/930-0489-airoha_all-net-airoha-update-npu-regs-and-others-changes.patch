@@ -13,10 +13,9 @@ Subject: [PATCH] net: airoha: update npu regs and others changes
  include/linux/soc/airoha/airoha_offload.h |  16 +-
  7 files changed, 171 insertions(+), 339 deletions(-)
 
-diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7552.dtsi
 --- a/arch/arm/boot/dts/airoha/an7552.dtsi
 +++ b/arch/arm/boot/dts/airoha/an7552.dtsi
-@@ -499,7 +499,7 @@ map0 {
+@@ -499,7 +499,7 @@
  	};
  
  	npu: npu@1e900000 {
@@ -25,10 +24,9 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  		reg = <0x1e900000 0x313000>;
  		interrupts = <GIC_SPI 125 IRQ_TYPE_LEVEL_HIGH>,
  		             <GIC_SPI 118 IRQ_TYPE_LEVEL_HIGH>,
-diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7523.dtsi
 --- a/arch/arm/boot/dts/airoha/en7523.dtsi
 +++ b/arch/arm/boot/dts/airoha/en7523.dtsi
-@@ -29,7 +29,7 @@ atf@80000000 {
+@@ -29,7 +29,7 @@
  
  		npu_binary: npu-binary@84000000 {
  			no-map;
@@ -37,10 +35,9 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  		};
  
  		npu_pkt: npu-pkt@84d00000 {
-diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha/an7581.dtsi
 --- a/arch/arm64/boot/dts/airoha/an7581.dtsi
 +++ b/arch/arm64/boot/dts/airoha/an7581.dtsi
-@@ -1000,7 +1000,7 @@ pcie2_slot2: pcie@2,0 {
+@@ -1000,7 +1000,7 @@
  		};
  
  		npu: npu@1e900000 {
@@ -49,10 +46,9 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  			reg = <0x0 0x1e900000 0x0 0x313000>;
  
  			interrupts = <GIC_SPI 125 IRQ_TYPE_LEVEL_HIGH>,
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -3657,9 +3657,13 @@ static int airoha_qdma_modern_hw_init(struct airoha_qdma *qdma)
+@@ -3657,9 +3657,13 @@ static int airoha_qdma_modern_hw_init(st
  		airoha_qdma_irq_enable(&qdma->irq_banks[i], QDMA_INT_REG_IDX3,
  				       INT_RX3_MASK(RX_IRQ_BANK_PIN_MASK(i)));
  	}
@@ -69,7 +65,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	if (!compact_irq)
  		airoha_qdma_irq_enable(&qdma->irq_banks[0], QDMA_INT_REG_IDX4,
  				       TX_COHERENT_HIGH_INT_MASK);
-@@ -11639,6 +11643,8 @@ static int airoha_eth_probe(struct platform_device *pdev)
+@@ -11639,6 +11643,8 @@ static int airoha_eth_probe(struct platf
  		goto error;
  
  	err = airoha_npu_start(eth->dev);
@@ -78,10 +74,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	if (err && err != -ENODEV && err != -EPROBE_DEFER &&
  	    err != -EOPNOTSUPP)
  		dev_warn(eth->dev, "failed to start NPU: %d\n", err);
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
-@@ -1533,7 +1533,11 @@ void airoha_qdma_stop(struct airoha_qdma *qdma);
+@@ -1533,7 +1533,11 @@ void airoha_qdma_stop(struct airoha_qdma
  
  static inline u16 airoha_qdma_get_txq(struct airoha_qdma *qdma, u16 qid)
  {
@@ -94,7 +89,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  }
  
  static inline bool airoha_is_lan_gdm_dev(struct airoha_gdm_dev *dev)
-diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/airoha/airoha_npu.c
 --- a/drivers/net/ethernet/airoha/airoha_npu.c
 +++ b/drivers/net/ethernet/airoha/airoha_npu.c
 @@ -45,10 +45,18 @@
@@ -175,7 +169,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  };
  
  struct airoha_npu_priv {
-@@ -281,9 +305,6 @@ static int __airoha_npu_send_msg(struct airoha_npu *npu, int func_id,
+@@ -281,9 +305,6 @@ static int __airoha_npu_send_msg(struct
  	u32 val, offset = 0;
  	int ret;
  
@@ -185,7 +179,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	if (reply && reply_len > len)
  		return -EINVAL;
  
-@@ -291,8 +312,9 @@ static int __airoha_npu_send_msg(struct airoha_npu *npu, int func_id,
+@@ -291,8 +312,9 @@ static int __airoha_npu_send_msg(struct
  	    !(npu->soc_data->mbox_func_mask & BIT(func_id)))
  		return -EOPNOTSUPP;
  
@@ -197,7 +191,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  
  	airoha_npu_debugfs_count(npu, AIROHA_NPU_DBG_MBOX_REQUESTS);
  
-@@ -307,6 +329,7 @@ static int __airoha_npu_send_msg(struct airoha_npu *npu, int func_id,
+@@ -307,6 +329,7 @@ static int __airoha_npu_send_msg(struct
  	spin_lock_bh(&core->lock);
  
  	memcpy(core->buf, data, len);
@@ -205,7 +199,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  
  	regmap_write(npu->regmap, REG_CR_MBQ0_CTRL(0) + offset, core->addr);
  	regmap_write(npu->regmap, REG_CR_MBQ0_CTRL(1) + offset, len);
-@@ -637,12 +660,6 @@ static int airoha_npu_wlan_msg_send(struct airoha_npu *npu, int ifindex,
+@@ -637,12 +660,6 @@ static int airoha_npu_wlan_msg_send(stru
  	struct wlan_mbox_data *wlan_data;
  	int err, len;
  
@@ -218,7 +212,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	len = sizeof(*wlan_data) + data_len;
  	wlan_data = kzalloc(len, gfp);
  	if (!wlan_data)
-@@ -666,12 +683,6 @@ static int airoha_npu_wlan_msg_get(struct airoha_npu *npu, int ifindex,
+@@ -666,12 +683,6 @@ static int airoha_npu_wlan_msg_get(struc
  	struct wlan_mbox_data *wlan_data;
  	int err, len;
  
@@ -231,7 +225,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	len = sizeof(*wlan_data) + data_len;
  	wlan_data = kzalloc(len, gfp);
  	if (!wlan_data)
-@@ -820,7 +831,7 @@ static int airoha_npu_debugfs_status_show(struct seq_file *m, void *private)
+@@ -820,7 +831,7 @@ static int airoha_npu_debugfs_status_sho
  
  	seq_printf(m, "device: %s\n", dev_name(npu->dev));
  	seq_printf(m, "npu_interface: v%u\n", npu->soc_data->version + 1);
@@ -240,7 +234,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	if (dbg->fw_version_valid)
  		seq_printf(m, "firmware: v%u.%u (0x%08x)\n",
  			   dbg->fw_version >> 16, dbg->fw_version & 0xffff,
-@@ -928,7 +939,7 @@ static int airoha_npu_debugfs_registers_show(struct seq_file *m,
+@@ -928,7 +939,7 @@ static int airoha_npu_debugfs_registers_
  				      REG_CR_BOOT_TRIGGER(npu->soc_data));
  	airoha_npu_debugfs_print_reg(m, npu, "BOOT_CONFIG",
  				      REG_CR_BOOT_CONFIG(npu->soc_data));
@@ -249,7 +243,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  		snprintf(name, sizeof(name), "CORE%d_BOOT_BASE", i);
  		airoha_npu_debugfs_print_reg(m, npu, name,
  					      REG_CR_BOOT_BASE(npu->soc_data, i));
-@@ -1164,7 +1175,7 @@ static int airoha_npu_debugfs_json_show(struct seq_file *m, void *private)
+@@ -1164,7 +1175,7 @@ static int airoha_npu_debugfs_json_show(
  	airoha_npu_debugfs_json_string(m, dev_name(npu->dev));
  	seq_printf(m, ",\n  \"interface\": {\"version\": %u, "
  		   "\"cores\": %d},\n  \"firmware\": ",
@@ -258,7 +252,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	if (dbg->fw_version_valid)
  		seq_printf(m, "{\"major\": %u, \"minor\": %u, "
  			   "\"raw\": %u, \"raw_hex\": \"0x%08x\"}",
-@@ -1272,7 +1283,7 @@ static int airoha_npu_debugfs_json_show(struct seq_file *m, void *private)
+@@ -1272,7 +1283,7 @@ static int airoha_npu_debugfs_json_show(
  				    REG_CR_BOOT_TRIGGER(npu->soc_data), &first);
  	airoha_npu_debugfs_json_reg(m, npu, "BOOT_CONFIG",
  				    REG_CR_BOOT_CONFIG(npu->soc_data), &first);
@@ -267,7 +261,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  		snprintf(name, sizeof(name), "CORE%d_BOOT_BASE", i);
  		airoha_npu_debugfs_json_reg(m, npu, name,
  					    REG_CR_BOOT_BASE(npu->soc_data, i),
-@@ -1435,6 +1446,10 @@ struct airoha_npu *airoha_npu_get(struct device *dev)
+@@ -1435,6 +1446,10 @@ struct airoha_npu *airoha_npu_get(struct
  	if (!np)
  		return ERR_PTR(-ENODEV);
  
@@ -278,7 +272,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	pdev = of_find_device_by_node(np);
  
  	if (!pdev) {
-@@ -1450,6 +1465,7 @@ struct airoha_npu *airoha_npu_get(struct device *dev)
+@@ -1450,6 +1465,7 @@ struct airoha_npu *airoha_npu_get(struct
  		goto error_pdev_put;
  	}
  
@@ -286,7 +280,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	npu = platform_get_drvdata(pdev);
  	if (!npu) {
  		npu = ERR_PTR(-EPROBE_DEFER);
-@@ -1470,9 +1486,11 @@ struct airoha_npu *airoha_npu_get(struct device *dev)
+@@ -1470,9 +1486,11 @@ struct airoha_npu *airoha_npu_get(struct
  		goto error_module_put;
  	}
  
@@ -298,7 +292,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	module_put(THIS_MODULE);
  error_pdev_put:
  	platform_device_put(pdev);
-@@ -1495,7 +1513,7 @@ static void airoha_boot_core_v1(struct airoha_npu *npu,
+@@ -1495,7 +1513,7 @@ static void airoha_boot_core_v1(struct a
  	int core;
  
  	/* setting booting address */
@@ -307,7 +301,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  		regmap_write(npu->regmap, REG_CR_BOOT_BASE(npu->soc_data, core), rmem->base);
  		usleep_range(1000, 2000);
  
-@@ -1520,13 +1538,13 @@ static void airoha_boot_core_v2(struct airoha_npu *npu,
+@@ -1520,13 +1538,13 @@ static void airoha_boot_core_v2(struct a
  	int i;
  
  	/* setting booting address */
@@ -323,7 +317,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	regmap_write(npu->regmap, REG_CR_BOOT_TRIGGER(npu->soc_data), 0x1);
  	msleep(100);
  }
-@@ -1547,287 +1565,6 @@ static int sram_size_of_l2c(struct regmap *scuclk)
+@@ -1547,287 +1565,6 @@ static int sram_size_of_l2c(struct regma
  	return val;
  }
  
@@ -611,7 +605,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  static const struct regmap_config regmap_config = {
  	.name			= "npu",
  	.reg_bits		= 32,
-@@ -2031,7 +1768,7 @@ static int airoha_npu_probe(struct platform_device *pdev)
+@@ -2031,7 +1768,7 @@ static int airoha_npu_probe(struct platf
  	if (IS_ERR(npu->scu_regmap))
  		return PTR_ERR(npu->scu_regmap);
  
@@ -620,7 +614,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  				  sizeof(*npu->cores), GFP_KERNEL);
  	if (!npu->cores)
  		return -ENOMEM;
-@@ -2064,7 +1801,7 @@ static int airoha_npu_probe(struct platform_device *pdev)
+@@ -2064,7 +1801,7 @@ static int airoha_npu_probe(struct platf
  	 * Prepare the coherent mailbox buffers before the delayed firmware start.
  	 * Only NPU v2 exposes per-core watchdog IRQs.
  	 */
@@ -629,7 +623,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  		struct airoha_npu_core *core = &npu->cores[i];
  
  		spin_lock_init(&core->lock);
-@@ -2076,16 +1813,18 @@ static int airoha_npu_probe(struct platform_device *pdev)
+@@ -2076,16 +1813,18 @@ static int airoha_npu_probe(struct platf
  		if (!core->buf)
  			return -ENOMEM;
  
@@ -658,7 +652,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	}
  
  	platform_set_drvdata(pdev, npu);
-@@ -2100,6 +1839,77 @@ static void airoha_npu_remove(struct platform_device *pdev)
+@@ -2100,6 +1839,77 @@ static void airoha_npu_remove(struct pla
  	airoha_npu_debugfs_remove(npu);
  }
  
@@ -736,7 +730,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  static struct platform_driver airoha_npu_driver = {
  	.probe = airoha_npu_probe,
  	.remove = airoha_npu_remove,
-diff --git a/include/linux/soc/airoha/airoha_offload.h b/include/linux/soc/airoha/airoha_offload.h
 --- a/include/linux/soc/airoha/airoha_offload.h
 +++ b/include/linux/soc/airoha/airoha_offload.h
 @@ -6,6 +6,7 @@
@@ -769,4 +762,3 @@ diff --git a/include/linux/soc/airoha/airoha_offload.h b/include/linux/soc/airoh
  };
  
  enum airoha_npu_wlan_set_cmd {
-

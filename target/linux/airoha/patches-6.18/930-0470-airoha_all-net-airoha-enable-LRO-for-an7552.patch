@@ -10,10 +10,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_regs.h |  1 +
  3 files changed, 19 insertions(+), 14 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -2554,7 +2554,7 @@ static struct sk_buff *airoha_qdma_build_rx_skb(struct airoha_queue *q,
+@@ -2554,7 +2554,7 @@ static struct sk_buff *airoha_qdma_build
  	int qid = q - &q->qdma->q_rx[0];
  	struct sk_buff *skb;
  
@@ -22,7 +21,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	    FIELD_GET(QDMA_ETH_RXMSG_AGG_COUNT_MASK, msg2) > 1) { /* LRO */
  		skb = airoha_qdma_lro_rx_skb(q, desc, e);
  		if (!skb)
-@@ -2951,7 +2951,8 @@ static int airoha_qdma_init_rx_queue(struct airoha_queue *q,
+@@ -2951,7 +2951,8 @@ static int airoha_qdma_init_rx_queue(str
  		return -ENOMEM;
  
  	pp_params.order = lro_q ?
@@ -32,7 +31,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		 AIROHA_LRO_PAGE_ORDER) : 0;
  	pp_params.max_len = PAGE_SIZE << pp_params.order;
  
-@@ -2965,6 +2966,9 @@ static int airoha_qdma_init_rx_queue(struct airoha_queue *q,
+@@ -2965,6 +2966,9 @@ static int airoha_qdma_init_rx_queue(str
  
  	if (lro_q && airoha_is(eth, airoha_en7523))
  		q->buf_size = SKB_HEAD_ALIGN(EN7523_AIROHA_RXQ_LRO_MAX_AGG_SIZE);
@@ -42,7 +41,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	else
  		q->buf_size = lro_q ? pp_params.max_len : pp_params.max_len / 2;
  	q->ndesc = ndesc;
-@@ -6616,7 +6620,7 @@ static void airoha_fe_lro_rxq_enable(struct airoha_eth *eth, int qdma_id,
+@@ -6616,7 +6620,7 @@ static void airoha_fe_lro_rxq_enable(str
  				     int lro_queue_index, int qid,
  				     int buf_size)
  {
@@ -51,7 +50,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			EN7523_AIROHA_RXQ_LRO_MAX_AGG_COUNT :
  			AIROHA_RXQ_LRO_MAX_AGG_COUNT;
  	int id = qdma_id + 1;
-@@ -6647,7 +6651,6 @@ static void airoha_fe_lro_rxq_enable(struct airoha_eth *eth, int qdma_id,
+@@ -6647,7 +6651,6 @@ static void airoha_fe_lro_rxq_enable(str
  					   qid));
  		break;
  	case airoha_an7552:
@@ -59,7 +58,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	case airoha_en7581:
  	case airoha_an7583:
  		airoha_fe_rmw(eth, REG_CDM_LRO_RXQ(id, lro_queue_index),
-@@ -6673,6 +6676,11 @@ static void airoha_fe_lro_disable(struct airoha_eth *eth, int qdma_id)
+@@ -6673,6 +6676,11 @@ static void airoha_fe_lro_disable(struct
  			EN7523_LRO_RXQ_EN_MASK | EN7523_LRO_ALL_RXQ_MASK);
  		break;
  	case airoha_an7552:
@@ -71,7 +70,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		break;
  	case airoha_en7581:
  	case airoha_an7583:
-@@ -6695,6 +6703,9 @@ static bool airoha_fe_lro_is_enabled(struct airoha_eth *eth, int qdma_id)
+@@ -6695,6 +6703,9 @@ static bool airoha_fe_lro_is_enabled(str
  	case airoha_en7523:
  		return airoha_fe_get(eth, REG_CDM_LRO_EN(qdma_id + 1),
  				     EN7523_LRO_RXQ_EN_MASK);
@@ -81,7 +80,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	case airoha_en7581:
  	case airoha_an7583:
  		return airoha_fe_get(eth, REG_CDM_LRO_EN(qdma_id + 1),
-@@ -6722,7 +6733,7 @@ static void airoha_dev_lro_enable(struct airoha_gdm_dev *dev)
+@@ -6722,7 +6733,7 @@ static void airoha_dev_lro_enable(struct
  			continue;
  
  		size = SKB_WITH_OVERHEAD(q->buf_size);
@@ -90,7 +89,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			size = min_t(u32, size,
  				     EN7523_AIROHA_RXQ_LRO_MAX_AGG_SIZE);
  		size = min_t(u32, size, CDM_LRO_AGG_SIZE_MASK);
-@@ -10083,14 +10094,6 @@ static int airoha_alloc_gdm_device(struct airoha_eth *eth,
+@@ -10083,14 +10094,6 @@ static int airoha_alloc_gdm_device(struc
  		netdev->features |= AIROHA_HW_FEATURES;
  		netdev->vlan_features = AIROHA_HW_FEATURES;
  	}
@@ -105,10 +104,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	if (airoha_tso_version(eth) != AIROHA_TSO_NONE) {
  		netdev->hw_features |= AIROHA_QDMA_TSO_HW_FEATURES;
  		netdev->features |= AIROHA_QDMA_TSO_HW_FEATURES;
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
-@@ -1461,7 +1461,8 @@ static inline bool airoha_qdma_is_lro_queue(struct airoha_queue *q)
+@@ -1461,7 +1461,8 @@ static inline bool airoha_qdma_is_lro_qu
  
  	switch (qdma->eth->soc->version) {
  	case airoha_en7523:
@@ -118,7 +116,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  		BUILD_BUG_ON(hweight32(EN7523_AIROHA_RXQ_LRO_EN_MASK) >
  			     EN7523_AIROHA_MAX_NUM_LRO_QUEUES);
  
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -225,6 +225,7 @@
@@ -129,4 +126,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  #define EN7523_LRO_RXQ_EN_MASK		GENMASK(27, 24)
  #define EN7523_LRO_ALL_RXQ_MASK		GENMASK(15, 0)
  
-

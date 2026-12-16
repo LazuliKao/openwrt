@@ -9,10 +9,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.h |  2 +-
  2 files changed, 14 insertions(+), 71 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -166,7 +166,6 @@ static void econet_qdma_rx_process_one(struct econet_q_rx *q, u32 cpu_i,
+@@ -166,7 +166,6 @@ static void econet_qdma_rx_process_one(s
  	struct page *page;
  	struct desc desc;
  	u32 hash;
@@ -20,7 +19,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	u8 sport;
  	int len;
  
-@@ -203,9 +202,7 @@ static void econet_qdma_rx_process_one(struct econet_q_rx *q, u32 cpu_i,
+@@ -203,9 +202,7 @@ static void econet_qdma_rx_process_one(s
  					get_erx_crsn(&desc.msg.erx));
  
  	sport = get_erx_sport(&desc.msg.erx);
@@ -112,7 +111,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  		return eth->ports[0];
  
  	dev_info_ratelimited(eth->pub.dev, "rx: on unexpected sport %u\n", sport);
-@@ -1892,22 +1835,22 @@ static struct net_device *econet_get_sport_dev(struct econet_eth_pvt *eth,
+@@ -1892,22 +1835,22 @@ static struct net_device *econet_get_spo
  }
  
  int econet_rx_before_recv(struct econet_eth *eth, struct sk_buff *skb,
@@ -143,7 +142,6 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	skb->dev = port;
  	skb->protocol = eth_type_trans(skb, port);
  
-diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/airoha/econet_eth.h
 --- a/drivers/net/ethernet/airoha/econet_eth.h
 +++ b/drivers/net/ethernet/airoha/econet_eth.h
 @@ -3336,7 +3336,7 @@ struct econet_eth {
@@ -155,4 +153,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
  
  struct econet_qdma_cfg {
  	int num_rx_descs[QDMA_NUM_CHAINS];
-

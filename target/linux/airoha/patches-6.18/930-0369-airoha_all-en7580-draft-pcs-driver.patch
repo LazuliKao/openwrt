@@ -15,8 +15,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/pcs/airoha/pcs-en7580.c                | 370 +++++++++++++++++
  8 files changed, 1002 insertions(+), 2 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/net/pcs/airoha,en7580-pcs.yaml b/Documentation/devicetree/bindings/net/pcs/airoha,en7580-pcs.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/net/pcs/airoha,en7580-pcs.yaml
 @@ -0,0 +1,65 @@
@@ -85,8 +83,6 @@ new file mode 100644
 +        airoha,chip-scu = <&chip_scu>;
 +        #pcs-cells = <0>;
 +    };
-diff --git a/Documentation/networking/device_drivers/ethernet/airoha/en7580-pcs.rst b/Documentation/networking/device_drivers/ethernet/airoha/en7580-pcs.rst
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/networking/device_drivers/ethernet/airoha/en7580-pcs.rst
 @@ -0,0 +1,88 @@
@@ -178,10 +174,9 @@ new file mode 100644
 +It does not establish the complete EN7580 XSI FE/QDMA forwarding path,
 +source-port mapping or simultaneous operation with the xPON MAC. Those
 +remain separate work before declaring the Ethernet WAN functional.
-diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/en7580.dtsi
 --- a/arch/mips/boot/dts/econet/en7580.dtsi
 +++ b/arch/mips/boot/dts/econet/en7580.dtsi
-@@ -537,6 +537,18 @@ slot1: pcie@1,0 {
+@@ -537,6 +537,18 @@
  			};
  		};
  
@@ -200,10 +195,9 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  		xpon_phy: phy@1faf0000 {
  			compatible = "airoha,en7580-xpon-phy";
  			reg = <0x1faf0000 0x5000>;
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -8884,7 +8884,9 @@ static int airoha_setup_phylink(struct net_device *netdev)
+@@ -8884,7 +8884,9 @@ static int airoha_setup_phylink(struct n
  
  		__set_bit(PHY_INTERFACE_MODE_INTERNAL,
  			  config->supported_interfaces);
@@ -214,7 +208,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		config->mac_capabilities = MAC_ASYM_PAUSE | MAC_SYM_PAUSE |
  					   MAC_10 | MAC_100 | MAC_1000 |
  					   MAC_2500FD | MAC_5000FD | MAC_10000FD;
-@@ -8923,6 +8925,10 @@ static int airoha_setup_phylink(struct net_device *netdev)
+@@ -8923,6 +8925,10 @@ static int airoha_setup_phylink(struct n
  				  dev->common.phylink_config.supported_interfaces);
  		}
  
@@ -225,7 +219,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		phy_interface_copy(config->pcs_interfaces,
  				   config->supported_interfaces);
  	}
-diff --git a/drivers/net/pcs/airoha/Kconfig b/drivers/net/pcs/airoha/Kconfig
 --- a/drivers/net/pcs/airoha/Kconfig
 +++ b/drivers/net/pcs/airoha/Kconfig
 @@ -28,3 +28,14 @@ config PCS_AIROHA_EN7523
@@ -243,7 +236,6 @@ diff --git a/drivers/net/pcs/airoha/Kconfig b/drivers/net/pcs/airoha/Kconfig
 +	help
 +	  Provide a phylink PCS for the EN7580 Ethernet XSI lane, including
 +	  the XFI/HSGMII PMA initialization and receive calibration.
-diff --git a/drivers/net/pcs/airoha/Makefile b/drivers/net/pcs/airoha/Makefile
 --- a/drivers/net/pcs/airoha/Makefile
 +++ b/drivers/net/pcs/airoha/Makefile
 @@ -8,4 +8,5 @@ endif
@@ -254,8 +246,6 @@ diff --git a/drivers/net/pcs/airoha/Makefile b/drivers/net/pcs/airoha/Makefile
 \ No newline at end of file
 +obj-$(CONFIG_PCS_AIROHA_EN7523)	+= pcs-en7523.o
 +obj-$(CONFIG_PCS_AIROHA_EN7580)	+= pcs-en7580.o
-diff --git a/drivers/net/pcs/airoha/pcs-en7580-seq.h b/drivers/net/pcs/airoha/pcs-en7580-seq.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/pcs/airoha/pcs-en7580-seq.h
 @@ -0,0 +1,447 @@
@@ -706,8 +696,6 @@ new file mode 100644
 +
 +#undef EN7580_SEQ
 +#undef EN7580_MODE_SEQ
-diff --git a/drivers/net/pcs/airoha/pcs-en7580.c b/drivers/net/pcs/airoha/pcs-en7580.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/pcs/airoha/pcs-en7580.c
 @@ -0,0 +1,370 @@
@@ -1081,4 +1069,3 @@ new file mode 100644
 +
 +MODULE_DESCRIPTION("Airoha EN7580 XSI PCS driver");
 +MODULE_LICENSE("GPL");
-

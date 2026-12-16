@@ -9,8 +9,6 @@ Subject: [PATCH] airoha: an7552: draft npu support
  drivers/net/ethernet/airoha/airoha_npu.c           | 120 +++++++++++++++++++--
  3 files changed, 229 insertions(+), 11 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/net/airoha,an7552-npu.yaml b/Documentation/devicetree/bindings/net/airoha,an7552-npu.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/net/airoha,an7552-npu.yaml
 @@ -0,0 +1,109 @@
@@ -123,10 +121,9 @@ new file mode 100644
 +        memory-region = <&npu_binary>, <&npu_pkt>;
 +        memory-region-names = "firmware", "pkt";
 +    };
-diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7552.dtsi
 --- a/arch/arm/boot/dts/airoha/an7552.dtsi
 +++ b/arch/arm/boot/dts/airoha/an7552.dtsi
-@@ -38,7 +38,8 @@ atf@80000000 {
+@@ -38,7 +38,8 @@
  
  		npu_binary: npu-binary@84000000 {
  			no-map;
@@ -136,7 +133,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  		};
  
  		npu_pkt: npu-pkt@84d00000 {
-@@ -468,8 +469,8 @@ map0 {
+@@ -468,8 +469,8 @@
  		};
  	};
  
@@ -147,7 +144,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  		reg = <0x1e900000 0x313000>;
  		interrupts = <GIC_SPI 125 IRQ_TYPE_LEVEL_HIGH>,
  		             <GIC_SPI 118 IRQ_TYPE_LEVEL_HIGH>,
-@@ -480,10 +481,12 @@ npu: npu@1e800000 {
+@@ -480,10 +481,12 @@
  		             <GIC_SPI 123 IRQ_TYPE_LEVEL_HIGH>,
  		             <GIC_SPI 134 IRQ_TYPE_LEVEL_HIGH>,
  		             <GIC_SPI 135 IRQ_TYPE_LEVEL_HIGH>;
@@ -161,7 +158,6 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  	};
  
  	wed0: wed@1fa02000 {
-diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/airoha/airoha_npu.c
 --- a/drivers/net/ethernet/airoha/airoha_npu.c
 +++ b/drivers/net/ethernet/airoha/airoha_npu.c
 @@ -21,6 +21,8 @@
@@ -191,7 +187,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  
  	struct airoha_npu_fw fw_rv32;
  	struct airoha_npu_fw fw_data;
-@@ -153,6 +159,12 @@ static struct airoha_npu_priv *airoha_npu_to_priv(struct airoha_npu *npu)
+@@ -153,6 +159,12 @@ static struct airoha_npu_priv *airoha_np
  	return container_of(npu, struct airoha_npu_priv, npu);
  }
  
@@ -204,7 +200,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  #define MBOX_MSG_FUNC_ID	GENMASK(14, 11)
  #define MBOX_MSG_STATIC_BUF	BIT(5)
  #define MBOX_MSG_STATUS		GENMASK(4, 2)
-@@ -271,6 +283,10 @@ static int __airoha_npu_send_msg(struct airoha_npu *npu, int func_id,
+@@ -271,6 +283,10 @@ static int __airoha_npu_send_msg(struct
  	if (reply && reply_len > len)
  		return -EINVAL;
  
@@ -215,7 +211,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	if (npu->soc_data->version == NPU_V1 && func_id > NPU_FUNC_TR471)
  		return -EOPNOTSUPP;
  
-@@ -451,13 +467,30 @@ static irqreturn_t airoha_npu_wdt_handler(int irq, void *core_instance)
+@@ -451,13 +467,30 @@ static irqreturn_t airoha_npu_wdt_handle
  	struct airoha_npu_core *core = core_instance;
  	struct airoha_npu *npu = core->npu;
  	int c = core - &npu->cores[0];
@@ -249,7 +245,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  		schedule_work(&core->wdt_work);
  
  	return IRQ_HANDLED;
-@@ -908,7 +941,7 @@ static int airoha_npu_debugfs_registers_show(struct seq_file *m,
+@@ -908,7 +941,7 @@ static int airoha_npu_debugfs_registers_
  		if (npu->soc_data->version >= NPU_V2) {
  			snprintf(name, sizeof(name), "CORE%d_WDT_CTRL", i);
  			airoha_npu_debugfs_print_reg(m, npu, name,
@@ -258,7 +254,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  		}
  	}
  
-@@ -1255,7 +1288,7 @@ static int airoha_npu_debugfs_json_show(struct seq_file *m, void *private)
+@@ -1255,7 +1288,7 @@ static int airoha_npu_debugfs_json_show(
  		if (npu->soc_data->version >= NPU_V2) {
  			snprintf(name, sizeof(name), "CORE%d_WDT_CTRL", i);
  			airoha_npu_debugfs_json_reg(m, npu, name,
@@ -267,7 +263,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  		}
  	}
  
-@@ -1488,7 +1521,8 @@ static void airoha_boot_core_v2(struct airoha_npu *npu,
+@@ -1488,7 +1521,8 @@ static void airoha_boot_core_v2(struct a
  	usleep_range(1000, 2000);
  
  	/* enable NPU cores */
@@ -277,7 +273,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	regmap_write(npu->regmap, REG_CR_BOOT_TRIGGER(npu->soc_data), 0x1);
  	msleep(100);
  }
-@@ -1578,6 +1612,74 @@ static const struct airoha_npu_soc_data en7523_npu_soc_data = {
+@@ -1578,6 +1612,74 @@ static const struct airoha_npu_soc_data
  	},
  };
  
@@ -352,7 +348,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  static const struct airoha_npu_soc_data en7581_npu_soc_data = {
  	.version = NPU_V2,
  	.max_cores = 8,
-@@ -1712,6 +1814,7 @@ static const struct of_device_id of_airoha_npu_match[] = {
+@@ -1712,6 +1814,7 @@ static const struct of_device_id of_airo
  	{ .compatible = "airoha,airoha_en7523-npu", .data = &en7523_npu_soc_data },
  	{ .compatible = "airoha,airoha_en7581-npu", .data = &en7581_npu_soc_data },
  	{ .compatible = "airoha,airoha_an7583-npu", .data = &an7583_npu_soc_data },
@@ -360,7 +356,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	{ /* sentinel */ }
  };
  MODULE_DEVICE_TABLE(of, of_airoha_npu_match);
-@@ -1965,7 +2068,8 @@ static int airoha_npu_probe(struct platform_device *pdev)
+@@ -1965,7 +2068,8 @@ static int airoha_npu_probe(struct platf
  		if (npu->soc_data->version < NPU_V2)
  			continue;
  
@@ -370,7 +366,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  		if (irq < 0)
  			return irq;
  
-@@ -1999,6 +2103,8 @@ module_platform_driver(airoha_npu_driver);
+@@ -1999,6 +2103,8 @@ module_platform_driver(airoha_npu_driver
  
  MODULE_FIRMWARE(NPU_EN7523_FIRMWARE_DATA);
  MODULE_FIRMWARE(NPU_EN7523_FIRMWARE_RV32);
@@ -379,4 +375,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  MODULE_FIRMWARE(NPU_EN7581_FIRMWARE_DATA);
  MODULE_FIRMWARE(NPU_EN7581_FIRMWARE_RV32);
  MODULE_FIRMWARE(NPU_EN7581_7996_FIRMWARE_DATA);
-

@@ -8,7 +8,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/optical/semtech/gn25l95.c | 43 +++++++++++++++++++++++++++++++++++
  1 file changed, 43 insertions(+)
 
-diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech/gn25l95.c
 --- a/drivers/net/optical/semtech/gn25l95.c
 +++ b/drivers/net/optical/semtech/gn25l95.c
 @@ -106,6 +106,9 @@
@@ -21,7 +20,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  enum gn25l9x_variant {
  	GN25L9X_VARIANT_95,
  	GN25L9X_VARIANT_98,
-@@ -994,9 +997,49 @@ static int gn25l95_frontend_tx_rearm(struct optical_frontend *frontend)
+@@ -994,9 +997,49 @@ static int gn25l95_frontend_tx_rearm(str
  	return ret;
  }
  
@@ -71,4 +70,3 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  	.tx_rearm = gn25l95_frontend_tx_rearm,
  };
  
-

@@ -14,7 +14,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  .../bindings/phy/airoha,an7552-pcie-phy.yaml       | 52 ++++++++++++++++++++++
  3 files changed, 80 insertions(+)
 
-diff --git a/Documentation/devicetree/bindings/mfd/syscon.yaml b/Documentation/devicetree/bindings/mfd/syscon.yaml
 --- a/Documentation/devicetree/bindings/mfd/syscon.yaml
 +++ b/Documentation/devicetree/bindings/mfd/syscon.yaml
 @@ -27,6 +27,7 @@ select:
@@ -33,7 +32,6 @@ diff --git a/Documentation/devicetree/bindings/mfd/syscon.yaml b/Documentation/d
            - airoha,en7581-pbus-csr
            - airoha,scu-efuse
            - al,alpine-sysfabric-service
-diff --git a/Documentation/devicetree/bindings/pci/mediatek-pcie.txt b/Documentation/devicetree/bindings/pci/mediatek-pcie.txt
 --- a/Documentation/devicetree/bindings/pci/mediatek-pcie.txt
 +++ b/Documentation/devicetree/bindings/pci/mediatek-pcie.txt
 @@ -8,6 +8,8 @@ Required properties:
@@ -45,7 +43,7 @@ diff --git a/Documentation/devicetree/bindings/pci/mediatek-pcie.txt b/Documenta
  - device_type: Must be "pci"
  - reg: Base addresses and lengths of the root ports.
  - reg-names: Names of the above areas to use during resource lookup.
-@@ -55,6 +57,30 @@ Required properties for MT2712/MT7622/MT7629:
+@@ -55,6 +57,30 @@ Required properties for MT2712/MT7622/MT
  	- "pcie_irq": The interrupt that is asserted when an MSI/INTX is received
  - linux,pci-domain: PCI domain ID. Should be unique for each host controller
  
@@ -76,8 +74,6 @@ diff --git a/Documentation/devicetree/bindings/pci/mediatek-pcie.txt b/Documenta
  In addition, the device tree node must have sub-nodes describing each
  PCIe port interface, having the following mandatory properties:
  
-diff --git a/Documentation/devicetree/bindings/phy/airoha,an7552-pcie-phy.yaml b/Documentation/devicetree/bindings/phy/airoha,an7552-pcie-phy.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/phy/airoha,an7552-pcie-phy.yaml
 @@ -0,0 +1,52 @@
@@ -133,4 +129,3 @@ new file mode 100644
 +        reg-names = "pcie0", "pcie1";
 +        #phy-cells = <0>;
 +    };
-

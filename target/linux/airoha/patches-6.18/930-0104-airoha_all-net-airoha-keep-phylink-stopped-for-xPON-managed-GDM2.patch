@@ -17,10 +17,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 22 ++++++++++++----------
  1 file changed, 12 insertions(+), 10 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -2890,22 +2890,22 @@ static int airoha_dev_open(struct net_device *netdev)
+@@ -2890,22 +2890,22 @@ static int airoha_dev_open(struct net_de
  		return -EBUSY;
  	}
  
@@ -51,7 +50,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	netif_tx_start_all_queues(netdev);
  	err = airoha_set_vip_for_gdm_port(dev, true);
-@@ -2970,8 +2970,10 @@ static int airoha_dev_stop(struct net_device *netdev)
+@@ -2970,8 +2970,10 @@ static int airoha_dev_stop(struct net_de
  	airoha_qdma_stop(qdma);
  	airoha_update_netdev_features(dev);
  
@@ -64,4 +63,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	return 0;
  }
-

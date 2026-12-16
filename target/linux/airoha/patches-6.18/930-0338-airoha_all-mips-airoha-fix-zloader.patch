@@ -9,10 +9,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  arch/mips/econet/Platform          | 2 +-
  2 files changed, 2 insertions(+), 1 deletion(-)
 
-diff --git a/arch/mips/boot/compressed/Makefile b/arch/mips/boot/compressed/Makefile
 --- a/arch/mips/boot/compressed/Makefile
 +++ b/arch/mips/boot/compressed/Makefile
-@@ -98,6 +98,7 @@ UIMAGE_LOADADDR = $(VMLINUZ_LOAD_ADDRESS)
+@@ -98,6 +98,7 @@ UIMAGE_LOADADDR = $(VMLINUZ_LOAD_ADDRESS
  
  zboot-dtb-reserve-y := 0x100000
  zboot-dtb-reserve-$(CONFIG_SOC_ECONET_EN7528) := 0x20000
@@ -20,7 +19,6 @@ diff --git a/arch/mips/boot/compressed/Makefile b/arch/mips/boot/compressed/Make
  
  vmlinuzobjs-y += $(obj)/piggy.o
  
-diff --git a/arch/mips/econet/Platform b/arch/mips/econet/Platform
 --- a/arch/mips/econet/Platform
 +++ b/arch/mips/econet/Platform
 @@ -2,4 +2,4 @@
@@ -29,4 +27,3 @@ diff --git a/arch/mips/econet/Platform b/arch/mips/econet/Platform
  # bootloader actually places the kernel.
 -load-$(CONFIG_ECONET)	+= 0xffffffff81000000
 +load-$(CONFIG_ECONET)	+= 0xffffffff82000000
-

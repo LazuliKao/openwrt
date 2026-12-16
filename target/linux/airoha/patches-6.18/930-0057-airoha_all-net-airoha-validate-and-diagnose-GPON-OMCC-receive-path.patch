@@ -19,10 +19,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 22 ++++++++-
  3 files changed, 101 insertions(+), 1 deletion(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -369,6 +369,71 @@ void airoha_eth_xpon_set_carrier(struct net_device *netdev, bool up)
+@@ -369,6 +369,71 @@ void airoha_eth_xpon_set_carrier(struct
  }
  EXPORT_SYMBOL_GPL(airoha_eth_xpon_set_carrier);
  
@@ -94,7 +93,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  int airoha_eth_register_xpon_oam(struct net_device *netdev,
  				 struct airoha_xpon_oam_handler *handler)
  {
-@@ -1324,6 +1389,20 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -1324,6 +1389,20 @@ static int airoha_qdma_rx_process(struct
  			goto free_frag;
  
  		msg0 = le32_to_cpu(READ_ONCE(desc->msg0));
@@ -115,10 +114,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		xpon_oam = airoha_is(eth, en7523) &&
  			   (msg0 & EN7523_QDMA_ETH_RXMSG_OAM_MASK);
  
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
-@@ -842,6 +842,7 @@ void airoha_eth_unregister_xpon(struct net_device *netdev,
+@@ -842,6 +842,7 @@ void airoha_eth_unregister_xpon(struct n
  				const struct airoha_xpon_link_ops *ops,
  				void *priv);
  void airoha_eth_xpon_set_carrier(struct net_device *netdev, bool up);
@@ -126,10 +124,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  int airoha_eth_register_xpon_oam(struct net_device *netdev,
  				 struct airoha_xpon_oam_handler *handler);
  void airoha_eth_unregister_xpon_oam(struct net_device *netdev,
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -461,6 +461,8 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -461,6 +461,8 @@ static void airoha_xpon_phy_stop(struct
  
  /* G_GEM_PORT_STS */
  #define GEM_CMD_DONE		BIT(31)
@@ -138,7 +135,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  /* G_GEM_TBL_INIT */
  #define GEM_TBL_INIT_DONE	BIT(8)
-@@ -998,7 +1000,7 @@ static int gpon_set_tcont_hw(struct gpon_priv *priv, unsigned int index,
+@@ -998,7 +1000,7 @@ static int gpon_set_tcont_hw(struct gpon
  static int gpon_set_gem_port_hw(struct gpon_priv *priv, u16 gem_port_id,
  				bool valid, bool encrypted)
  {
@@ -147,7 +144,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	if (gem_port_id >= GPON_MAX_GEM_ID)
  		return -EINVAL;
-@@ -1014,6 +1016,15 @@ static int gpon_set_gem_port_hw(struct gpon_priv *priv, u16 gem_port_id,
+@@ -1014,6 +1016,15 @@ static int gpon_set_gem_port_hw(struct g
  			   GPON_CMD_TIMEOUT_US))
  		return -ETIMEDOUT;
  
@@ -163,7 +160,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	return 0;
  }
  
-@@ -1475,6 +1486,12 @@ static void gpon_cb_set_omci_gem(void *hw_priv, u16 gem_port_id, bool valid)
+@@ -1475,6 +1486,12 @@ static void gpon_cb_set_omci_gem(void *h
  	dev_info(priv->dev,
  		 "GPON OMCC datapath enabled: onu-id=%u tcont=0 gem=%u reg=%#08x\n",
  		 onu_id, gem_port_id, reg_val);
@@ -176,7 +173,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static void gpon_cb_set_gem_encryption(void *hw_priv, u16 port_id,
-@@ -2011,6 +2028,9 @@ static void gpon_irq_work_fn(struct work_struct *work)
+@@ -2011,6 +2028,9 @@ static void gpon_irq_work_fn(struct work
  				 "GPON MAC error interrupt: %#08x\n",
  				 active & (u32)GPON_INT_ERROR_MASK);
  
@@ -186,4 +183,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		if (active & INT_TX_LATE_START) {
  			gpon_dump_activation_regs(priv, "TX late start");
  			dev_warn(priv->dev,
-

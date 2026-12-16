@@ -42,7 +42,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/optical/airoha/en7570_txrx.c    | 71 ++++++++++++++++------
  5 files changed, 148 insertions(+), 46 deletions(-)
 
-diff --git a/drivers/net/optical/airoha/en7570.h b/drivers/net/optical/airoha/en7570.h
 --- a/drivers/net/optical/airoha/en7570.h
 +++ b/drivers/net/optical/airoha/en7570.h
 @@ -100,6 +100,11 @@ struct en7570_priv {
@@ -57,7 +56,7 @@ diff --git a/drivers/net/optical/airoha/en7570.h b/drivers/net/optical/airoha/en
  };
  
  /*
-@@ -135,11 +140,11 @@ void en7570_tx_sd_level(struct en7570_priv *priv);
+@@ -135,11 +140,11 @@ void en7570_tx_sd_level(struct en7570_pr
  int en7570_tx_sd_cal(struct en7570_priv *priv);
  void en7570_mpd_dark(struct en7570_priv *priv);
  s32 en7570_mpd_current(struct en7570_priv *priv);
@@ -71,10 +70,9 @@ diff --git a/drivers/net/optical/airoha/en7570.h b/drivers/net/optical/airoha/en
  void en7570_cdr(struct en7570_priv *priv, bool enable);
  int en7570_pattern_start(struct en7570_priv *priv, int mode);
  void en7570_pattern_stop(struct en7570_priv *priv);
-diff --git a/drivers/net/optical/airoha/en7570_adcloop.c b/drivers/net/optical/airoha/en7570_adcloop.c
 --- a/drivers/net/optical/airoha/en7570_adcloop.c
 +++ b/drivers/net/optical/airoha/en7570_adcloop.c
-@@ -176,19 +176,41 @@ void en7570_temp_update(struct en7570_priv *priv)
+@@ -176,19 +176,41 @@ void en7570_temp_update(struct en7570_pr
  /* ------------------------------------------------------------------ */
  
  /* Write a 10-bit current code to a P{0,1}_PWR_CTRL_CS2 register (2 bytes). */
@@ -120,7 +118,7 @@ diff --git a/drivers/net/optical/airoha/en7570_adcloop.c b/drivers/net/optical/a
  }
  
  /*
-@@ -369,21 +391,38 @@ void en7570_bias_track(struct en7570_priv *priv)
+@@ -369,21 +391,38 @@ void en7570_bias_track(struct en7570_pri
  {
  	int idx = en7570_temp_index(priv->env_temp_mc);
  	u32 target = priv->lut[idx][0];
@@ -170,7 +168,7 @@ diff --git a/drivers/net/optical/airoha/en7570_adcloop.c b/drivers/net/optical/a
  }
  
  /* --- ETC / temperature compensation --- */
-@@ -473,20 +512,33 @@ void en7570_etc_sol(struct en7570_priv *priv)
+@@ -473,20 +512,33 @@ void en7570_etc_sol(struct en7570_priv *
  /* Tx eye correction: rescue the eye when bias falls below BOSA_lth. */
  void en7570_tec(struct en7570_priv *priv)
  {
@@ -210,10 +208,9 @@ diff --git a/drivers/net/optical/airoha/en7570_adcloop.c b/drivers/net/optical/a
 +	if (ret)
 +		en7570_control_fault(priv, ret);
  }
-diff --git a/drivers/net/optical/airoha/en7570_ddmi.c b/drivers/net/optical/airoha/en7570_ddmi.c
 --- a/drivers/net/optical/airoha/en7570_ddmi.c
 +++ b/drivers/net/optical/airoha/en7570_ddmi.c
-@@ -42,10 +42,19 @@ u16 en7570_vcc_ddmi(struct en7570_priv *priv)
+@@ -42,10 +42,19 @@ u16 en7570_vcc_ddmi(struct en7570_priv *
   */
  u16 en7570_bias_ddmi(struct en7570_priv *priv)
  {
@@ -237,10 +234,9 @@ diff --git a/drivers/net/optical/airoha/en7570_ddmi.c b/drivers/net/optical/airo
  
  	/*
  	 * A large positive jump in bias between ticks marks an optical
-diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airoha/en7570_main.c
 --- a/drivers/net/optical/airoha/en7570_main.c
 +++ b/drivers/net/optical/airoha/en7570_main.c
-@@ -379,6 +379,9 @@ static void en7570_op_diag(struct airoha_lddla *lddla, struct seq_file *s)
+@@ -379,6 +379,9 @@ static void en7570_op_diag(struct airoha
  	seq_printf(s, "loop:        %s\n",
  		   priv->scl ? "single-closed" : priv->dol ? "dual-open" : "dual-closed");
  	seq_printf(s, "etc_mode:    %d\n", priv->etc_mode);
@@ -250,10 +246,9 @@ diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airo
  	seq_printf(s, "ic_temp:     %d.%03d degC\n",
  		   priv->ic_temp_mc / 1000, abs(priv->ic_temp_mc % 1000));
  	seq_printf(s, "bosa_temp:   %d.%03d degC\n",
-diff --git a/drivers/net/optical/airoha/en7570_txrx.c b/drivers/net/optical/airoha/en7570_txrx.c
 --- a/drivers/net/optical/airoha/en7570_txrx.c
 +++ b/drivers/net/optical/airoha/en7570_txrx.c
-@@ -68,28 +68,53 @@ void en7570_pattern_stop(struct en7570_priv *priv)
+@@ -68,28 +68,53 @@ void en7570_pattern_stop(struct en7570_p
   * readbacks in bytes 2-3 of P{0,1}_PWR_CTRL_CS3; the MPD targets live in
   * register 0x0004 with MPDH in bytes 0-1 and MPDL in bytes 2-3.
   */
@@ -322,7 +317,7 @@ diff --git a/drivers/net/optical/airoha/en7570_txrx.c b/drivers/net/optical/airo
  }
  
  /* Program the initial Ibias / Imod from flash, or from the LUT if absent. */
-@@ -275,11 +300,19 @@ void en7570_erc_restart(struct en7570_priv *priv)
+@@ -275,11 +300,19 @@ void en7570_erc_restart(struct en7570_pr
  }
  
  /* Single-channel ERC restart for the bias rail (P0). */
@@ -346,4 +341,3 @@ diff --git a/drivers/net/optical/airoha/en7570_txrx.c b/drivers/net/optical/airo
  }
  
  /**
-

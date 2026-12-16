@@ -8,7 +8,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/spi/spi-airoha-snfi.c | 112 +++++++++++++++++++++++++++++++-----------
  1 file changed, 82 insertions(+), 30 deletions(-)
 
-diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 --- a/drivers/spi/spi-airoha-snfi.c
 +++ b/drivers/spi/spi-airoha-snfi.c
 @@ -12,6 +12,7 @@
@@ -54,7 +53,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	enum airoha_spi_type boot_type;
  };
  
-@@ -299,6 +305,41 @@ static int airoha_spi_set_cs(struct airoha_spi_ctrl *as_ctrl, u8 cs)
+@@ -299,6 +305,41 @@ static int airoha_spi_set_cs(struct airo
  	return airoha_spi_set_fifo_op(as_ctrl, cs, sizeof(cs));
  }
  
@@ -96,7 +95,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  static int airoha_spi_write_data_to_fifo(struct airoha_spi_ctrl *as_ctrl,
  					   const u8 *data, int len)
  {
-@@ -589,13 +630,16 @@ static int airoha_spi_exec_op(struct spi_mem *mem,
+@@ -589,13 +630,16 @@ static int airoha_spi_exec_op(struct spi
  				const struct spi_mem_op *op)
  {
  	struct airoha_spi_ctrl *as_ctrl;
@@ -115,7 +114,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	op_len = op->cmd.nbytes;
  	addr_len = op->addr.nbytes;
  	dummy_len = op->dummy.nbytes;
-@@ -611,65 +655,65 @@ static int airoha_spi_exec_op(struct spi_mem *mem,
+@@ -611,65 +655,65 @@ static int airoha_spi_exec_op(struct spi
  	for (i = 0; i < dummy_len; i++)
  		*data++ = 0xff;
  
@@ -207,7 +206,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  }
  
  static const struct spi_controller_mem_ops airoha_spi_mem_ops = {
-@@ -751,6 +795,14 @@ static int airoha_spi_probe(struct platform_device *pdev)
+@@ -751,6 +795,14 @@ static int airoha_spi_probe(struct platf
  		return dev_err_probe(dev, PTR_ERR(as_ctrl->spi_clk),
  				     "unable to get spi clk\n");
  
@@ -222,7 +221,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	np = of_parse_phandle(dev->of_node, "airoha,scu", 0);
  	if (!np)
  		return dev_err_probe(dev, -EINVAL, "cannot get scuclk");
-@@ -765,7 +817,7 @@ static int airoha_spi_probe(struct platform_device *pdev)
+@@ -765,7 +817,7 @@ static int airoha_spi_probe(struct platf
  	if (err)
  		return err;
  
@@ -231,4 +230,3 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	ctrl->mem_ops = &airoha_spi_mem_ops;
  	ctrl->bits_per_word_mask = SPI_BPW_MASK(8);
  	ctrl->mode_bits = SPI_RX_DUAL | SPI_TX_DUAL;
-

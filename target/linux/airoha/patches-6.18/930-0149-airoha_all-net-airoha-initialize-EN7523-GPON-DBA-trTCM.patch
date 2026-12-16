@@ -18,7 +18,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 76 ++++++++++++++++++++++++++++++++
  1 file changed, 76 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
 @@ -30,6 +30,9 @@
@@ -31,7 +30,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  #define EN7523_GPON_MAX_FRAME_LEN		2000
  #define EN7523_GPON_PSE_BUF_INIT_CHAN_THR	4
  #define EN7523_GPON_PSE_BUF_INIT_TOTAL_THR	0xe0
-@@ -37,6 +40,9 @@ static const struct net_device_ops airoha_netdev_ops;
+@@ -37,6 +40,9 @@ static const struct net_device_ops airoh
  #define EN7523_GPON_PSE_BUF_MANY_CHAN_THR	0x08
  #define EN7523_GPON_PSE_BUF_CHAN_OVERHEAD	0x10
  #define EN7523_GPON_PSE_BUF_FEW_CHAN_MAX	8
@@ -41,7 +40,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  u32 airoha_rr(void __iomem *base, u32 offset)
  {
-@@ -338,6 +344,19 @@ int airoha_eth_set_xpon_tcont_channel(struct net_device *netdev,
+@@ -338,6 +344,19 @@ int airoha_eth_set_xpon_tcont_channel(st
  	if (channel >= 32)
  		return -EINVAL;
  
@@ -61,7 +60,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	mask = BIT(channel);
  	airoha_fe_rmw(dev->eth, REG_GDM_TXCHN_EN(AIROHA_GDM2_IDX),
  		      mask, enable ? mask : 0);
-@@ -350,6 +369,19 @@ int airoha_eth_set_xpon_tcont_channel(struct net_device *netdev,
+@@ -350,6 +369,19 @@ int airoha_eth_set_xpon_tcont_channel(st
  		tx_channels = airoha_fe_rr(dev->eth,
  					   REG_GDM_TXCHN_EN(AIROHA_GDM2_IDX));
  		airoha_eth_update_gpon_pse_buf(dev, hweight32(tx_channels));
@@ -81,7 +80,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	}
  
  	return 0;
-@@ -4354,6 +4386,50 @@ static int airoha_qdma_set_trtcm_token_bucket(struct airoha_qdma *qdma,
+@@ -4354,6 +4386,50 @@ static int airoha_qdma_set_trtcm_token_b
  					   mode, val);
  }
  
@@ -132,4 +131,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static int airoha_qdma_set_tx_rate_limit(struct net_device *netdev,
  					 int channel, u32 rate,
  					 u32 bucket_size)
-

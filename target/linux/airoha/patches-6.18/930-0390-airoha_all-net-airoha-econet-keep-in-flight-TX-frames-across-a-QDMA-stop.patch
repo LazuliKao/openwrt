@@ -29,10 +29,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 70 +++++++++++++++++++-------------
  1 file changed, 42 insertions(+), 28 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -1813,6 +1813,41 @@ static void econet_qdma_destroy_rxq_locked(struct econet_q_rx *q)
+@@ -1813,6 +1813,41 @@ static void econet_qdma_destroy_rxq_lock
  	q->page_pool = NULL;
  }
  
@@ -74,7 +73,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static int econet_qdma_destroy_locked(struct airoha_qdma_mips *qdma)
  {
  	struct qregs_qcfg qcfg;
-@@ -1858,6 +1893,7 @@ static int econet_qdma_destroy_locked(struct airoha_qdma_mips *qdma)
+@@ -1858,6 +1893,7 @@ static int econet_qdma_destroy_locked(st
  			netif_napi_del(&q->napi);
  	}
  
@@ -82,7 +81,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	return 0;
  }
-@@ -1870,33 +1906,6 @@ static int econet_qdma_destroy(struct airoha_qdma_mips *qdma)
+@@ -1870,33 +1906,6 @@ static int econet_qdma_destroy(struct ai
  	return econet_qdma_destroy_locked(qdma);
  }
  
@@ -116,7 +115,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static int airoha_qdma_mips_xmit(struct airoha_qdma *qdma,
  				 struct sk_buff *skb, union desc_msg *msg, int qid)
  {
-@@ -3787,7 +3796,12 @@ void airoha_qdma_stop(struct airoha_qdma *qdma)
+@@ -3787,7 +3796,12 @@ void airoha_qdma_stop(struct airoha_qdma
  		set_qregs_qcfg_rx_dma_en(&qcfg, false);
  		set_qregs_qcfg_tx_dma_en(&qcfg, false);
  		econet_wreg(qcfg, &qdma->econet->regs->qdma_cfg);
@@ -130,4 +129,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		return;
  	}
  
-

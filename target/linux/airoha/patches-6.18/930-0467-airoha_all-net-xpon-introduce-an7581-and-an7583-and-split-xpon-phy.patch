@@ -35,8 +35,6 @@ due to limitations in not being able to test xgsPON, it will not be added until 
  include/linux/phy/phy-airoha-xpon.h                |    4 +-
  28 files changed, 6040 insertions(+), 3217 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-wed.yaml b/Documentation/devicetree/bindings/net/airoha,en7523-wed.yaml
-deleted file mode 100644
 --- a/Documentation/devicetree/bindings/net/airoha,en7523-wed.yaml
 +++ /dev/null
 @@ -1,79 +0,0 @@
@@ -119,8 +117,6 @@ deleted file mode 100644
 -      reg-names = "wed", "wdma";
 -      interrupts = <GIC_SPI 67 IRQ_TYPE_LEVEL_HIGH>;
 -    };
-diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
-deleted file mode 100644
 --- a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 +++ /dev/null
 @@ -1,220 +0,0 @@
@@ -344,8 +340,6 @@ deleted file mode 100644
 -        optical-frontend-names = "pon";
 -    };
 -...
-diff --git a/Documentation/devicetree/bindings/net/airoha,wed.yaml b/Documentation/devicetree/bindings/net/airoha,wed.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/net/airoha,wed.yaml
 @@ -0,0 +1,78 @@
@@ -427,7 +421,6 @@ new file mode 100644
 +      reg-names = "wed", "wdma";
 +      interrupts = <GIC_SPI 67 IRQ_TYPE_LEVEL_HIGH>;
 +    };
-diff --git a/Documentation/devicetree/bindings/net/omci.yaml b/Documentation/devicetree/bindings/net/omci.yaml
 --- a/Documentation/devicetree/bindings/net/omci.yaml
 +++ b/Documentation/devicetree/bindings/net/omci.yaml
 @@ -15,9 +15,6 @@ description: |
@@ -456,7 +449,6 @@ diff --git a/Documentation/devicetree/bindings/net/omci.yaml b/Documentation/dev
    - if:
        required: [omci-type]
        properties:
-diff --git a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml b/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml
 --- a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml
 +++ b/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml
 @@ -16,18 +16,29 @@ description: |
@@ -490,14 +482,10 @@ diff --git a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml b
  
    interrupts:
      maxItems: 1
-@@ -104,6 +115,26 @@ required:
-   - '#phy-cells'
- 
- allOf:
-+  - if:
-+      properties:
-+        compatible:
-+          enum:
+@@ -108,6 +119,26 @@ allOf:
+       properties:
+         compatible:
+           enum:
 +            - airoha,an7581-xpon-phy
 +            - airoha,an7583-xpon-phy
 +    then:
@@ -514,14 +502,17 @@ diff --git a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml b
 +          maxItems: 1
 +        reg-names: false
 +
-   - if:
-       properties:
-         compatible:
-@@ -128,6 +159,23 @@ allOf:
- additionalProperties: false
++  - if:
++      properties:
++        compatible:
++          enum:
+             - econet,en751221-xpon-phy
+             - airoha,an7552-xpon-phy
+     then:
+@@ -129,6 +160,23 @@ additionalProperties: false
  
  examples:
-+  - |
+   - |
 +    #include <dt-bindings/gpio/gpio.h>
 +    #include <dt-bindings/reset/airoha,en7581-reset.h>
 +
@@ -538,9 +529,10 @@ diff --git a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml b
 +        #phy-cells = <0>;
 +    };
 +
-   - |
++  - |
      #include <dt-bindings/reset/airoha,en7523-reset.h>
  
+     phy@1faf0000 {
 @@ -149,6 +197,7 @@ examples:
          resets = <&scuclk EN751221_XPON_PHY_RST>;
          reset-names = "phy";
@@ -549,10 +541,9 @@ diff --git a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml b
          #phy-cells = <0>;
      };
  ...
-diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7523.dtsi
 --- a/arch/arm/boot/dts/airoha/en7523.dtsi
 +++ b/arch/arm/boot/dts/airoha/en7523.dtsi
-@@ -846,9 +846,8 @@ xpon_phy: phy@1faf0000 {
+@@ -846,9 +846,8 @@
  	xpon: xmac@1fb60000 {
  		compatible = "airoha,en7523-xpon";
  
@@ -564,7 +555,6 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  
  		interrupts = <GIC_SPI 42 IRQ_TYPE_LEVEL_HIGH>,
  		             <GIC_SPI 34 IRQ_TYPE_LEVEL_HIGH>;
-diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha/an7581.dtsi
 --- a/arch/arm64/boot/dts/airoha/an7581.dtsi
 +++ b/arch/arm64/boot/dts/airoha/an7581.dtsi
 @@ -8,6 +8,7 @@
@@ -575,7 +565,7 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  #include <dt-bindings/thermal/thermal.h>
  
  / {
-@@ -465,6 +466,9 @@ pon_pcs: pcs@1fa08000 {
+@@ -465,6 +466,9 @@
  			airoha,scu = <&scuclk>;
  
  			#pcs-cells = <0>;
@@ -585,7 +575,7 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  		};
  
  		eth_pcs: pcs@1fa09000 {
-@@ -648,6 +652,13 @@ pinctrl: pinctrl {
+@@ -648,6 +652,13 @@
  
  				interrupt-controller;
  				#interrupt-cells = <2>;
@@ -599,10 +589,11 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  			};
  
  			en7581_pwm: pwm {
-@@ -898,6 +909,50 @@ npu: npu@1e900000 {
+@@ -897,6 +908,50 @@
+ 
  			status = "disabled";
  		};
- 
++
 +		xpon_phy: phy@1faf0000 {
 +			compatible = "airoha,an7581-xpon-phy";
 +			reg = <0x0 0x1faf0000 0x0 0x1000>,
@@ -646,14 +637,12 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
 +
 +			status = "disabled";
 +		};
-+
+ 
  		eth: ethernet@1fb50000 {
  			compatible = "airoha,en7581-eth";
- 			reg = <0 0x1fb50000 0 0x2600>,
-diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha/an7583.dtsi
 --- a/arch/arm64/boot/dts/airoha/an7583.dtsi
 +++ b/arch/arm64/boot/dts/airoha/an7583.dtsi
-@@ -681,6 +681,46 @@ eth_pcs: pcs@1fa09000 {
+@@ -681,6 +681,46 @@
  			#pcs-cells = <0>;
  		};
  
@@ -700,10 +689,9 @@ diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha
  		eth: ethernet@1fb50000 {
  			compatible = "airoha,an7583-eth";
  			reg = <0 0x1fb50000 0 0x2600>,
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -2614,10 +2614,11 @@ airoha_qdma_rx_frame_desc(struct airoha_queue *q,
+@@ -2614,10 +2614,11 @@ airoha_qdma_rx_frame_desc(struct airoha_
  			  struct airoha_qdma_desc *desc,
  			  struct airoha_qdma_desc *frame_desc)
  {
@@ -717,7 +705,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	 * Save the first descriptor's metadata across polls and ring refills.
  	 */
  	if (!q->skb) {
-@@ -2679,7 +2680,7 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -2679,7 +2680,7 @@ static int airoha_qdma_rx_process(struct
  
  		desc = airoha_qdma_rx_frame_desc(q, desc, &frame_desc);
  		msg0 = le32_to_cpu(READ_ONCE(desc->msg0));
@@ -726,7 +714,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		    q - &q->qdma->q_rx[0] == 15) {
  			u32 msg2 = le32_to_cpu(READ_ONCE(desc->msg2));
  			u32 msg3 = le32_to_cpu(READ_ONCE(desc->msg3));
-@@ -2695,7 +2696,7 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -2695,7 +2696,7 @@ static int airoha_qdma_rx_process(struct
  					     channel, gem_port_id,
  					     !!(msg0 & EN7523_QDMA_ETH_RXMSG_NO_MIC_MASK));
  		}
@@ -735,7 +723,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			   (msg0 & EN7523_QDMA_ETH_RXMSG_OAM_MASK);
  
  		/* GPON OAM descriptors are not required to carry an Ethernet
-@@ -2736,7 +2737,7 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -2736,7 +2737,7 @@ static int airoha_qdma_rx_process(struct
  		if (FIELD_GET(QDMA_DESC_MORE_MASK, desc_ctrl))
  			continue;
  
@@ -744,7 +732,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			struct airoha_xpon_oam_handler *handler;
  
  			if (xpon_oam) {
-@@ -2800,7 +2801,7 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -2800,7 +2801,7 @@ static int airoha_qdma_rx_process(struct
  			}
  		}
  
@@ -753,7 +741,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		    (READ_ONCE(dev->flags) & AIROHA_PRIV_F_XPON_MANAGED)) {
  			bool consumed;
  			u8 channel = FIELD_GET(EN7523_QDMA_ETH_RXMSG_CHAN_MASK, msg0);
-@@ -2979,7 +2980,8 @@ static int airoha_qdma_init_rx_queue(struct airoha_queue *q,
+@@ -2979,7 +2980,8 @@ static int airoha_qdma_init_rx_queue(str
  			FIELD_PREP(RX_RING_THR_MASK, thr));
  	airoha_qdma_rmw(qdma, REG_RX_DMA_IDX(qid), RX_RING_DMA_IDX_MASK,
  			FIELD_PREP(RX_RING_DMA_IDX_MASK, q->head));
@@ -763,7 +751,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		airoha_qdma_clear(qdma, REG_RX_SCATTER_CFG(qid),
  				  RX_RING_SG_EN_MASK);
  	else
-@@ -3739,7 +3741,7 @@ static int airoha_qdma_modern_init_irqs(struct platform_device *pdev,
+@@ -3739,7 +3741,7 @@ static int airoha_qdma_modern_init_irqs(
  		irq_bank->qdma = qdma;
  
  		if (airoha_is(eth, econet_en7580, airoha_an7552)) {
@@ -772,7 +760,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			int j;
  
  			/* The EN7580 DT interleaves lan0/wan0 before lan1..3. */
-@@ -5693,11 +5695,11 @@ static int airoha_validate_xpon_link_gdm2(struct net_device *netdev,
+@@ -5693,11 +5695,11 @@ static int airoha_validate_xpon_link_gdm
  		return -ENODEV;
  
  	/*
@@ -786,7 +774,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			return -EOPNOTSUPP;
  	} else if (common->family == AIROHA_ETH_FAMILY_ECONET) {
  		if (!airoha_is(common->eth, econet_en7528, econet_en7580))
-@@ -5774,6 +5776,9 @@ static int airoha_xpon_set_mode(struct net_device *netdev,
+@@ -5774,6 +5776,9 @@ static int airoha_xpon_set_mode(struct n
  	if (mode != AIROHA_XPON_MODE_GPON &&
  	    mode != AIROHA_XPON_MODE_EPON)
  		return -EINVAL;
@@ -796,7 +784,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	/* FE_API_SET_GDMA_MISC_CONFIG(FE_GDM_SEL_GDMA2, mode).
  	 * The vendor SDK sets GDMA2_RLS_MODE only for GPON.
-@@ -5812,7 +5817,8 @@ static int airoha_xpon_set_mode(struct net_device *netdev,
+@@ -5812,7 +5817,8 @@ static int airoha_xpon_set_mode(struct n
  	 * eventually stops releasing frames towards GDM2 and transmit stalls
  	 * permanently, with no completion, no drop and no error reported.
  	 */
@@ -806,7 +794,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	    mode == AIROHA_XPON_MODE_GPON)
  		airoha_qdma_set(&dev->eth->qdma[1], REG_PSE_BUF_USAGE_CFG,
  				PSE_BUF_ESTIMATE_EN_MASK);
-@@ -6090,9 +6096,10 @@ static void airoha_eth_xpon_dump_rx_desc(struct net_device *netdev,
+@@ -6090,9 +6096,10 @@ static void airoha_eth_xpon_dump_rx_desc
  	gem_port_id = FIELD_GET(EN7523_QDMA_ETH_RXMSG_GEM_MASK, msg0);
  
  	dev_info_ratelimited(&netdev->dev,
@@ -819,7 +807,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			     ctrl, !!(ctrl & QDMA_DESC_DONE_MASK), desc_len,
  			     msg0, msg1, msg2, msg3,
  			     !!(msg0 & EN7523_QDMA_ETH_RXMSG_OAM_MASK),
-@@ -7030,7 +7037,7 @@ static int airoha_fe_init(struct airoha_eth *eth)
+@@ -7030,7 +7037,7 @@ static int airoha_fe_init(struct airoha_
  	 * Without this, the upstream transmits runt frames which are
  	 * discarded by the OLT or the peer.
  	 */
@@ -828,7 +816,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		airoha_fe_set(eth, REG_GDM_FWD_CFG(AIROHA_GDM2_IDX),
  			      GDM_PAD_EN_MASK);
  
-@@ -8248,7 +8255,14 @@ static u8 airoha_skb_ip_version(const struct sk_buff *skb)
+@@ -8248,7 +8255,14 @@ static u8 airoha_skb_ip_version(const st
  	return data ? *data >> 4 : 0;
  }
  
@@ -844,7 +832,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  {
  	u32 flags = 0;
  
-@@ -8256,14 +8270,16 @@ static u32 airoha_qdma_tx_csum_flags(const struct sk_buff *skb)
+@@ -8256,14 +8270,16 @@ static u32 airoha_qdma_tx_csum_flags(con
  		return 0;
  
  	if (airoha_skb_ip_version(skb) == 4)
@@ -863,7 +851,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		break;
  	}
  
-@@ -8376,7 +8392,7 @@ static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
+@@ -8376,7 +8392,7 @@ static netdev_tx_t __airoha_dev_xmit(str
  	qid = airoha_qdma_get_txq(qdma, xpon ? xpon->queue :
  				    skb_get_queue_mapping(skb));
  	if (xpon) {
@@ -872,7 +860,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			goto error;
  
  		msg0 = FIELD_PREP(QDMA_ETH_TXMSG_QUEUE_MASK, xpon->queue) |
-@@ -8415,7 +8431,7 @@ static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
+@@ -8415,7 +8431,7 @@ static netdev_tx_t __airoha_dev_xmit(str
  		       FIELD_PREP(QDMA_ETH_TXMSG_SP_TAG_MASK, tag);
  	}
  	if (!xpon_oam)
@@ -881,7 +869,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	/* TSO: fill MSS info in tcp checksum field */
  	if (!xpon_oam && skb_is_gso(skb)) {
-@@ -8431,7 +8447,7 @@ static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
+@@ -8431,7 +8447,7 @@ static netdev_tx_t __airoha_dev_xmit(str
  			msg0 |= QDMA_ETH_TXMSG_TCO_MASK |
  				QDMA_ETH_TXMSG_TSO_MASK;
  			if (skb_shinfo(skb)->gso_type & SKB_GSO_TCPV4)
@@ -890,7 +878,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		}
  	}
  
-@@ -8451,7 +8467,8 @@ static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
+@@ -8451,7 +8467,8 @@ static netdev_tx_t __airoha_dev_xmit(str
  		       FIELD_PREP(QDMA_ETH_TXMSG_METER_MASK, 0x7f);
  	}
  
@@ -900,7 +888,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		msg1 |= GENMASK(10, 0);
  
  	if (xpon_oam)
-@@ -10640,6 +10657,8 @@ static int airoha_en7581_get_sport(struct airoha_gdm_port *port, int nbq)
+@@ -10640,6 +10657,8 @@ static int airoha_en7581_get_sport(struc
  static u32 airoha_en7581_get_vip_port(struct airoha_gdm_port *port, int nbq)
  {
  	switch (port->id) {
@@ -909,7 +897,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	case AIROHA_GDM3_IDX:
  		if (nbq == 4)
  			return XSI_PCIE0_VIP_PORT_MASK;
-@@ -10722,6 +10741,8 @@ static int airoha_an7583_get_sport(struct airoha_gdm_port *port, int nbq)
+@@ -10722,6 +10741,8 @@ static int airoha_an7583_get_sport(struc
  static u32 airoha_an7583_get_vip_port(struct airoha_gdm_port *port, int nbq)
  {
  	switch (port->id) {
@@ -918,7 +906,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	case AIROHA_GDM3_IDX:
  		if (!nbq)
  			return XSI_ETH_VIP_PORT_MASK;
-@@ -10938,6 +10959,8 @@ const struct airoha_eth_soc_data econet_en7580_soc_data = {
+@@ -10938,6 +10959,8 @@ const struct airoha_eth_soc_data econet_
  
  const struct airoha_eth_soc_data airoha_en7581_soc_data = {
  	.version = airoha_en7581,
@@ -927,7 +915,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	.fe_irq_mask = FE_INT_ERROR_MASK,
  	.xsi_rsts_names = en7581_xsi_rsts_names,
  	.num_xsi_rsts = ARRAY_SIZE(en7581_xsi_rsts_names),
-@@ -10960,6 +10983,8 @@ const struct airoha_eth_soc_data airoha_en7581_soc_data = {
+@@ -10960,6 +10983,8 @@ const struct airoha_eth_soc_data airoha_
  
  const struct airoha_eth_soc_data airoha_an7583_soc_data = {
  	.version = airoha_an7583,
@@ -936,7 +924,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	.fe_irq_mask = FE_INT_ERROR_MASK,
  	.xsi_rsts_names = an7583_xsi_rsts_names,
  	.num_xsi_rsts = ARRAY_SIZE(an7583_xsi_rsts_names),
-@@ -10984,6 +11009,7 @@ const struct airoha_eth_soc_data airoha_en7523_soc_data = {
+@@ -10984,6 +11009,7 @@ const struct airoha_eth_soc_data airoha_
  	.version = airoha_en7523,
  	.fe_irq_mask = FE_INT_ERROR_MASK,
  	.xpon_ops = &airoha_xpon_ops,
@@ -944,7 +932,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	.xsi_rsts_names = en7523_xsi_rsts_names,
  	.num_xsi_rsts = ARRAY_SIZE(en7523_xsi_rsts_names),
  	.rx_ring = 16,
-@@ -11010,6 +11036,7 @@ static const struct airoha_eth_soc_data an7552_soc_data = {
+@@ -11010,6 +11036,7 @@ static const struct airoha_eth_soc_data
  	.version = airoha_an7552,
  	.fe_irq_mask = FE_INT_ERROR_MASK | FE_INT_PSE_EXCEPTION,
  	.xpon_ops = &airoha_xpon_ops,
@@ -952,7 +940,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	// .xsi_rsts_names = en7523_xsi_rsts_names,
  	// .num_xsi_rsts = ARRAY_SIZE(en7523_xsi_rsts_names),
  	.rx_ring = 16,
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -1323,6 +1323,8 @@ struct airoha_eth_soc_data {
@@ -964,7 +951,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  	bool ppe_datapath;
  	u32 fe_irq_mask;
  	u32 pse_fq_cfg;
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -1052,6 +1052,10 @@
@@ -978,10 +964,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  #define QDMA_ETH_TXMSG_ICO_MASK		BIT(13)
  #define QDMA_ETH_TXMSG_UCO_MASK		BIT(12)
  #define QDMA_ETH_TXMSG_TCO_MASK		BIT(11)
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -629,7 +629,7 @@ static int gpon_prepare_hardware(struct xpon_priv *priv)
+@@ -629,7 +629,7 @@ static int gpon_prepare_hardware(struct
  	 * additional DBA/BWmap defaults.  EN7528 also starts from the vendor
  	 * 0x4208 reset image, but does not use the EN7523 DBA/BWmap defaults.
  	 */
@@ -990,7 +975,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	    priv->match_data->gpon_reset_dbg_dly)
  		gpon_write(priv, GPON_DBG_DLY, DBG_DLY_RESET_DEFAULT);
  	gpon_rmw(priv, GPON_DBG_DLY, DBG_DLY_FINE_INT_MASK,
-@@ -638,12 +638,13 @@ static int gpon_prepare_hardware(struct xpon_priv *priv)
+@@ -638,12 +638,13 @@ static int gpon_prepare_hardware(struct
  	gpon_rmw(priv, GPON_DBG_IDLE_GEM_THLD, GENMASK(15, 0),
  		 priv->match_data->gpon_idle_gem_threshold);
  
@@ -1006,7 +991,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	mbi = gpon_read(priv, GPON_MBI_MPI_STOP);
  	if (priv->match_data->gpon_has_mpi)
-@@ -2428,6 +2429,8 @@ static void gpon_cb_state_changed(void *hw_priv, enum gpon_state state)
+@@ -2428,6 +2429,8 @@ static void gpon_cb_state_changed(void *
  				 msecs_to_jiffies(GPON_TO1_MS));
  		break;
  	case GPON_O5_OPERATION:
@@ -1015,7 +1000,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		/* Cancel TO1 and start periodic BER reporting only in O5. */
  		cancel_delayed_work(&priv->to1_work);
  		if (priv->ber_interval_ms)
-@@ -2627,13 +2630,14 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2627,13 +2630,14 @@ static int gpon_enable(struct xpon_priv
  	 * them continuously while GEM delineation is being acquired; counters
  	 * remain available through the diagnostic paths.
  	 */
@@ -1033,7 +1018,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	fifo_depth = gpon_read(priv, GPON_PLOAMd_FIFO_STS) &
  		     PLOAMd_FIFO_USED_MASK;
  	if (pending || fifo_depth)
-@@ -5240,6 +5244,10 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -5240,6 +5244,10 @@ static int airoha_xpon_probe(struct plat
  		else if (strcmp(mode, "gpon"))
  			return -EINVAL;
  	}
@@ -1044,7 +1029,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	INIT_DELAYED_WORK(&priv->phy_link_work, airoha_xpon_phy_link_work_fn);
  
  	dev_info(dev, "xPON initial mode: %s\n",
-@@ -5602,7 +5610,7 @@ static const struct airoha_xpon_match_data en7523_xpon_data = {
+@@ -5602,7 +5610,7 @@ static const struct airoha_xpon_match_da
  	.gpon_fine_delay = DBG_DLY_FINE_INT_DEFAULT,
  	.gpon_rsp_time_activation = GPON_RSP_TIME_ACT_EN7523,
  	.gpon_idle_gem_threshold = GPON_IDLE_GEM_THLD_EN7523,
@@ -1053,7 +1038,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.gpon_reset_on_start = true,
  	.xpon_mode_comp = XPON_MODE_GPON |
  			  XPON_MODE_EPON,
-@@ -5618,11 +5626,45 @@ static const struct airoha_xpon_match_data an7552_xpon_data = {
+@@ -5618,11 +5626,45 @@ static const struct airoha_xpon_match_da
  	.gpon_fine_delay = DBG_DLY_FINE_INT_DEFAULT,
  	.gpon_rsp_time_activation = GPON_RSP_TIME_ACT_EN7523,
  	.gpon_idle_gem_threshold = GPON_IDLE_GEM_THLD_AN7552,
@@ -1100,7 +1085,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static const struct of_device_id airoha_xpon_of_match[] = {
  	{ .compatible = "econet,en751221-xpon", .data = &en751221_xpon_data },
  	{ .compatible = "airoha,en751627-xpon", .data = &en7528_xpon_data },
-@@ -5630,6 +5672,8 @@ static const struct of_device_id airoha_xpon_of_match[] = {
+@@ -5630,6 +5672,8 @@ static const struct of_device_id airoha_
  	{ .compatible = "airoha,en7580-xpon", .data = &en7580_xpon_data },
  	{ .compatible = "airoha,en7523-xpon", .data = &en7523_xpon_data },
  	{ .compatible = "airoha,an7552-xpon", .data = &an7552_xpon_data },
@@ -1109,7 +1094,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	{}
  };
  MODULE_DEVICE_TABLE(of, airoha_xpon_of_match);
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/airoha/airoha_xpon.h
 --- a/drivers/net/ethernet/airoha/airoha_xpon.h
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.h
 @@ -29,8 +29,8 @@
@@ -1148,7 +1132,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/ai
  #define MBI_TX_STOP		BIT(8)
  #define MPI_RX_STOP		BIT(16)
  #define MPI_TX_STOP		BIT(24)
-diff --git a/drivers/phy/airoha/Kconfig b/drivers/phy/airoha/Kconfig
 --- a/drivers/phy/airoha/Kconfig
 +++ b/drivers/phy/airoha/Kconfig
 @@ -22,6 +22,8 @@ config PHY_AIROHA_AN7583_PCIE
@@ -1180,7 +1163,6 @@ diff --git a/drivers/phy/airoha/Kconfig b/drivers/phy/airoha/Kconfig
  config PHY_AIROHA_AN7583_USB
  	tristate "Airoha AN7583 USB PHY Driver"
  	depends on ARCH_AIROHA || COMPILE_TEST
-diff --git a/drivers/phy/airoha/Makefile b/drivers/phy/airoha/Makefile
 --- a/drivers/phy/airoha/Makefile
 +++ b/drivers/phy/airoha/Makefile
 @@ -1,7 +1,8 @@
@@ -1193,8 +1175,6 @@ diff --git a/drivers/phy/airoha/Makefile b/drivers/phy/airoha/Makefile
  obj-$(CONFIG_PHY_AIROHA_USB)		+= phy-airoha-usb.o
  obj-$(CONFIG_PHY_AIROHA_AN7583_USB)	+= phy-airoha-an7583-usb.o
 -obj-$(CONFIG_PHY_AIROHA_XPON)		+= phy-airoha-xpon.o
-diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoha-xpon.c
-deleted file mode 100644
 --- a/drivers/phy/airoha/phy-airoha-xpon.c
 +++ /dev/null
 @@ -1,2862 +0,0 @@
@@ -4060,8 +4040,6 @@ deleted file mode 100644
 -MODULE_DESCRIPTION("Airoha/EcoNet xPON PHY driver");
 -MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
 -MODULE_LICENSE("GPL");
-diff --git a/drivers/phy/airoha/xpon/Kconfig b/drivers/phy/airoha/xpon/Kconfig
-new file mode 100644
 --- /dev/null
 +++ b/drivers/phy/airoha/xpon/Kconfig
 @@ -0,0 +1,60 @@
@@ -4125,8 +4103,6 @@ new file mode 100644
 +	depends on ARCH_AIROHA || COMPILE_TEST
 +
 +endif
-diff --git a/drivers/phy/airoha/xpon/Makefile b/drivers/phy/airoha/xpon/Makefile
-new file mode 100644
 --- /dev/null
 +++ b/drivers/phy/airoha/xpon/Makefile
 @@ -0,0 +1,12 @@
@@ -4142,8 +4118,6 @@ new file mode 100644
 +obj-$(CONFIG_PHY_AIROHA_XPON_AN7581) += an7581.o
 +obj-$(CONFIG_PHY_AIROHA_XPON_AN7583) += an7583.o
 +obj-$(CONFIG_PHY_AIROHA_XPON_AN7552) += an7552.o
-diff --git a/drivers/phy/airoha/xpon/an7552.c b/drivers/phy/airoha/xpon/an7552.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/phy/airoha/xpon/an7552.c
 @@ -0,0 +1,354 @@
@@ -4501,8 +4475,6 @@ new file mode 100644
 +MODULE_DESCRIPTION("Airoha AN7552 xPON PHY driver");
 +MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/phy/airoha/xpon/an7581.c b/drivers/phy/airoha/xpon/an7581.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/phy/airoha/xpon/an7581.c
 @@ -0,0 +1,1221 @@
@@ -5727,8 +5699,6 @@ new file mode 100644
 +MODULE_DESCRIPTION("Airoha AN7581 xPON PHY driver");
 +MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/phy/airoha/xpon/an7583.c
 @@ -0,0 +1,1216 @@
@@ -6948,8 +6918,6 @@ new file mode 100644
 +MODULE_DESCRIPTION("Airoha AN7583 xPON PHY driver");
 +MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/phy/airoha/xpon/core.c b/drivers/phy/airoha/xpon/core.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/phy/airoha/xpon/core.c
 @@ -0,0 +1,953 @@
@@ -7906,8 +7874,6 @@ new file mode 100644
 +MODULE_DESCRIPTION("Airoha shared xPON PHY core");
 +MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/phy/airoha/xpon/en751221.c b/drivers/phy/airoha/xpon/en751221.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/phy/airoha/xpon/en751221.c
 @@ -0,0 +1,144 @@
@@ -8055,8 +8021,6 @@ new file mode 100644
 +MODULE_DESCRIPTION("Airoha EN751221 xPON PHY driver");
 +MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/phy/airoha/xpon/en7523.c b/drivers/phy/airoha/xpon/en7523.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/phy/airoha/xpon/en7523.c
 @@ -0,0 +1,154 @@
@@ -8214,8 +8178,6 @@ new file mode 100644
 +MODULE_DESCRIPTION("Airoha EN7523 xPON PHY driver");
 +MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/phy/airoha/xpon/en7528.c b/drivers/phy/airoha/xpon/en7528.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/phy/airoha/xpon/en7528.c
 @@ -0,0 +1,151 @@
@@ -8370,8 +8332,6 @@ new file mode 100644
 +MODULE_DESCRIPTION("Airoha EN7528 xPON PHY driver");
 +MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/phy/airoha/xpon/en7580.c b/drivers/phy/airoha/xpon/en7580.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/phy/airoha/xpon/en7580.c
 @@ -0,0 +1,1218 @@
@@ -9593,8 +9553,6 @@ new file mode 100644
 +MODULE_DESCRIPTION("Airoha EN7580 xPON PHY driver");
 +MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/phy/airoha/xpon/xpon.h b/drivers/phy/airoha/xpon/xpon.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/phy/airoha/xpon/xpon.h
 @@ -0,0 +1,212 @@
@@ -9810,7 +9768,6 @@ new file mode 100644
 +void econet_xpon_phy_counter_clear(struct airoha_xpon_phy *priv, u32 mask);
 +
 +#endif /* __AIROHA_XPON_PHY_H */
-diff --git a/include/linux/phy/phy-airoha-xpon.h b/include/linux/phy/phy-airoha-xpon.h
 --- a/include/linux/phy/phy-airoha-xpon.h
 +++ b/include/linux/phy/phy-airoha-xpon.h
 @@ -25,7 +25,7 @@ enum airoha_xpon_phy_gpon_oper_state {
@@ -9822,7 +9779,7 @@ diff --git a/include/linux/phy/phy-airoha-xpon.h b/include/linux/phy/phy-airoha-
  int airoha_xpon_phy_get_link_state(struct phy *phy, bool *ready, bool *los);
  /* EN751221: latch, read and clear the BIP error counter; atomic-safe. */
  int airoha_xpon_phy_take_gpon_bip(struct phy *phy, u32 *count);
-@@ -44,7 +44,7 @@ int airoha_xpon_phy_set_gpon_extended_preamble(struct phy *phy,
+@@ -44,7 +44,7 @@ int airoha_xpon_phy_set_gpon_extended_pr
  int airoha_xpon_phy_set_gpon_oper_state(
  	struct phy *phy, enum airoha_xpon_phy_gpon_oper_state state);
  int airoha_xpon_phy_set_gpon_bit_delay(struct phy *phy, u8 delay);
@@ -9831,4 +9788,3 @@ diff --git a/include/linux/phy/phy-airoha-xpon.h b/include/linux/phy/phy-airoha-
  int airoha_xpon_phy_set_tx_enable(struct phy *phy, bool enable);
  int airoha_xpon_phy_set_tx_calibration_mode(struct phy *phy, bool enable);
  
-

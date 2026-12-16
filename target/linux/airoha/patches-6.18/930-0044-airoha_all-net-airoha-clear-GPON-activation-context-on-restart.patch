@@ -18,10 +18,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 35 ++++++++++++++++++++++---------
  1 file changed, 25 insertions(+), 10 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -795,18 +795,34 @@ static int gpon_prepare_hardware(struct gpon_priv *priv)
+@@ -795,18 +795,34 @@ static int gpon_prepare_hardware(struct
  	return 0;
  }
  
@@ -39,6 +38,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +	gpon_write(priv, GPON_PRE_ASSIGNED_DLY, 0);
 +	gpon_write(priv, GPON_EQD, 0);
  	gpon_write(priv, GPON_RSP_TIME, GPON_RSP_TIME_RESET);
+-	dev_info(priv->dev,
+-		 "GPON activation registers initialized: onu_id=%#08x rsp_time=%#08x\n",
+-		 gpon_read(priv, GPON_ONU_ID), gpon_read(priv, GPON_RSP_TIME));
 +	gpon_write(priv, GPON_SN_MSG_CFG, 0);
 +	priv->byte_delay = 0;
 +	priv->bit_delay = 0;
@@ -52,9 +54,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +	 * command engine may not acknowledge those accesses during startup.
 +	 */
 +	gpon_reset_activation_context(priv);
- 	dev_info(priv->dev,
--		 "GPON activation registers initialized: onu_id=%#08x rsp_time=%#08x\n",
--		 gpon_read(priv, GPON_ONU_ID), gpon_read(priv, GPON_RSP_TIME));
++	dev_info(priv->dev,
 +		 "GPON activation reset: onu=%#x state=%#x rsp=%#x pre=%#x eqd=%#x\n",
 +		 gpon_read(priv, GPON_ONU_ID),
 +		 gpon_read(priv, GPON_ACTIVATION_ST),
@@ -64,7 +64,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	return 0;
  }
-@@ -1633,8 +1649,7 @@ static void gpon_disable(struct gpon_priv *priv)
+@@ -1633,8 +1649,7 @@ static void gpon_disable(struct gpon_pri
  	 */
  	gpon_write(priv, GPON_INT_ENABLE, 0);
  	gpon_write(priv, GPON_INT_STATUS, ~0U);
@@ -74,4 +74,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	gpon_write(priv, GPON_OMCI_ID, 0);
  
  	if (priv->omci_dev) {
-

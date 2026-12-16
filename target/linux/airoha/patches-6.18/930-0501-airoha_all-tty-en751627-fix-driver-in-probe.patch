@@ -8,10 +8,9 @@ Subject: [PATCH] tty: en751627: fix driver in probe
  drivers/tty/serial/8250/8250_en7523.c   | 75 ++++++++++++++++++++++++++++++---
  2 files changed, 73 insertions(+), 9 deletions(-)
 
-diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet/en751627.dtsi
 --- a/arch/mips/boot/dts/econet/en751627.dtsi
 +++ b/arch/mips/boot/dts/econet/en751627.dtsi
-@@ -323,13 +323,12 @@ usb0: usb@1fb90000 {
+@@ -323,13 +323,12 @@
  		};
  
  		uart1: serial@1fbf0000 {
@@ -28,7 +27,6 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  			interrupts = <GIC_SHARED 2 IRQ_TYPE_LEVEL_HIGH>;
  		};
  
-diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/8250_en7523.c
 --- a/drivers/tty/serial/8250/8250_en7523.c
 +++ b/drivers/tty/serial/8250/8250_en7523.c
 @@ -51,6 +51,14 @@ struct airoha_uart_variant {
@@ -46,7 +44,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  };
  
  static const struct airoha_uart_variant en7523_uart = {
-@@ -126,6 +134,10 @@ static void airoha_uart_set_divisor(struct uart_port *port, unsigned int baud,
+@@ -126,6 +134,10 @@ static void airoha_uart_set_divisor(stru
  	struct uart_8250_port *up = up_to_u8250p(port);
  	struct airoha_uart_data *data = port->private_data;
  
@@ -57,7 +55,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  	airoha_uart_set_baud(port, baud, up->lcr, data->variant);
  }
  
-@@ -151,6 +163,21 @@ static void airoha_uart_serial_out(struct uart_port *port, unsigned int offset,
+@@ -151,6 +163,21 @@ static void airoha_uart_serial_out(struc
  		writel(value, reg);
  }
  
@@ -79,7 +77,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  static unsigned int airoha_uart_get_mctrl(struct uart_port *port)
  {
  	struct uart_8250_port *up = up_to_u8250p(port);
-@@ -182,10 +209,18 @@ static void airoha_uart_set_termios(struct uart_port *port,
+@@ -182,10 +209,18 @@ static void airoha_uart_set_termios(stru
  	if (termios->c_cflag & CRTSCTS)
  		port->status |= UPSTAT_AUTOCTS | UPSTAT_AUTORTS;
  
@@ -101,7 +99,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  
  	serial8250_do_set_termios(port, termios, old);
  }
-@@ -267,13 +302,20 @@ static int airoha_uart_probe(struct platform_device *pdev)
+@@ -267,13 +302,20 @@ static int airoha_uart_probe(struct plat
  
  	up.port.set_divisor = airoha_uart_set_divisor;
  	up.port.set_termios = airoha_uart_set_termios;
@@ -124,7 +122,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  		up.port.fifosize = data->variant->fifo_size;
  	if (device_property_read_bool(dev, "auto-flow-control"))
  		up.capabilities |= UART_CAP_AFE;
-@@ -329,6 +371,7 @@ static SIMPLE_DEV_PM_OPS(airoha_uart_pm_ops, airoha_uart_suspend,
+@@ -329,6 +371,7 @@ static SIMPLE_DEV_PM_OPS(airoha_uart_pm_
  			 airoha_uart_resume);
  
  static const struct of_device_id airoha_uart_of_match[] = {
@@ -132,7 +130,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  	{ .compatible = "airoha,en7523-uart", .data = &en7523_uart },
  	{ .compatible = "airoha,en7581-hsuart", .data = &en7581_hsuart },
  	{ }
-@@ -388,6 +431,26 @@ airoha_uart_early_setup_variant(struct earlycon_device *device,
+@@ -388,6 +431,26 @@ airoha_uart_early_setup_variant(struct e
  	return 0;
  }
  
@@ -159,7 +157,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  static int __init airoha_uart_early_setup(struct earlycon_device *device,
  					  const char *options)
  {
-@@ -400,6 +463,8 @@ static int __init airoha_hsuart_early_setup(struct earlycon_device *device,
+@@ -400,6 +463,8 @@ static int __init airoha_hsuart_early_se
  	return airoha_uart_early_setup_variant(device, options, &en7581_hsuart);
  }
  
@@ -168,4 +166,3 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  OF_EARLYCON_DECLARE(airoha, "airoha,en7523-uart", airoha_uart_early_setup);
  OF_EARLYCON_DECLARE(airoha_hsuart, "airoha,en7581-hsuart", airoha_hsuart_early_setup);
  #endif
-

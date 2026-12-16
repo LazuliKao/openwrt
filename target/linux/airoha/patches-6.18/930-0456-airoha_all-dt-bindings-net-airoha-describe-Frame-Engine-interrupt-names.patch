@@ -13,7 +13,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  .../devicetree/bindings/net/airoha,en7581-eth.yaml          | 13 +++++++++++++
  1 file changed, 13 insertions(+)
 
-diff --git a/Documentation/devicetree/bindings/net/airoha,en7581-eth.yaml b/Documentation/devicetree/bindings/net/airoha,en7581-eth.yaml
 --- a/Documentation/devicetree/bindings/net/airoha,en7581-eth.yaml
 +++ b/Documentation/devicetree/bindings/net/airoha,en7581-eth.yaml
 @@ -43,6 +43,19 @@ properties:
@@ -36,4 +35,3 @@ diff --git a/Documentation/devicetree/bindings/net/airoha,en7581-eth.yaml b/Docu
    resets:
      maxItems: 8
  
-

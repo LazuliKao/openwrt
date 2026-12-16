@@ -17,10 +17,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 9 +++++++--
  1 file changed, 7 insertions(+), 2 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -3901,8 +3901,13 @@ static int airoha_xpon_init_gpon(struct platform_device *pdev,
+@@ -3901,8 +3901,13 @@ static int airoha_xpon_init_gpon(struct
  		return dev_err_probe(dev, -EINVAL,
  				     "missing GPON register window\n");
  
@@ -36,4 +35,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (!priv->fsm_wq)
  		return -ENOMEM;
  
-

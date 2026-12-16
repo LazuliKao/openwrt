@@ -34,10 +34,9 @@ fallback and 1524 register-access fault cases. Hardware testing pending.
  drivers/net/pcs/airoha/pcs-en7580.c                | 137 +++++++++++++++++++++
  3 files changed, 264 insertions(+), 4 deletions(-)
 
-diff --git a/Documentation/networking/device_drivers/ethernet/airoha/en7580-pcs.rst b/Documentation/networking/device_drivers/ethernet/airoha/en7580-pcs.rst
 --- a/Documentation/networking/device_drivers/ethernet/airoha/en7580-pcs.rst
 +++ b/Documentation/networking/device_drivers/ethernet/airoha/en7580-pcs.rst
-@@ -9,8 +9,8 @@ Quantum C6500XK vendor firmware's unstripped ``xsi_phy.ko``. It is separate
+@@ -9,8 +9,8 @@ Quantum C6500XK vendor firmware's unstri
  from the optical PON PHY and from the AN7581/AN7583 PCS implementations.
  
  The provider supports out-of-band 10GBASE-R, 5GBASE-R, 2500BASE-X and
@@ -58,7 +57,7 @@ diff --git a/Documentation/networking/device_drivers/ethernet/airoha/en7580-pcs.
  Vendor modes 0, 1, 4 and 5 select 10G, 5G, 2.5G and 1G respectively.
  There are 21 mode-dependent values across these 409 operations. The rest
  share the same register, mask and value. Repeated writes are retained and
-@@ -53,6 +54,31 @@ The firmware boot log reports successful XFI initialization and later
+@@ -53,6 +54,31 @@ The firmware boot log reports successful
  ``LineRate 2500 PhyMode 4``. This demonstrates the vendor path, not the
  operation of this new driver on hardware.
  
@@ -90,7 +89,7 @@ diff --git a/Documentation/networking/device_drivers/ethernet/airoha/en7580-pcs.
  Validation and testing
  ----------------------
  
-@@ -60,6 +86,16 @@ All 409 register/mask/value and delay operations for each of the four
+@@ -60,6 +86,16 @@ All 409 register/mask/value and delay op
  modes were compared against an independent Unicorn MIPS32 little-endian
  emulation of the original ELF code. The traces matched exactly.
  
@@ -107,7 +106,6 @@ diff --git a/Documentation/networking/device_drivers/ethernet/airoha/en7580-pcs.
  The PCS object was compiled against this kernel with an x86_64 compile-test
  configuration. The Ethernet object also compiled with its pre-existing
  64-bit format warning at the GPON OAM descriptor log demoted using
-diff --git a/drivers/net/pcs/airoha/pcs-en7580-seq.h b/drivers/net/pcs/airoha/pcs-en7580-seq.h
 --- a/drivers/net/pcs/airoha/pcs-en7580-seq.h
 +++ b/drivers/net/pcs/airoha/pcs-en7580-seq.h
 @@ -1,5 +1,5 @@
@@ -117,7 +115,7 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7580-seq.h b/drivers/net/pcs/airoha/pc
   * Preserve the order, masks and delays, including repeated writes.
   * Mode columns: XFI 10G, XFI 5G, HSGMII 2.5G, HSGMII 1G.
   */
-@@ -428,6 +428,9 @@ static const struct en7580_pcs_step en7580_pcs_start_seq[] = {
+@@ -428,6 +428,9 @@ static const struct en7580_pcs_step en75
  	EN7580_SEQ(0x0630, 0x00010000, 0x00010000),
  	EN7580_SEQ(0xffff, 0x00000000, 0x000000c8),
  	EN7580_SEQ(0x0368, 0x01000000, 0x01000000),
@@ -127,7 +125,7 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7580-seq.h b/drivers/net/pcs/airoha/pc
  	/* seq_XFI_RX_rxrdy */
  	EN7580_SEQ(0x0368, 0x01000000, 0x01000000),
  	EN7580_SEQ(0x0360, 0x01000000, 0x00000000),
-@@ -443,5 +446,89 @@ static const struct en7580_pcs_step en7580_pcs_start_seq[] = {
+@@ -443,5 +446,89 @@ static const struct en7580_pcs_step en75
  	EN7580_SEQ(0x0758, 0x00000001, 0x00000000),
  };
  
@@ -217,7 +215,6 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7580-seq.h b/drivers/net/pcs/airoha/pc
 +
  #undef EN7580_SEQ
  #undef EN7580_MODE_SEQ
-diff --git a/drivers/net/pcs/airoha/pcs-en7580.c b/drivers/net/pcs/airoha/pcs-en7580.c
 --- a/drivers/net/pcs/airoha/pcs-en7580.c
 +++ b/drivers/net/pcs/airoha/pcs-en7580.c
 @@ -40,6 +40,23 @@
@@ -244,7 +241,7 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7580.c b/drivers/net/pcs/airoha/pcs-en
  struct en7580_pcs_step {
  	u16 reg;
  	u32 mask;
-@@ -135,6 +152,118 @@ static int en7580_pcs_digital_reset(struct en7580_pcs *priv, int mode,
+@@ -135,6 +152,118 @@ static int en7580_pcs_digital_reset(stru
  	return regmap_write_bits(priv->digital, ctrl, second, release ? second : 0);
  }
  
@@ -363,7 +360,7 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7580.c b/drivers/net/pcs/airoha/pcs-en
  static unsigned int en7580_pcs_inband_caps(struct phylink_pcs *pcs,
  					 phy_interface_t interface)
  {
-@@ -191,6 +320,14 @@ static int en7580_pcs_config_locked(struct phylink_pcs *pcs,
+@@ -191,6 +320,14 @@ static int en7580_pcs_config_locked(stru
  	if (ret)
  		return ret;
  
@@ -378,4 +375,3 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7580.c b/drivers/net/pcs/airoha/pcs-en
  	ret = en7580_pcs_digital_reset(priv, mode, true);
  	if (ret)
  		return ret;
-

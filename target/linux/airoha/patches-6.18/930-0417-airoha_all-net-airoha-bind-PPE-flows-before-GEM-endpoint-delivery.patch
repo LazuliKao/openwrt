@@ -20,10 +20,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 11 +++++++----
  1 file changed, 7 insertions(+), 4 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -488,15 +488,18 @@ static void econet_qdma_rx_process_one(struct econet_q_rx *q, u32 cpu_i,
+@@ -488,15 +488,18 @@ static void econet_qdma_rx_process_one(s
  		return;
  	}
  
@@ -46,4 +45,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	if (airoha_is(q->qdma->qdma->eth, econet_en7528))
  		sport = FIELD_GET(EN7528_ERX_SPORT_MASK,
  				  desc.msg.erx.bitfield_0);
-

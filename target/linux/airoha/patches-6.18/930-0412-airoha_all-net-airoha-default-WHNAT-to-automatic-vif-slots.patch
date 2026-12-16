@@ -23,7 +23,6 @@ Signed-off-by: Cristian Papa <pcristian292@gmail.com>
  drivers/net/ethernet/airoha/airoha_whnat.c | 13 ++++++++-----
  2 files changed, 13 insertions(+), 8 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -70,9 +70,11 @@ config NET_AIROHA_WHNAT
@@ -41,7 +40,6 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
  
  	  If unsure, say N.
  
-diff --git a/drivers/net/ethernet/airoha/airoha_whnat.c b/drivers/net/ethernet/airoha/airoha_whnat.c
 --- a/drivers/net/ethernet/airoha/airoha_whnat.c
 +++ b/drivers/net/ethernet/airoha/airoha_whnat.c
 @@ -15,10 +15,13 @@
@@ -62,7 +60,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_whnat.c b/drivers/net/ethernet/a
   */
  
  #include <linux/etherdevice.h>
-@@ -41,7 +44,7 @@ static struct airoha_qdma __rcu *active_qdma;
+@@ -41,7 +44,7 @@ static struct airoha_qdma __rcu *active_
  static DEFINE_MUTEX(vif_lock);
  static bool notifier_registered;
  
@@ -71,4 +69,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_whnat.c b/drivers/net/ethernet/a
  module_param(whnat_auto_vifs, bool, 0444);
  MODULE_PARM_DESC(whnat_auto_vifs, "Manage WiFi slots through netdevice events");
  
-

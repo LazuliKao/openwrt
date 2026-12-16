@@ -22,7 +22,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/pcs/airoha/pcs-en7523.c | 120 +++++++++++++++++++++++-------------
  1 file changed, 78 insertions(+), 42 deletions(-)
 
-diff --git a/drivers/net/pcs/airoha/pcs-en7523.c b/drivers/net/pcs/airoha/pcs-en7523.c
 --- a/drivers/net/pcs/airoha/pcs-en7523.c
 +++ b/drivers/net/pcs/airoha/pcs-en7523.c
 @@ -26,7 +26,6 @@
@@ -52,7 +51,7 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7523.c b/drivers/net/pcs/airoha/pcs-en
  	u32 ssr3_clear;
  	bool setup_pon;
  };
-@@ -134,9 +133,10 @@ static int en7523_pcs_reset(struct en7523_pcs *priv)
+@@ -134,9 +133,10 @@ static int en7523_pcs_reset(struct en752
  }
  
  static int en7523_pcs_init_regmap(struct platform_device *pdev,
@@ -64,7 +63,7 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7523.c b/drivers/net/pcs/airoha/pcs-en
  		.reg_bits = 32,
  		.val_bits = 32,
  		.reg_stride = 4,
-@@ -144,15 +144,10 @@ static int en7523_pcs_init_regmap(struct platform_device *pdev,
+@@ -144,15 +144,10 @@ static int en7523_pcs_init_regmap(struct
  	struct resource *res;
  	void __iomem *base;
  
@@ -82,7 +81,7 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7523.c b/drivers/net/pcs/airoha/pcs-en
  
  	base = devm_ioremap_resource(&pdev->dev, res);
  	if (IS_ERR(base))
-@@ -242,19 +237,25 @@ static void en7523_pcs_pon_serdes_2500basex_init(struct en7523_pcs_port *port)
+@@ -242,19 +237,25 @@ static void en7523_pcs_pon_serdes_2500ba
  	regmap_write(priv->scu, EN7523_SCU_WAN_CONF, EN7523_WAN_CONF_HSGMII);
  
  	writel(0x64000000, pma + PMA_SS_LCPLL_TDC_FLT_2);
@@ -110,25 +109,26 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7523.c b/drivers/net/pcs/airoha/pcs-en
  
  	if (port->mac)
  		regmap_write(port->mac, 0x0, glb);
-@@ -337,21 +338,23 @@ static void en7523_pcs_get_state_sgmii(struct en7523_pcs_port *port,
+@@ -337,21 +338,23 @@ static void en7523_pcs_get_state_sgmii(s
  				       unsigned int neg_mode,
  				       struct phylink_link_state *state)
  {
 -	u32 bmsr, lpa;
-+	u32 raw_bmsr, raw_lpa, bmsr, lpa;
- 
+-
 -	regmap_read(port->an, AIROHA_PCS_HSGMII_AN_SGMII_REG_AN_1, &bmsr);
 -	regmap_read(port->an, AIROHA_PCS_HSGMII_AN_SGMII_REG_AN_5, &lpa);
-+	regmap_read(port->an, AIROHA_PCS_HSGMII_AN_SGMII_REG_AN_1,
-+		    &raw_bmsr);
-+	regmap_read(port->an, AIROHA_PCS_HSGMII_AN_SGMII_REG_AN_5,
-+		    &raw_lpa);
++	u32 raw_bmsr, raw_lpa, bmsr, lpa;
  
 -	bmsr &= AIROHA_PCS_HSGMII_AN_SGMII_AN_COMPLETE |
 -		AIROHA_PCS_HSGMII_AN_SGMII_REMOTE_FAULT |
 -		AIROHA_PCS_HSGMII_AN_SGMII_AN_ABILITY |
 -		AIROHA_PCS_HSGMII_AN_SGMII_LINK_STATUS;
 -	lpa &= AIROHA_PCS_HSGMII_AN_SGMII_PARTNER_ABILITY;
++	regmap_read(port->an, AIROHA_PCS_HSGMII_AN_SGMII_REG_AN_1,
++		    &raw_bmsr);
++	regmap_read(port->an, AIROHA_PCS_HSGMII_AN_SGMII_REG_AN_5,
++		    &raw_lpa);
++
 +	bmsr = raw_bmsr & (AIROHA_PCS_HSGMII_AN_SGMII_AN_COMPLETE |
 +			    AIROHA_PCS_HSGMII_AN_SGMII_REMOTE_FAULT |
 +			    AIROHA_PCS_HSGMII_AN_SGMII_AN_ABILITY |
@@ -143,7 +143,7 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7523.c b/drivers/net/pcs/airoha/pcs-en
  					   struct phylink_link_state *state)
  {
  	u32 pcs_sts = 0, bmsr = 0;
-@@ -363,8 +366,10 @@ static void en7523_pcs_get_state_2500basex(struct en7523_pcs_port *port,
+@@ -363,8 +366,10 @@ static void en7523_pcs_get_state_2500bas
  		      !!(bmsr & AIROHA_PCS_HSGMII_AN_SGMII_LINK_STATUS);
  	state->an_complete = !!(pcs_sts & AIROHA_PCS_HSGMII_PCS_AN_DONE) ||
  			     !!(bmsr & AIROHA_PCS_HSGMII_AN_SGMII_AN_COMPLETE);
@@ -156,7 +156,7 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7523.c b/drivers/net/pcs/airoha/pcs-en
  }
  
  static void en7523_pcs_get_state(struct phylink_pcs *pcs,
-@@ -379,12 +384,17 @@ static void en7523_pcs_get_state(struct phylink_pcs *pcs,
+@@ -379,12 +384,17 @@ static void en7523_pcs_get_state(struct
  		en7523_pcs_get_state_sgmii(port, neg_mode, state);
  		break;
  	case PHY_INTERFACE_MODE_2500BASEX:
@@ -175,7 +175,7 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7523.c b/drivers/net/pcs/airoha/pcs-en
  }
  
  static int en7523_pcs_config_an(struct en7523_pcs_port *port,
-@@ -489,7 +499,8 @@ static int en7523_pcs_config(struct phylink_pcs *pcs, unsigned int neg_mode,
+@@ -489,7 +499,8 @@ static int en7523_pcs_config(struct phyl
  		 */
  		if (interface == PHY_INTERFACE_MODE_2500BASEX)
  			en7523_pcs_pon_serdes_2500basex_init(port);
@@ -185,7 +185,7 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7523.c b/drivers/net/pcs/airoha/pcs-en
  			en7523_pcs_pon_serdes_sgmii_init(port);
  	}
  
-@@ -574,7 +585,8 @@ static void en7523_pcs_link_up(struct phylink_pcs *pcs, unsigned int neg_mode,
+@@ -574,7 +585,8 @@ static void en7523_pcs_link_up(struct ph
  	u32 force_speed = 0, rate_adapt = 0, speed_mode = 0, clk_mode = 0;
  	u32 ra_ctrl;
  
@@ -195,7 +195,7 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7523.c b/drivers/net/pcs/airoha/pcs-en
  		return;
  
  	if (interface == PHY_INTERFACE_MODE_2500BASEX) {
-@@ -735,19 +747,22 @@ static int en7523_pcs_probe(struct platform_device *pdev)
+@@ -735,19 +747,22 @@ static int en7523_pcs_probe(struct platf
  		ret = en7523_pcs_init_regmap(pdev, res->mac, &port->mac);
  		if (ret)
  			return ret;
@@ -221,7 +221,7 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7523.c b/drivers/net/pcs/airoha/pcs-en
  		if (ret)
  			return ret;
  	}
-@@ -771,25 +786,44 @@ static void en7523_pcs_remove(struct platform_device *pdev)
+@@ -771,25 +786,44 @@ static void en7523_pcs_remove(struct pla
  
  static const struct en7523_pcs_res en7523_pon_res[] = {
  	{
@@ -272,7 +272,7 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7523.c b/drivers/net/pcs/airoha/pcs-en
  		.ssr3_clear = EN7523_SCU_SSR3_USB0_HSGMII_DIS,
  	},
  };
-@@ -830,5 +864,7 @@ static struct platform_driver en7523_pcs_driver = {
+@@ -830,5 +864,7 @@ static struct platform_driver en7523_pcs
  };
  module_platform_driver(en7523_pcs_driver);
  
@@ -283,4 +283,3 @@ diff --git a/drivers/net/pcs/airoha/pcs-en7523.c b/drivers/net/pcs/airoha/pcs-en
 +MODULE_DESCRIPTION("Airoha EN7523 PCS driver");
 +MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine200@gmail.com>");
 +MODULE_AUTHOR("Benjamin Larsson <benjamin.larsson@genexis.eu>");
-

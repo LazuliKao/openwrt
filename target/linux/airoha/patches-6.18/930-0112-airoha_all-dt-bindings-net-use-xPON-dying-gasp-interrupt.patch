@@ -13,7 +13,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  Documentation/devicetree/bindings/net/omci.yaml               | 6 ------
  2 files changed, 3 insertions(+), 6 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 --- a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 +++ b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 @@ -43,6 +43,9 @@ properties:
@@ -26,7 +25,6 @@ diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Doc
  
    interrupt-names:
      minItems: 1
-diff --git a/Documentation/devicetree/bindings/net/omci.yaml b/Documentation/devicetree/bindings/net/omci.yaml
 --- a/Documentation/devicetree/bindings/net/omci.yaml
 +++ b/Documentation/devicetree/bindings/net/omci.yaml
 @@ -84,11 +84,5 @@ properties:
@@ -41,4 +39,3 @@ diff --git a/Documentation/devicetree/bindings/net/omci.yaml b/Documentation/dev
 -
  additionalProperties: true
  ...
-

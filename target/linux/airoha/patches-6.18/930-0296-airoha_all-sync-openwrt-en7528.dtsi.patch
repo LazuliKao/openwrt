@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  arch/mips/boot/dts/econet/en7528.dtsi | 55 ++++++++++++++++++++++-------------
  1 file changed, 34 insertions(+), 21 deletions(-)
 
-diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/en7528.dtsi
 --- a/arch/mips/boot/dts/econet/en7528.dtsi
 +++ b/arch/mips/boot/dts/econet/en7528.dtsi
-@@ -225,7 +225,6 @@ timer_hpt: timer@1fbf0400 {
+@@ -225,7 +225,6 @@
  			reg = <0x1fbf0400 0x14>,
  			      <0x1fbe0000 0x14>;
  
@@ -19,7 +18,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			interrupts = <GIC_SHARED 30 IRQ_TYPE_LEVEL_HIGH>,
  				     <GIC_SHARED 29 IRQ_TYPE_LEVEL_HIGH>,
  				     <GIC_SHARED 37 IRQ_TYPE_LEVEL_HIGH>,
-@@ -256,7 +255,6 @@ watchdog: watchdog@1fbf0100 {
+@@ -256,7 +255,6 @@
  			clocks = <&scuclk EN7528_CLK_BUS>;
  			clock-names = "bus";
  
@@ -27,7 +26,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			interrupts = <GIC_SHARED 9 IRQ_TYPE_LEVEL_HIGH>;
  		};
  
-@@ -291,7 +289,6 @@ usb: usb@1fb90000 {
+@@ -291,7 +289,6 @@
  			reg = <0x1fb90000 0x3e00>,
  			      <0x1fb93e00 0x100>;
  			reg-names = "mac", "ippc";
@@ -35,7 +34,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			interrupts = <GIC_SHARED 17 IRQ_TYPE_LEVEL_HIGH>;
  			phys = <&usb_phy PHY_TYPE_USB2>, <&usb_phy PHY_TYPE_USB3>;
  			usb3-lpm-capable;
-@@ -304,7 +301,6 @@ uart1: serial@1fbf0000 {
+@@ -304,7 +301,6 @@
  			reg-io-width = <4>;
  			reg-shift = <2>;
  
@@ -43,7 +42,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			interrupts = <GIC_SHARED 2 IRQ_TYPE_LEVEL_HIGH>;
  
  			/*
-@@ -350,7 +346,6 @@ pcie0: pcie@1fb81000 {
+@@ -350,7 +346,6 @@
  			linux,pci-domain = <0>;
  			#address-cells = <3>;
  			#size-cells = <2>;
@@ -51,7 +50,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			interrupts = <GIC_SHARED 23 IRQ_TYPE_LEVEL_HIGH>;
  			interrupt-names = "pcie_irq";
  			clocks = <&scuclk EN7528_CLK_PCIE>;
-@@ -391,7 +386,6 @@ pcie1: pcie@1fb83000 {
+@@ -391,7 +386,6 @@
  			linux,pci-domain = <1>;
  			#address-cells = <3>;
  			#size-cells = <2>;
@@ -59,7 +58,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			interrupts = <GIC_SHARED 24 IRQ_TYPE_LEVEL_HIGH>;
  			interrupt-names = "pcie_irq";
  			clocks = <&scuclk EN7528_CLK_PCIE>;
-@@ -426,7 +420,7 @@ slot1: pcie@1,0 {
+@@ -426,7 +420,7 @@
  
  		xpon_phy: phy@1faf0000 {
  			compatible = "airoha,en7528-xpon-phy";
@@ -68,7 +67,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  
  			pinctrl-names = "default";
  			pinctrl-0 = <&pon_pinctrl>;
-@@ -463,6 +457,28 @@ xpon: xmac@1fb60000 {
+@@ -463,6 +457,28 @@
  			status = "disabled";
  		};
  
@@ -97,7 +96,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  		eth: ethernet@1fb50000 {
  			compatible = "econet,en7528-eth";
  			status = "disabled";
-@@ -478,18 +494,16 @@ eth: ethernet@1fb50000 {
+@@ -478,18 +494,16 @@
  			         <&scuclk EN7528_GDMP_RST>;
  			reset-names = "fe", "qdma0", "qdma1", "gdmp";
  
@@ -126,7 +125,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  
  			#address-cells = <1>;
  			#size-cells = <0>;
-@@ -517,13 +531,12 @@ gdm2: ethernet@2 {
+@@ -517,13 +531,12 @@
  		};
  
  		switch: switch@1fb58000 {
@@ -141,4 +140,3 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			interrupts = <GIC_SHARED 15 IRQ_TYPE_LEVEL_HIGH>;
  
  			status = "disabled";
-

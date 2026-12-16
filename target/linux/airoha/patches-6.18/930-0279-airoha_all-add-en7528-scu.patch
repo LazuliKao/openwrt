@@ -14,7 +14,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/dt-bindings/reset/econet,en7528-scu.h      |  49 ++++++
  7 files changed, 224 insertions(+), 61 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 --- a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 +++ b/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 @@ -4,15 +4,15 @@
@@ -60,14 +59,10 @@ diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Do
      const: 1
  
    "#reset-cells":
-@@ -88,19 +90,32 @@ allOf:
-           minItems: 2
-           maxItems: 2
- 
-+  - if:
-+      properties:
-+        compatible:
-+          contains:
+@@ -92,15 +94,28 @@ allOf:
+       properties:
+         compatible:
+           contains:
 +            const: airoha,en7581-scu
 +    then:
 +      properties:
@@ -76,10 +71,10 @@ diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Do
 +        reg-names: false
 +        airoha,chip-scu: false
 +
-   - if:
-       properties:
-         compatible:
-           contains:
++  - if:
++      properties:
++        compatible:
++          contains:
              enum:
 -              - airoha,en7581-scu
                - econet,en751221-scu
@@ -95,7 +90,6 @@ diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Do
  
  additionalProperties: false
  
-diff --git a/Documentation/devicetree/bindings/mfd/syscon.yaml b/Documentation/devicetree/bindings/mfd/syscon.yaml
 --- a/Documentation/devicetree/bindings/mfd/syscon.yaml
 +++ b/Documentation/devicetree/bindings/mfd/syscon.yaml
 @@ -62,6 +62,7 @@ select:
@@ -114,7 +108,6 @@ diff --git a/Documentation/devicetree/bindings/mfd/syscon.yaml b/Documentation/d
            - freecom,fsg-cs2-system-controller
            - fsl,imx93-aonmix-ns-syscfg
            - fsl,imx93-wakeupmix-syscfg
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -8882,7 +8882,9 @@ F:	arch/mips/econet/
@@ -127,7 +120,6 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  
  ECONET PCIE PHY DRIVER
  M:	Caleb James DeLisle <cjd@cjdns.fr>
-diff --git a/arch/mips/econet/Kconfig b/arch/mips/econet/Kconfig
 --- a/arch/mips/econet/Kconfig
 +++ b/arch/mips/econet/Kconfig
 @@ -30,6 +30,7 @@ choice
@@ -138,7 +130,6 @@ diff --git a/arch/mips/econet/Kconfig b/arch/mips/econet/Kconfig
  		select CPU_LITTLE_ENDIAN
  		select HAVE_PCI
  		select IRQ_MIPS_CPU
-diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
 @@ -4,6 +4,7 @@
@@ -209,7 +200,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	const struct clk_ops pcie_ops;
  	int (*hw_init)(struct platform_device *pdev,
  		       const struct en_clk_soc_data *soc_data,
-@@ -204,8 +233,18 @@ static const u32 bus7581_base[] = { 600000000, 540000000 };
+@@ -204,8 +233,18 @@ static const u32 bus7581_base[] = { 6000
  static const u32 npu7581_base[] = { 800000000, 750000000, 720000000, 600000000 };
  static const u32 crypto_base[] = { 540000000, 480000000 };
  static const u32 emmc7581_base[] = { 200000000, 150000000 };
@@ -229,7 +220,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  /* AN7583 */
  static const u32 gsw7583_base[] = { 540672000, 270336000, 400000000, 200000000 };
  static const u32 emi7583_base[] = { 540672000, 480000000, 400000000, 300000000 };
-@@ -1707,13 +1746,13 @@ static enum en_hir en751221_get_hw_id(struct regmap *clk_map)
+@@ -1707,13 +1746,13 @@ static enum en_hir en751221_get_hw_id(st
  	return HIR_UNKNOWN;
  }
  
@@ -247,7 +238,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  		return -EINVAL;
  
  	hw = devm_clk_hw_register_fixed_rate(dev, name, NULL, 0, rate);
-@@ -1726,10 +1765,12 @@ static int en751221_register_fixed_rate(struct device *dev, int key,
+@@ -1726,10 +1765,12 @@ static int en751221_register_fixed_rate(
  	return 0;
  }
  
@@ -263,7 +254,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	enum en_hir hid = en751221_get_hw_id(clk_map);
  	struct clk_hw *hw;
  	u32 rate, val;
-@@ -1740,24 +1781,24 @@ static int en751221_register_clocks(struct device *dev,
+@@ -1740,24 +1781,24 @@ static int en751221_register_clocks(stru
  	if (IS_ERR(hw))
  		return PTR_ERR(hw);
  
@@ -297,7 +288,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	if (err)
  		return err;
  
-@@ -1768,14 +1809,14 @@ static int en751221_register_clocks(struct device *dev,
+@@ -1768,14 +1809,14 @@ static int en751221_register_clocks(stru
  				     "Failed reading fixed clk rate bus\n");
  
  	rate = FIELD_GET(EN751221_REG_BUS_MASK, val) * 1000000;
@@ -316,7 +307,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	if (err)
  		return err;
  
-@@ -1790,19 +1831,25 @@ static int en751221_register_clocks(struct device *dev,
+@@ -1790,19 +1831,25 @@ static int en751221_register_clocks(stru
  		return dev_err_probe(dev, -EINVAL,
  				     "Invalid GSW clock selector %u\n", val);
  
@@ -348,7 +339,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	if (IS_ERR(map))
  		return PTR_ERR(map);
  
-@@ -1810,39 +1857,31 @@ static int en751221_clk_hw_init(struct platform_device *pdev,
+@@ -1810,39 +1857,31 @@ static int en751221_clk_hw_init(struct p
  	if (IS_ERR(base))
  		return PTR_ERR(base);
  
@@ -405,7 +396,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  }
  
  static int en7523_clk_probe(struct platform_device *pdev)
-@@ -1929,17 +1968,59 @@ static const struct en_clk_soc_data an7583_data = {
+@@ -1929,17 +1968,59 @@ static const struct en_clk_soc_data an75
  	.hw_init = an7583_clk_hw_init,
  };
  
@@ -466,7 +457,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  };
  
  static const struct of_device_id of_match_clk_en7523[] = {
-@@ -1947,6 +2028,7 @@ static const struct of_device_id of_match_clk_en7523[] = {
+@@ -1947,6 +2028,7 @@ static const struct of_device_id of_matc
  	{ .compatible = "airoha,en7581-scu", .data = &en7581_data },
  	{ .compatible = "airoha,an7583-scu", .data = &an7583_data },
  	{ .compatible = "econet,en751221-scu", .data = &en751221_data },
@@ -474,8 +465,6 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	{ /* sentinel */ }
  };
  
-diff --git a/include/dt-bindings/clock/econet,en7528-scu.h b/include/dt-bindings/clock/econet,en7528-scu.h
-new file mode 100644
 --- /dev/null
 +++ b/include/dt-bindings/clock/econet,en7528-scu.h
 @@ -0,0 +1,12 @@
@@ -491,8 +480,6 @@ new file mode 100644
 +#define EN7528_CLK_GSW		4
 +
 +#endif /* _DT_BINDINGS_CLOCK_ECONET_EN7528_SCU_H_ */
-diff --git a/include/dt-bindings/reset/econet,en7528-scu.h b/include/dt-bindings/reset/econet,en7528-scu.h
-new file mode 100644
 --- /dev/null
 +++ b/include/dt-bindings/reset/econet,en7528-scu.h
 @@ -0,0 +1,49 @@
@@ -545,4 +532,3 @@ new file mode 100644
 +#define EN7528_USB_PHY_P1_RST		41
 +
 +#endif /* __DT_BINDINGS_RESET_CONTROLLER_ECONET_EN7528_H_ */
-

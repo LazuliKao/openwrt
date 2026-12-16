@@ -9,7 +9,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/optical/airoha/en7572_main.c           | 33 ++++++++++++++++++----
  2 files changed, 30 insertions(+), 5 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/net/airoha,en7572.yaml b/Documentation/devicetree/bindings/net/airoha,en7572.yaml
 --- a/Documentation/devicetree/bindings/net/airoha,en7572.yaml
 +++ b/Documentation/devicetree/bindings/net/airoha,en7572.yaml
 @@ -25,6 +25,8 @@ description: |
@@ -21,7 +20,6 @@ diff --git a/Documentation/devicetree/bindings/net/airoha,en7572.yaml b/Document
  
  allOf:
    - $ref: optical-frontend.yaml#
-diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airoha/en7572_main.c
 --- a/drivers/net/optical/airoha/en7572_main.c
 +++ b/drivers/net/optical/airoha/en7572_main.c
 @@ -21,6 +21,7 @@
@@ -32,7 +30,7 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  
  #include "en7572.h"
  
-@@ -252,13 +253,32 @@ static int en7572_request_image(struct en7572_priv *priv, const char *name,
+@@ -252,13 +253,32 @@ static int en7572_request_image(struct e
  	return 0;
  }
  
@@ -67,20 +65,20 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
   */
  static int en7572_load_firmware(struct en7572_priv *priv)
  {
-@@ -276,6 +296,12 @@ static int en7572_load_firmware(struct en7572_priv *priv)
+@@ -278,6 +298,12 @@ static int en7572_load_firmware(struct e
+ 	ret = en7572_request_image(priv, priv->fw_dm, dm, EN7572_DM_SIZE);
  	if (ret)
  		goto out;
- 	ret = en7572_request_image(priv, priv->fw_dm, dm, EN7572_DM_SIZE);
-+	if (ret)
-+		goto out;
 +	ret = lddla_bob_load(&priv->lddla);
 +	if (ret)
 +		goto out;
 +	ret = en7572_validate_bob(priv);
- 	if (ret)
- 		goto out;
++	if (ret)
++		goto out;
  
-@@ -289,9 +315,6 @@ static int en7572_load_firmware(struct en7572_priv *priv)
+ 	ret = en7572_load_block(priv, EN7572_MD32_PM_CFG, EN7572_MD32_PM_ADDR,
+ 				EN7572_MD32_PM_DATA, pm, EN7572_PM_SIZE, 0);
+@@ -289,9 +315,6 @@ static int en7572_load_firmware(struct e
  		goto out;
  	dev_dbg(priv->lddla.dev, "MD32 PM/DM loaded\n");
  
@@ -90,4 +88,3 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  	if (priv->lddla.bob_valid) {
  		ret = en7572_load_block(priv, EN7572_MD32_DM_CFG, EN7572_MD32_DM_ADDR,
  					EN7572_MD32_DM_DATA, priv->lddla.bob,
-

@@ -16,10 +16,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.c | 22 ++++++++++++++++++++++
  1 file changed, 22 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -1355,6 +1355,28 @@ static int econet_dev_init(struct net_device *dev)
+@@ -1355,6 +1355,28 @@ static int econet_dev_init(struct net_de
  		port->fport == ETX_FPORT_GDM2 ?
  		ETX_FPORT_QDMA1_CPU : ETX_FPORT_QDMA0_CPU);
  
@@ -48,4 +47,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	return 0;
  }
  
-

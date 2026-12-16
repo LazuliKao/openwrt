@@ -16,7 +16,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/Kconfig | 1 -
  1 file changed, 1 deletion(-)
 
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -54,7 +54,6 @@ config AIROHA_XPON
@@ -27,4 +26,3 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
  	help
  	  Driver for the shared xPON MAC complex found in Airoha/EcoNet SoCs.
  	  GPON and EPON are implemented by one platform driver and selected by
-

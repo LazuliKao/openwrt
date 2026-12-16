@@ -17,10 +17,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_regs.h | 2 +-
  2 files changed, 6 insertions(+), 3 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -1144,10 +1144,13 @@ static int airoha_qdma_fill_rx_queue(struct airoha_queue *q)
+@@ -1144,10 +1144,13 @@ static int airoha_qdma_fill_rx_queue(str
  		WRITE_ONCE(desc->msg3, 0);
  	}
  
@@ -35,7 +34,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	return nframes;
  }
-@@ -1699,7 +1702,7 @@ static int airoha_qdma_init_rx_queue(struct airoha_queue *q,
+@@ -1699,7 +1702,7 @@ static int airoha_qdma_init_rx_queue(str
  			FIELD_PREP(RX_RING_THR_MASK, thr));
  	airoha_qdma_rmw(qdma, REG_RX_DMA_IDX(qid), RX_RING_DMA_IDX_MASK,
  			FIELD_PREP(RX_RING_DMA_IDX_MASK, q->head));
@@ -44,7 +43,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		airoha_qdma_clear(qdma, REG_RX_SCATTER_CFG(qid),
  				  RX_RING_SG_EN_MASK);
  	else
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -947,7 +947,7 @@
@@ -56,4 +54,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  /* DATA */
  #define QDMA_DESC_NEXT_ID_MASK		GENMASK(15, 0)
  /* TX MSG0 */
-

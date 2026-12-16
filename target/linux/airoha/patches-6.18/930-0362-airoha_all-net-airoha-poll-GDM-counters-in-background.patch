@@ -14,7 +14,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.h |  6 +++++
  2 files changed, 46 insertions(+), 4 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
 @@ -45,6 +45,7 @@
@@ -25,7 +24,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  #include <linux/udp.h>
  #include <linux/unaligned.h>
  #include <net/dsa.h>
-@@ -4081,7 +4082,7 @@ static void econet_update_hw_stats(struct airoha_gdm_dev *port)
+@@ -4081,7 +4082,7 @@ static void econet_update_hw_stats(struc
  	struct clear_counters cc = {0};
  	u32 i = 0;
  
@@ -34,7 +33,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	u64_stats_update_begin(&port->stats.syncp);
  
  	port->stats.tx_ok_pkts += econet_rreg(&c->tx.tx_pkts);
-@@ -6448,7 +6449,7 @@ static void airoha_update_hw_stats(struct airoha_gdm_dev *dev)
+@@ -6448,7 +6449,7 @@ static void airoha_update_hw_stats(struc
  	struct airoha_gdm_port *port = dev->port;
  	int i;
  
@@ -43,7 +42,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	for (i = 0; i < ARRAY_SIZE(port->devs); i++) {
  		if (port->devs[i])
-@@ -6459,17 +6460,41 @@ static void airoha_update_hw_stats(struct airoha_gdm_dev *dev)
+@@ -6459,17 +6460,41 @@ static void airoha_update_hw_stats(struc
  	airoha_fe_set(dev->eth, REG_FE_GDM_MIB_CLEAR(port->id),
  		      FE_GDM_MIB_RX_CLEAR_MASK | FE_GDM_MIB_TX_CLEAR_MASK);
  
@@ -87,7 +86,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static bool airoha_gdm_has_extended_stats(struct airoha_gdm_dev *dev)
  {
  	return dev->common.family == AIROHA_ETH_FAMILY_AIROHA || dev->g2_stats;
-@@ -6719,6 +6744,10 @@ static int airoha_dev_open(struct net_device *netdev)
+@@ -6719,6 +6744,10 @@ static int airoha_dev_open(struct net_de
  		airoha_update_netdev_features(dev);
  	}
  
@@ -98,7 +97,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	err = airoha_gdm_xpon_start(dev);
  	if (err) {
  		netdev_err(netdev, "failed to start xPON provider: %d\n", err);
-@@ -6736,9 +6765,13 @@ static int airoha_dev_stop(struct net_device *netdev)
+@@ -6736,9 +6765,13 @@ static int airoha_dev_stop(struct net_de
  	bool econet = dev->common.family == AIROHA_ETH_FAMILY_ECONET;
  	struct airoha_qdma *qdma;
  
@@ -112,7 +111,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	if (econet) {
  		scoped_guard(spinlock, &dev->reg_lock) {
-@@ -9035,6 +9068,7 @@ static int airoha_alloc_gdm_port(struct airoha_eth *eth,
+@@ -9035,6 +9068,7 @@ static int airoha_alloc_gdm_port(struct
  		return -ENOMEM;
  
  	port->id = id;
@@ -120,7 +119,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	spin_lock_init(&port->lock);
  	eth->ports[p] = port;
  
-@@ -9227,6 +9261,8 @@ static void airoha_eth_cleanup(struct airoha_eth *eth)
+@@ -9227,6 +9261,8 @@ static void airoha_eth_cleanup(struct ai
  			if (!port)
  				continue;
  
@@ -129,7 +128,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			for (j = 0; j < ARRAY_SIZE(port->devs); j++) {
  				struct airoha_gdm_dev *dev = port->devs[j];
  				struct net_device *netdev;
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -21,6 +21,7 @@
@@ -159,4 +157,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  	econet_en7528 = 0x7528,
  	econet_en7580 = 0x7580,
  	airoha_en7523 = 0x7523,
-

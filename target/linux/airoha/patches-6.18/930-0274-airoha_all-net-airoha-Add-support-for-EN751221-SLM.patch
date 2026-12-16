@@ -12,7 +12,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_qdma.c | 215 ++++++++++++++++++++++++++++--
  1 file changed, 207 insertions(+), 8 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/airoha/airoha_qdma.c
 --- a/drivers/net/ethernet/airoha/airoha_qdma.c
 +++ b/drivers/net/ethernet/airoha/airoha_qdma.c
 @@ -3,16 +3,22 @@
@@ -102,7 +101,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  
  /* IRQ functions relevant to the EN751221 IRQ layout */
  
-@@ -958,13 +1005,153 @@ static int econet_init_tx_queue(struct econet_q_tx *q,
+@@ -958,13 +1005,153 @@ static int econet_init_tx_queue(struct e
  	return 0;
  }
  
@@ -257,7 +256,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  	struct hwf_cfg cfg;
  	const char *name;
  
-@@ -982,6 +1169,14 @@ static int econet_init_hw_fwd(struct econet_qdma *qdma)
+@@ -982,6 +1169,14 @@ static int econet_init_hw_fwd(struct eco
  		}
  	}
  
@@ -272,7 +271,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  	index = of_property_match_string(qdma->dev->of_node,
  					 "memory-region-names", name);
  	if (index >= 0) {
-@@ -1025,11 +1220,10 @@ static int econet_init_hw_fwd(struct econet_qdma *qdma)
+@@ -1025,11 +1220,10 @@ static int econet_init_hw_fwd(struct eco
  				 buf_size, num_desc);
  	} else {
  		/*
@@ -288,7 +287,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  		 */
  		if (airoha_is(qdma->common.eth, econet_en751221) && qdma->common.id == 1 &&
  		    num_desc > 256)
-@@ -1041,7 +1235,10 @@ static int econet_init_hw_fwd(struct econet_qdma *qdma)
+@@ -1041,7 +1235,10 @@ static int econet_init_hw_fwd(struct eco
  			return -ENOMEM;
  	}
  
@@ -300,7 +299,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  
  	size = num_desc * sizeof(*qdma->hwf_desc);
  	qdma->hwf_desc = dmam_alloc_coherent(qdma->dev, size, &dma_addr, GFP_KERNEL);
-@@ -1406,6 +1603,8 @@ static int airoha_qdma_gen1_destroy_locked(struct econet_qdma *qdma)
+@@ -1406,6 +1603,8 @@ static int airoha_qdma_gen1_destroy_lock
  	set_qregs_qcfg_tx_dma_en(&qcfg, false);
  	econet_wreg(qcfg, &qdma->regs->qdma_cfg);
  
@@ -309,4 +308,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  	for (i = 0; i < ARRAY_SIZE(qdma->irqs); i++) {
  		struct econet_irq *irq = &qdma->irqs[i];
  		int j;
-

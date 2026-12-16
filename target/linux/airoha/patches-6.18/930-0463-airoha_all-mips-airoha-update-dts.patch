@@ -10,10 +10,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  arch/mips/boot/dts/econet/en7580.dtsi   |  1 -
  3 files changed, 10 insertions(+), 9 deletions(-)
 
-diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet/en751627.dtsi
 --- a/arch/mips/boot/dts/econet/en751627.dtsi
 +++ b/arch/mips/boot/dts/econet/en751627.dtsi
-@@ -19,7 +19,6 @@ / {
+@@ -19,7 +19,6 @@
  
  	chosen {
  		stdout-path = "serial0:115200n8";
@@ -21,10 +20,9 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  	};
  
  	aliases {
-diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/en7528.dtsi
 --- a/arch/mips/boot/dts/econet/en7528.dtsi
 +++ b/arch/mips/boot/dts/econet/en7528.dtsi
-@@ -19,7 +19,6 @@ / {
+@@ -19,7 +19,6 @@
  
  	chosen {
  		stdout-path = "serial0:115200n8";
@@ -32,7 +30,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  	};
  
  	aliases {
-@@ -228,16 +227,16 @@ pinctrl: pinctrl {
+@@ -228,16 +227,16 @@
  				gpio-ranges = <&pinctrl 0 0 42>;
  
  				pcie0_rst_pins: pcie0-rst-pins {
@@ -55,7 +53,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  					};
  				};
  
-@@ -591,6 +590,8 @@ pcie0: pcie@1fb81000 {
+@@ -591,6 +590,8 @@
  			clock-names = "sys_ck0";
  			phys = <&pcie_phy0>;
  			phy-names = "pcie-phy0";
@@ -64,7 +62,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			bus-range = <0x00 0xff>;
  			ranges = <0x01000000 0 0x00000000 0x1f600000 0 0x00010000>,
  				 <0x82000000 0 0x20000000 0x20000000 0 0x08000000>;
-@@ -631,6 +632,8 @@ pcie1: pcie@1fb83000 {
+@@ -631,6 +632,8 @@
  			clock-names = "sys_ck1";
  			phys = <&pcie_phy1>;
  			phy-names = "pcie-phy1";
@@ -73,10 +71,9 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			bus-range = <0x00 0xff>;
  			ranges = <0x01000000 0 0x00000000 0x1f610000 0 0x00010000>,
  				 <0x82000000 0 0x28000000 0x28000000 0 0x08000000>;
-diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/en7580.dtsi
 --- a/arch/mips/boot/dts/econet/en7580.dtsi
 +++ b/arch/mips/boot/dts/econet/en7580.dtsi
-@@ -19,7 +19,6 @@ / {
+@@ -19,7 +19,6 @@
  
  	chosen {
  		stdout-path = "serial0:115200n8";
@@ -84,4 +81,3 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  	};
  
  	aliases {
-

@@ -17,10 +17,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  arch/mips/boot/dts/econet/en751221.dtsi | 11 ++++++++++-
  1 file changed, 10 insertions(+), 1 deletion(-)
 
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
-@@ -60,12 +60,13 @@ scuclk: clock-controller@1fb00000 {
+@@ -60,12 +60,13 @@
  
  	chip_scu: syscon@1fa20000 {
  		compatible = "airoha,chip-scu", "syscon";
@@ -35,7 +34,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  
  		#clock-cells = <1>;
  		#reset-cells = <1>;
-@@ -220,6 +221,14 @@ uart: serial@1fbf0000 {
+@@ -220,6 +221,14 @@
  		clock-frequency = <1843200>;
  	};
  
@@ -50,4 +49,3 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  	timer_hpt: timer@1fbf0400 {
  		compatible = "econet,en751221-timer";
  		reg = <0x1fbf0400 0x100>;
-

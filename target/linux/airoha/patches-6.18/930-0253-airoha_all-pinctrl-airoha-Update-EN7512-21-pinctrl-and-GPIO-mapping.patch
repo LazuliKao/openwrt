@@ -21,7 +21,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/pinctrl/airoha/pinctrl-en751221.c          | 994 +++++++++++++++------
  6 files changed, 958 insertions(+), 361 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/mfd/econet,en751221-gpio-sysctl.yaml b/Documentation/devicetree/bindings/mfd/econet,en751221-gpio-sysctl.yaml
 --- a/Documentation/devicetree/bindings/mfd/econet,en751221-gpio-sysctl.yaml
 +++ b/Documentation/devicetree/bindings/mfd/econet,en751221-gpio-sysctl.yaml
 @@ -49,7 +49,7 @@ examples:
@@ -33,10 +32,9 @@ diff --git a/Documentation/devicetree/bindings/mfd/econet,en751221-gpio-sysctl.y
  
          interrupt-controller;
          #interrupt-cells = <2>;
-diff --git a/Documentation/devicetree/bindings/pinctrl/econet,en751221-pinctrl.yaml b/Documentation/devicetree/bindings/pinctrl/econet,en751221-pinctrl.yaml
 --- a/Documentation/devicetree/bindings/pinctrl/econet,en751221-pinctrl.yaml
 +++ b/Documentation/devicetree/bindings/pinctrl/econet,en751221-pinctrl.yaml
-@@ -9,11 +9,12 @@ title: EcoNet EN7512/EN7521 Pin Controller
+@@ -9,11 +9,12 @@ title: EcoNet EN7512/EN7521 Pin Controll
  maintainers:
    - Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  
@@ -438,10 +436,9 @@ diff --git a/Documentation/devicetree/bindings/pinctrl/econet,en751221-pinctrl.y
  
        interrupt-controller;
        #interrupt-cells = <2>;
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
-@@ -199,7 +199,7 @@ pinctrl: pinctrl {
+@@ -199,7 +199,7 @@
  
  			gpio-controller;
  			#gpio-cells = <2>;
@@ -450,7 +447,6 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  
  			interrupt-controller;
  			#interrupt-cells = <2>;
-diff --git a/drivers/pinctrl/airoha/airoha-common.h b/drivers/pinctrl/airoha/airoha-common.h
 --- a/drivers/pinctrl/airoha/airoha-common.h
 +++ b/drivers/pinctrl/airoha/airoha-common.h
 @@ -93,6 +93,7 @@ struct airoha_pinctrl_conf {
@@ -477,10 +473,9 @@ diff --git a/drivers/pinctrl/airoha/airoha-common.h b/drivers/pinctrl/airoha/air
  	u32 force_gpio_reg;
  };
  
-diff --git a/drivers/pinctrl/airoha/pinctrl-airoha.c b/drivers/pinctrl/airoha/pinctrl-airoha.c
 --- a/drivers/pinctrl/airoha/pinctrl-airoha.c
 +++ b/drivers/pinctrl/airoha/pinctrl-airoha.c
-@@ -491,8 +491,12 @@ airoha_pinmux_gpio_request_enable(struct pinctrl_dev *pctrl_dev,
+@@ -491,8 +491,12 @@ airoha_pinmux_gpio_request_enable(struct
  		if (mux->pin != gpio)
  			continue;
  
@@ -495,7 +490,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-airoha.c b/drivers/pinctrl/airoha/pi
  		if (err)
  			return err;
  	}
-@@ -642,13 +646,14 @@ static int airoha_pinconf_get(struct pinctrl_dev *pctrl_dev,
+@@ -642,13 +646,14 @@ static int airoha_pinconf_get(struct pin
  		break;
  	}
  	case PIN_CONFIG_DRIVE_STRENGTH: {
@@ -512,7 +507,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-airoha.c b/drivers/pinctrl/airoha/pi
  		break;
  	}
  	case PIN_CONFIG_DRIVE_OPEN_DRAIN:
-@@ -729,32 +734,24 @@ static int airoha_pinconf_set(struct pinctrl_dev *pctrl_dev,
+@@ -729,32 +734,24 @@ static int airoha_pinconf_set(struct pin
  
  			break;
  		case PIN_CONFIG_DRIVE_STRENGTH: {
@@ -557,7 +552,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-airoha.c b/drivers/pinctrl/airoha/pi
  			if (err)
  				return err;
  
-@@ -883,6 +880,7 @@ int airoha_pinctrl_probe(struct platform_device *pdev)
+@@ -883,6 +880,7 @@ int airoha_pinctrl_probe(struct platform
  	pinctrl->force_gpio_reg = data->force_gpio_reg;
  	pinctrl->gpio_muxes = data->gpio_muxes;
  	pinctrl->num_gpio_muxes = data->num_gpio_muxes;
@@ -565,7 +560,6 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-airoha.c b/drivers/pinctrl/airoha/pi
  	pinctrl->gpiochip.ngpio = data->num_gpio ?: AIROHA_NUM_PINS;
  	pinctrl->num_irq = data->num_irq ?: AIROHA_NUM_PINS;
  	if (pinctrl->gpiochip.ngpio > AIROHA_NUM_PINS ||
-diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/pinctrl-en751221.c
 --- a/drivers/pinctrl/airoha/pinctrl-en751221.c
 +++ b/drivers/pinctrl/airoha/pinctrl-en751221.c
 @@ -1,196 +1,290 @@
@@ -637,8 +631,6 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/
 -#define GPIO22_MUX_MASK		(DMT_TOD_1PPS_MODE_MASK | \
 -				 PON_TOD_1PPS_MODE_MASK | \
 -				 GSW_TOD_1PPS_MODE_MASK)
--
--#define ECONET_MUX_GROUP(_name, _mask, _val)			\
 +#define PHY4_LED0_MODE_MASK		BIT(6)
 +#define PHY3_LED0_MODE_MASK		BIT(5)
 +#define PHY2_LED0_MODE_MASK		BIT(4)
@@ -715,7 +707,8 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/
 +/* PWM/flash mode lives in the GPIO system-controller block. */
 +#define REG_GPIO_FLASH_MODE_CFG		0x0034
 +#define REG_GPIO_FLASH_MODE_CFG_EXT		0x0068
-+
+ 
+-#define ECONET_MUX_GROUP(_name, _mask, _val)			\
 +#define ECONET_MUX_GROUP(_name, _reg, _mask, _val)		\
  	{							\
  		.name = (_name),				\
@@ -757,21 +750,21 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/
 +	}
 +
 +#define ECONET_GPIO_MUX(_gpio, _reg, _mask)			\
-+	{							\
-+		.pin = (_gpio),				\
-+		.mux = AIROHA_FUNC_MUX,			\
-+		.reg = { (_reg), (_mask) },			\
-+	}
-+
-+#define ECONET_GPIO_PWM_MUX(_gpio, _mux, _reg, _mask)	\
  	{							\
 -		.pin = (_pin),					\
 -		.reg = { REG_IOMUX_CONTROL1, (_mask) },		\
 +		.pin = (_gpio),				\
-+		.mux = (_mux),				\
++		.mux = AIROHA_FUNC_MUX,			\
 +		.reg = { (_reg), (_mask) },			\
  	}
  
++#define ECONET_GPIO_PWM_MUX(_gpio, _mux, _reg, _mask)	\
++	{							\
++		.pin = (_gpio),				\
++		.mux = (_mux),				\
++		.reg = { (_reg), (_mask) },			\
++	}
++
 +#define ECONET_GPIO_CONF(_gpio, _reg)			\
 +	PINCTRL_CONF_DESC(13 + (_gpio), (_reg), BIT(_gpio))
 +
@@ -1017,7 +1010,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/
  	PINCTRL_PIN_GROUP("gpio2", gpio2),
  	PINCTRL_PIN_GROUP("gpio3", gpio3),
  	PINCTRL_PIN_GROUP("gpio4", gpio4),
-@@ -210,184 +304,499 @@ static const struct pingroup pinctrl_groups[] = {
+@@ -210,184 +304,499 @@ static const struct pingroup pinctrl_gro
  	PINCTRL_PIN_GROUP("gpio18", gpio18),
  	PINCTRL_PIN_GROUP("gpio19", gpio19),
  	PINCTRL_PIN_GROUP("gpio20", gpio20),
@@ -1104,7 +1097,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/
 +static const char *const phy3_led_groups[] = {
 +	"gpio3", "gpio7", "gpio8", "gpio9",
 +	"gpio10",
- };
++};
 +static const char *const phy4_led_groups[] = {
 +	"gpio3", "gpio7", "gpio8", "gpio9",
 +	"gpio10",
@@ -1123,16 +1116,17 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/
 +#define GPIO14_15_MUX_MASK	(PCM1_MODE_MASK | DMT_I2C_MODE_MASK)
 +#define GPIO22_MUX_MASK	(DMT_TOD_1PPS_MODE_MASK | PON_TOD_1PPS_MODE_MASK | \
 +			 GSW_TOD_1PPS_MODE_MASK)
++
++static const struct airoha_pinctrl_func_group pon_func_group[] = {
++	ECONET_MUX_GROUP("pon", REG_IOMUX_CONTROL1, PON_MODE_MASK, PON_MODE_MASK),
+ };
  
 -static const char *const phy1_led0_groups[] = { "gpio10" };
 -static const char *const phy2_led0_groups[] = { "gpio9" };
 -static const char *const phy3_led0_groups[] = { "gpio8" };
 -static const char *const phy4_led0_groups[] = { "gpio7" };
 -static const char *const gsw_port4_led0_groups[] = { "gpio3" };
-+static const struct airoha_pinctrl_func_group pon_func_group[] = {
-+	ECONET_MUX_GROUP("pon", REG_IOMUX_CONTROL1, PON_MODE_MASK, PON_MODE_MASK),
-+};
- 
+-
 -static const char *const gpio_groups[] = {
 -	"gpio2", "gpio3", "gpio4", "gpio5", "gpio6", "gpio7",
 -	"gpio8", "gpio9", "gpio10", "gpio11", "gpio12", "gpio13",
@@ -1234,6 +1228,10 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/
  
 -static const struct airoha_pinctrl_func_group phy1_led0_func_group[] = {
 -	ECONET_MUX_GROUP("gpio10", GPIO10_MUX_MASK, PHY1_LED0_MODE_MASK),
+-};
+-
+-static const struct airoha_pinctrl_func_group phy2_led0_func_group[] = {
+-	ECONET_MUX_GROUP("gpio9", GPIO9_MUX_MASK, PHY2_LED0_MODE_MASK),
 +static const struct airoha_pinctrl_func_group pcie_reset_func_group[] = {
 +	ECONET_MUX_GROUP("pcie_reset0", REG_IOMUX_CONTROL1, PCIE_RESET0_MODE_MASK,
 +			 PCIE_RESET0_MODE_MASK),
@@ -1241,8 +1239,41 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/
 +			 PCIE_RESET1_MODE_MASK),
  };
  
--static const struct airoha_pinctrl_func_group phy2_led0_func_group[] = {
--	ECONET_MUX_GROUP("gpio9", GPIO9_MUX_MASK, PHY2_LED0_MODE_MASK),
+-static const struct airoha_pinctrl_func_group phy3_led0_func_group[] = {
+-	ECONET_MUX_GROUP("gpio8", GPIO8_MUX_MASK, PHY3_LED0_MODE_MASK),
+-};
+-
+-static const struct airoha_pinctrl_func_group phy4_led0_func_group[] = {
+-	ECONET_MUX_GROUP("gpio7", GPIO7_MUX_MASK, PHY4_LED0_MODE_MASK),
+-};
+-
+-static const struct airoha_pinctrl_func_group gsw_port4_led0_func_group[] = {
+-	ECONET_MUX_GROUP("gpio3", GPIO3_MUX_MASK, GSW_PORT4_LED0_MODE_MASK),
+-};
+-
+-static const struct airoha_pinctrl_func_group gpio_func_group[] = {
+-	ECONET_MUX_GROUP("gpio2", PCM_SPI_RESET_MODE_MASK, 0),
+-	ECONET_MUX_GROUP("gpio3", GPIO3_MUX_MASK, 0),
+-	ECONET_MUX_GROUP("gpio4", GPIO4_6_MUX_MASK, 0),
+-	ECONET_MUX_GROUP("gpio5", GPIO4_6_MUX_MASK, 0),
+-	ECONET_MUX_GROUP("gpio6", GPIO4_6_MUX_MASK, 0),
+-	ECONET_MUX_GROUP("gpio7", GPIO7_MUX_MASK, 0),
+-	ECONET_MUX_GROUP("gpio8", GPIO8_MUX_MASK, 0),
+-	ECONET_MUX_GROUP("gpio9", GPIO9_MUX_MASK, 0),
+-	ECONET_MUX_GROUP("gpio10", GPIO10_MUX_MASK, 0),
+-	ECONET_MUX_GROUP("gpio11", SIPO_MODE_MASK, 0),
+-	ECONET_MUX_GROUP("gpio12", PCM1_MODE_MASK, 0),
+-	ECONET_MUX_GROUP("gpio13", PCM1_MODE_MASK, 0),
+-	ECONET_MUX_GROUP("gpio14", PCM1_MODE_MASK, 0),
+-	ECONET_MUX_GROUP("gpio15", PCM1_MODE_MASK, 0),
+-	ECONET_MUX_GROUP("gpio16", PON_MODE_MASK, 0),
+-	ECONET_MUX_GROUP("gpio17", PON_MODE_MASK, 0),
+-	ECONET_MUX_GROUP("gpio18", PON_MODE_MASK, 0),
+-	ECONET_MUX_GROUP("gpio19", PON_MODE_MASK, 0),
+-	ECONET_MUX_GROUP("gpio20", PON_MODE_MASK, 0),
+-	ECONET_MUX_GROUP("gpio22", GPIO22_MUX_MASK, 0),
+-	ECONET_MUX_GROUP("gpio30", PCIE_RESET0_MODE_MASK, 0),
+-	ECONET_MUX_GROUP("gpio31", PCIE_RESET1_MODE_MASK, 0),
 +static const struct airoha_pinctrl_func_group pwm_func_group[] = {
 +	ECONET_PWM_GROUP("gpio0", AIROHA_FUNC_PWM_MUX, REG_GPIO_FLASH_MODE_CFG, BIT(0)),
 +	ECONET_PWM_GROUP("gpio1", AIROHA_FUNC_PWM_MUX, REG_GPIO_FLASH_MODE_CFG, BIT(1)),
@@ -1276,61 +1307,32 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/
 +	ECONET_PWM_GROUP("gpio29", AIROHA_FUNC_PWM_EXT_MUX, REG_GPIO_FLASH_MODE_CFG_EXT, BIT(13)),
 +	ECONET_PWM_GROUP("gpio30", AIROHA_FUNC_PWM_EXT_MUX, REG_GPIO_FLASH_MODE_CFG_EXT, BIT(14)),
 +	ECONET_PWM_GROUP("gpio31", AIROHA_FUNC_PWM_EXT_MUX, REG_GPIO_FLASH_MODE_CFG_EXT, BIT(15)),
- };
- 
--static const struct airoha_pinctrl_func_group phy3_led0_func_group[] = {
--	ECONET_MUX_GROUP("gpio8", GPIO8_MUX_MASK, PHY3_LED0_MODE_MASK),
++};
++
 +static const struct airoha_pinctrl_func_group phy0_led_func_group[] = {
 +	ECONET_LED_GROUP("gpio3", PHY1_LED0_MODE_MASK, LAN1_LED_MAPPING_MASK, 0),
 +	ECONET_LED_GROUP("gpio7", PHY2_LED0_MODE_MASK, LAN2_LED_MAPPING_MASK, 0),
 +	ECONET_LED_GROUP("gpio8", PHY3_LED0_MODE_MASK, LAN3_LED_MAPPING_MASK, 0),
 +	ECONET_LED_GROUP("gpio9", PHY4_LED0_MODE_MASK, LAN4_LED_MAPPING_MASK, 0),
 +	ECONET_LED_GROUP("gpio10", GSW_PORT4_LED0_MODE_MASK, LAN0_LED_MAPPING_MASK, 0),
- };
- 
--static const struct airoha_pinctrl_func_group phy4_led0_func_group[] = {
--	ECONET_MUX_GROUP("gpio7", GPIO7_MUX_MASK, PHY4_LED0_MODE_MASK),
++};
++
 +static const struct airoha_pinctrl_func_group phy1_led_func_group[] = {
 +	ECONET_LED_GROUP("gpio3", PHY1_LED0_MODE_MASK, LAN1_LED_MAPPING_MASK, 1),
 +	ECONET_LED_GROUP("gpio7", PHY2_LED0_MODE_MASK, LAN2_LED_MAPPING_MASK, 1),
 +	ECONET_LED_GROUP("gpio8", PHY3_LED0_MODE_MASK, LAN3_LED_MAPPING_MASK, 1),
 +	ECONET_LED_GROUP("gpio9", PHY4_LED0_MODE_MASK, LAN4_LED_MAPPING_MASK, 1),
 +	ECONET_LED_GROUP("gpio10", GSW_PORT4_LED0_MODE_MASK, LAN0_LED_MAPPING_MASK, 1),
- };
- 
--static const struct airoha_pinctrl_func_group gsw_port4_led0_func_group[] = {
--	ECONET_MUX_GROUP("gpio3", GPIO3_MUX_MASK, GSW_PORT4_LED0_MODE_MASK),
++};
++
 +static const struct airoha_pinctrl_func_group phy2_led_func_group[] = {
 +	ECONET_LED_GROUP("gpio3", PHY1_LED0_MODE_MASK, LAN1_LED_MAPPING_MASK, 2),
 +	ECONET_LED_GROUP("gpio7", PHY2_LED0_MODE_MASK, LAN2_LED_MAPPING_MASK, 2),
 +	ECONET_LED_GROUP("gpio8", PHY3_LED0_MODE_MASK, LAN3_LED_MAPPING_MASK, 2),
 +	ECONET_LED_GROUP("gpio9", PHY4_LED0_MODE_MASK, LAN4_LED_MAPPING_MASK, 2),
 +	ECONET_LED_GROUP("gpio10", GSW_PORT4_LED0_MODE_MASK, LAN0_LED_MAPPING_MASK, 2),
- };
- 
--static const struct airoha_pinctrl_func_group gpio_func_group[] = {
--	ECONET_MUX_GROUP("gpio2", PCM_SPI_RESET_MODE_MASK, 0),
--	ECONET_MUX_GROUP("gpio3", GPIO3_MUX_MASK, 0),
--	ECONET_MUX_GROUP("gpio4", GPIO4_6_MUX_MASK, 0),
--	ECONET_MUX_GROUP("gpio5", GPIO4_6_MUX_MASK, 0),
--	ECONET_MUX_GROUP("gpio6", GPIO4_6_MUX_MASK, 0),
--	ECONET_MUX_GROUP("gpio7", GPIO7_MUX_MASK, 0),
--	ECONET_MUX_GROUP("gpio8", GPIO8_MUX_MASK, 0),
--	ECONET_MUX_GROUP("gpio9", GPIO9_MUX_MASK, 0),
--	ECONET_MUX_GROUP("gpio10", GPIO10_MUX_MASK, 0),
--	ECONET_MUX_GROUP("gpio11", SIPO_MODE_MASK, 0),
--	ECONET_MUX_GROUP("gpio12", PCM1_MODE_MASK, 0),
--	ECONET_MUX_GROUP("gpio13", PCM1_MODE_MASK, 0),
--	ECONET_MUX_GROUP("gpio14", PCM1_MODE_MASK, 0),
--	ECONET_MUX_GROUP("gpio15", PCM1_MODE_MASK, 0),
--	ECONET_MUX_GROUP("gpio16", PON_MODE_MASK, 0),
--	ECONET_MUX_GROUP("gpio17", PON_MODE_MASK, 0),
--	ECONET_MUX_GROUP("gpio18", PON_MODE_MASK, 0),
--	ECONET_MUX_GROUP("gpio19", PON_MODE_MASK, 0),
--	ECONET_MUX_GROUP("gpio20", PON_MODE_MASK, 0),
--	ECONET_MUX_GROUP("gpio22", GPIO22_MUX_MASK, 0),
--	ECONET_MUX_GROUP("gpio30", PCIE_RESET0_MODE_MASK, 0),
--	ECONET_MUX_GROUP("gpio31", PCIE_RESET1_MODE_MASK, 0),
++};
++
 +static const struct airoha_pinctrl_func_group phy3_led_func_group[] = {
 +	ECONET_LED_GROUP("gpio3", PHY1_LED0_MODE_MASK, LAN1_LED_MAPPING_MASK, 3),
 +	ECONET_LED_GROUP("gpio7", PHY2_LED0_MODE_MASK, LAN2_LED_MAPPING_MASK, 3),
@@ -1637,7 +1639,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/
  };
  
  static const struct airoha_pinctrl_match_data pinctrl_match_data = {
-@@ -400,17 +809,33 @@ static const struct airoha_pinctrl_match_data pinctrl_match_data = {
+@@ -400,17 +809,33 @@ static const struct airoha_pinctrl_match
  	.num_grps = ARRAY_SIZE(pinctrl_groups),
  	.funcs = pinctrl_funcs,
  	.num_funcs = ARRAY_SIZE(pinctrl_funcs),
@@ -1676,7 +1678,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/
  	{ /* sentinel */ }
  };
  MODULE_DEVICE_TABLE(of, econet_pinctrl_of_match);
-@@ -425,5 +850,8 @@ static struct platform_driver econet_pinctrl_driver = {
+@@ -425,5 +850,8 @@ static struct platform_driver econet_pin
  module_platform_driver(econet_pinctrl_driver);
  
  MODULE_LICENSE("GPL");
@@ -1685,4 +1687,3 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/
 +MODULE_AUTHOR("Markus Gothe <markus.gothe@genexis.eu>");
  MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
  MODULE_DESCRIPTION("Pinctrl driver for EcoNet EN7512/EN7521 SoCs");
-

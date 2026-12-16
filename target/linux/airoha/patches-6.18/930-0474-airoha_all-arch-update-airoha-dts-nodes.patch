@@ -14,10 +14,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  arch/mips/boot/dts/econet/en7580.dtsi   |  30 ++++----
  7 files changed, 212 insertions(+), 49 deletions(-)
 
-diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7552.dtsi
 --- a/arch/arm/boot/dts/airoha/an7552.dtsi
 +++ b/arch/arm/boot/dts/airoha/an7552.dtsi
-@@ -523,7 +523,13 @@ wed0: wed@1fa02000 {
+@@ -523,7 +523,13 @@
  		reg = <0x1fa02000 0xb00>,
  		      <0x1fa06000 0x400>;
  		reg-names = "wed", "wdma";
@@ -32,7 +31,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  	};
  
  	wed1: wed@1fa03000 {
-@@ -531,7 +537,13 @@ wed1: wed@1fa03000 {
+@@ -531,7 +537,13 @@
  		reg = <0x1fa03000 0xb00>,
  		      <0x1fa06400 0x400>;
  		reg-names = "wed", "wdma";
@@ -47,10 +46,9 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  	};
  
  	ipsec: ipsec@1fbfa000 {
-diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7523.dtsi
 --- a/arch/arm/boot/dts/airoha/en7523.dtsi
 +++ b/arch/arm/boot/dts/airoha/en7523.dtsi
-@@ -952,7 +952,13 @@ wed0: wed@1fa02000 {
+@@ -952,7 +952,13 @@
  		reg = <0x1fa02000 0xb00>,
  		      <0x1fa06000 0x400>;
  		reg-names = "wed", "wdma";
@@ -65,7 +63,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  	};
  
  	wed1: wed@1fa03000 {
-@@ -960,7 +966,13 @@ wed1: wed@1fa03000 {
+@@ -960,7 +966,13 @@
  		reg = <0x1fa03000 0xb00>,
  		      <0x1fa06400 0x400>;
  		reg-names = "wed", "wdma";
@@ -80,10 +78,9 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  	};
  
  	eth: ethernet@1fb50000 {
-diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha/an7581.dtsi
 --- a/arch/arm64/boot/dts/airoha/an7581.dtsi
 +++ b/arch/arm64/boot/dts/airoha/an7581.dtsi
-@@ -137,7 +137,7 @@ l2: l2-cache {
+@@ -137,7 +137,7 @@
  	};
  
  	cpufreq: cpufreq {
@@ -92,7 +89,7 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  
  		operating-points-v2 = <&cpu_smcc_opp_table>;
  
-@@ -639,7 +639,7 @@ system-controller@1fbf0200 {
+@@ -639,7 +639,7 @@
  			reg = <0x0 0x1fbf0200 0x0 0xc0>;
  
  			pinctrl: pinctrl {
@@ -101,7 +98,7 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  
  				interrupt-parent = <&gic>;
  				interrupts = <GIC_SPI 26 IRQ_TYPE_LEVEL_HIGH>;
-@@ -659,6 +659,62 @@ mux {
+@@ -659,6 +659,62 @@
  						groups = "pon";
  					};
  				};
@@ -164,7 +161,7 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  			};
  
  			en7581_pwm: pwm {
-@@ -705,7 +761,7 @@ i2c1: i2c1@1fbf8100 {
+@@ -705,7 +761,7 @@
  		};
  
  		snfi: spi@1fa10000 {
@@ -173,7 +170,7 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  			reg = <0x0 0x1fa10000 0x0 0x140>,
  			      <0x0 0x1fa11000 0x0 0x160>;
  
-@@ -881,7 +937,7 @@ pcie_intc2: interrupt-controller {
+@@ -881,7 +937,7 @@
  		};
  
  		npu: npu@1e900000 {
@@ -182,7 +179,7 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  			reg = <0x0 0x1e900000 0x0 0x313000>;
  
  			interrupts = <GIC_SPI 125 IRQ_TYPE_LEVEL_HIGH>,
-@@ -1101,84 +1157,116 @@ gsw_phy1: ethernet-phy@9 {
+@@ -1101,84 +1157,116 @@
  					phy-mode = "internal";
  					status = "disabled";
  
@@ -310,10 +307,9 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  						};
  					};
  				};
-diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha/an7583.dtsi
 --- a/arch/arm64/boot/dts/airoha/an7583.dtsi
 +++ b/arch/arm64/boot/dts/airoha/an7583.dtsi
-@@ -724,6 +724,34 @@ xpon: xmac@1fb60000 {
+@@ -724,6 +724,34 @@
  			status = "disabled";
  		};
  
@@ -348,7 +344,7 @@ diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha
  		eth: ethernet@1fb50000 {
  			compatible = "airoha,an7583-eth";
  			reg = <0 0x1fb50000 0 0x2600>,
-@@ -762,6 +790,7 @@ eth: ethernet@1fb50000 {
+@@ -762,6 +790,7 @@
  			memory-region-names = "qdma0-buf", "qdma1-buf";
  
  			airoha,npu = <&npu>;
@@ -356,10 +352,9 @@ diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha
  
  			status = "disabled";
  
-diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet/en751627.dtsi
 --- a/arch/mips/boot/dts/econet/en751627.dtsi
 +++ b/arch/mips/boot/dts/econet/en751627.dtsi
-@@ -515,28 +515,36 @@ xdsl: dsl@1f900000 {
+@@ -515,28 +515,36 @@
  			status = "disabled";
  		};
  
@@ -406,10 +401,9 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  		};
  
  		eth: ethernet@1fb50000 {
-diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/en7528.dtsi
 --- a/arch/mips/boot/dts/econet/en7528.dtsi
 +++ b/arch/mips/boot/dts/econet/en7528.dtsi
-@@ -703,19 +703,20 @@ xpon: xmac@1fb60000 {
+@@ -703,19 +703,20 @@
  			status = "disabled";
  		};
  
@@ -437,7 +431,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  		};
  
  		wed1: wed@1fa03000 {
-@@ -723,8 +724,15 @@ wed1: wed@1fa03000 {
+@@ -723,8 +724,15 @@
  			reg = <0x1fa03000 0xb00>,
  			      <0x1fa06400 0x400>;
  			reg-names = "wed", "wdma";
@@ -454,10 +448,9 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  		};
  
  		eth: ethernet@1fb50000 {
-diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/en7580.dtsi
 --- a/arch/mips/boot/dts/econet/en7580.dtsi
 +++ b/arch/mips/boot/dts/econet/en7580.dtsi
-@@ -879,30 +879,36 @@ xpon: xmac@1fb60000 {
+@@ -879,30 +879,36 @@
  			status = "disabled";
  		};
  
@@ -506,4 +499,3 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  		};
  
  		eth: ethernet@1fb50000 {
-

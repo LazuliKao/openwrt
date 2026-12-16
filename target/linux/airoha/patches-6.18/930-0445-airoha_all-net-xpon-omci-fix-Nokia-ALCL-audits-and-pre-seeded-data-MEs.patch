@@ -20,10 +20,9 @@ Signed-off-by: AK Sharma <maskachoska@yahoo.com>
  net/xpon/omci/identity.c | 11 ++++++++++-
  2 files changed, 40 insertions(+), 6 deletions(-)
 
-diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
 --- a/net/xpon/omci/agent.c
 +++ b/net/xpon/omci/agent.c
-@@ -934,7 +934,7 @@ static bool omci_agent_profile_has_quirk(const struct omci_agent *agent,
+@@ -934,7 +934,7 @@ static bool omci_agent_profile_has_quirk
  
  static bool omci_agent_fakes_unsupported(const struct omci_agent *agent)
  {
@@ -32,7 +31,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  	       omci_agent_profile_has_quirk(
  		       agent, OMCI_OLT_QUIRK_FAKE_UNSUPPORTED_SUCCESS);
  }
-@@ -1728,9 +1728,14 @@ static int omci_agent_populate_defaults(struct omci_device *odev)
+@@ -1728,9 +1728,14 @@ static int omci_agent_populate_defaults(
  		memset(data, 0, sizeof(data));
  		memcpy(data, agent->config.software_version[i],
  		       OMCI_SOFTWARE_VERSION_LEN);
@@ -50,7 +49,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  		ret = omci_mib_add_default_mask(agent,
  						OMCI_CLASS_SOFTWARE_IMAGE, i,
  						GENMASK(15, 12), data,
-@@ -3225,7 +3230,8 @@ static u8 omci_agent_create_locked(struct omci_device *odev, u16 class_id,
+@@ -3225,7 +3230,8 @@ static u8 omci_agent_create_locked(struc
  		return OMCI_RESULT_UNKNOWN_ME;
  	if (!omci_me_action_allowed(agent, class_id, OMCI_MSG_TYPE_CREATE))
  		return OMCI_RESULT_NOT_SUPPORTED;
@@ -60,7 +59,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  		return OMCI_RESULT_INSTANCE_EXISTS;
  
  	desc = omci_me_lookup(agent, class_id);
-@@ -3265,6 +3271,24 @@ static u8 omci_agent_create_locked(struct omci_device *odev, u16 class_id,
+@@ -3265,6 +3271,24 @@ static u8 omci_agent_create_locked(struc
  		goto out;
  	}
  	hardware_applied = true;
@@ -85,7 +84,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  	ret = omci_mib_store_locked(agent, object);
  	if (ret) {
  		result = OMCI_RESULT_DEVICE_BUSY;
-@@ -3842,6 +3866,7 @@ static void omci_agent_log_wire(struct omci_device *odev, const char *direction,
+@@ -3842,6 +3866,7 @@ static void omci_agent_log_wire(struct o
  
  	action = request.message_type & 0x1f;
  	response = request.message_type & 0x20;
@@ -93,10 +92,9 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  	if (action == OMCI_MSG_TYPE_MIB_UPLOAD && response &&
  	    request.payload_len >= 2) {
  		dev_dbg(odev->parent,
-diff --git a/net/xpon/omci/identity.c b/net/xpon/omci/identity.c
 --- a/net/xpon/omci/identity.c
 +++ b/net/xpon/omci/identity.c
-@@ -306,7 +306,16 @@ int omci_identity_normalize_config(u16 key, const void *value, size_t len,
+@@ -306,7 +306,16 @@ int omci_identity_normalize_config(u16 k
  		required = OMCI_OLT_EQUIPMENT_ID_LEN;
  		if (*output_len < required)
  			return -ENOSPC;
@@ -114,4 +112,3 @@ diff --git a/net/xpon/omci/identity.c b/net/xpon/omci/identity.c
  		break;
  	default:
  		return -EOPNOTSUPP;
-

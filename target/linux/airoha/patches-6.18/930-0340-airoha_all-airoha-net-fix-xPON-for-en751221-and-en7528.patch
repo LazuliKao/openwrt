@@ -32,7 +32,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/phy/phy-airoha-xpon.h                |   2 +
  25 files changed, 1155 insertions(+), 414 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/net/optical-frontend.yaml b/Documentation/devicetree/bindings/net/optical-frontend.yaml
 --- a/Documentation/devicetree/bindings/net/optical-frontend.yaml
 +++ b/Documentation/devicetree/bindings/net/optical-frontend.yaml
 @@ -24,15 +24,6 @@ properties:
@@ -51,7 +50,6 @@ diff --git a/Documentation/devicetree/bindings/net/optical-frontend.yaml b/Docum
  required:
    - '#optical-frontend-cells'
  
-diff --git a/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml b/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
 --- a/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
 +++ b/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
 @@ -32,12 +32,6 @@ properties:
@@ -67,7 +65,6 @@ diff --git a/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml b/Docume
    firmware-name:
      $ref: /schemas/types.yaml#/definitions/string
      description: |
-diff --git a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml b/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml
 --- a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml
 +++ b/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml
 @@ -42,10 +42,18 @@ properties:
@@ -101,10 +98,9 @@ diff --git a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml b
          #phy-cells = <0>;
      };
  ...
-diff --git a/Documentation/driver-api/optical-frontend.rst b/Documentation/driver-api/optical-frontend.rst
 --- a/Documentation/driver-api/optical-frontend.rst
 +++ b/Documentation/driver-api/optical-frontend.rst
-@@ -78,17 +78,14 @@ retains the selected mode for shared consumers.
+@@ -78,17 +78,14 @@ retains the selected mode for shared con
  Transmitter control
  ===================
  
@@ -113,24 +109,22 @@ diff --git a/Documentation/driver-api/optical-frontend.rst b/Documentation/drive
 -GPIO consumer ID and ``GPIOD_OUT_HIGH`` during provider registration, so the optical
 -transmitter remains disabled until its operational consumer explicitly calls
 -``optical_frontend_tx_enable()``.
--
++``optical_frontend_tx_enable()`` controls only transmitter state implemented
++inside the frontend provider itself.  Board-level PHY signals such as
++TX_DISABLE, burst enable, TX fault and signal detect belong to the digital PHY
++consumer and are intentionally outside the optical frontend core.
+ 
 -Transmitter transitions are ordered fail-safe.  Disable asserts the GPIO
 -before invoking the optional provider ``->tx_enable(false)`` callback.  Enable
 -invokes ``->tx_enable(true)`` first and deasserts the GPIO only after that
 -callback succeeds.  A provider which needs no additional register sequence
 -may omit the callback and rely entirely on the GPIO.
-+``optical_frontend_tx_enable()`` controls only transmitter state implemented
-+inside the frontend provider itself.  Board-level PHY signals such as
-+TX_DISABLE, burst enable, TX fault and signal detect belong to the digital PHY
-+consumer and are intentionally outside the optical frontend core.
-+
 +A provider which needs a register-level transmitter enable sequence implements
 +``->tx_enable()``.  Safety/fault latch recovery remains a separate
 +``->tx_rearm()`` operation because it is specific to the laser driver.
  
  Sysfs and hwmon
  ===============
-diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
 @@ -122,6 +122,8 @@
@@ -151,7 +145,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  };
  
  struct en_clk_soc_data {
-@@ -1868,6 +1872,14 @@ static int econet_clk_hw_init(struct platform_device *pdev,
+@@ -1868,6 +1872,14 @@ static int econet_clk_hw_init(struct pla
  	if (err)
  		return err;
  
@@ -166,7 +160,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	if (data->xpon_tod_clk_mask) {
  		err = regmap_set_bits(map, data->xpon_tod_clk_reg,
  				      data->xpon_tod_clk_mask);
-@@ -1995,6 +2007,8 @@ static const struct econet_clk_soc_data en7528_econet_data = {
+@@ -1995,6 +2007,8 @@ static const struct econet_clk_soc_data
  	.xpon_tod_clk_mask = EN7528_XPON_TOD_CLK_EN,
  	.xpon_tod_div_reg = EN7528_REG_TOD_DIVIDER_ENABLE,
  	.xpon_tod_div_mask = EN7528_XPON_TOD_DIV_EN,
@@ -175,10 +169,9 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  };
  
  static const struct en_clk_soc_data en751221_data = {
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -759,7 +759,7 @@ static int econet_qdma_set_xpon_irq_mips(struct airoha_qdma_mips *qdma,
+@@ -759,7 +759,7 @@ static int econet_qdma_set_xpon_irq_mips
  	union irq_bit bit;
  
  	if (!qdma || qdma->qdma->id != 1 ||
@@ -187,7 +180,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		return -EINVAL;
  
  	switch (mode) {
-@@ -873,7 +873,7 @@ static irqreturn_t econet_irq_handler(int irq_num, void *dev_instance)
+@@ -873,7 +873,7 @@ static irqreturn_t econet_irq_handler(in
  		}
  	}
  
@@ -196,7 +189,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	 * handlers through QDMA_WAN. Invoke the MAC after acknowledging the
  	 * QDMA aggregator and after dropping irq->lock_irq; the MAC ISR
  	 * performs its own W1C and FIFO drain operations.
-@@ -4246,8 +4246,9 @@ static int econet_register_xpon(struct net_device *netdev,
+@@ -4246,8 +4246,9 @@ static int econet_register_xpon(struct n
  	spin_unlock_irqrestore(&port->xpon_state_lock, flags);
  	netif_carrier_off(netdev);
  
@@ -208,7 +201,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	 * provider callback is fully published.
  	 */
  	ret = airoha_qdma_mips_set_xpon_irq(port->qdma, mode, true);
-@@ -4715,7 +4716,7 @@ void econet_xpon_irq(struct airoha_eth *eth, u8 qdma_id,
+@@ -4715,7 +4716,7 @@ void econet_xpon_irq(struct airoha_eth *
  	struct airoha_gdm_dev *port;
  	void *xpon_priv;
  
@@ -217,7 +210,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		return;
  
  	port = airoha_eth_get_gdm_dev(eth, AIROHA_GDM2_IDX);
-@@ -5057,6 +5058,7 @@ static int airoha_xpon_set_tcont_channel(struct net_device *netdev,
+@@ -5057,6 +5058,7 @@ static int airoha_xpon_set_tcont_channel
  				      unsigned int channel, bool enable)
  {
  	struct airoha_gdm_dev *dev;
@@ -225,7 +218,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	u32 mask;
  	int ret;
  
-@@ -5066,6 +5068,9 @@ static int airoha_xpon_set_tcont_channel(struct net_device *netdev,
+@@ -5066,6 +5068,9 @@ static int airoha_xpon_set_tcont_channel
  	if (channel >= 32)
  		return -EINVAL;
  
@@ -235,7 +228,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	/*
  	 * gpon_qos_init() in the EN7523 SDK configures both egress trTCM
  	 * buckets for every QDMA WAN channel before enabling the matching
-@@ -5073,7 +5078,7 @@ static int airoha_xpon_set_tcont_channel(struct net_device *netdev,
+@@ -5073,7 +5078,7 @@ static int airoha_xpon_set_tcont_channel
  	 * are programmed in the QDMA egress trTCM table as part of the
  	 * vendor GPON QoS/DBA setup.
  	 */
@@ -244,7 +237,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		ret = airoha_qdma_set_gpon_dba_report(netdev, channel, true);
  		if (ret)
  			return ret;
-@@ -5092,18 +5097,19 @@ static int airoha_xpon_set_tcont_channel(struct net_device *netdev,
+@@ -5092,18 +5097,19 @@ static int airoha_xpon_set_tcont_channel
  					   REG_GDM_TXCHN_EN(AIROHA_GDM2_IDX));
  		airoha_eth_update_gpon_pse_buf(dev, hweight32(tx_channels));
  
@@ -271,7 +264,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	}
  
  	return 0;
-@@ -5142,6 +5148,21 @@ static int airoha_xpon_register_link(struct net_device *netdev,
+@@ -5142,6 +5148,21 @@ static int airoha_xpon_register_link(str
  	spin_unlock_irqrestore(&dev->xpon_state_lock, flags);
  	netif_carrier_off(netdev);
  
@@ -293,7 +286,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  out:
  	mutex_unlock(&dev->xpon_lock);
  	if (ret)
-@@ -5162,7 +5183,10 @@ static void airoha_xpon_unregister_link(struct net_device *netdev,
+@@ -5162,7 +5183,10 @@ static void airoha_xpon_unregister_link(
  
  	if (airoha_validate_xpon_gdm2(netdev, &dev))
  		return;
@@ -305,7 +298,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	airoha_gdm_xpon_stop(dev);
  	mutex_lock(&dev->xpon_lock);
  	if (dev->xpon_ops == ops && dev->xpon_priv == priv) {
-@@ -5887,6 +5911,36 @@ static void airoha_fe_pse_iq_init(struct airoha_eth *eth)
+@@ -5887,6 +5911,36 @@ static void airoha_fe_pse_iq_init(struct
  
  static int airoha_fe_init(struct airoha_eth *eth)
  {
@@ -342,7 +335,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	airoha_fe_pse_iq_init(eth);
  
  	/* VIP classification is shared by the EcoNet and Airoha FEs.
-@@ -9474,11 +9528,12 @@ static const struct airoha_eth_xpon_ops airoha_xpon_ops = {
+@@ -9474,11 +9528,12 @@ static const struct airoha_eth_xpon_ops
  };
  
  /*
@@ -360,7 +353,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
   */
  static const struct airoha_eth_xpon_ops en7528_xpon_ops = {
  	.set_mode = airoha_xpon_set_mode,
-@@ -9527,6 +9582,7 @@ const struct airoha_eth_soc_data econet_en7528_soc_data = {
+@@ -9527,6 +9582,7 @@ const struct airoha_eth_soc_data econet_
  	.xpon_ops = &en7528_xpon_ops,
  	.num_ppe = 1,
  	.legacy_qdma = true,
@@ -368,7 +361,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	.irq_banks = 4,
  	.max_gdm_ports = 2,
  	.pse_fq_cfg = PSE_FQ_CFG,
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -1194,6 +1194,7 @@ struct airoha_eth_soc_data {
@@ -379,10 +371,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  	u32 pse_fq_cfg;
  	u32 ppe_stats_entries;
  	u32 ppe_sram_entries;
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -3313,8 +3313,18 @@ static int airoha_ppe_v1_engine_arm(struct airoha_ppe *ppe)
+@@ -3313,8 +3313,18 @@ static int airoha_ppe_v1_engine_arm(stru
  
  	if (!ppe)
  		return -ENODEV;
@@ -402,7 +393,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	airoha_fe_wr(ppe->common.eth, REG_PPE_TB_CFG(0),
  		     FIELD_PREP(PPE_TB_CFG_HASH_MODE_MASK, 3) |
-@@ -3742,7 +3752,8 @@ static int airoha_ppe_setup_tc_block(struct net_device *dev,
+@@ -3742,7 +3752,8 @@ static int airoha_ppe_setup_tc_block(str
  			return err;
  		block_cb = flow_block_cb_alloc(cb, dev, dev, NULL);
  		if (IS_ERR(block_cb)) {
@@ -412,7 +403,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  				airoha_ppe_v1_engine_disarm(ppe);
  			return PTR_ERR(block_cb);
  		}
-@@ -3758,7 +3769,8 @@ static int airoha_ppe_setup_tc_block(struct net_device *dev,
+@@ -3758,7 +3769,8 @@ static int airoha_ppe_setup_tc_block(str
  			flow_block_cb_remove(block_cb, offload);
  			list_del(&block_cb->driver_list);
  		}
@@ -422,7 +413,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			airoha_ppe_v1_engine_disarm(ppe);
  		return 0;
  	default:
-@@ -3823,9 +3835,22 @@ static int airoha_ppe_v1_init(struct airoha_eth *eth)
+@@ -3823,9 +3835,22 @@ static int airoha_ppe_v1_init(struct air
  	eth->ppe = ppe;
  	airoha_ppe_common_enable(&ppe->common);
  
@@ -445,7 +436,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  }
  
  static void airoha_ppe_v1_deinit(struct airoha_eth *eth)
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -123,6 +123,15 @@
@@ -464,7 +454,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  #define REG_FE_PSE_BUF_SET		0x0090
  #define PSE_SHARE_USED_LTHD_MASK	GENMASK(31, 16)
  #define PSE_ALLRSV_MASK			GENMASK(14, 0)
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
 @@ -61,6 +61,35 @@
@@ -503,7 +492,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static int airoha_xpon_tx_rearm(struct device *dev,
  				struct optical_frontend *frontend)
  {
-@@ -80,23 +109,50 @@ static int airoha_xpon_tx_rearm(struct device *dev,
+@@ -80,23 +109,50 @@ static int airoha_xpon_tx_rearm(struct d
  	return ret;
  }
  
@@ -566,7 +555,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static const char *airoha_xpon_mode_name(enum airoha_xpon_mode mode)
-@@ -341,6 +397,9 @@ static int airoha_xpon_frontend_set_mode(struct xpon_priv *priv)
+@@ -341,6 +397,9 @@ static int airoha_xpon_frontend_set_mode
  	return optical_frontend_set_mode(priv->frontend, &mode);
  }
  
@@ -576,7 +565,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static int airoha_xpon_reset_mac(struct xpon_priv *priv)
  {
  	int ret;
-@@ -348,6 +407,22 @@ static int airoha_xpon_reset_mac(struct xpon_priv *priv)
+@@ -348,6 +407,22 @@ static int airoha_xpon_reset_mac(struct
  	if (!priv->mac_reset)
  		return 0;
  
@@ -599,7 +588,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	dev_info(priv->dev, "resetting %s MAC before session start\n",
  		 airoha_xpon_mode_name(priv->mode));
  	ret = reset_control_reset(priv->mac_reset);
-@@ -363,6 +438,16 @@ static int airoha_xpon_reset_mac(struct xpon_priv *priv)
+@@ -363,6 +438,16 @@ static int airoha_xpon_reset_mac(struct
  	 */
  	usleep_range(1000, 2000);
  
@@ -616,7 +605,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	return 0;
  }
  
-@@ -403,39 +488,6 @@ static inline void gpon_write(struct xpon_priv *priv, u32 reg, u32 val)
+@@ -403,39 +488,6 @@ static inline void gpon_write(struct xpo
  	writel(val, priv->gpon_reg + reg);
  }
  
@@ -656,7 +645,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static inline void gpon_set_bits(struct xpon_priv *priv, u32 reg, u32 bits)
  {
  	gpon_write(priv, reg, gpon_read(priv, reg) | bits);
-@@ -464,6 +516,30 @@ static int gpon_wait_bits(struct xpon_priv *priv, u32 reg, u32 mask,
+@@ -464,6 +516,30 @@ static int gpon_wait_bits(struct xpon_pr
  					  1, timeout_us);
  }
  
@@ -687,7 +676,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static int gpon_set_fe_mode(struct xpon_priv *priv)
  {
  	return airoha_xpon_set_fe_mode(priv->dev, priv->gdm_dev,
-@@ -478,7 +554,7 @@ static int gpon_set_fe_datapath(struct xpon_priv *priv, bool enable)
+@@ -478,7 +554,7 @@ static int gpon_set_fe_datapath(struct x
  
  static int gpon_prepare_hardware(struct xpon_priv *priv)
  {
@@ -696,7 +685,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	int ret;
  
  	dev_info(priv->dev,
-@@ -493,23 +569,19 @@ static int gpon_prepare_hardware(struct xpon_priv *priv)
+@@ -493,23 +569,19 @@ static int gpon_prepare_hardware(struct
  	if (ret)
  		return ret;
  
@@ -726,7 +715,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		gpon_read(priv, GPON_MBI_MPI_STOP));
  
  	ret = gpon_set_fe_datapath(priv, true);
-@@ -522,18 +594,17 @@ static int gpon_prepare_hardware(struct xpon_priv *priv)
+@@ -522,18 +594,17 @@ static int gpon_prepare_hardware(struct
  
  	/*
  	 * EN7523 resets the complete 0x4208 delay register and applies two
@@ -750,7 +739,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	if (priv->match_data->en7523_gpon_defaults) {
  		gpon_rmw(priv, GPON_GBL_CFG, GBL_CFG_SR_BLK_SIZE_MASK,
-@@ -543,9 +614,11 @@ static int gpon_prepare_hardware(struct xpon_priv *priv)
+@@ -543,9 +614,11 @@ static int gpon_prepare_hardware(struct
  	}
  
  	mbi = gpon_read(priv, GPON_MBI_MPI_STOP);
@@ -764,7 +753,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	dev_info(priv->dev,
  		 "GPON hardware prepared: mbi=%#08x gbl=%#08x dbg_dly=%#08x idle_gem=%#08x bwm_filter=%#08x\n",
-@@ -556,6 +629,39 @@ static int gpon_prepare_hardware(struct xpon_priv *priv)
+@@ -556,6 +629,39 @@ static int gpon_prepare_hardware(struct
  	return 0;
  }
  
@@ -804,7 +793,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static void gpon_reset_activation_context(struct xpon_priv *priv)
  {
  	u32 sn_cfg;
-@@ -568,15 +674,22 @@ static void gpon_reset_activation_context(struct xpon_priv *priv)
+@@ -568,15 +674,22 @@ static void gpon_reset_activation_contex
  	gpon_write(priv, GPON_RSP_TIME, GPON_RSP_TIME_RESET);
  
  	/*
@@ -830,7 +819,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	gpon_write(priv, GPON_SN_MSG_CFG, sn_cfg);
  	priv->byte_delay = 0;
  	priv->bit_delay = 0;
-@@ -1218,7 +1331,6 @@ static void gpon_cb_set_onu_id(void *hw_priv, u8 onu_id)
+@@ -1218,7 +1331,6 @@ static void gpon_cb_set_onu_id(void *hw_
  	dev_info(priv->dev, "GPON assigned ONU-ID %u\n", onu_id);
  	gpon_write(priv, GPON_ONU_ID, ONU_ID_VLD | (onu_id & ONU_ID_MASK));
  	airoha_gpon_omci_set_onu_id(&priv->omci, onu_id);
@@ -838,7 +827,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  /*
-@@ -1248,7 +1360,6 @@ static void gpon_cb_set_eqd_o4(void *hw_priv, u32 byte_delay, u32 bit_delay)
+@@ -1248,7 +1360,6 @@ static void gpon_cb_set_eqd_o4(void *hw_
  	priv->bit_delay  = bit_delay;
  	gpon_write(priv, GPON_EQD, byte_delay);
  	gpon_set_bit_delay(priv, bit_delay);
@@ -846,7 +835,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static void gpon_cb_adjust_eqd_o5(void *hw_priv, u32 new_eqd)
-@@ -1360,32 +1471,33 @@ static void gpon_cb_set_overhead(void *hw_priv,
+@@ -1360,32 +1471,33 @@ static void gpon_cb_set_overhead(void *h
  	gpon_write(priv, GPON_PRE_ASSIGNED_DLY, pre_dly);
  
  	/*
@@ -902,7 +891,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	/*
  	 * G_PLOu_OVERHEAD and G_PLOu_DELM_BIT are currently undocumented in
  	 * this driver.  Dump the complete burst-generator window before
-@@ -1985,9 +2097,6 @@ static void gpon_cb_state_changed(void *hw_priv, enum gpon_state state)
+@@ -1985,9 +2097,6 @@ static void gpon_cb_state_changed(void *
  		xpon_device_report_registration(priv->xpon, registration);
  	}
  
@@ -912,7 +901,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	mutex_lock(&priv->link_state_lock);
  	priv->gpon_o5 = state == GPON_O5_OPERATION;
  	mutex_unlock(&priv->link_state_lock);
-@@ -1998,6 +2107,13 @@ static void gpon_cb_state_changed(void *hw_priv, enum gpon_state state)
+@@ -1998,6 +2107,13 @@ static void gpon_cb_state_changed(void *
  
  	switch (state) {
  	case GPON_O2_STANDBY:
@@ -926,7 +915,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		/*
  		 * Match the stock SDK for this generation: 0x058b is the
  		 * reset/O1 value, and activation starts from O2 with the
-@@ -2090,7 +2206,7 @@ static const struct ploam_ops gpon_ploam_ops = {
+@@ -2090,7 +2206,7 @@ static const struct ploam_ops gpon_ploam
  
  static int gpon_enable(struct xpon_priv *priv)
  {
@@ -935,7 +924,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	int ret;
  
  	if (READ_ONCE(priv->mac_enabled))
-@@ -2115,6 +2231,30 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2115,6 +2231,30 @@ static int gpon_enable(struct xpon_priv
  			goto err_disable_frontend;
  	}
  
@@ -966,7 +955,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	ret = airoha_xpon_phy_start(priv->dev, priv->phy,
  				    AIROHA_XPON_MODE_GPON,
  				    &priv->phy_initialized,
-@@ -2122,6 +2262,41 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2122,6 +2262,41 @@ static int gpon_enable(struct xpon_priv
  	if (ret)
  		goto err_disable_frontend;
  
@@ -1008,7 +997,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	ret = gpon_prepare_hardware(priv);
  	if (ret) {
  		dev_err(priv->dev, "failed to prepare GPON hardware: %d\n", ret);
-@@ -2169,10 +2344,9 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2169,10 +2344,9 @@ static int gpon_enable(struct xpon_priv
  	WRITE_ONCE(priv->mac_enabled, true);
  
  	/*
@@ -1022,7 +1011,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	 */
  	ploam_start(priv->ploam);
  	WRITE_ONCE(priv->phy_link_known, false);
-@@ -2196,14 +2370,14 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2196,14 +2370,14 @@ static int gpon_enable(struct xpon_priv
  	return 0;
  
  err_stop_phy:
@@ -1039,7 +1028,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	return ret;
  }
  
-@@ -2214,7 +2388,7 @@ static void gpon_disable(struct xpon_priv *priv)
+@@ -2214,7 +2388,7 @@ static void gpon_disable(struct xpon_pri
  	bool omci_reset = false;
  	int ret;
  
@@ -1048,7 +1037,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	if (!mac_enabled && !phy_active)
  		goto reset_session;
-@@ -2289,7 +2463,11 @@ static void gpon_disable(struct xpon_priv *priv)
+@@ -2289,7 +2463,11 @@ static void gpon_disable(struct xpon_pri
  
  		gpon_set_bits(priv, GPON_MBI_MPI_STOP,
  			      MBI_RX_STOP | MBI_TX_STOP);
@@ -1061,7 +1050,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  			 gpon_read(priv, GPON_MBI_MPI_STOP));
  	}
  
-@@ -2342,11 +2520,32 @@ static void gpon_ber_timer_fn(struct timer_list *t)
+@@ -2342,11 +2520,32 @@ static void gpon_ber_timer_fn(struct tim
  			  msecs_to_jiffies(priv->ber_interval_ms));
  }
  
@@ -1094,7 +1083,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	bool ready, los, link, changed;
  	int ret;
  
-@@ -2371,6 +2570,22 @@ static void airoha_xpon_phy_link_work_fn(struct work_struct *work)
+@@ -2371,6 +2570,22 @@ static void airoha_xpon_phy_link_work_fn
  			 airoha_xpon_mode_name(priv->mode),
  			 link ? "up" : "down", ready, los);
  
@@ -1117,7 +1106,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (!link && priv->mode == AIROHA_XPON_MODE_GPON &&
  	    ploam_get_state(priv->ploam) == GPON_O5_OPERATION) {
  		dev_warn(priv->dev,
-@@ -2399,8 +2614,6 @@ static void gpon_to1_work_fn(struct work_struct *work)
+@@ -2399,8 +2614,6 @@ static void gpon_to1_work_fn(struct work
  	 */
  	if (st != GPON_O3_SERIAL_NUMBER && st != GPON_O4_RANGING)
  		return;
@@ -1126,7 +1115,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	priv->to1_failures++;
  
  	/*
-@@ -2540,21 +2753,14 @@ static void gpon_restart_work_fn(struct work_struct *work)
+@@ -2540,21 +2753,14 @@ static void gpon_restart_work_fn(struct
  			return;
  	}
  
@@ -1150,7 +1139,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  int airoha_gpon_omci_hw_start(void *hw_priv)
-@@ -2571,11 +2777,8 @@ int airoha_gpon_omci_hw_start(void *hw_priv)
+@@ -2571,11 +2777,8 @@ int airoha_gpon_omci_hw_start(void *hw_p
  		if (!READ_ONCE(priv->optical_active))
  			sfp_upstream_start(priv->sfp_bus);
  	} else {
@@ -1164,7 +1153,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		if (ret)
  			WRITE_ONCE(priv->optical_active, false);
  	}
-@@ -2702,13 +2905,11 @@ static void gpon_irq_work_fn(struct work_struct *work)
+@@ -2702,13 +2905,11 @@ static void gpon_irq_work_fn(struct work
  		if (active & (INT_RX_ERR | INT_FIFO_ERR))
  			airoha_eth_xpon_dump_oam_rx_state(priv->gdm_dev);
  
@@ -1179,7 +1168,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	}
  
  	if (READ_ONCE(priv->mac_enabled))
-@@ -2718,25 +2919,14 @@ static void gpon_irq_work_fn(struct work_struct *work)
+@@ -2718,25 +2919,14 @@ static void gpon_irq_work_fn(struct work
  static irqreturn_t gpon_isr(int irq, void *data)
  {
  	struct xpon_priv *priv = data;
@@ -1207,7 +1196,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	return IRQ_HANDLED;
  }
-@@ -2804,10 +2994,6 @@ static int gpon_sfp_module_start(void *upstream)
+@@ -2804,10 +2994,6 @@ static int gpon_sfp_module_start(void *u
  
  	/* PHY ready: if we were in emergency stop, stay there. */
  	if (state == GPON_O1_INITIAL) {
@@ -1218,7 +1207,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		ret = gpon_enable(priv);
  	}
  
-@@ -3429,7 +3615,7 @@ static int epon_enable(struct xpon_priv *priv)
+@@ -3429,7 +3615,7 @@ static int epon_enable(struct xpon_priv
  		goto err_stop_phy;
  	}
  
@@ -1227,7 +1216,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (ret)
  		goto err_disable_datapath;
  
-@@ -3453,12 +3639,12 @@ static int epon_enable(struct xpon_priv *priv)
+@@ -3453,12 +3639,12 @@ static int epon_enable(struct xpon_priv
  	return 0;
  
  err_disable_datapath:
@@ -1242,7 +1231,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  err_stop_phy_only:
  	airoha_xpon_phy_stop(priv->dev, priv->phy,
  			     AIROHA_XPON_MODE_EPON,
-@@ -3466,7 +3652,7 @@ static int epon_enable(struct xpon_priv *priv)
+@@ -3466,7 +3652,7 @@ err_stop_phy_only:
  			     &priv->phy_powered);
  	return ret;
  err_disable_frontend:
@@ -1251,7 +1240,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	return ret;
  }
  
-@@ -3474,7 +3660,7 @@ static void epon_disable(struct xpon_priv *priv)
+@@ -3474,7 +3660,7 @@ static void epon_disable(struct xpon_pri
  {
  	int idx, ret;
  
@@ -1260,7 +1249,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	if (!READ_ONCE(priv->mac_enabled))
  		return;
-@@ -3650,37 +3836,6 @@ static const struct airoha_xpon_link_ops epon_link_ops = {
+@@ -3650,37 +3836,6 @@ static const struct airoha_xpon_link_ops
  	.mac_irq = epon_mac_irq,
  };
  
@@ -1298,7 +1287,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static bool airoha_xpon_is_gpon(struct xpon_priv *priv)
  {
  	return priv->mode == AIROHA_XPON_MODE_GPON;
-@@ -3800,8 +3955,7 @@ static int airoha_xpon_init_gpon(struct platform_device *pdev,
+@@ -3800,8 +3955,7 @@ static int airoha_xpon_init_gpon(struct
  	atomic_set(&priv->pending_irqs, 0);
  
  	/* Keep the Linux IRQ line enabled and quiesce the MAC at its source. */
@@ -1308,7 +1297,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	gpon_write(priv, GPON_INT_STATUS, ~0U);
  	ret = airoha_xpon_request_mac_irq(pdev, priv, gpon_isr);
  	if (ret)
-@@ -4202,7 +4356,7 @@ static void airoha_xpon_remove(struct platform_device *pdev)
+@@ -4202,7 +4356,7 @@ static void airoha_xpon_remove(struct pl
  		/* Defensive fallback for a provider that failed to stop cleanly. */
  		gpon_disable(priv);
  	} else if (airoha_xpon_is_gpon(priv)) {
@@ -1317,7 +1306,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		cancel_work_sync(&priv->irq_work);
  		cancel_delayed_work_sync(&priv->to1_work);
  		cancel_delayed_work_sync(&priv->to2_work);
-@@ -4223,6 +4377,53 @@ static void airoha_xpon_remove(struct platform_device *pdev)
+@@ -4223,6 +4377,53 @@ static void airoha_xpon_remove(struct pl
  	priv->gdm_dev = NULL;
  }
  
@@ -1371,7 +1360,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static const struct of_device_id airoha_xpon_of_match[] = {
  	{ .compatible = "airoha,en7523-xpon", .data = &en7523_xpon_data },
  	{ .compatible = "airoha,en7528-xpon", .data = &en7528_xpon_data },
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/airoha/airoha_xpon.h
 --- a/drivers/net/ethernet/airoha/airoha_xpon.h
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.h
 @@ -31,14 +31,22 @@
@@ -1448,7 +1436,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/ai
  
  /* TO1 timer: 10 seconds in O3/O4 without Ranging_Time → return to O2 */
  #define GPON_TO1_MS		10000
-diff --git a/drivers/net/optical/airoha/airoha_lddla.h b/drivers/net/optical/airoha/airoha_lddla.h
 --- a/drivers/net/optical/airoha/airoha_lddla.h
 +++ b/drivers/net/optical/airoha/airoha_lddla.h
 @@ -146,6 +146,8 @@ airoha_lddla_default_thresholds;
@@ -1468,10 +1455,9 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla.h b/drivers/net/optical/air
  };
  
  /**
-diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optical/airoha/airoha_lddla_core.c
 --- a/drivers/net/optical/airoha/airoha_lddla_core.c
 +++ b/drivers/net/optical/airoha/airoha_lddla_core.c
-@@ -585,11 +585,31 @@ static int airoha_lddla_frontend_tx_rearm(struct optical_frontend *frontend)
+@@ -585,11 +585,31 @@ static int airoha_lddla_frontend_tx_rear
  	return ret;
  }
  
@@ -1503,10 +1489,9 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  };
  
  static struct airoha_lddla *airoha_lddla_from_frontend_dev(struct device *dev)
-diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airoha/en7570_main.c
 --- a/drivers/net/optical/airoha/en7570_main.c
 +++ b/drivers/net/optical/airoha/en7570_main.c
-@@ -339,15 +339,36 @@ static u16 en7570_op_rx_power(struct airoha_lddla *lddla)
+@@ -339,15 +339,36 @@ static u16 en7570_op_rx_power(struct air
  	return en7570_rx_power_ddmi(container_of(lddla, struct en7570_priv, lddla));
  }
  
@@ -1546,7 +1531,7 @@ diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airo
  }
  
  static void en7570_op_diag(struct airoha_lddla *lddla, struct seq_file *s)
-@@ -389,6 +410,7 @@ static const struct airoha_lddla_ops en7570_ops = {
+@@ -389,6 +410,7 @@ static const struct airoha_lddla_ops en7
  	.rx_power_refresh = en7570_op_rx_power,
  	.diag_show = en7570_op_diag,
  	.tx_rearm = en7570_op_tx_rearm,
@@ -1554,7 +1539,6 @@ diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airo
  };
  
  static int en7570_lut_show(struct seq_file *s, void *unused)
-diff --git a/drivers/net/optical/airoha/en7570_txrx.c b/drivers/net/optical/airoha/en7570_txrx.c
 --- a/drivers/net/optical/airoha/en7570_txrx.c
 +++ b/drivers/net/optical/airoha/en7570_txrx.c
 @@ -14,6 +14,7 @@
@@ -1565,7 +1549,7 @@ diff --git a/drivers/net/optical/airoha/en7570_txrx.c b/drivers/net/optical/airo
  
  #include "en7570.h"
  
-@@ -292,41 +293,84 @@ void en7570_erc_restart_p0(struct en7570_priv *priv)
+@@ -292,41 +293,84 @@ void en7570_erc_restart_p0(struct en7570
  int en7570_tgen(struct en7570_priv *priv, int mode)
  {
  	u32 t0t1 = lddla_flash_read(&priv->lddla, EN7570_FL_T0T1_DELAY);
@@ -1676,7 +1660,6 @@ diff --git a/drivers/net/optical/airoha/en7570_txrx.c b/drivers/net/optical/airo
  
  	en7570_cdr(priv, true);			/* back to lock-to-data */
  	en7570_pattern_stop(priv);
-diff --git a/drivers/net/optical/airoha/en7571.h b/drivers/net/optical/airoha/en7571.h
 --- a/drivers/net/optical/airoha/en7571.h
 +++ b/drivers/net/optical/airoha/en7571.h
 @@ -18,6 +18,7 @@
@@ -1702,7 +1685,7 @@ diff --git a/drivers/net/optical/airoha/en7571.h b/drivers/net/optical/airoha/en
  	/* --- Mode flags --- */
  	int internal_ddmi;	/* 0=off, 1=on, 2=fast */
  	int fast_ddmi;		/* sample all DDMI every tick (not round-robin) */
-@@ -129,6 +138,7 @@ void en7571_lut_tracking(struct en7571_priv *priv);
+@@ -129,6 +138,7 @@ void en7571_lut_tracking(struct en7571_p
  void en7571_cdr(struct en7571_priv *priv, bool enable);
  void en7571_load_tx_cal_data(struct en7571_priv *priv);
  void en7571_tgen_recall(struct en7571_priv *priv);
@@ -1710,7 +1693,6 @@ diff --git a/drivers/net/optical/airoha/en7571.h b/drivers/net/optical/airoha/en
  void en7571_set_t0t1_delay(struct en7571_priv *priv, u8 delay);
  void en7571_apd_init(struct en7571_priv *priv);
  void en7571_apd_control(struct en7571_priv *priv);
-diff --git a/drivers/net/optical/airoha/en7571_main.c b/drivers/net/optical/airoha/en7571_main.c
 --- a/drivers/net/optical/airoha/en7571_main.c
 +++ b/drivers/net/optical/airoha/en7571_main.c
 @@ -22,6 +22,7 @@
@@ -1721,7 +1703,7 @@ diff --git a/drivers/net/optical/airoha/en7571_main.c b/drivers/net/optical/airo
  
  #include "en7571.h"
  
-@@ -161,24 +162,24 @@ int en7571_init(struct en7571_priv *priv)
+@@ -161,24 +162,24 @@ int en7571_init(struct en7571_priv *priv
  	case AIROHA_LDDLA_BOB_MAGIC(AIROHA_LDDLA_BOB_PROFILE_GPON,
  				    EN7571_BOB_VARIANT):
  		priv->lddla.pon_mode = EN7571_PON_GPON;
@@ -1749,7 +1731,7 @@ diff --git a/drivers/net/optical/airoha/en7571_main.c b/drivers/net/optical/airo
  		en7571_apd_init(priv);
  		en7571_apd_control(priv);
  		break;
-@@ -329,18 +330,59 @@ static u16 en7571_op_rx_power(struct airoha_lddla *lddla)
+@@ -329,18 +330,59 @@ static u16 en7571_op_rx_power(struct air
  	return en7571_rx_power_ddmi(container_of(lddla, struct en7571_priv, lddla));
  }
  
@@ -1813,7 +1795,7 @@ diff --git a/drivers/net/optical/airoha/en7571_main.c b/drivers/net/optical/airo
  }
  
  /* Chip-specific debugfs lines (the shared core prints the common ones). */
-@@ -415,6 +457,7 @@ static const struct airoha_lddla_ops en7571_ops = {
+@@ -415,6 +457,7 @@ static const struct airoha_lddla_ops en7
  	.rx_power_refresh = en7571_op_rx_power,
  	.diag_show = en7571_op_diag,
  	.tx_rearm = en7571_op_tx_rearm,
@@ -1821,7 +1803,7 @@ diff --git a/drivers/net/optical/airoha/en7571_main.c b/drivers/net/optical/airo
  };
  
  /* ------------------------------------------------------------------ */
-@@ -459,6 +502,8 @@ static int en7571_probe(struct i2c_client *client)
+@@ -459,6 +502,8 @@ static int en7571_probe(struct i2c_clien
  	priv->lddla.ops = &en7571_ops;
  	mutex_init(&priv->lddla.lock);
  	INIT_DELAYED_WORK(&priv->tick_work, en7571_tick_work);
@@ -1830,7 +1812,7 @@ diff --git a/drivers/net/optical/airoha/en7571_main.c b/drivers/net/optical/airo
  	i2c_set_clientdata(client, priv);
  	en7571_set_defaults(priv);
  
-@@ -498,6 +543,7 @@ static void en7571_remove(struct i2c_client *client)
+@@ -498,6 +543,7 @@ static void en7571_remove(struct i2c_cli
  	struct en7571_priv *priv = i2c_get_clientdata(client);
  
  	cancel_delayed_work_sync(&priv->tick_work);
@@ -1838,7 +1820,6 @@ diff --git a/drivers/net/optical/airoha/en7571_main.c b/drivers/net/optical/airo
  	lddla_debugfs_remove(&priv->lddla);
  	mutex_destroy(&priv->lddla.lock);
  }
-diff --git a/drivers/net/optical/airoha/en7571_regs.h b/drivers/net/optical/airoha/en7571_regs.h
 --- a/drivers/net/optical/airoha/en7571_regs.h
 +++ b/drivers/net/optical/airoha/en7571_regs.h
 @@ -247,6 +247,21 @@
@@ -1863,10 +1844,9 @@ diff --git a/drivers/net/optical/airoha/en7571_regs.h b/drivers/net/optical/airo
  /* --- APD (APD_DAC_CODE) --- */
  #define EN7571_APD_SOFTSTART_ENABLE	0x20	/* byte 2 bit 5 */
  #define EN7571_APD_CONTROL_ENABLE	0x01	/* byte 1 bit 0 */
-diff --git a/drivers/net/optical/airoha/en7571_txrx.c b/drivers/net/optical/airoha/en7571_txrx.c
 --- a/drivers/net/optical/airoha/en7571_txrx.c
 +++ b/drivers/net/optical/airoha/en7571_txrx.c
-@@ -103,21 +103,17 @@ void en7571_burst_ctrl(struct en7571_priv *priv)
+@@ -103,21 +103,17 @@ void en7571_burst_ctrl(struct en7571_pri
  }
  
  /*
@@ -1892,7 +1872,7 @@ diff --git a/drivers/net/optical/airoha/en7571_txrx.c b/drivers/net/optical/airo
  	} else {
  		en7571_hwkt(priv, enable);
  		en7571_t1delay_setting(priv, !enable);
-@@ -393,6 +389,162 @@ void en7571_tgen_recall(struct en7571_priv *priv)
+@@ -393,6 +389,162 @@ void en7571_tgen_recall(struct en7571_pr
  		       EN7571_ERC_ENABLE);
  }
  
@@ -2055,7 +2035,7 @@ diff --git a/drivers/net/optical/airoha/en7571_txrx.c b/drivers/net/optical/airo
  /* --- APD reverse-bias control --- */
  
  void en7571_apd_init(struct en7571_priv *priv)
-@@ -680,53 +832,50 @@ static u16 en7571_pwradc_data10(struct en7571_priv *priv)
+@@ -680,53 +832,50 @@ static u16 en7571_pwradc_data10(struct e
  	return v & 0x3ff;
  }
  
@@ -2133,7 +2113,7 @@ diff --git a/drivers/net/optical/airoha/en7571_txrx.c b/drivers/net/optical/airo
  	if (tia_sd < 0)
  		tia_sd = 0;
  
-@@ -734,8 +883,12 @@ void en7571_txsd_level(struct en7571_priv *priv)
+@@ -734,8 +883,12 @@ void en7571_txsd_level(struct en7571_pri
  	lddla_update8(&priv->lddla, EN7571_TIASD + 1, EN7571_TIASD_UPPER_MASK,
  		       (tia_sd >> 8) & 0x01);
  
@@ -2148,7 +2128,6 @@ diff --git a/drivers/net/optical/airoha/en7571_txrx.c b/drivers/net/optical/airo
  }
  
  /* Compare the cached Rx-power DDMI word against the alarm thresholds. */
-diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
 --- a/drivers/net/optical/core.c
 +++ b/drivers/net/optical/core.c
 @@ -13,7 +13,6 @@
@@ -2167,7 +2146,7 @@ diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
  
  	struct mutex op_lock; /* serializes provider callbacks and shared state */
  	struct optical_frontend_mode mode;
-@@ -104,12 +102,7 @@ static ssize_t capabilities_show(struct device *dev,
+@@ -104,12 +102,7 @@ static ssize_t capabilities_show(struct
  {
  	struct optical_frontend *frontend =
  		container_of(dev, struct optical_frontend, dev);
@@ -2181,7 +2160,7 @@ diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
  }
  static DEVICE_ATTR_RO(capabilities);
  
-@@ -235,7 +228,7 @@ static umode_t optical_frontend_attr_is_visible(struct kobject *kobj,
+@@ -235,7 +228,7 @@ static umode_t optical_frontend_attr_is_
  		return frontend->desc->capabilities & OPTICAL_FRONTEND_CAP_TX_FAULT ?
  			0444 : 0;
  	if (attr == &dev_attr_tx_enabled.attr)
@@ -2190,7 +2169,7 @@ diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
  		       (frontend->desc->capabilities & OPTICAL_FRONTEND_CAP_TX_DISABLE) ?
  			0444 : 0;
  	if (attr == &dev_attr_alarms.attr)
-@@ -274,8 +267,6 @@ static void optical_frontend_unregister(void *data)
+@@ -274,8 +267,6 @@ static void optical_frontend_unregister(
  {
  	struct optical_frontend *frontend = data;
  
@@ -2199,7 +2178,7 @@ diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
  	device_unregister(&frontend->dev);
  }
  
-@@ -293,20 +284,11 @@ devm_optical_frontend_register(struct device *dev,
+@@ -293,20 +284,11 @@ devm_optical_frontend_register(struct de
  			       void *drvdata)
  {
  	struct optical_frontend *frontend;
@@ -2220,7 +2199,7 @@ diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
  	frontend = kzalloc(sizeof(*frontend), GFP_KERNEL);
  	if (!frontend)
  		return ERR_PTR(-ENOMEM);
-@@ -322,7 +304,6 @@ devm_optical_frontend_register(struct device *dev,
+@@ -322,7 +304,6 @@ devm_optical_frontend_register(struct de
  	frontend->desc = desc;
  	frontend->ops = ops;
  	frontend->drvdata = drvdata;
@@ -2228,7 +2207,7 @@ diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
  	mutex_init(&frontend->op_lock);
  
  	device_initialize(&frontend->dev);
-@@ -529,30 +510,15 @@ EXPORT_SYMBOL_GPL(optical_frontend_get_mode);
+@@ -529,30 +510,15 @@ EXPORT_SYMBOL_GPL(optical_frontend_get_m
  
  int optical_frontend_tx_enable(struct optical_frontend *frontend, bool enable)
  {
@@ -2262,7 +2241,7 @@ diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
  	frontend->telemetry_cache_valid = false;
  	mutex_unlock(&frontend->op_lock);
  
-@@ -578,10 +544,27 @@ int optical_frontend_tx_rearm(struct optical_frontend *frontend)
+@@ -578,10 +544,27 @@ int optical_frontend_tx_rearm(struct opt
  }
  EXPORT_SYMBOL_GPL(optical_frontend_tx_rearm);
  
@@ -2291,7 +2270,7 @@ diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
  	int ret = 0;
  
  	if (!frontend || !state)
-@@ -595,20 +578,6 @@ int optical_frontend_get_state(struct optical_frontend *frontend,
+@@ -595,20 +578,6 @@ int optical_frontend_get_state(struct op
  			goto out;
  	}
  
@@ -2312,7 +2291,6 @@ diff --git a/drivers/net/optical/core.c b/drivers/net/optical/core.c
  	if (!state->valid)
  		ret = -ENODATA;
  
-diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoha-xpon.c
 --- a/drivers/phy/airoha/phy-airoha-xpon.c
 +++ b/drivers/phy/airoha/phy-airoha-xpon.c
 @@ -10,6 +10,7 @@
@@ -2399,7 +2377,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	struct reset_control *reset;
  	u32 trans_invert;
  	enum airoha_xpon_phy_submode submode;
-@@ -299,6 +306,39 @@ int airoha_xpon_phy_get_gpon_tx_counters(struct phy *phy,
+@@ -299,6 +306,39 @@ int airoha_xpon_phy_get_gpon_tx_counters
  }
  EXPORT_SYMBOL_GPL(airoha_xpon_phy_get_gpon_tx_counters);
  
@@ -2439,7 +2417,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  int airoha_xpon_phy_get_gpon_fec_status(struct phy *phy,
  					bool *downstream, bool *upstream)
  {
-@@ -502,6 +542,42 @@ static void airoha_xpon_phy_dump(struct airoha_xpon_phy *priv,
+@@ -502,6 +542,42 @@ static void airoha_xpon_phy_dump(struct
  			 airoha_xpon_phy_read(priv, XPON_PMA_INT_ENABLE));
  }
  
@@ -2482,7 +2460,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  static int airoha_xpon_phy_reset(struct phy *phy)
  {
  	struct airoha_xpon_phy *priv = phy_get_drvdata(phy);
-@@ -756,34 +832,53 @@ static int airoha_en7528_xpon_phy_configure(struct airoha_xpon_phy *priv)
+@@ -756,34 +832,53 @@ static int airoha_en7528_xpon_phy_config
  	airoha_xpon_phy_write(priv, XPON_GPON_DELIMITER_GUARD,
  			      XPON_GPON_DELIMITER_DEFAULT);
  	econet_xpon_phy_counter_clear(priv, ECONET_XPON_COUNTER_CLEAR_ALL);
@@ -2548,7 +2526,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	mdelay(1);
  
  	if (priv->submode == AIROHA_XPON_PHY_SUBMODE_EPON)
-@@ -805,21 +900,11 @@ static int econet_en751221_xpon_phy_configure(struct airoha_xpon_phy *priv)
+@@ -805,21 +900,11 @@ static int econet_en751221_xpon_phy_conf
  	int ret;
  
  	/*
@@ -2575,21 +2553,21 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	 *
  	 * Clear FW_READY before reconfiguring, matching xpon_phy_stop().
  	 */
-@@ -850,6 +935,13 @@ static int econet_en751221_xpon_phy_configure(struct airoha_xpon_phy *priv)
- 	econet_xpon_phy_counter_clear(priv,
+@@ -851,6 +936,13 @@ static int econet_en751221_xpon_phy_conf
  				      ECONET_XPON_COUNTER_CLEAR_ALL);
  
-+	/*
+ 	/*
 +	 * TCSUPPORT_CPU_EN7521 overrides the vendor TDC default with 0x2d.
 +	 * This is part of the upstream burst timing path and must be applied
 +	 * before the mode reset is released.
 +	 */
 +	airoha_xpon_phy_write(priv, XPON_TDCSET2, ECONET_XPON_TDCSET2);
 +
- 	/*
++	/*
  	 * EN751221 phy_mode_config(): bit 5 is cleared while switching mode,
  	 * PHYSET10[31] selects GPON, and the PLL/counter reset is pulsed after
-@@ -861,13 +953,15 @@ static int econet_en751221_xpon_phy_configure(struct airoha_xpon_phy *priv)
+ 	 * the mode change.  EPON sets PHYSET3[5] again after the reset pulse.
+@@ -861,13 +953,15 @@ static int econet_en751221_xpon_phy_conf
  			     XPON_PHYSET10_GPON : 0);
  
  	/*
@@ -2611,7 +2589,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  
  	val = airoha_xpon_phy_read(priv, XPON_PHYSET3);
  	airoha_xpon_phy_write(priv, XPON_PHYSET3,
-@@ -975,13 +1069,24 @@ static int airoha_xpon_phy_power_on(struct phy *phy)
+@@ -975,13 +1069,24 @@ static int airoha_xpon_phy_power_on(stru
  	if (!priv->initialized)
  		return -EINVAL;
  
@@ -2637,7 +2615,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  
  	WRITE_ONCE(priv->powered, true);
  	priv->ready_reported = false;
-@@ -1007,6 +1112,11 @@ static int airoha_xpon_phy_power_on(struct phy *phy)
+@@ -1007,6 +1112,11 @@ static int airoha_xpon_phy_power_on(stru
  	mod_delayed_work(system_wq, &priv->ready_work,
  			 msecs_to_jiffies(XPON_READY_RECOVERY_MS));
  	return 0;
@@ -2649,7 +2627,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  }
  
  static int airoha_xpon_phy_power_off(struct phy *phy)
-@@ -1020,6 +1130,9 @@ static int airoha_xpon_phy_power_off(struct phy *phy)
+@@ -1020,6 +1130,9 @@ static int airoha_xpon_phy_power_off(str
  	cancel_delayed_work_sync(&priv->ready_work);
  	priv->ready_reported = false;
  
@@ -2659,7 +2637,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	if (priv->soc->manages_fw_ready)
  		airoha_xpon_phy_rmw(priv, XPON_PHYFWREADY,
  				    XPON_PHYFWREADY_READY, 0);
-@@ -1027,6 +1140,8 @@ static int airoha_xpon_phy_power_off(struct phy *phy)
+@@ -1027,6 +1140,8 @@ static int airoha_xpon_phy_power_off(str
  	airoha_xpon_phy_write(priv, XPON_INT_ENABLE, 0);
  	if (priv->soc->has_integrated_pma)
  		airoha_xpon_phy_write(priv, XPON_PMA_INT_ENABLE, 0);
@@ -2668,7 +2646,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	dev_info(priv->dev, "xPON PHY powered off\n");
  	return 0;
  }
-@@ -1089,6 +1204,23 @@ static int airoha_xpon_phy_probe(struct platform_device *pdev)
+@@ -1089,6 +1204,23 @@ static int airoha_xpon_phy_probe(struct
  	priv->trans_invert = airoha_xpon_phy_trans_invert(dev);
  	INIT_DELAYED_WORK(&priv->ready_work, airoha_xpon_phy_ready_work);
  
@@ -2692,7 +2670,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
  	if (!res)
  		return dev_err_probe(dev, -EINVAL,
-@@ -1108,14 +1240,6 @@ static int airoha_xpon_phy_probe(struct platform_device *pdev)
+@@ -1108,14 +1240,6 @@ static int airoha_xpon_phy_probe(struct
  		return dev_err_probe(dev, PTR_ERR(priv->scu),
  				     "failed to get SCU regmap\n");
  
@@ -2707,7 +2685,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	priv->reset = devm_reset_control_get_exclusive(dev, "phy");
  	if (IS_ERR(priv->reset))
  		return dev_err_probe(dev, PTR_ERR(priv->reset),
-@@ -1144,7 +1268,6 @@ static const struct airoha_xpon_phy_soc_data econet_en751221_xpon_phy_data = {
+@@ -1144,7 +1268,6 @@ static const struct airoha_xpon_phy_soc_
  	.gpon_bit_delay_reg = XPON_PHYSET5,
  	.gpon_bit_delay_mask = XPON_PHYSET5_BIT_DELAY_MASK,
  	.gpon_bit_delay_enable = XPON_PHYSET5_BIT_DELAY_EN,
@@ -2715,10 +2693,9 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	.manages_fw_ready = true,
  	.configure = econet_en751221_xpon_phy_configure,
  };
-diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/pinctrl-en751221.c
 --- a/drivers/pinctrl/airoha/pinctrl-en751221.c
 +++ b/drivers/pinctrl/airoha/pinctrl-en751221.c
-@@ -203,7 +203,12 @@ static const struct pinctrl_pin_desc pinctrl_pins[] = {
+@@ -203,7 +203,12 @@ static const struct pinctrl_pin_desc pin
  	PINCTRL_PIN(44, "pcie_reset1"),
  };
  
@@ -2732,7 +2709,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/
  static const int pon_i2c_pins[] = { 2, 3 };
  static const int dmt_i2c_pins[] = { 27, 28 };
  static const int pon_tod_1pps_pins[] = { 35 };
-@@ -397,7 +402,9 @@ static const char *const phy4_led_groups[] = {
+@@ -397,7 +402,9 @@ static const char *const phy4_led_groups
  			 GSW_TOD_1PPS_MODE_MASK)
  
  static const struct airoha_pinctrl_func_group pon_func_group[] = {
@@ -2743,7 +2720,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/
  };
  
  static const struct airoha_pinctrl_func_group tod_1pps_func_group[] = {
-@@ -606,7 +613,6 @@ static const struct airoha_pinctrl_gpio_mux pinctrl_gpio_muxes[] = {
+@@ -606,7 +613,6 @@ static const struct airoha_pinctrl_gpio_
  	ECONET_GPIO_MUX(13, REG_IOMUX_CONTROL1, PCM1_MODE_MASK),
  	ECONET_GPIO_MUX(14, REG_IOMUX_CONTROL1, GPIO14_15_MUX_MASK),
  	ECONET_GPIO_MUX(15, REG_IOMUX_CONTROL1, GPIO14_15_MUX_MASK),
@@ -2751,7 +2728,6 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en751221.c b/drivers/pinctrl/airoha/
  	ECONET_GPIO_MUX(17, REG_IOMUX_CONTROL1, PON_MODE_MASK),
  	ECONET_GPIO_MUX(18, REG_IOMUX_CONTROL1, PON_MODE_MASK),
  	ECONET_GPIO_MUX(19, REG_IOMUX_CONTROL1, PON_MODE_MASK),
-diff --git a/drivers/pinctrl/airoha/pinctrl-en7528.c b/drivers/pinctrl/airoha/pinctrl-en7528.c
 --- a/drivers/pinctrl/airoha/pinctrl-en7528.c
 +++ b/drivers/pinctrl/airoha/pinctrl-en7528.c
 @@ -65,6 +65,7 @@
@@ -2762,7 +2738,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7528.c b/drivers/pinctrl/airoha/pi
  
  #define REG_FORCE_GPIO22_EN		0x0224
  #define GPIO_PCM_SPI_CS7_MODE_MASK	BIT(15)	/* RG ..._CS9 */
-@@ -427,8 +428,8 @@ static const struct airoha_pinctrl_func_group pon_func_group[] = {
+@@ -427,8 +428,8 @@ static const struct airoha_pinctrl_func_
  		.regmap[0] = {
  			AIROHA_FUNC_MUX,
  			REG_PON_I2C_MODE,
@@ -2773,7 +2749,6 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7528.c b/drivers/pinctrl/airoha/pi
  		},
  		.regmap_size = 1,
  	},
-diff --git a/include/linux/optical_frontend.h b/include/linux/optical_frontend.h
 --- a/include/linux/optical_frontend.h
 +++ b/include/linux/optical_frontend.h
 @@ -183,8 +183,9 @@ struct optical_frontend_desc {
@@ -2795,7 +2770,7 @@ diff --git a/include/linux/optical_frontend.h b/include/linux/optical_frontend.h
  	int (*get_state)(struct optical_frontend *frontend,
  			 struct optical_frontend_state *state);
  	int (*get_telemetry)(struct optical_frontend *frontend,
-@@ -228,6 +230,7 @@ int optical_frontend_get_mode(struct optical_frontend *frontend,
+@@ -228,6 +230,7 @@ int optical_frontend_get_mode(struct opt
  			      struct optical_frontend_mode *mode);
  int optical_frontend_tx_enable(struct optical_frontend *frontend, bool enable);
  int optical_frontend_tx_rearm(struct optical_frontend *frontend);
@@ -2803,23 +2778,22 @@ diff --git a/include/linux/optical_frontend.h b/include/linux/optical_frontend.h
  int optical_frontend_get_state(struct optical_frontend *frontend,
  			       struct optical_frontend_state *state);
  int optical_frontend_get_telemetry(struct optical_frontend *frontend,
-@@ -310,6 +313,12 @@ static inline int optical_frontend_tx_rearm(struct optical_frontend *frontend)
+@@ -309,6 +312,12 @@ static inline int optical_frontend_tx_re
+ {
  	return -EOPNOTSUPP;
  }
- 
++
 +static inline int
 +optical_frontend_tx_timing_calibrate(struct optical_frontend *frontend)
 +{
 +	return -EOPNOTSUPP;
 +}
-+
+ 
  static inline int
  optical_frontend_get_state(struct optical_frontend *frontend,
- 			   struct optical_frontend_state *state)
-diff --git a/include/linux/phy/phy-airoha-xpon.h b/include/linux/phy/phy-airoha-xpon.h
 --- a/include/linux/phy/phy-airoha-xpon.h
 +++ b/include/linux/phy/phy-airoha-xpon.h
-@@ -40,5 +40,7 @@ int airoha_xpon_phy_set_gpon_extended_preamble(struct phy *phy,
+@@ -40,5 +40,7 @@ int airoha_xpon_phy_set_gpon_extended_pr
  int airoha_xpon_phy_set_gpon_oper_state(
  	struct phy *phy, enum airoha_xpon_phy_gpon_oper_state state);
  int airoha_xpon_phy_set_gpon_bit_delay(struct phy *phy, u8 delay);
@@ -2827,4 +2801,3 @@ diff --git a/include/linux/phy/phy-airoha-xpon.h b/include/linux/phy/phy-airoha-
 +int airoha_xpon_phy_set_tx_calibration_mode(struct phy *phy, bool enable);
  
  #endif /* __LINUX_PHY_AIROHA_XPON_H */
-

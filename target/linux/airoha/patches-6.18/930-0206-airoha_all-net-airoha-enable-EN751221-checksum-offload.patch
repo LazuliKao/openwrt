@@ -25,10 +25,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.h |  4 +--
  2 files changed, 32 insertions(+), 18 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -192,7 +192,7 @@ static void econet_qdma_rx_process_one(struct econet_q_rx *q, u32 cpu_i,
+@@ -192,7 +192,7 @@ static void econet_qdma_rx_process_one(s
  
  	__skb_put(skb, len);
  	skb_mark_for_recycle(skb);
@@ -37,7 +36,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  	hash = get_erx_ppe_entry(&desc.msg.erx);
  	skb_set_hash(skb, jhash_1word(hash, 0),
-@@ -201,10 +201,20 @@ static void econet_qdma_rx_process_one(struct econet_q_rx *q, u32 cpu_i,
+@@ -201,10 +201,20 @@ static void econet_qdma_rx_process_one(s
  					get_erx_crsn(&desc.msg.erx));
  
  	sport = get_erx_sport(&desc.msg.erx);
@@ -60,7 +59,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  	return;
  
-@@ -1491,6 +1501,18 @@ static netdev_tx_t econet_dev_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -1491,6 +1501,18 @@ static netdev_tx_t econet_dev_xmit(struc
  
  	set_etx_channel(&msg.etx, channel);
  
@@ -79,7 +78,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	netdev_tx_sent_queue(txq, len);
  
  	ret = econet_qdma_xmit(port->qdma, skb, &msg, 0);
-@@ -1773,20 +1795,12 @@ struct net_device *econet_alloc_gdm_port(struct econet_eth *eth,
+@@ -1773,20 +1795,12 @@ struct net_device *econet_alloc_gdm_port
  	ndev->watchdog_timeo = 5 * HZ;
  
  	/*
@@ -105,10 +104,9 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	if (eth->ppe && eth->ppe->enabled)
  		ndev->hw_features |= NETIF_F_HW_TC;
  
-diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/airoha/econet_eth.h
 --- a/drivers/net/ethernet/airoha/econet_eth.h
 +++ b/drivers/net/ethernet/airoha/econet_eth.h
-@@ -270,10 +270,10 @@ static inline void set_etx_vlan_tag(struct etx *x, u16 v)
+@@ -270,10 +270,10 @@ static inline void set_etx_vlan_tag(stru
   *   @unknown1 "nknwn" (bits 31..29): Revision number? (unused)
   *   @ip6 "I" (bit 28): IPv6 packet indicator
   *   @ip4 "P" (bit 27): IPv4 packet indicator
@@ -121,4 +119,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
   *   @sport (bits 22..19): Where the packet came from, mostly unknown / unused,
   *                         needs testing
   *   @crsn (bits 18..14): Most likely a MediaTek PPE CPU_REASON
-

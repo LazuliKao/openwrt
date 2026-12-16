@@ -14,10 +14,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/dsa/tag_mtk.c                        |  34 +-
  7 files changed, 350 insertions(+), 628 deletions(-)
 
-diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
 --- a/drivers/net/dsa/mt7530.c
 +++ b/drivers/net/dsa/mt7530.c
-@@ -63,6 +63,38 @@ core_write(struct mt7530_priv *priv, u32 reg, u32 val)
+@@ -63,6 +63,38 @@ core_write(struct mt7530_priv *priv, u32
  	struct mii_bus *bus = priv->bus;
  	int ret;
  
@@ -56,7 +55,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  	mt7530_mutex_lock(priv);
  
  	/* Write the desired MMD Devad */
-@@ -416,6 +448,224 @@ mt7530_setup_port6(struct dsa_switch *ds, phy_interface_t interface)
+@@ -416,6 +448,224 @@ mt7530_setup_port6(struct dsa_switch *ds
  	core_set(priv, CORE_TRGMII_GSW_CLK_CG, REG_TRGMIICK_EN);
  }
  
@@ -281,7 +280,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  static void
  mt7531_pll_setup(struct mt7530_priv *priv)
  {
-@@ -1274,9 +1524,13 @@ mt753x_cpu_port_enable(struct dsa_switch *ds, int port)
+@@ -1274,9 +1524,13 @@ mt753x_cpu_port_enable(struct dsa_switch
  {
  	struct mt7530_priv *priv = ds->priv;
  
@@ -298,7 +297,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  
  	/* Enable flooding on the CPU port */
  	mt7530_set(priv, MT753X_MFC, BC_FFP(BIT(port)) | UNM_FFP(BIT(port)) |
-@@ -1291,11 +1545,12 @@ mt753x_cpu_port_enable(struct dsa_switch *ds, int port)
+@@ -1291,11 +1545,12 @@ mt753x_cpu_port_enable(struct dsa_switch
  			priv->id == ID_EN7523)
  		mt7530_set(priv, MT7531_CFC, MT7531_CPU_PMAP(BIT(port)));
  
@@ -316,7 +315,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  
  	/* Set to fallback mode for independent VLAN learning */
  	mt7530_rmw(priv, MT7530_PCR_P(port), PCR_PORT_VLAN_MASK,
-@@ -3062,6 +3317,17 @@ static void mt753x_phylink_mac_link_up(struct phylink_config *config,
+@@ -3062,6 +3317,17 @@ static void mt753x_phylink_mac_link_up(s
  	}
  
  	mt7530_set(priv, MT753X_PMCR_P(dp->index), mcr);
@@ -334,7 +333,6 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  }
  
  static void mt753x_phylink_mac_disable_tx_lpi(struct phylink_config *config)
-diff --git a/drivers/net/dsa/mt7530.h b/drivers/net/dsa/mt7530.h
 --- a/drivers/net/dsa/mt7530.h
 +++ b/drivers/net/dsa/mt7530.h
 @@ -927,6 +927,7 @@ struct mt7530_priv {
@@ -345,10 +343,9 @@ diff --git a/drivers/net/dsa/mt7530.h b/drivers/net/dsa/mt7530.h
  };
  
  struct mt7530_hw_vlan_entry {
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -1285,6 +1285,9 @@ static int econet_dev_set_macaddr(struct net_device *dev, void *p)
+@@ -1285,6 +1285,9 @@ static int econet_dev_set_macaddr(struct
  	return 0;
  }
  
@@ -358,7 +355,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  static void econet_set_gdm_port_fwd_cfg(struct econet_gdm_port *port,
  				      enum etx_fport val)
  {
-@@ -1296,7 +1299,13 @@ static void econet_set_gdm_port_fwd_cfg(struct econet_gdm_port *port,
+@@ -1296,7 +1299,13 @@ static void econet_set_gdm_port_fwd_cfg(
  	set_gdm_fwd_cfg_mcast_fport(&fc, val);
  	set_gdm_fwd_cfg_bcast_fport(&fc, val);
  	set_gdm_fwd_cfg_default_fport(&fc, val);
@@ -373,7 +370,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	econet_wreg(fc, &port->regs->fwd_cfg);
  }
  
-@@ -1327,10 +1336,28 @@ static int econet_dev_open(struct net_device *dev)
+@@ -1327,10 +1336,28 @@ static int econet_dev_open(struct net_de
  
  	/* The MT7530 CPU port is represented by ethernet = <&gdm1>. Keep
  	 * the MTK special tag on the DSA conduit and disable it on a direct
@@ -404,7 +401,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  		rlt = econet_rreg(&port->regs->rx_len_threshold);
  		set_gdm_len_th_runt_len(&rlt, 60);
  		set_gdm_len_th_oversize_len(&rlt,
-@@ -1358,8 +1385,17 @@ static int econet_dev_stop(struct net_device *dev)
+@@ -1358,8 +1385,17 @@ static int econet_dev_stop(struct net_de
  	netif_tx_disable(dev);
  	airoha_gdm_phylink_disconnect(&port->common);
  
@@ -423,7 +420,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  	return econet_qdma_unuse(port->qdma);
  }
-@@ -2031,6 +2067,7 @@ static int econet_eth_probe(struct platform_device *pdev)
+@@ -2031,6 +2067,7 @@ error:
  
  static const struct econet_soc_data en751221_soc_data = {
  	.dscp_byte_swap = true,
@@ -431,10 +428,9 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  };
  
  static const struct econet_soc_data en7528_soc_data = {
-diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/airoha/econet_eth.h
 --- a/drivers/net/ethernet/airoha/econet_eth.h
 +++ b/drivers/net/ethernet/airoha/econet_eth.h
-@@ -3213,6 +3213,7 @@ static inline void set_gdm_len_th_runt_len(struct gdm_len_th *x, u16 v)
+@@ -3213,6 +3213,7 @@ static inline void set_gdm_len_th_runt_l
  /* EcoNet Ethernet driver-private data and interfaces. */
  struct econet_soc_data {
  	bool dscp_byte_swap;
@@ -442,10 +438,9 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
  };
  
  /* Number of QDMA engines in this ethernet device. */
-diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek/airoha-ge-soc.c
 --- a/drivers/net/phy/mediatek/airoha-ge-soc.c
 +++ b/drivers/net/phy/mediatek/airoha-ge-soc.c
-@@ -1722,587 +1722,6 @@ static void airoha_phy_write_tr_regs(struct phy_device *phydev,
+@@ -1722,587 +1722,6 @@ static void airoha_phy_write_tr_regs(str
  	phy_restore_page(phydev, MTK_PHY_PAGE_STANDARD, 0);
  }
  
@@ -1033,11 +1028,10 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  /* EN7512/EN7521 standalone GPHY initialization from the vendor SDK. */
  static const u8 en7512_zcal_to_r50ohm_100[64] = {
  	127, 127, 127, 127, 127, 127, 126, 123, 120, 117, 114, 112, 110, 107, 105, 103,
-@@ -3346,18 +2765,6 @@ static int an7583_phy_config_init(struct phy_device *phydev)
- }
+@@ -3347,18 +2766,6 @@ static int an7583_phy_config_init(struct
  
  static struct phy_driver mtk_socphy_driver[] = {
--	{
+ 	{
 -		PHY_ID_MATCH_EXACT(EN7512_FE_PHY_ID),
 -		.name		= "EcoNet EN7512/EN7521 PHY",
 -		.match_phy_device = en7512_fe_match_phy_device,
@@ -1049,10 +1043,11 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
 -		.read_page	= mtk_phy_read_page,
 -		.write_page	= mtk_phy_write_page,
 -	},
- 	{
+-	{
  		PHY_ID_MATCH_EXACT(AIROHA_GPHY_ID_EN7512),
  		.name		= "EcoNet EN7512/EN7521 GPHY",
-@@ -3425,7 +2832,6 @@ static struct phy_driver mtk_socphy_driver[] = {
+ 		.config_init	= en7512_phy_config_init,
+@@ -3425,7 +2832,6 @@ static struct phy_driver mtk_socphy_driv
  module_phy_driver(mtk_socphy_driver);
  
  static const struct mdio_device_id __maybe_unused airoha_socphy_tbl[] = {
@@ -1060,10 +1055,9 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  	{ PHY_ID_MATCH_EXACT(AIROHA_GPHY_ID_EN7512) },
  	{ PHY_ID_MATCH_EXACT(AIROHA_GPHY_ID_EN7523) },
  	{ PHY_ID_MATCH_EXACT(AIROHA_GPHY_ID_AN7581) },
-diff --git a/drivers/net/phy/mediatek/mtk-ge.c b/drivers/net/phy/mediatek/mtk-ge.c
 --- a/drivers/net/phy/mediatek/mtk-ge.c
 +++ b/drivers/net/phy/mediatek/mtk-ge.c
-@@ -63,26 +63,6 @@ static void mtk_gephy_config_init(struct phy_device *phydev)
+@@ -63,26 +63,6 @@ static void mtk_gephy_config_init(struct
  		       FIELD_PREP(MTK_MCC_NEARECHO_OFFSET_MASK, 0x3));
  }
  
@@ -1090,7 +1084,7 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge.c b/drivers/net/phy/mediatek/mtk-ge
  static int mt7530_phy_probe(struct phy_device *phydev)
  {
  	/* The MT7530 internal GE PHY has broken EEE: with EEE advertised,
-@@ -182,7 +162,6 @@ static struct phy_driver mtk_gephy_driver[] = {
+@@ -182,7 +162,6 @@ static struct phy_driver mtk_gephy_drive
  	{
  		PHY_ID_MATCH_EXACT(MTK_GPHY_ID_MT7530),
  		.name		= "MediaTek MT7530 PHY",
@@ -1098,10 +1092,9 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge.c b/drivers/net/phy/mediatek/mtk-ge
  		.probe		= mt7530_phy_probe,
  		.config_init	= mt7530_phy_config_init,
  		/* Interrupts are handled by the switch, not the PHY
-diff --git a/net/dsa/tag_mtk.c b/net/dsa/tag_mtk.c
 --- a/net/dsa/tag_mtk.c
 +++ b/net/dsa/tag_mtk.c
-@@ -72,6 +72,38 @@ static struct sk_buff *mtk_tag_xmit(struct sk_buff *skb,
+@@ -72,6 +72,38 @@ static struct sk_buff *mtk_tag_xmit(stru
  	return skb;
  }
  
@@ -1140,7 +1133,7 @@ diff --git a/net/dsa/tag_mtk.c b/net/dsa/tag_mtk.c
  static struct sk_buff *mtk_tag_rcv(struct sk_buff *skb, struct net_device *dev)
  {
  	u16 hdr;
-@@ -92,7 +124,7 @@ static struct sk_buff *mtk_tag_rcv(struct sk_buff *skb, struct net_device *dev)
+@@ -92,7 +124,7 @@ static struct sk_buff *mtk_tag_rcv(struc
  	/* Get source port information */
  	port = (hdr & MTK_HDR_RECV_SOURCE_PORT_MASK);
  
@@ -1149,4 +1142,3 @@ diff --git a/net/dsa/tag_mtk.c b/net/dsa/tag_mtk.c
  	if (!skb->dev)
  		return NULL;
  
-

@@ -16,10 +16,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/spi/spi-airoha-snfi.c           | 409 +++++++++++++++++++++++++-------
  4 files changed, 346 insertions(+), 92 deletions(-)
 
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
-@@ -42,17 +42,21 @@ cpuintc: interrupt-controller {
+@@ -42,17 +42,21 @@
  		#interrupt-cells = <1>;
  	};
  
@@ -45,7 +44,6 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  			nand-ecc-engine = <&nand>;
  		};
  	};
-diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
 @@ -99,7 +99,7 @@
@@ -57,7 +55,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  #define EN751221_SPI_BASE		500000000
  #define EN751221_SPI_BASE_EN7526C	400000000
  #define EN751221_SPI_DIV_DEFAULT	40
-@@ -1848,8 +1848,11 @@ static int econet_clk_hw_init(struct platform_device *pdev,
+@@ -1848,8 +1848,11 @@ static int econet_clk_hw_init(struct pla
  	if (of_property_present(dev->of_node, "airoha,chip-scu"))
  		map = syscon_regmap_lookup_by_phandle(dev->of_node,
  						      "airoha,chip-scu");
@@ -71,7 +69,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	if (IS_ERR(map))
  		return PTR_ERR(map);
  
-@@ -1969,7 +1972,7 @@ static const struct en_clk_soc_data an7583_data = {
+@@ -1969,7 +1972,7 @@ static const struct en_clk_soc_data an75
  };
  
  static const struct econet_clk_soc_data en751221_econet_data = {
@@ -80,7 +78,6 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	.spi_base = EN751221_SPI_BASE,
  	.spi_alt_base = EN751221_SPI_BASE_EN7526C,
  	.spi_alt_hir = HIR_EN7526C,
-diff --git a/drivers/spi/Kconfig b/drivers/spi/Kconfig
 --- a/drivers/spi/Kconfig
 +++ b/drivers/spi/Kconfig
 @@ -66,9 +66,9 @@ config SPI_AIROHA_SNFI
@@ -96,7 +93,6 @@ diff --git a/drivers/spi/Kconfig b/drivers/spi/Kconfig
  
  config SPI_ALTERA
  	tristate "Altera SPI Controller platform driver"
-diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 --- a/drivers/spi/spi-airoha-snfi.c
 +++ b/drivers/spi/spi-airoha-snfi.c
 @@ -212,6 +212,15 @@
@@ -138,22 +134,23 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	enum airoha_spi_type boot_type;
  };
  
-@@ -255,19 +273,22 @@ static enum airoha_spi_type airoha_spi_type(struct airoha_spi_ctrl *as_ctrl)
+@@ -255,19 +273,22 @@ static enum airoha_spi_type airoha_spi_t
  {
  	u32 val;
  
 -	regmap_read(as_ctrl->scuclk, REG_SCUCLK_BOOT_TRP, &val);
 -	if (val & (0x01 << 6))
 -		return SPI_CTRL_EMMC;
+-
+-	regmap_read(as_ctrl->regmap_nfi, REG_SPI_NFI_SNF_NFI_CNFG, &val);
+-	if ((val & 0x04) == 0)
+-		return SPI_CTRL_PARALLEL_NAND;
 +	if (as_ctrl->soc->has_boot_trp) {
 +		regmap_read(as_ctrl->scuclk, REG_SCUCLK_BOOT_TRP, &val);
 +		if (val & BIT(6))
 +			return SPI_CTRL_EMMC;
 +	}
- 
--	regmap_read(as_ctrl->regmap_nfi, REG_SPI_NFI_SNF_NFI_CNFG, &val);
--	if ((val & 0x04) == 0)
--		return SPI_CTRL_PARALLEL_NAND;
++
 +	if (as_ctrl->soc->has_nfi) {
 +		regmap_read(as_ctrl->regmap_nfi,
 +			    REG_SPI_NFI_SNF_NFI_CNFG, &val);
@@ -170,7 +167,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  }
  
  static int airoha_spi_set_fifo_op(struct airoha_spi_ctrl *as_ctrl,
-@@ -302,6 +323,16 @@ static int airoha_spi_set_fifo_op(struct airoha_spi_ctrl *as_ctrl,
+@@ -302,6 +323,16 @@ static int airoha_spi_set_fifo_op(struct
  
  static int airoha_spi_set_cs(struct airoha_spi_ctrl *as_ctrl, u8 cs)
  {
@@ -187,7 +184,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	return airoha_spi_set_fifo_op(as_ctrl, cs, sizeof(cs));
  }
  
-@@ -419,10 +450,12 @@ static int airoha_spi_set_mode(struct airoha_spi_ctrl *as_ctrl,
+@@ -419,10 +450,12 @@ static int airoha_spi_set_mode(struct ai
  	case SPI_MODE_MANUAL: {
  		u32 val;
  
@@ -204,7 +201,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  
  		err = regmap_write(as_ctrl->regmap_ctrl,
  				   REG_SPI_CTRL_READ_IDLE_EN, 0);
-@@ -448,32 +481,100 @@ static int airoha_spi_set_mode(struct airoha_spi_ctrl *as_ctrl,
+@@ -448,32 +481,100 @@ static int airoha_spi_set_mode(struct ai
  		break;
  	}
  	case SPI_MODE_DMA:
@@ -256,10 +253,9 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 +				   REG_SPI_CTRL_READ_IDLE_EN, 1);
 +		if (err)
 +			return err;
- 		break;
- 	}
- 
--	return regmap_write(as_ctrl->regmap_ctrl, REG_SPI_CTRL_DUMMY, 0);
++		break;
++	}
++
 +	return regmap_write(as_ctrl->regmap_ctrl, REG_SPI_CTRL_DUMMY,
 +			    mode == SPI_MODE_DMA ? 0 :
 +			    as_ctrl->soc->manual_dummy);
@@ -301,9 +297,10 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 +		case 4:
 +			return SNAND_FIFO_TXRX_QUAD_QUAD;
 +		}
-+		break;
-+	}
-+
+ 		break;
+ 	}
+ 
+-	return regmap_write(as_ctrl->regmap_ctrl, REG_SPI_CTRL_DUMMY, 0);
 +	return -EINVAL;
  }
  
@@ -314,7 +311,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  {
  	int i, data_len;
  	u8 cmd;
-@@ -494,10 +595,17 @@ static int airoha_spi_write_data(struct airoha_spi_ctrl *as_ctrl,
+@@ -494,10 +595,17 @@ static int airoha_spi_write_data(struct
  	}
  
  	for (i = 0; i < len; i += data_len) {
@@ -334,7 +331,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  		if (err)
  			return err;
  
-@@ -588,7 +696,8 @@ static bool airoha_spi_is_page_ops(const struct spi_mem_op *op)
+@@ -588,7 +696,8 @@ static bool airoha_spi_is_page_ops(const
  
  	switch (op->data.dir) {
  	case SPI_MEM_DATA_IN:
@@ -344,7 +341,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  			return false;
  
  		/* quad in / quad out */
-@@ -631,7 +740,7 @@ static int airoha_spi_exec_op(struct spi_mem *mem,
+@@ -631,7 +740,7 @@ static int airoha_spi_exec_op(struct spi
  {
  	struct airoha_spi_ctrl *as_ctrl;
  	unsigned int cs = spi_get_chipselect(mem->spi, 0);
@@ -353,7 +350,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	u8 buf[20], *data;
  	int i, err, cs_err;
  
-@@ -673,10 +782,15 @@ static int airoha_spi_exec_op(struct spi_mem *mem,
+@@ -673,10 +782,15 @@ static int airoha_spi_exec_op(struct spi
  	if (err)
  		goto out_deassert_cs;
  
@@ -370,7 +367,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	if (err)
  		goto out_deassert_cs;
  
-@@ -684,7 +798,9 @@ static int airoha_spi_exec_op(struct spi_mem *mem,
+@@ -684,7 +798,9 @@ static int airoha_spi_exec_op(struct spi
  	data += op_len;
  	if (addr_len) {
  		err = airoha_spi_write_data(as_ctrl, data, addr_len,
@@ -381,7 +378,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  		if (err)
  			goto out_deassert_cs;
  	}
-@@ -693,7 +809,8 @@ static int airoha_spi_exec_op(struct spi_mem *mem,
+@@ -693,7 +809,8 @@ static int airoha_spi_exec_op(struct spi
  	data += addr_len;
  	if (dummy_len) {
  		err = airoha_spi_write_data(as_ctrl, data, dummy_len,
@@ -391,7 +388,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  		if (err)
  			goto out_deassert_cs;
  	}
-@@ -707,7 +824,7 @@ static int airoha_spi_exec_op(struct spi_mem *mem,
+@@ -707,7 +824,7 @@ static int airoha_spi_exec_op(struct spi
  		else
  			err = airoha_spi_write_data(as_ctrl, op->data.buf.out,
  						    op->data.nbytes,
@@ -400,7 +397,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	}
  
  out_deassert_cs:
-@@ -716,6 +833,102 @@ static int airoha_spi_exec_op(struct spi_mem *mem,
+@@ -716,6 +833,102 @@ out_deassert_cs:
  	return err ?: cs_err;
  }
  
@@ -503,7 +500,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  static const struct spi_controller_mem_ops airoha_spi_mem_ops = {
  	.supports_op = airoha_spi_supports_op,
  	.exec_op = airoha_spi_exec_op,
-@@ -769,26 +982,31 @@ static int airoha_spi_probe(struct platform_device *pdev)
+@@ -769,26 +982,31 @@ static int airoha_spi_probe(struct platf
  
  	as_ctrl = spi_controller_get_devdata(ctrl);
  	as_ctrl->dev = dev;
@@ -525,16 +522,17 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 -	base = devm_platform_ioremap_resource(pdev, 1);
 -	if (IS_ERR(base))
 -		return PTR_ERR(base);
-+	if (as_ctrl->soc->has_nfi) {
-+		base = devm_platform_ioremap_resource(pdev, 1);
-+		if (IS_ERR(base))
-+			return PTR_ERR(base);
- 
+-
 -	as_ctrl->regmap_nfi = devm_regmap_init_mmio(dev, base,
 -						    &spi_nfi_regmap_config);
 -	if (IS_ERR(as_ctrl->regmap_nfi))
 -		return dev_err_probe(dev, PTR_ERR(as_ctrl->regmap_nfi),
 -				     "failed to init spi nfi regmap\n");
++	if (as_ctrl->soc->has_nfi) {
++		base = devm_platform_ioremap_resource(pdev, 1);
++		if (IS_ERR(base))
++			return PTR_ERR(base);
++
 +		as_ctrl->regmap_nfi = devm_regmap_init_mmio(dev, base,
 +							    &spi_nfi_regmap_config);
 +		if (IS_ERR(as_ctrl->regmap_nfi))
@@ -544,7 +542,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  
  	as_ctrl->spi_clk = devm_clk_get_enabled(dev, "spi");
  	if (IS_ERR(as_ctrl->spi_clk))
-@@ -796,75 +1014,104 @@ static int airoha_spi_probe(struct platform_device *pdev)
+@@ -796,75 +1014,104 @@ static int airoha_spi_probe(struct platf
  				     "unable to get spi clk\n");
  
  	as_ctrl->cs_mux = devm_gpiod_get_optional(dev, "airoha,cs-mux",
@@ -578,6 +576,13 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 -			return dev_err_probe(dev, err, "cannot get scuclk");
 -
 -		np = clkspec.np;
+-	}
+-
+-	as_ctrl->scuclk = syscon_node_to_regmap(np);
+-	of_node_put(np);
+-	if (IS_ERR(as_ctrl->scuclk))
+-		return dev_err_probe(dev, PTR_ERR(as_ctrl->scuclk),
+-				     "cannot get scuclk regmap");
 +	if (as_ctrl->soc->has_boot_trp) {
 +		np = of_parse_phandle(dev->of_node, "airoha,scu", 0);
 +		if (!np) {
@@ -609,14 +614,8 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 +		if (IS_ERR(as_ctrl->scuclk))
 +			return dev_err_probe(dev, PTR_ERR(as_ctrl->scuclk),
 +					     "cannot get scuclk regmap");
- 	}
++	}
  
--	as_ctrl->scuclk = syscon_node_to_regmap(np);
--	of_node_put(np);
--	if (IS_ERR(as_ctrl->scuclk))
--		return dev_err_probe(dev, PTR_ERR(as_ctrl->scuclk),
--				     "cannot get scuclk regmap");
--
 -	err = dma_set_mask(as_ctrl->dev, DMA_BIT_MASK(32));
 -	if (err)
 -		return err;
@@ -691,4 +690,3 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	{ /* sentinel */ }
  };
  MODULE_DEVICE_TABLE(of, airoha_spi_ids);
-

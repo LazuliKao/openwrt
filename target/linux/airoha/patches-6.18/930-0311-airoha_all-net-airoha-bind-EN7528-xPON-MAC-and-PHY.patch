@@ -9,7 +9,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/phy/airoha/phy-airoha-xpon.c      | 89 ++++++++++++++++++++++---------
  2 files changed, 77 insertions(+), 24 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
 @@ -65,6 +65,7 @@
@@ -20,7 +19,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  #define EN751221_SCU_WAN_MODE_MASK     GENMASK(2, 0)
  #define XPON_SCU_WAN_MODE_GPON         0x00
  #define XPON_SCU_WAN_MODE_EPON         0x01
-@@ -563,6 +564,7 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -563,6 +564,7 @@ static void airoha_xpon_phy_stop(struct
   */
  #define GPON_RSP_TIME_RESET		0x058b
  #define GPON_RSP_TIME_ACT_EN7523	0x0577
@@ -28,7 +27,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  #define GPON_RSP_TIME_ACT_EN751221	0x058b
  #define GPON_IDLE_GEM_THLD_DEFAULT	0x001A
  
-@@ -4134,6 +4136,15 @@ static const struct airoha_xpon_match_data en7523_epon_data = {
+@@ -4134,6 +4136,15 @@ static const struct airoha_xpon_match_da
  	.en7523_gpon_defaults = true,
  };
  
@@ -44,7 +43,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static const struct airoha_xpon_match_data en751221_xpon_data = {
  	.mode = AIROHA_XPON_MODE_GPON,
  	.mode_from_dt = true,
-@@ -4662,6 +4673,7 @@ static void airoha_xpon_remove(struct platform_device *pdev)
+@@ -4662,6 +4673,7 @@ static void airoha_xpon_remove(struct pl
  
  static const struct of_device_id airoha_xpon_of_match[] = {
  	{ .compatible = "airoha,en7523-xpon", .data = &en7523_xpon_data },
@@ -52,7 +51,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	{ .compatible = "econet,en751221-xpon", .data = &en751221_xpon_data },
  	{}
  };
-diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoha-xpon.c
 --- a/drivers/phy/airoha/phy-airoha-xpon.c
 +++ b/drivers/phy/airoha/phy-airoha-xpon.c
 @@ -33,6 +33,7 @@
@@ -63,7 +61,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  #define EN7523_SCU_WAN_MODE_GPON	0x00
  #define EN7523_SCU_WAN_MODE_EPON	0x01
  #define EN7523_SCU_IOMUX_CTRL_3		0x218
-@@ -565,26 +566,10 @@ static int airoha_xpon_phy_set_mode(struct phy *phy, enum phy_mode mode,
+@@ -565,26 +566,10 @@ static int airoha_xpon_phy_set_mode(stru
  	return 0;
  }
  
@@ -93,7 +91,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  
  	airoha_xpon_phy_write(priv, XPON_RX_CTRL0, 0x18001722);
  	airoha_xpon_phy_rmw(priv, XPON_PHYSET10, XPON_PHYSET10_GPON,
-@@ -618,11 +603,11 @@ static int airoha_en7523_xpon_phy_configure(struct airoha_xpon_phy *priv)
+@@ -618,11 +603,11 @@ static int airoha_en7523_xpon_phy_config
  			       ~XPON_SERDES_RESET_RX);
  	mdelay(1);
  
@@ -110,7 +108,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	 */
  	airoha_xpon_phy_write(priv, XPON_TDCSET2, XPON_TDCSET2_EN7571);
  	airoha_xpon_phy_write(priv, XPON_GPON_DELIMITER_GUARD,
-@@ -658,6 +643,51 @@ static int airoha_en7523_xpon_phy_configure(struct airoha_xpon_phy *priv)
+@@ -658,6 +643,51 @@ static int airoha_en7523_xpon_phy_config
  	return 0;
  }
  
@@ -162,7 +160,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  static void
  econet_en751221_xpon_phy_counter_clear(struct airoha_xpon_phy *priv, u32 mask)
  {
-@@ -1048,6 +1078,13 @@ static const struct airoha_xpon_phy_soc_data airoha_en7523_xpon_phy_data = {
+@@ -1048,6 +1078,13 @@ static const struct airoha_xpon_phy_soc_
  	.configure = airoha_en7523_xpon_phy_configure,
  };
  
@@ -176,7 +174,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  static const struct of_device_id airoha_xpon_phy_of_match[] = {
  	{
  		.compatible = "econet,en751221-xpon-phy",
-@@ -1057,6 +1094,10 @@ static const struct of_device_id airoha_xpon_phy_of_match[] = {
+@@ -1057,6 +1094,10 @@ static const struct of_device_id airoha_
  		.compatible = "airoha,en7523-xpon-phy",
  		.data = &airoha_en7523_xpon_phy_data,
  	},
@@ -187,4 +185,3 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	{ }
  };
  MODULE_DEVICE_TABLE(of, airoha_xpon_phy_of_match);
-

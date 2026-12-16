@@ -21,7 +21,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/phy/mediatek/mtk-ge-soc.h | 360 ++++++++++++++++++++++++++++++++
  3 files changed, 382 insertions(+), 359 deletions(-)
 
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -15848,6 +15848,7 @@ L:	netdev@vger.kernel.org
@@ -32,7 +31,6 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  F:	drivers/net/phy/mediatek/mtk-phy-lib.c
  F:	drivers/net/phy/mediatek/mtk-ge.c
  F:	drivers/net/phy/mediatek/mtk.h
-diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.c b/drivers/net/phy/mediatek/mtk-ge-soc.c
 --- a/drivers/net/phy/mediatek/mtk-ge-soc.c
 +++ b/drivers/net/phy/mediatek/mtk-ge-soc.c
 @@ -11,331 +11,10 @@
@@ -421,7 +419,7 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.c b/drivers/net/phy/mediatek/mt
  	phy_set_bits_mmd(phydev, MDIO_MMD_VEND1, MTK_PHY_RG_AD_CALIN,
  			 MTK_PHY_DA_CALIN_FLAG);
  
-@@ -418,7 +62,25 @@ static int cal_cycle(struct phy_device *phydev, int devad,
+@@ -418,7 +62,25 @@ static int cal_cycle(struct phy_device *
  	ret = phy_read_mmd(phydev, MDIO_MMD_VEND1, MTK_PHY_RG_AD_CAL_COMP);
  	if (ret < 0)
  		return ret;
@@ -448,8 +446,6 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.c b/drivers/net/phy/mediatek/mt
  	phydev_dbg(phydev, "cal_val: 0x%x, ret: %d\n", cal_val, ret);
  
  	return ret;
-diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.h b/drivers/net/phy/mediatek/mtk-ge-soc.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/mediatek/mtk-ge-soc.h
 @@ -0,0 +1,360 @@
@@ -813,4 +809,3 @@ new file mode 100644
 +int mtk_cal_cycle_wait(struct phy_device *phydev);
 +
 +#endif /* _MTK_GE_SOC_H_ */
-

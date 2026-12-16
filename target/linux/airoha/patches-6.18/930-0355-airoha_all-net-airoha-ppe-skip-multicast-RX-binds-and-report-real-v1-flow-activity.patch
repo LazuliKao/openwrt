@@ -30,7 +30,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_ppe_debugfs.c |  2 +
  3 files changed, 81 insertions(+), 4 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -788,6 +788,8 @@ struct airoha_flow_table_entry {
@@ -50,10 +49,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  };
  
  struct airoha_ppe {
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -45,7 +45,8 @@ static int airoha_ppe_v1_flow_offload_replace(struct net_device *dev,
+@@ -45,7 +45,8 @@ static int airoha_ppe_v1_flow_offload_re
  					       struct flow_cls_offload *f);
  static int airoha_ppe_v1_flow_offload_destroy(struct net_device *dev,
  					       struct flow_cls_offload *f);
@@ -63,7 +61,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  static void airoha_ppe_v1_hw_init(struct airoha_ppe *ppe);
  
  static int airoha_ppe_get_num_stats_entries(struct airoha_ppe *ppe)
-@@ -2113,7 +2114,7 @@ static int airoha_ppe_flow_offload_cmd(struct airoha_eth *eth,
+@@ -2113,7 +2114,7 @@ static int airoha_ppe_flow_offload_cmd(s
  		return v1 ? airoha_ppe_v1_flow_offload_destroy(dev, f) :
  			    airoha_ppe_flow_offload_destroy(eth, f);
  	case FLOW_CLS_STATS:
@@ -72,7 +70,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			    airoha_ppe_flow_offload_stats(eth, f);
  	default:
  		return -EOPNOTSUPP;
-@@ -3114,6 +3115,18 @@ static void airoha_ppe_v1_rx_check(struct airoha_ppe *ppe, struct sk_buff *skb,
+@@ -3114,6 +3115,18 @@ static void airoha_ppe_v1_rx_check(struc
  	    reason != AIROHA_PPE_CPU_REASON_HIT_UNBIND &&
  	    reason != AIROHA_PPE_CPU_REASON_HIT_UNBIND_RATE_REACHED)
  		return;
@@ -91,7 +89,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	if (!airoha_foe_v1_parse_tuple(skb, &tuple))
  		return;
  
-@@ -3122,6 +3135,7 @@ static void airoha_ppe_v1_rx_check(struct airoha_ppe *ppe, struct sk_buff *skb,
+@@ -3122,6 +3135,7 @@ static void airoha_ppe_v1_rx_check(struc
  		if (!airoha_foe_v1_flow_matches_tuple(flow, &tuple))
  			continue;
  
@@ -99,7 +97,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		bind_hash = airoha_ppe_v1_find_bind_way(ppe, flow, hash,
  						     &lookup_raw, &lookup_valid);
  		if (bind_hash == AIROHA_FOE_V1_INVALID_HASH)
-@@ -3714,6 +3728,7 @@ static int airoha_ppe_v1_flow_offload_replace(struct net_device *dev,
+@@ -3714,6 +3728,7 @@ static int airoha_ppe_v1_flow_offload_re
  	flow->src_port = ntohs(src_port);
  	flow->dest_port = ntohs(dest_port);
  	flow->hash = AIROHA_FOE_V1_INVALID_HASH;
@@ -107,7 +105,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	INIT_LIST_HEAD(&flow->v1_list);
  
  	err = rhashtable_insert_fast(&ppe->common.eth->flow_table, &flow->node,
-@@ -3756,9 +3771,66 @@ static int airoha_ppe_v1_flow_offload_destroy(struct net_device *dev,
+@@ -3756,9 +3771,66 @@ static int airoha_ppe_v1_flow_offload_de
  	return 0;
  }
  
@@ -176,10 +174,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			  FLOW_ACTION_HW_STATS_DELAYED);
  	return 0;
  }
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
-@@ -595,6 +595,8 @@ static int airoha_ppe_v1_debugfs_regs_show(struct seq_file *m, void *private)
+@@ -595,6 +595,8 @@ static int airoha_ppe_v1_debugfs_regs_sh
  	spin_unlock_bh(&ppe->v1.lock);
  
  	seq_printf(m, "armed=%u\n", READ_ONCE(ppe->v1.armed));
@@ -188,4 +185,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  	seq_printf(m, "flows=%u\n", flows);
  	seq_printf(m, "foe_cpu=%px\n", ppe->common.foe);
  	seq_printf(m, "foe_dma=%pad\n", &ppe->common.foe_dma);
-

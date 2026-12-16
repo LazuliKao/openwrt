@@ -8,8 +8,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  arch/mips/boot/dts/econet/en7580.dtsi | 851 ++++++++++++++++++++++++++++++++++
  1 file changed, 851 insertions(+)
 
-diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/en7580.dtsi
-new file mode 100644
 --- /dev/null
 +++ b/arch/mips/boot/dts/econet/en7580.dtsi
 @@ -0,0 +1,851 @@
@@ -864,4 +862,3 @@ new file mode 100644
 +		};
 +	};
 +};
-

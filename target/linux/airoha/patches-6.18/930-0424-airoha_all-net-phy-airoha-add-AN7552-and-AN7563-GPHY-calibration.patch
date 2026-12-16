@@ -18,7 +18,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/phy/mediatek/mtk-ge-soc.h    |   2 +
  2 files changed, 262 insertions(+), 6 deletions(-)
 
-diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek/airoha-ge-soc.c
 --- a/drivers/net/phy/mediatek/airoha-ge-soc.c
 +++ b/drivers/net/phy/mediatek/airoha-ge-soc.c
 @@ -81,6 +81,115 @@ struct airoha_tr_reg {
@@ -137,7 +136,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  static int en7523_tx_amp_compensation_tbl[TRANSFORMER_TYPE_MAX][MDI_TYPE_MAX][CALIB_CONST_TYPE_MAX][4];
  
  static u8 en7523_zcal_to_r45ohm[64] = {
-@@ -984,6 +1093,7 @@ static int airoha_tx_amp_cal_sw(struct phy_device *phydev, u8 txg_calen_x)
+@@ -984,6 +1093,7 @@ static int airoha_tx_amp_cal_sw(struct p
  	switch (phydev->drv->phy_id) {
  	case AIROHA_GPHY_ID_EN7528:
  	case AIROHA_GPHY_ID_EN7523:
@@ -145,7 +144,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  		phy_write_mmd(phydev, MDIO_MMD_VEND1, MTK_PHY_RG_ANA_CAL_RG0,
  			      MTK_PHY_RG_CAL_CKINV | MTK_PHY_RG_ANA_CALEN);
  		phy_write_mmd(phydev, MDIO_MMD_VEND1, MTK_PHY_RG_ANA_CAL_RG1,
-@@ -1014,6 +1124,7 @@ static int airoha_tx_amp_cal_sw(struct phy_device *phydev, u8 txg_calen_x)
+@@ -1014,6 +1124,7 @@ static int airoha_tx_amp_cal_sw(struct p
  	case PAIR_A:
  		phy_write_mmd(phydev, MDIO_MMD_VEND1, 0xdd, BIT(12));
  		if (phydev->drv->phy_id == AIROHA_GPHY_ID_EN7523 ||
@@ -153,7 +152,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  		    airoha_is_en7580(phydev)) {
  			phy_write_mmd(phydev, MDIO_MMD_VEND1,
  				      MTK_PHY_RG_ANA_CAL_RG0,
-@@ -1036,6 +1147,7 @@ static int airoha_tx_amp_cal_sw(struct phy_device *phydev, u8 txg_calen_x)
+@@ -1036,6 +1147,7 @@ static int airoha_tx_amp_cal_sw(struct p
  	case PAIR_B:
  		phy_write_mmd(phydev, MDIO_MMD_VEND1, 0xdd, BIT(8));
  		if (phydev->drv->phy_id == AIROHA_GPHY_ID_EN7523 ||
@@ -161,7 +160,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  		    airoha_is_en7580(phydev)) {
  			phy_write_mmd(phydev, MDIO_MMD_VEND1,
  				      MTK_PHY_RG_ANA_CAL_RG0,
-@@ -1058,6 +1170,7 @@ static int airoha_tx_amp_cal_sw(struct phy_device *phydev, u8 txg_calen_x)
+@@ -1058,6 +1170,7 @@ static int airoha_tx_amp_cal_sw(struct p
  	case PAIR_C:
  		phy_write_mmd(phydev, MDIO_MMD_VEND1, 0xdd, BIT(4));
  		if (phydev->drv->phy_id == AIROHA_GPHY_ID_EN7523 ||
@@ -169,7 +168,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  		    airoha_is_en7580(phydev)) {
  			phy_write_mmd(phydev, MDIO_MMD_VEND1,
  				      MTK_PHY_RG_ANA_CAL_RG0,
-@@ -1080,6 +1193,7 @@ static int airoha_tx_amp_cal_sw(struct phy_device *phydev, u8 txg_calen_x)
+@@ -1080,6 +1193,7 @@ static int airoha_tx_amp_cal_sw(struct p
  	case PAIR_D:
  		phy_write_mmd(phydev, MDIO_MMD_VEND1, 0xdd, BIT(0));
  		if (phydev->drv->phy_id == AIROHA_GPHY_ID_EN7523 ||
@@ -177,7 +176,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  		    airoha_is_en7580(phydev)) {
  			phy_write_mmd(phydev, MDIO_MMD_VEND1,
  				      MTK_PHY_RG_ANA_CAL_RG0,
-@@ -1307,6 +1421,7 @@ static int airoha_tx_amp_cal_sw(struct phy_device *phydev, u8 txg_calen_x)
+@@ -1307,6 +1421,7 @@ restore:
  	switch (phydev->drv->phy_id) {
  	case AIROHA_GPHY_ID_EN7528:
  	case AIROHA_GPHY_ID_EN7523:
@@ -185,7 +184,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  		phy_write_mmd(phydev, MDIO_MMD_VEND1, MTK_PHY_RG_ANA_CAL_RG6, 0);
  		airoha_p0_write_mmd(phydev, MDIO_MMD_VEND1, MTK_PHY_RG_ANA_CAL_RG6, 0);
  		phy_write_mmd(phydev, MDIO_MMD_VEND1, 0x3e, 0xc000);
-@@ -1445,6 +1560,16 @@ static int airoha_tx_r50_cal_sw(struct phy_device *phydev, u8 txg_calen_x)
+@@ -1445,6 +1560,16 @@ static int airoha_tx_r50_cal_sw(struct p
  		zcal_ctrl = shared->r50_cal_tbl[zcal_ctrl];
  	}
  
@@ -202,7 +201,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  	switch (txg_calen_x) {
  	case PAIR_A:
  		reg = BIT(7) | FIELD_PREP(MTK_PHY_CR_TX_R50_OFFSET_A_MASK, zcal_ctrl);
-@@ -1474,6 +1599,7 @@ static int airoha_tx_r50_cal_sw(struct phy_device *phydev, u8 txg_calen_x)
+@@ -1474,6 +1599,7 @@ static int airoha_tx_r50_cal_sw(struct p
  		return -EINVAL;
  	}
  
@@ -210,7 +209,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  	phy_write_mmd(phydev, MDIO_MMD_VEND1, MTK_PHY_RG_ANA_CAL_RG0, 0);
  	phy_write_mmd(phydev, MDIO_MMD_VEND1, MTK_PHY_RG_ANA_CAL_RG1, 0);
  	airoha_p0_write_mmd(phydev, MDIO_MMD_VEND1, MTK_PHY_RG_ANA_CAL_RG0, 0);
-@@ -1495,7 +1621,7 @@ static int airoha_tx_r50_cal_sw(struct phy_device *phydev, u8 txg_calen_x)
+@@ -1495,7 +1621,7 @@ static int airoha_tx_r50_cal_sw(struct p
  	/* Restore MDI */
  	phy_write_mmd(phydev, MDIO_MMD_VEND1, 0x0145, dev1e_145_tmp);
  
@@ -219,7 +218,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  }
  
  static int airoha_rx_offset_cal_sw(struct phy_device *phydev)
-@@ -3080,11 +3206,14 @@ static int an7581_phy_probe(struct phy_device *phydev)
+@@ -3080,11 +3206,14 @@ static int an7581_phy_probe(struct phy_d
  	struct pinctrl *pinctrl;
  	int ret;
  
@@ -239,7 +238,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  
  	ret = devm_phy_package_join(&phydev->mdio.dev, phydev, 0,
  				    sizeof(struct airoha_socphy_shared));
-@@ -3256,7 +3385,131 @@ static int an7583_phy_config_init(struct phy_device *phydev)
+@@ -3256,8 +3385,132 @@ static int an7583_phy_config_init(struct
  	return 0;
  }
  
@@ -356,7 +355,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
 +}
 +
  static struct phy_driver mtk_socphy_driver[] = {
-+	{
+ 	{
 +		.phy_id = AIROHA_GPHY_ID_AN7552,
 +		.phy_id_mask = 0x0000ffff,
 +		.match_phy_device = an7552_phy_match,
@@ -368,10 +367,11 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
 +		.read_page = mtk_phy_read_page,
 +		.write_page = mtk_phy_write_page,
 +	},
- 	{
++	{
  		PHY_ID_MATCH_EXACT(AIROHA_GPHY_ID_EN7512),
  		.name		= "EcoNet EN7512/EN7521 GPHY",
-@@ -3340,6 +3593,7 @@ static struct phy_driver mtk_socphy_driver[] = {
+ 		.config_init	= en7512_phy_config_init,
+@@ -3340,6 +3593,7 @@ static struct phy_driver mtk_socphy_driv
  module_phy_driver(mtk_socphy_driver);
  
  static const struct mdio_device_id __maybe_unused airoha_socphy_tbl[] = {
@@ -379,7 +379,6 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  	{ PHY_ID_MATCH_EXACT(AIROHA_GPHY_ID_EN7512) },
  	{ PHY_ID_MATCH_EXACT(AIROHA_GPHY_ID_EN7528) },
  	{ PHY_ID_MATCH_EXACT(AIROHA_GPHY_ID_EN7523) },
-diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.h b/drivers/net/phy/mediatek/mtk-ge-soc.h
 --- a/drivers/net/phy/mediatek/mtk-ge-soc.h
 +++ b/drivers/net/phy/mediatek/mtk-ge-soc.h
 @@ -12,6 +12,8 @@
@@ -391,4 +390,3 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.h b/drivers/net/phy/mediatek/mt
  #define AIROHA_GPHY_ID_AN7583			0xc0ff0420
  
  #define MTK_EXT_PAGE_ACCESS			0x1f
-

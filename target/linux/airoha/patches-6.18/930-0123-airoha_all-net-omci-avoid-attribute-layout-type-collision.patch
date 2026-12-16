@@ -12,10 +12,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/agent.c | 10 +++++-----
  1 file changed, 5 insertions(+), 5 deletions(-)
 
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
-@@ -156,13 +156,13 @@ static bool omci_agent_result_can_be_faked(u8 result)
+@@ -156,13 +156,13 @@ static bool omci_agent_result_can_be_fak
  
  #define OMCI_ATTR_VALUE_ZERO		U8_MAX
  
@@ -31,7 +30,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	{ BIT(15), 0, 4 },		/* Vendor ID */
  	{ BIT(14), 4, 14 },		/* Version */
  	{ BIT(13), 18, 8 },		/* Serial number */
-@@ -178,7 +178,7 @@ static const struct omci_attr_layout omci_onu_g_attr_layout[] = {
+@@ -178,7 +178,7 @@ static const struct omci_attr_layout omc
  	{ BIT(3), OMCI_ATTR_VALUE_ZERO, 1 },	/* Extended TC layer */
  };
  
@@ -40,7 +39,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	{ BIT(15), 0, 20 },		/* Equipment ID */
  	{ BIT(14), 20, 1 },		/* OMCC version */
  	{ BIT(13), 21, 2 },		/* Vendor product code */
-@@ -1967,7 +1967,7 @@ static bool omci_agent_get_uses_ani_g_telemetry(u16 class_id, u16 entity_id,
+@@ -1967,7 +1967,7 @@ static bool omci_agent_get_uses_ani_g_te
  }
  
  static u8 omci_agent_get_masked_object(const struct omci_mib_object *object,
@@ -49,7 +48,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  				       size_t layout_len, u16 supported_mask,
  				       u16 mask, u8 *response_content)
  {
-@@ -1980,7 +1980,7 @@ static u8 omci_agent_get_masked_object(const struct omci_mib_object *object,
+@@ -1980,7 +1980,7 @@ static u8 omci_agent_get_masked_object(c
  		goto attribute_failed;
  
  	for (i = 0; i < layout_len; i++) {
@@ -58,4 +57,3 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  
  		if (!(mask & attr->mask))
  			continue;
-

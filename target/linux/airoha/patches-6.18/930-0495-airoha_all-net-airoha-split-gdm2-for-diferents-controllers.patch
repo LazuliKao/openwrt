@@ -19,10 +19,9 @@ Subject: [PATCH] net: airoha: split gdm2 for diferents controllers
  net/xpon/omci/agent.c                     |   3 +-
  13 files changed, 286 insertions(+), 53 deletions(-)
 
-diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7552.dtsi
 --- a/arch/arm/boot/dts/airoha/an7552.dtsi
 +++ b/arch/arm/boot/dts/airoha/an7552.dtsi
-@@ -650,7 +650,7 @@ xpon: xmac@1fb60000 {
+@@ -650,7 +650,7 @@
  		phys = <&xpon_phy>;
  		phy-names = "xpon";
  
@@ -31,7 +30,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  		airoha,scu = <&scuclk>;
  
  		status = "disabled";
-@@ -709,12 +709,26 @@ fixed-link {
+@@ -709,12 +709,26 @@
  			};
  		};
  
@@ -61,10 +60,9 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  		};
  
  		gdm3: ethernet@3 {
-diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7523.dtsi
 --- a/arch/arm/boot/dts/airoha/en7523.dtsi
 +++ b/arch/arm/boot/dts/airoha/en7523.dtsi
-@@ -896,7 +896,7 @@ xpon: xmac@1fb60000 {
+@@ -896,7 +896,7 @@
  		phys = <&xpon_phy>;
  		phy-names = "xpon";
  
@@ -73,7 +71,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  		airoha,scu = <&scuclk>;
  
  		status = "disabled";
-@@ -1072,12 +1072,26 @@ fixed-link {
+@@ -1072,12 +1072,26 @@
  			};
  		};
  
@@ -103,10 +101,9 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  		};
  
  		mac3: ethernet@3 {
-diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha/an7581.dtsi
 --- a/arch/arm64/boot/dts/airoha/an7581.dtsi
 +++ b/arch/arm64/boot/dts/airoha/an7581.dtsi
-@@ -1116,7 +1116,7 @@ xpon: xmac@1fb60000 {
+@@ -1116,7 +1116,7 @@
  			phys = <&xpon_phy>;
  			phy-names = "xpon";
  
@@ -115,7 +112,7 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  			airoha,scu = <&scuclk>;
  
  			status = "disabled";
-@@ -1213,9 +1213,25 @@ fixed-link {
+@@ -1213,9 +1213,25 @@
  			gdm2: ethernet@2 {
  				compatible = "airoha,eth-mac";
  				reg = <2>;
@@ -142,10 +139,9 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  			};
  
  			gdm4: ethernet@4 {
-diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha/an7583.dtsi
 --- a/arch/arm64/boot/dts/airoha/an7583.dtsi
 +++ b/arch/arm64/boot/dts/airoha/an7583.dtsi
-@@ -762,7 +762,7 @@ xpon: xmac@1fb60000 {
+@@ -762,7 +762,7 @@
  			reset-names = "mac";
  			phys = <&xpon_phy>;
  			phy-names = "xpon";
@@ -154,7 +150,7 @@ diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha
  			airoha,scu = <&scuclk>;
  
  			/* Add the optical frontend before enabling.
-@@ -861,9 +861,25 @@ fixed-link {
+@@ -861,9 +861,25 @@
  			gdm2: ethernet@2 {
  				compatible = "airoha,eth-mac";
  				reg = <2>;
@@ -181,10 +177,9 @@ diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha
  			};
  
  			gdm3: ethernet@3 {
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
-@@ -549,7 +549,7 @@ xpon: xmac@1fb60000 {
+@@ -549,7 +549,7 @@
  			phys = <&xpon_phy>;
  			phy-names = "xpon";
  
@@ -193,7 +188,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  			airoha,scu = <&scuclk>;
  
  			status = "disabled";
-@@ -568,7 +568,7 @@ xdsl: dsl@1f900000 {
+@@ -568,7 +568,7 @@
  			         <&scuclk EN751221_PTM_MAC_RST>;
  			reset-names = "dmt", "ptm";
  
@@ -202,7 +197,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  			airoha,scu = <&scuclk>;
  
  			status = "disabled";
-@@ -611,11 +611,26 @@ fixed-link {
+@@ -611,11 +611,26 @@
  				};
  			};
  
@@ -232,10 +227,9 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  			};
  		};
  
-diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet/en751627.dtsi
 --- a/arch/mips/boot/dts/econet/en751627.dtsi
 +++ b/arch/mips/boot/dts/econet/en751627.dtsi
-@@ -524,7 +524,7 @@ xpon: xmac@1fb60000 {
+@@ -524,7 +524,7 @@
  			reset-names = "mac";
  			phys = <&xpon_phy>;
  			phy-names = "xpon";
@@ -244,7 +238,7 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  			airoha,scu = <&scuclk>;
  
  			status = "disabled";
-@@ -543,7 +543,7 @@ xdsl: dsl@1f900000 {
+@@ -543,7 +543,7 @@
  				 <&scuclk EN751627_PTM_MAC_RST>;
  			reset-names = "dmt", "ptm";
  
@@ -253,7 +247,7 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  			airoha,scu = <&scuclk>;
  
  			status = "disabled";
-@@ -623,12 +623,26 @@ fixed-link {
+@@ -623,12 +623,26 @@
  				};
  			};
  
@@ -283,10 +277,9 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  			};
  		};
  
-diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/en7528.dtsi
 --- a/arch/mips/boot/dts/econet/en7528.dtsi
 +++ b/arch/mips/boot/dts/econet/en7528.dtsi
-@@ -811,8 +811,8 @@ fixed-link {
+@@ -811,8 +811,8 @@
  				};
  			};
  
@@ -297,10 +290,9 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  				reg = <2>;
  				phy-mode = "internal";
  
-diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/en7580.dtsi
 --- a/arch/mips/boot/dts/econet/en7580.dtsi
 +++ b/arch/mips/boot/dts/econet/en7580.dtsi
-@@ -906,7 +906,7 @@ xpon: xmac@1fb60000 {
+@@ -906,7 +906,7 @@
  			phys = <&xpon_phy>;
  			phy-names = "xpon";
  
@@ -309,7 +301,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  
  			airoha,scu = <&scuclk>;
  
-@@ -990,12 +990,25 @@ fixed-link {
+@@ -990,12 +990,25 @@
  				};
  			};
  
@@ -338,10 +330,9 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			};
  
  			gdm3: ethernet@3 {
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -4797,6 +4797,9 @@ static int econet_register_xpon(struct net_device *netdev,
+@@ -4797,6 +4797,9 @@ static int econet_register_xpon(struct n
  	ret = econet_validate_xpon_gdm2(netdev, &port);
  	if (ret)
  		return ret;
@@ -351,7 +342,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	mutex_lock(&port->xpon_lock);
  	if (port->xpon_ops || port->xdsl_ops) {
-@@ -4915,6 +4918,8 @@ static int econet_register_xdsl(struct net_device *netdev,
+@@ -4915,6 +4918,8 @@ static int econet_register_xdsl(struct n
  	ret = econet_validate_xpon_gdm2(netdev, &port);
  	if (ret)
  		return ret;
@@ -360,7 +351,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	/* A GDM2 can be owned by one optical or copper WAN frontend. */
  	mutex_lock(&port->xpon_lock);
-@@ -5883,7 +5888,9 @@ static int airoha_validate_xpon_link_gdm2(struct net_device *netdev,
+@@ -5883,7 +5888,9 @@ static int airoha_validate_xpon_link_gdm
  	}
  
  	dev = common->priv;
@@ -371,7 +362,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		return -EOPNOTSUPP;
  
  	*gdm = dev;
-@@ -10456,7 +10463,8 @@ static int airoha_setup_phylink(struct net_device *netdev)
+@@ -10456,7 +10463,8 @@ static int airoha_setup_phylink(struct n
  
  static int airoha_alloc_gdm_device(struct airoha_eth *eth,
  				   struct airoha_gdm_port *port,
@@ -381,7 +372,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  {
  	struct net_device *netdev;
  	struct airoha_gdm_dev *dev;
-@@ -10519,7 +10527,18 @@ static int airoha_alloc_gdm_device(struct airoha_eth *eth,
+@@ -10519,7 +10527,18 @@ static int airoha_alloc_gdm_device(struc
  			return err;
  	}
  
@@ -401,7 +392,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	if (err)
  		return err;
  
-@@ -10546,6 +10565,7 @@ static int airoha_alloc_gdm_device(struct airoha_eth *eth,
+@@ -10546,6 +10565,7 @@ static int airoha_alloc_gdm_device(struc
  	u64_stats_init(&dev->stats.syncp);
  	dev->port = port;
  	dev->eth = eth;
@@ -409,7 +400,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	spin_lock_init(&dev->tx_complete_lock);
  	dev->nbq = nbq;
  	/* EN7523 GDM2 stalls with SG chains submitted to the WAN QDMA.
-@@ -10582,24 +10602,9 @@ static int airoha_alloc_gdm_device(struct airoha_eth *eth,
+@@ -10582,24 +10602,9 @@ static int airoha_alloc_gdm_device(struc
  			dev->flags |= AIROHA_PRIV_F_WAN;
  	}
  
@@ -437,7 +428,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		netdev->hw_features &= ~AIROHA_XPON_TX_OFFLOAD_FEATURES;
  		netdev->features &= ~AIROHA_XPON_TX_OFFLOAD_FEATURES;
  		netdev->vlan_features &= ~AIROHA_XPON_TX_OFFLOAD_FEATURES;
-@@ -10609,6 +10614,91 @@ static int airoha_alloc_gdm_device(struct airoha_eth *eth,
+@@ -10609,6 +10614,91 @@ static int airoha_alloc_gdm_device(struc
  	return airoha_setup_phylink(netdev);
  }
  
@@ -529,7 +520,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static int airoha_alloc_gdm_port(struct airoha_eth *eth,
  				 struct device_node *np)
  {
-@@ -10653,8 +10743,22 @@ static int airoha_alloc_gdm_port(struct airoha_eth *eth,
+@@ -10653,8 +10743,22 @@ static int airoha_alloc_gdm_port(struct
  	nbq = !econet && id == AIROHA_GDM3_IDX &&
  	      airoha_is(eth, airoha_en7581, airoha_en7523) ? 4 : 0;
  
@@ -553,7 +544,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	for_each_child_of_node(np, node) {
  		const __be32 *nbq_ptr;
-@@ -10680,14 +10784,16 @@ static int airoha_alloc_gdm_port(struct airoha_eth *eth,
+@@ -10680,14 +10784,16 @@ static int airoha_alloc_gdm_port(struct
  			return err;
  		}
  
@@ -572,7 +563,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  }
  
  static int airoha_register_gdm_devices(struct airoha_eth *eth)
-@@ -11692,6 +11798,7 @@ airoha_eth_get_xpon_ops(struct net_device *netdev,
+@@ -11692,6 +11798,7 @@ airoha_eth_get_xpon_ops(struct net_devic
  			struct airoha_gdm_common **gdm_out)
  {
  	struct airoha_gdm_common *gdm;
@@ -580,7 +571,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	struct airoha_eth *eth;
  
  	if (!netdev)
-@@ -11701,6 +11808,11 @@ airoha_eth_get_xpon_ops(struct net_device *netdev,
+@@ -11701,6 +11808,11 @@ airoha_eth_get_xpon_ops(struct net_devic
  	if (!gdm || gdm->id != 2 || !gdm->eth || !gdm->eth->soc)
  		return NULL;
  
@@ -592,7 +583,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	eth = gdm->eth;
  	if (!eth->soc->xpon_ops)
  		return NULL;
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -1165,6 +1165,12 @@ struct airoha_xpon_tx_info {
@@ -616,10 +606,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  	struct airoha_hw_stats stats;
  
-diff --git a/drivers/net/ethernet/airoha/airoha_xdsl.c b/drivers/net/ethernet/airoha/airoha_xdsl.c
 --- a/drivers/net/ethernet/airoha/airoha_xdsl.c
 +++ b/drivers/net/ethernet/airoha/airoha_xdsl.c
-@@ -284,6 +284,11 @@ static int airoha_xdsl_resolve_datapath(struct airoha_xdsl *priv)
+@@ -284,6 +284,11 @@ static int airoha_xdsl_resolve_datapath(
  		return dev_err_probe(priv->dev, -EINVAL,
  				     "missing GDM2 ethernet phandle\n");
  
@@ -631,10 +620,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xdsl.c b/drivers/net/ethernet/ai
  	priv->gdm_dev = of_find_net_device_by_node(eth_node);
  	of_node_put(eth_node);
  	if (!priv->gdm_dev)
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -6412,6 +6412,12 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -6412,6 +6412,12 @@ static int airoha_xpon_probe(struct plat
  
  	eth_node = of_parse_phandle(dev->of_node, "ethernet", 0);
  	if (eth_node) {
@@ -647,10 +635,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		priv->gdm_dev = of_find_net_device_by_node(eth_node);
  		dev_info(dev, "%s datapath phandle: %pOF\n",
  			 airoha_xpon_mode_name(priv->mode), eth_node);
-diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
 --- a/net/xpon/omci/agent.c
 +++ b/net/xpon/omci/agent.c
-@@ -3151,7 +3151,8 @@ int omci_agent_stage_path_locked(struct omci_device *odev,
+@@ -3151,7 +3151,8 @@ int omci_agent_stage_path_locked(struct
  					&object->vlan_filter.entries[i], NULL, NULL,
  					selector + i + 1, default_installed,
  					multicast, ani_entity_id, ani_valid);
@@ -660,4 +647,3 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  					continue;
  				if (ret)
  					return ret;
-

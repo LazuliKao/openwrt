@@ -10,7 +10,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/phy/phy-en7528-pcie.c | 155 ++++++++++++++++++++++++++++++++++++++++++
  3 files changed, 167 insertions(+)
 
-diff --git a/drivers/phy/Kconfig b/drivers/phy/Kconfig
 --- a/drivers/phy/Kconfig
 +++ b/drivers/phy/Kconfig
 @@ -126,6 +126,17 @@ config PHY_ECONET_PCIE
@@ -31,7 +30,6 @@ diff --git a/drivers/phy/Kconfig b/drivers/phy/Kconfig
  config PHY_EN7528_USB
  	tristate "EcoNet EN7528 USB PHY Driver"
  	depends on ECONET || COMPILE_TEST
-diff --git a/drivers/phy/Makefile b/drivers/phy/Makefile
 --- a/drivers/phy/Makefile
 +++ b/drivers/phy/Makefile
 @@ -15,6 +15,7 @@ obj-$(CONFIG_PHY_XGENE)			+= phy-xgene.o
@@ -42,8 +40,6 @@ diff --git a/drivers/phy/Makefile b/drivers/phy/Makefile
  obj-$(CONFIG_PHY_NXP_PTN3222)		+= phy-nxp-ptn3222.o
  obj-$(CONFIG_GENERIC_PHY)		+= airoha/	\
  					   allwinner/	\
-diff --git a/drivers/phy/phy-en7528-pcie.c b/drivers/phy/phy-en7528-pcie.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/phy/phy-en7528-pcie.c
 @@ -0,0 +1,155 @@
@@ -202,4 +198,3 @@ new file mode 100644
 +MODULE_AUTHOR("Ahmed Naseef <naseefkm@gmail.com>");
 +MODULE_DESCRIPTION("EcoNet EN7528 PCIe PHY driver");
 +MODULE_LICENSE("GPL v2");
-

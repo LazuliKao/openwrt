@@ -24,7 +24,6 @@ Signed-off-by: Cristian Papa <pcristian292@gmail.com>
  drivers/net/ethernet/airoha/airoha_whnat.c | 90 +++++++++++++++++++++++++++++-
  2 files changed, 89 insertions(+), 2 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -63,6 +63,7 @@ config NET_AIROHA_SOC_WED
@@ -35,7 +34,6 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
  	help
  	  Let the EN751221 PPE forward NAT flows from and to WiFi netdevs
  	  whose radios have no WED support (MT7603, MT76x2), like the vendor
-diff --git a/drivers/net/ethernet/airoha/airoha_whnat.c b/drivers/net/ethernet/airoha/airoha_whnat.c
 --- a/drivers/net/ethernet/airoha/airoha_whnat.c
 +++ b/drivers/net/ethernet/airoha/airoha_whnat.c
 @@ -22,11 +22,14 @@
@@ -53,7 +51,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_whnat.c b/drivers/net/ethernet/a
  #include <net/sch_generic.h>
  
  #include "airoha_eth.h"
-@@ -36,6 +39,18 @@ static struct net_device __rcu *vifs[AIROHA_WHNAT_VIFS];
+@@ -36,6 +39,18 @@ static struct net_device __rcu *vifs[AIR
  static struct airoha_ppe __rcu *active_ppe;
  static struct airoha_qdma __rcu *active_qdma;
  static DEFINE_MUTEX(vif_lock);
@@ -90,7 +88,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_whnat.c b/drivers/net/ethernet/a
  }
  
  /* Free a slot. The caller holds vif_lock. */
-@@ -116,6 +141,13 @@ void airoha_whnat_clear_ppe(struct airoha_ppe *ppe)
+@@ -116,6 +141,13 @@ void airoha_whnat_clear_ppe(struct airoh
  
  	RCU_INIT_POINTER(active_ppe, NULL);
  	synchronize_net();
@@ -104,7 +102,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_whnat.c b/drivers/net/ethernet/a
  
  	/* The PPE flushes its flows itself; only drop the netdev references. */
  	mutex_lock(&vif_lock);
-@@ -139,7 +171,7 @@ void airoha_whnat_clear_qdma(struct airoha_qdma *qdma)
+@@ -139,7 +171,7 @@ void airoha_whnat_clear_qdma(struct airo
  }
  
  /* Give a WiFi netdev a slot; the slot index tags its frames in the PPE. */
@@ -113,7 +111,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_whnat.c b/drivers/net/ethernet/a
  {
  	int i, idx = -ENOSPC;
  
-@@ -169,9 +201,18 @@ int en75_whnat_register_vif(struct net_device *dev)
+@@ -169,9 +201,18 @@ out:
  
  	return idx;
  }
@@ -133,7 +131,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_whnat.c b/drivers/net/ethernet/a
  {
  	int i;
  
-@@ -185,8 +226,53 @@ void en75_whnat_unregister_vif(struct net_device *dev)
+@@ -185,8 +226,53 @@ void en75_whnat_unregister_vif(struct ne
  	}
  	mutex_unlock(&vif_lock);
  }
@@ -187,4 +185,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_whnat.c b/drivers/net/ethernet/a
  int airoha_whnat_vif_index(struct net_device *dev)
  {
  	int i, idx = -1;
-

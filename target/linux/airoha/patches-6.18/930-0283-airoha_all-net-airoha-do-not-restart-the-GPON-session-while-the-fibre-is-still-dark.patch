@@ -23,10 +23,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 31 +++++++++++++++++++++++++------
  1 file changed, 25 insertions(+), 6 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -2803,14 +2803,33 @@ static void gpon_to2_work_fn(struct work_struct *work)
+@@ -2803,14 +2803,33 @@ static void gpon_to2_work_fn(struct work
  	struct xpon_priv *priv =
  		container_of(to_delayed_work(work), struct xpon_priv, to2_work);
  
@@ -66,4 +65,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static bool
-

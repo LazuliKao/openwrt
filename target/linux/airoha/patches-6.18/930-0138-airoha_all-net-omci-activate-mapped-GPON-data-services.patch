@@ -20,10 +20,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/agent.c                          | 69 +++++++++++++++++++++++++------
  3 files changed, 76 insertions(+), 15 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -3396,6 +3396,24 @@ airoha_eth_xpon_classify(struct airoha_gdm_dev *dev, struct sk_buff *skb,
+@@ -3396,6 +3396,24 @@ airoha_eth_xpon_classify(struct airoha_g
  
  		vlan_id = tci & VLAN_VID_MASK;
  		pcp = (tci & VLAN_PRIO_MASK) >> VLAN_PRIO_SHIFT;
@@ -48,10 +47,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	}
  
  	spin_lock_bh(&dev->xpon_service_lock);
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1983,9 +1983,9 @@ int airoha_gpon_omci_hw_replace_service(void *hw_priv,
+@@ -1983,9 +1983,9 @@ int airoha_gpon_omci_hw_replace_service(
  	mutex_unlock(&priv->link_state_lock);
  	gpon_refresh_netdev_link(priv, false);
  	dev_dbg(priv->dev,
@@ -63,10 +61,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		service->vlan_valid ? "" : "any/", service->vlan_id,
  		service->pcp_valid ? "" : "any/", service->pcp,
  		service->multicast_ani_valid ? "" : "none/",
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
-@@ -2534,6 +2534,11 @@ static u32 omci_agent_service_cookie(u16 lan_port, u16 gem_ctp,
+@@ -2534,6 +2534,11 @@ static u32 omci_agent_service_cookie(u16
  	return cookie ?: 1;
  }
  
@@ -78,7 +75,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  static int
  omci_agent_stage_service_rule_locked(struct omci_device *odev,
  				     struct xarray *services,
-@@ -2583,27 +2588,42 @@ omci_agent_stage_service_rule_locked(struct omci_device *odev,
+@@ -2583,27 +2588,42 @@ omci_agent_stage_service_rule_locked(str
  	}
  	if (filter) {
  		service.vlan_id = filter->vid;
@@ -129,7 +126,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		if (rule.filter_inner_pbit <= 7) {
  			service.pcp = rule.filter_inner_pbit;
  			service.pcp_valid = true;
-@@ -2613,6 +2633,14 @@ omci_agent_stage_service_rule_locked(struct omci_device *odev,
+@@ -2613,6 +2633,14 @@ omci_agent_stage_service_rule_locked(str
  			service.pcp_valid = true;
  			service.queue = rule.filter_outer_pbit;
  		}
@@ -144,7 +141,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	}
  	if (!service.vlan_valid && !service.pcp_valid && !*default_installed) {
  		service.default_service = true;
-@@ -2626,16 +2654,23 @@ omci_agent_stage_service_rule_locked(struct omci_device *odev,
+@@ -2626,16 +2654,23 @@ omci_agent_stage_service_rule_locked(str
  
  static bool
  omci_agent_vlan_associated(const struct omci_mib_object *object,
@@ -181,7 +178,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  			     u8 pcp, bool pcp_valid, bool multicast,
  			     u16 ani_entity_id, bool ani_valid,
  			     bool *default_installed)
-@@ -2661,7 +2697,8 @@ omci_agent_stage_path_locked(struct omci_device *odev,
+@@ -2661,7 +2697,8 @@ omci_agent_stage_path_locked(struct omci
  
  		if (!omci_mib_object_active(agent, object) ||
  		    !omci_agent_vlan_associated(object, lan_port->entity_id,
@@ -191,7 +188,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  			continue;
  		if (object->class_id == OMCI_CLASS_VLAN_TAGGING_FILTER_DATA &&
  		    object->vlan_filter.valid) {
-@@ -2672,6 +2709,8 @@ omci_agent_stage_path_locked(struct omci_device *odev,
+@@ -2672,6 +2709,8 @@ omci_agent_stage_path_locked(struct omci
  					&object->vlan_filter.entries[i], NULL,
  					selector + i + 1, default_installed,
  					multicast, ani_entity_id, ani_valid);
@@ -200,7 +197,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  				if (ret)
  					return ret;
  				installed = true;
-@@ -2685,6 +2724,8 @@ omci_agent_stage_path_locked(struct omci_device *odev,
+@@ -2685,6 +2724,8 @@ omci_agent_stage_path_locked(struct omci
  					NULL, &object->extended_vlan.rules[i],
  					selector + i + 0x20, default_installed,
  					multicast, ani_entity_id, ani_valid);
@@ -209,7 +206,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  				if (ret)
  					return ret;
  				installed = true;
-@@ -2746,6 +2787,7 @@ omci_agent_resolve_bridge_locked(struct omci_device *odev,
+@@ -2746,6 +2787,7 @@ omci_agent_resolve_bridge_locked(struct
  				ani_valid = true;
  			ret = omci_agent_stage_path_locked(
  				odev, services, lan_port, uni_entity,
@@ -217,7 +214,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  				gem_iwtp_entity, 0, false, multicast,
  				ani_entity_id, ani_valid, default_installed);
  			if (ret && ret != -ENOENT)
-@@ -2766,6 +2808,7 @@ omci_agent_resolve_bridge_locked(struct omci_device *odev,
+@@ -2766,6 +2808,7 @@ omci_agent_resolve_bridge_locked(struct
  				continue;
  			ret = omci_agent_stage_path_locked(
  				odev, services, lan_port, uni_entity,
@@ -225,4 +222,3 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  				gem_iwtp_entity, pcp, true, false, 0, false,
  				default_installed);
  			if (ret && ret != -ENOENT)
-

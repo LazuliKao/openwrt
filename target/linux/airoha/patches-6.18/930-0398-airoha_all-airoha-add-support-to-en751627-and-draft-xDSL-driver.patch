@@ -44,7 +44,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/dt-bindings/reset/econet,en751627-scu.h    |  49 ++
  37 files changed, 1829 insertions(+), 33 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 --- a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 +++ b/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 @@ -28,6 +28,7 @@ properties:
@@ -63,8 +62,6 @@ diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Do
                - econet,en7528-scu
                - econet,en7580-scu
      then:
-diff --git a/Documentation/devicetree/bindings/dma/econet,ecnt-gdma.yaml b/Documentation/devicetree/bindings/dma/econet,ecnt-gdma.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/dma/econet,ecnt-gdma.yaml
 @@ -0,0 +1,36 @@
@@ -104,8 +101,6 @@ new file mode 100644
 +        compatible = "econet,ecnt-gdma";
 +        reg = <0x1fb30000 0x2b0>;
 +    };
-diff --git a/Documentation/devicetree/bindings/dma/econet,ecnt-hsdma.yaml b/Documentation/devicetree/bindings/dma/econet,ecnt-hsdma.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/dma/econet,ecnt-hsdma.yaml
 @@ -0,0 +1,61 @@
@@ -170,7 +165,6 @@ new file mode 100644
 +        dma-channels = <2>;
 +        dma-requests = <2>;
 +    };
-diff --git a/Documentation/devicetree/bindings/mfd/syscon.yaml b/Documentation/devicetree/bindings/mfd/syscon.yaml
 --- a/Documentation/devicetree/bindings/mfd/syscon.yaml
 +++ b/Documentation/devicetree/bindings/mfd/syscon.yaml
 @@ -62,6 +62,7 @@ select:
@@ -189,7 +183,6 @@ diff --git a/Documentation/devicetree/bindings/mfd/syscon.yaml b/Documentation/d
            - econet,en7528-chip-scu
            - freecom,fsg-cs2-system-controller
            - fsl,imx93-aonmix-ns-syscfg
-diff --git a/Documentation/devicetree/bindings/mips/econet.yaml b/Documentation/devicetree/bindings/mips/econet.yaml
 --- a/Documentation/devicetree/bindings/mips/econet.yaml
 +++ b/Documentation/devicetree/bindings/mips/econet.yaml
 @@ -20,6 +20,8 @@ properties:
@@ -201,7 +194,6 @@ diff --git a/Documentation/devicetree/bindings/mips/econet.yaml b/Documentation/
  
  additionalProperties: true
  
-diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-wed.yaml b/Documentation/devicetree/bindings/net/airoha,en7523-wed.yaml
 --- a/Documentation/devicetree/bindings/net/airoha,en7523-wed.yaml
 +++ b/Documentation/devicetree/bindings/net/airoha,en7523-wed.yaml
 @@ -20,6 +20,7 @@ properties:
@@ -223,7 +215,6 @@ diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-wed.yaml b/Docu
      then:
        required:
          - airoha,scu
-diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 --- a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 +++ b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 @@ -24,6 +24,7 @@ properties:
@@ -250,21 +241,19 @@ diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Doc
              - airoha,en7528-xpon
              - airoha,en7523-gpon
              - airoha,en7523-epon
-diff --git a/Documentation/devicetree/bindings/net/dsa/mediatek,mt7530.yaml b/Documentation/devicetree/bindings/net/dsa/mediatek,mt7530.yaml
 --- a/Documentation/devicetree/bindings/net/dsa/mediatek,mt7530.yaml
 +++ b/Documentation/devicetree/bindings/net/dsa/mediatek,mt7530.yaml
-@@ -92,6 +92,10 @@ properties:
-           Built-in switch and companion MT7530 MCM of EcoNet EN7512/EN7521
+@@ -93,6 +93,10 @@ properties:
          const: econet,en751221-switch
  
-+      - description:
+       - description:
 +          Built-in switch of the EcoNet EN7516/EN7527 family
 +        const: econet,en751627-switch
 +
-       - description:
++      - description:
            Built-in switch of the MT7988 SoC
          const: mediatek,mt7988-switch
-diff --git a/Documentation/devicetree/bindings/net/econet,en751221-eth.yaml b/Documentation/devicetree/bindings/net/econet,en751221-eth.yaml
+ 
 --- a/Documentation/devicetree/bindings/net/econet,en751221-eth.yaml
 +++ b/Documentation/devicetree/bindings/net/econet,en751221-eth.yaml
 @@ -20,6 +20,7 @@ properties:
@@ -275,8 +264,6 @@ diff --git a/Documentation/devicetree/bindings/net/econet,en751221-eth.yaml b/Do
        - econet,en7528-eth
  
    reg:
-diff --git a/Documentation/devicetree/bindings/net/econet,en751221-xdsl.yaml b/Documentation/devicetree/bindings/net/econet,en751221-xdsl.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/net/econet,en751221-xdsl.yaml
 @@ -0,0 +1,89 @@
@@ -369,7 +356,6 @@ new file mode 100644
 +        ethernet = <&gdm2>;
 +        airoha,scu = <&scuclk>;
 +    };
-diff --git a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml b/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml
 --- a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml
 +++ b/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml
 @@ -18,6 +18,7 @@ properties:
@@ -380,7 +366,6 @@ diff --git a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml b
        - airoha,en7528-xpon-phy
        - econet,en751221-xpon-phy
  
-diff --git a/Documentation/devicetree/bindings/phy/econet,en7528-usb-phy.yaml b/Documentation/devicetree/bindings/phy/econet,en7528-usb-phy.yaml
 --- a/Documentation/devicetree/bindings/phy/econet,en7528-usb-phy.yaml
 +++ b/Documentation/devicetree/bindings/phy/econet,en7528-usb-phy.yaml
 @@ -4,7 +4,7 @@
@@ -400,7 +385,6 @@ diff --git a/Documentation/devicetree/bindings/phy/econet,en7528-usb-phy.yaml b/
        - econet,en7528-usb-phy
        - econet,en7580-usb-phy
  
-diff --git a/Documentation/devicetree/bindings/timer/econet,en751221-timer.yaml b/Documentation/devicetree/bindings/timer/econet,en751221-timer.yaml
 --- a/Documentation/devicetree/bindings/timer/econet,en751221-timer.yaml
 +++ b/Documentation/devicetree/bindings/timer/econet,en751221-timer.yaml
 @@ -19,9 +19,7 @@ properties:
@@ -423,7 +407,6 @@ diff --git a/Documentation/devicetree/bindings/timer/econet,en751221-timer.yaml 
          reg = <0x1fbf0400 0x100>, <0x1fbe0000 0x100>;
          interrupt-parent = <&intc>;
          interrupts = <30>;
-diff --git a/Documentation/devicetree/bindings/usb/econet,en7528-xhci.yaml b/Documentation/devicetree/bindings/usb/econet,en7528-xhci.yaml
 --- a/Documentation/devicetree/bindings/usb/econet,en7528-xhci.yaml
 +++ b/Documentation/devicetree/bindings/usb/econet,en7528-xhci.yaml
 @@ -4,7 +4,7 @@
@@ -443,7 +426,6 @@ diff --git a/Documentation/devicetree/bindings/usb/econet,en7528-xhci.yaml b/Doc
        - econet,en7528-xhci
        - econet,en7580-xhci
  
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -746,6 +746,7 @@ S:	Maintained
@@ -463,10 +445,9 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  F:	Documentation/devicetree/bindings/mips/econet.yaml
  F:	Documentation/devicetree/bindings/nvmem/econet,en7580-efuse.yaml
  F:	Documentation/devicetree/bindings/phy/econet,en7528-usb-phy.yaml
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
-@@ -320,6 +320,13 @@ mux {
+@@ -320,6 +320,13 @@
  		};
  	};
  
@@ -480,10 +461,14 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  	xpon_phy: phy@1faf0000 {
  		compatible = "econet,en751221-xpon-phy";
  		// reg = <0x1faf0000 0x5000>;
-@@ -362,6 +369,26 @@ xpon: xmac@1fb60000 {
- 		status = "disabled";
- 	};
+@@ -358,6 +365,26 @@
  
+ 		ethernet = <&gdm2>;
+ 		airoha,scu = <&scuclk>;
++
++		status = "disabled";
++	};
++
 +	xdsl: dsl@1f900000 {
 +		compatible = "econet,en751221-xdsl";
 +		reg = <0x1f900000 0x10000>,
@@ -500,15 +485,9 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +
 +		ethernet = <&gdm2>;
 +		airoha,scu = <&scuclk>;
-+
-+		status = "disabled";
-+	};
-+
- 	eth: ethernet@1fb50000 {
- 		compatible = "econet,en751221-eth";
+ 
  		status = "disabled";
-diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet/en751627.dtsi
-new file mode 100644
+ 	};
 --- /dev/null
 +++ b/arch/mips/boot/dts/econet/en751627.dtsi
 @@ -0,0 +1,746 @@
@@ -1258,10 +1237,9 @@ new file mode 100644
 +		};
 +	};
 +};
-diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/en7580.dtsi
 --- a/arch/mips/boot/dts/econet/en7580.dtsi
 +++ b/arch/mips/boot/dts/econet/en7580.dtsi
-@@ -600,6 +600,24 @@ slot1: pcie@1,0 {
+@@ -600,6 +600,24 @@
  			};
  		};
  
@@ -1286,10 +1264,9 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  		xsi_pcs: pcs@1fa04000 {
  			compatible = "airoha,en7580-pcs";
  			reg = <0x1fa04000 0x200>,
-diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
-@@ -2084,6 +2084,7 @@ static const struct of_device_id of_match_clk_en7523[] = {
+@@ -2084,6 +2084,7 @@ static const struct of_device_id of_matc
  	{ .compatible = "airoha,en7581-scu", .data = &en7581_data },
  	{ .compatible = "airoha,an7583-scu", .data = &an7583_data },
  	{ .compatible = "econet,en751221-scu", .data = &en751221_data },
@@ -1297,19 +1274,17 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	{ .compatible = "econet,en7528-scu", .data = &en7528_data },
  	{ .compatible = "econet,en7580-scu", .data = &en7580_data },
  	{ /* sentinel */ }
-diff --git a/drivers/clocksource/timer-econet-en751221.c b/drivers/clocksource/timer-econet-en751221.c
 --- a/drivers/clocksource/timer-econet-en751221.c
 +++ b/drivers/clocksource/timer-econet-en751221.c
-@@ -305,4 +305,5 @@ static int __init timer_init(struct device_node *np)
+@@ -305,4 +305,5 @@ err_unmap:
  }
  
  TIMER_OF_DECLARE(econet_en751221_timer, "econet,en751221-timer", timer_init);
 +TIMER_OF_DECLARE(econet_en751627_timer, "econet,en751627-timer", timer_init);
  TIMER_OF_DECLARE(econet_en7528_timer, "econet,en7528-timer", timer_init);
-diff --git a/drivers/net/dsa/mt7530-mmio.c b/drivers/net/dsa/mt7530-mmio.c
 --- a/drivers/net/dsa/mt7530-mmio.c
 +++ b/drivers/net/dsa/mt7530-mmio.c
-@@ -34,6 +34,8 @@ static const struct of_device_id mt7988_of_match[] = {
+@@ -34,6 +34,8 @@ static const struct of_device_id mt7988_
  	{ .compatible = "airoha,an7583-switch", .data = &mt753x_table[ID_AN7583], },
  	{ .compatible = "airoha,en7581-switch", .data = &mt753x_table[ID_EN7581], },
  	{ .compatible = "econet,en751221-switch", .data = &mt753x_table[ID_EN751221], },
@@ -1318,7 +1293,6 @@ diff --git a/drivers/net/dsa/mt7530-mmio.c b/drivers/net/dsa/mt7530-mmio.c
  	{ .compatible = "econet,en7528-switch", .data = &mt753x_table[ID_EN7528], },
  	{ .compatible = "econet,en7580-switch", .data = &mt753x_table[ID_EN7528], },
  	{ .compatible = "mediatek,mt7988-switch", .data = &mt753x_table[ID_MT7988], },
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -94,4 +94,20 @@ config AIROHA_XPON_V1
@@ -1342,20 +1316,18 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
 +	  down after preparing the PTM datapath.
 +
  endif # NET_VENDOR_AIROHA
-diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/Makefile
 --- a/drivers/net/ethernet/airoha/Makefile
 +++ b/drivers/net/ethernet/airoha/Makefile
-@@ -14,3 +14,6 @@ obj-$(CONFIG_NET_AIROHA_NPU) += airoha_npu.o
+@@ -14,3 +14,6 @@ obj-$(CONFIG_NET_AIROHA_NPU) += airoha_n
  # Airoha/EcoNet shared GPON + EPON MAC complex.
  obj-$(CONFIG_AIROHA_XPON_V1) += airoha-xpon.o
  airoha-xpon-y := airoha_xpon.o airoha_ploam.o airoha_gpon_omci.o
 +
 +# EcoNet EN7512/EN7516 DMT/PTM frontend. The line engine is added separately.
 +obj-$(CONFIG_AIROHA_XDSL) += airoha_xdsl.o
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -4238,6 +4238,31 @@ static void airoha_gdm_xpon_stop(struct airoha_gdm_dev *dev)
+@@ -4238,6 +4238,31 @@ static void airoha_gdm_xpon_stop(struct
  	mutex_unlock(&dev->xpon_lock);
  }
  
@@ -1387,7 +1359,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static int econet_set_xpon_mode(struct net_device *netdev,
  				enum airoha_xpon_mode mode)
  {
-@@ -4342,7 +4367,7 @@ static int econet_register_xpon(struct net_device *netdev,
+@@ -4342,7 +4367,7 @@ static int econet_register_xpon(struct n
  		return ret;
  
  	mutex_lock(&port->xpon_lock);
@@ -1396,7 +1368,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		ret = -EBUSY;
  		goto out_unlock;
  	}
-@@ -4438,6 +4463,111 @@ static void econet_xpon_update_link(struct net_device *netdev,
+@@ -4438,6 +4463,111 @@ static void econet_xpon_update_link(stru
  		netif_carrier_off(netdev);
  }
  
@@ -1508,7 +1480,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static int econet_xpon_control_start(struct net_device *netdev)
  {
  	struct airoha_gdm_dev *port;
-@@ -5535,7 +5665,7 @@ static int airoha_xpon_register_link(struct net_device *netdev,
+@@ -5535,7 +5665,7 @@ static int airoha_xpon_register_link(str
  		return ret;
  
  	mutex_lock(&dev->xpon_lock);
@@ -1517,7 +1489,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		ret = -EBUSY;
  		goto out;
  	}
-@@ -6955,19 +7085,19 @@ static int airoha_dev_open(struct net_device *netdev)
+@@ -6955,19 +7085,19 @@ static int airoha_dev_open(struct net_de
  	}
  
  	/* Keep fixed-link and real PHY configurations working, but allow an
@@ -1542,7 +1514,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	if (dev->flags & AIROHA_PRIV_F_XPON_MANAGED) {
  		unsigned long flags;
-@@ -6983,6 +7113,19 @@ static int airoha_dev_open(struct net_device *netdev)
+@@ -6983,6 +7113,19 @@ static int airoha_dev_open(struct net_de
  		else
  			netif_carrier_off(netdev);
  	}
@@ -1562,7 +1534,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	if (econet) {
  		bool dsa = netdev_uses_dsa(netdev);
-@@ -7071,6 +7214,12 @@ static int airoha_dev_open(struct net_device *netdev)
+@@ -7071,6 +7214,12 @@ static int airoha_dev_open(struct net_de
  		airoha_dev_stop(netdev);
  		return err;
  	}
@@ -1575,7 +1547,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	return 0;
  }
-@@ -7085,6 +7234,7 @@ static int airoha_dev_stop(struct net_device *netdev)
+@@ -7085,6 +7234,7 @@ static int airoha_dev_stop(struct net_de
  	if (!--port->stats_users)
  		cancel_delayed_work_sync(&port->stats_work);
  
@@ -1583,7 +1555,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	airoha_gdm_xpon_stop(dev);
  	netif_tx_disable(netdev);
  	qdma = airoha_qdma_deref(dev);
-@@ -8100,36 +8250,61 @@ airoha_ethtool_get_link_ksettings(struct net_device *netdev,
+@@ -8100,36 +8250,61 @@ airoha_ethtool_get_link_ksettings(struct
  				  struct ethtool_link_ksettings *cmd)
  {
  	struct airoha_gdm_dev *dev = netdev_priv(netdev);
@@ -1658,7 +1630,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	cmd->base.phy_address = 0xff;
  
  	return 0;
-@@ -8141,7 +8316,7 @@ airoha_ethtool_set_link_ksettings(struct net_device *netdev,
+@@ -8141,7 +8316,7 @@ airoha_ethtool_set_link_ksettings(struct
  {
  	struct airoha_gdm_dev *dev = netdev_priv(netdev);
  
@@ -1667,7 +1639,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		return -EOPNOTSUPP;
  
  	return phylink_ethtool_ksettings_set(dev->common.phylink, cmd);
-@@ -8151,7 +8326,7 @@ static int airoha_ethtool_nway_reset(struct net_device *netdev)
+@@ -8151,7 +8326,7 @@ static int airoha_ethtool_nway_reset(str
  {
  	struct airoha_gdm_dev *dev = netdev_priv(netdev);
  
@@ -1676,7 +1648,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		return -EOPNOTSUPP;
  
  	return phylink_ethtool_nway_reset(dev->common.phylink);
-@@ -9387,6 +9562,8 @@ static int airoha_alloc_gdm_device(struct airoha_eth *eth,
+@@ -9387,6 +9562,8 @@ static int airoha_alloc_gdm_device(struc
  	mutex_init(&dev->xpon_lock);
  	spin_lock_init(&dev->xpon_state_lock);
  	spin_lock_init(&dev->xpon_service_lock);
@@ -1685,7 +1657,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	if (econet) {
  		/* The legacy view places fwd_cfg 0x100 bytes after its base.
-@@ -9407,7 +9584,6 @@ static int airoha_alloc_gdm_device(struct airoha_eth *eth,
+@@ -9407,7 +9584,6 @@ static int airoha_alloc_gdm_device(struc
  	/* Disable same features cause Offload and another issues for xDSL and xPON MACs */
  	if (index == 2 && of_property_present(np, "phy-mode") &&
  	    of_property_match_string(np, "phy-mode", "internal")) {
@@ -1693,7 +1665,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		netdev->features |= NETIF_F_GRO_HW;
  
  		/* Keep the validated xPON RX GRO path but do TX segmentation in SW. */
-@@ -10640,8 +10816,32 @@ int airoha_eth_xpon_retire_channel(struct net_device *netdev,
+@@ -10640,8 +10816,32 @@ int airoha_eth_xpon_retire_channel(struc
  }
  EXPORT_SYMBOL_GPL(airoha_eth_xpon_retire_channel);
  
@@ -1726,7 +1698,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	{ .compatible = "econet,en7528-eth", .data = &econet_en7528_soc_data },
  	{ .compatible = "econet,en7580-eth", .data = &econet_en7580_soc_data },
  	{ .compatible = "airoha,en7523-eth", .data = &airoha_en7523_soc_data },
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -937,8 +937,12 @@ enum airoha_priv_flags {
@@ -1797,7 +1768,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  	/* Protects GPON GEM/T-CONT service classification. */
  	spinlock_t xpon_service_lock;
  	struct airoha_xpon_service_cfg
-@@ -1412,6 +1457,14 @@ void airoha_eth_xpon_flush_services(struct net_device *netdev);
+@@ -1412,6 +1457,14 @@ void airoha_eth_xpon_flush_services(stru
  void airoha_eth_xpon_retire_all(struct net_device *netdev);
  int airoha_eth_xpon_retire_channel(struct net_device *netdev,
  				   unsigned int channel);
@@ -1812,10 +1783,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  int airoha_eth_set_xpon_mode(struct net_device *netdev,
  			      enum airoha_xpon_mode mode);
  int airoha_eth_set_xpon_datapath(struct net_device *netdev,
-diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/airoha/airoha_wed.c
 --- a/drivers/net/ethernet/airoha/airoha_wed.c
 +++ b/drivers/net/ethernet/airoha/airoha_wed.c
-@@ -101,6 +101,7 @@ static const struct airoha_wed_soc_data en7523_wed_data = {
+@@ -101,6 +101,7 @@ static const struct airoha_wed_soc_data
  
  static const struct of_device_id airoha_wed_of_match[] = {
  	{ .compatible = "econet,en751221-wed", .data = &en751221_wed_data },
@@ -1823,8 +1793,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  	{ .compatible = "econet,en7528-wed", .data = &en7528_wed_data },
  	{ .compatible = "airoha,en7523-wed", .data = &en7523_wed_data },
  	{ /* sentinel */ }
-diff --git a/drivers/net/ethernet/airoha/airoha_xdsl.c b/drivers/net/ethernet/airoha/airoha_xdsl.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_xdsl.c
 @@ -0,0 +1,442 @@
@@ -2270,10 +2238,9 @@ new file mode 100644
 +
 +MODULE_DESCRIPTION("EcoNet EN7512/EN7516 xDSL/PTM frontend");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -4678,6 +4678,7 @@ static const struct airoha_xpon_match_data en7528_xpon_data = {
+@@ -4678,6 +4678,7 @@ static const struct airoha_xpon_match_da
  
  static const struct of_device_id airoha_xpon_of_match[] = {
  	{ .compatible = "airoha,en7523-xpon", .data = &en7523_xpon_data },
@@ -2281,10 +2248,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	{ .compatible = "airoha,en7528-xpon", .data = &en7528_xpon_data },
  	{ .compatible = "econet,en751221-xpon", .data = &en751221_xpon_data },
  	{}
-diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek/airoha-ge-soc.c
 --- a/drivers/net/phy/mediatek/airoha-ge-soc.c
 +++ b/drivers/net/phy/mediatek/airoha-ge-soc.c
-@@ -726,8 +726,14 @@ static int airoha_rext_cal_sw(struct phy_device *phydev)
+@@ -726,8 +726,14 @@ static int airoha_rext_cal_sw(struct phy
  			     FIELD_PREP(MTK_PHY_RG_BG_RASEL_MASK, zcal_ctrl >> 3));
  
  	if (airoha_is_9491(phydev)) {
@@ -2301,10 +2267,9 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  
  		chip_scu = syscon_regmap_lookup_by_compatible(compat);
  		if (!IS_ERR(chip_scu))
-diff --git a/drivers/pci/controller/pcie-mediatek.c b/drivers/pci/controller/pcie-mediatek.c
 --- a/drivers/pci/controller/pcie-mediatek.c
 +++ b/drivers/pci/controller/pcie-mediatek.c
-@@ -1506,6 +1506,7 @@ static const struct of_device_id mtk_pcie_ids[] = {
+@@ -1506,6 +1506,7 @@ static const struct of_device_id mtk_pci
  	{ .compatible = "mediatek,mt2712-pcie", .data = &mtk_pcie_soc_mt2712 },
  	{ .compatible = "mediatek,mt7622-pcie", .data = &mtk_pcie_soc_mt7622 },
  	{ .compatible = "mediatek,mt7629-pcie", .data = &mtk_pcie_soc_mt7629 },
@@ -2312,24 +2277,22 @@ diff --git a/drivers/pci/controller/pcie-mediatek.c b/drivers/pci/controller/pci
  	{},
  };
  MODULE_DEVICE_TABLE(of, mtk_pcie_ids);
-diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoha-xpon.c
 --- a/drivers/phy/airoha/phy-airoha-xpon.c
 +++ b/drivers/phy/airoha/phy-airoha-xpon.c
-@@ -1346,6 +1346,10 @@ static const struct of_device_id airoha_xpon_phy_of_match[] = {
- 		.compatible = "airoha,en7523-xpon-phy",
+@@ -1347,6 +1347,10 @@ static const struct of_device_id airoha_
  		.data = &airoha_en7523_xpon_phy_data,
  	},
-+	{
+ 	{
 +		.compatible = "airoha,en751627-xpon-phy",
 +		.data = &airoha_en7528_xpon_phy_data,
 +	},
- 	{
++	{
  		.compatible = "airoha,en7528-xpon-phy",
  		.data = &airoha_en7528_xpon_phy_data,
-diff --git a/drivers/phy/phy-en7528-pcie.c b/drivers/phy/phy-en7528-pcie.c
+ 	},
 --- a/drivers/phy/phy-en7528-pcie.c
 +++ b/drivers/phy/phy-en7528-pcie.c
-@@ -133,6 +133,8 @@ static int en7528_pcie_phy_probe(struct platform_device *pdev)
+@@ -133,6 +133,8 @@ static int en7528_pcie_phy_probe(struct
  }
  
  static const struct of_device_id en7528_pcie_phy_ids[] = {
@@ -2338,10 +2301,9 @@ diff --git a/drivers/phy/phy-en7528-pcie.c b/drivers/phy/phy-en7528-pcie.c
  	{ .compatible = "econet,en7528-pcie-phy0", .data = en7528_phy_port0 },
  	{ .compatible = "econet,en7528-pcie-phy1", .data = en7528_phy_port1 },
  	{ .compatible = "econet,en751221-pcie-phy0", .data = en7528_phy_port0 },
-diff --git a/drivers/phy/phy-en7528-usb.c b/drivers/phy/phy-en7528-usb.c
 --- a/drivers/phy/phy-en7528-usb.c
 +++ b/drivers/phy/phy-en7528-usb.c
-@@ -477,6 +477,7 @@ static const struct en7528_usb_phy_soc_data en7580_usb_phy_data = {
+@@ -477,6 +477,7 @@ static const struct en7528_usb_phy_soc_d
  };
  
  static const struct of_device_id en7528_usb_phy_match[] = {
@@ -2349,10 +2311,9 @@ diff --git a/drivers/phy/phy-en7528-usb.c b/drivers/phy/phy-en7528-usb.c
  	{ .compatible = "econet,en7528-usb-phy", .data = &en7528_usb_phy_data },
  	{ .compatible = "econet,en7580-usb-phy", .data = &en7580_usb_phy_data },
  	{ },
-diff --git a/drivers/pinctrl/airoha/pinctrl-en7528.c b/drivers/pinctrl/airoha/pinctrl-en7528.c
 --- a/drivers/pinctrl/airoha/pinctrl-en7528.c
 +++ b/drivers/pinctrl/airoha/pinctrl-en7528.c
-@@ -1186,6 +1186,7 @@ static const struct airoha_pinctrl_match_data pinctrl_match_data = {
+@@ -1186,6 +1186,7 @@ static const struct airoha_pinctrl_match
  };
  
  static const struct of_device_id airoha_pinctrl_of_match[] = {
@@ -2360,10 +2321,9 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7528.c b/drivers/pinctrl/airoha/pi
  	{ .compatible = "econet,en7528-pinctrl", .data = &pinctrl_match_data },
  	{ /* sentinel */ }
  };
-diff --git a/drivers/usb/host/xhci-mtk.c b/drivers/usb/host/xhci-mtk.c
 --- a/drivers/usb/host/xhci-mtk.c
 +++ b/drivers/usb/host/xhci-mtk.c
-@@ -200,7 +200,8 @@ static void xhci_mtk_ltssm_quirk(struct xhci_hcd_mtk *mtk)
+@@ -200,7 +200,8 @@ static void xhci_mtk_ltssm_quirk(struct
  	struct device *dev = mtk->dev;
  	struct usb_hcd *hcd = mtk->hcd;
  
@@ -2373,7 +2333,7 @@ diff --git a/drivers/usb/host/xhci-mtk.c b/drivers/usb/host/xhci-mtk.c
  		/* Fix the EN7528 TD 6.5 compliance test failure. */
  		writel(0x203e8, hcd->regs + XHCI_MTK_LTSSM_TIMING_PARAMETER5);
  	else if (of_device_is_compatible(dev->of_node, "econet,en7580-xhci"))
-@@ -866,6 +867,7 @@ static const struct dev_pm_ops xhci_mtk_pm_ops = {
+@@ -866,6 +867,7 @@ static const struct dev_pm_ops xhci_mtk_
  static const struct of_device_id mtk_xhci_of_match[] = {
  	{ .compatible = "mediatek,mt8173-xhci"},
  	{ .compatible = "mediatek,mt8195-xhci"},
@@ -2381,8 +2341,6 @@ diff --git a/drivers/usb/host/xhci-mtk.c b/drivers/usb/host/xhci-mtk.c
  	{ .compatible = "econet,en7528-xhci" },
  	{ .compatible = "econet,en7580-xhci" },
  	{ .compatible = "mediatek,mtk-xhci"},
-diff --git a/include/dt-bindings/clock/econet,en751627-scu.h b/include/dt-bindings/clock/econet,en751627-scu.h
-new file mode 100644
 --- /dev/null
 +++ b/include/dt-bindings/clock/econet,en751627-scu.h
 @@ -0,0 +1,12 @@
@@ -2398,8 +2356,6 @@ new file mode 100644
 +#define EN751627_CLK_GSW		4
 +
 +#endif /* _DT_BINDINGS_CLOCK_ECONET_EN751627_SCU_H_ */
-diff --git a/include/dt-bindings/reset/econet,en751627-scu.h b/include/dt-bindings/reset/econet,en751627-scu.h
-new file mode 100644
 --- /dev/null
 +++ b/include/dt-bindings/reset/econet,en751627-scu.h
 @@ -0,0 +1,49 @@
@@ -2452,4 +2408,3 @@ new file mode 100644
 +#define EN751627_USB_PHY_P1_RST		41
 +
 +#endif /* __DT_BINDINGS_RESET_CONTROLLER_ECONET_EN751627_H_ */
-

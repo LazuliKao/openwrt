@@ -9,7 +9,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/phy/airoha/airoha_lddla.c | 11 +++++++++++
  2 files changed, 11 insertions(+), 1 deletion(-)
 
-diff --git a/drivers/net/phy/airoha/Kconfig b/drivers/net/phy/airoha/Kconfig
 --- a/drivers/net/phy/airoha/Kconfig
 +++ b/drivers/net/phy/airoha/Kconfig
 @@ -1,6 +1,5 @@
@@ -19,10 +18,9 @@ diff --git a/drivers/net/phy/airoha/Kconfig b/drivers/net/phy/airoha/Kconfig
  	select PHY_COMMON_PROPS
  	default n
  	help
-diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airoha_lddla.c
 --- a/drivers/net/phy/airoha/airoha_lddla.c
 +++ b/drivers/net/phy/airoha/airoha_lddla.c
-@@ -276,6 +276,8 @@ int lddla_flash_load(struct airoha_lddla *lddla)
+@@ -276,6 +276,8 @@ int lddla_flash_load(struct airoha_lddla
  /* hwmon								      */
  /* ------------------------------------------------------------------ */
  
@@ -31,7 +29,7 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airo
  static umode_t airoha_lddla_hwmon_is_visible(const void *data,
  					    enum hwmon_sensor_types type,
  					    u32 attr, int channel)
-@@ -454,6 +456,15 @@ int lddla_hwmon_register(struct airoha_lddla *lddla)
+@@ -454,6 +456,15 @@ int lddla_hwmon_register(struct airoha_l
  	return PTR_ERR_OR_ZERO(lddla->hwmon);
  }
  
@@ -47,4 +45,3 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airo
  /**
   * airoha_lddla_get_telemetry() - refresh optical frontend telemetry
   * @dev: LDDLA I2C device
-

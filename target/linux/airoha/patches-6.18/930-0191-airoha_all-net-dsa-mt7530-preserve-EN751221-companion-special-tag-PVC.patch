@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/dsa/mt7530.c | 39 ++++++++++++++++++++++++++++++++-------
  1 file changed, 32 insertions(+), 7 deletions(-)
 
-diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
 --- a/drivers/net/dsa/mt7530.c
 +++ b/drivers/net/dsa/mt7530.c
-@@ -457,6 +457,21 @@ mt7530_setup_port6(struct dsa_switch *ds, phy_interface_t interface)
+@@ -457,6 +457,21 @@ mt7530_setup_port6(struct dsa_switch *ds
  #define EN751221_TRGMII_RX_VALUE_MASK	GENMASK(23, 16)
  #define EN751221_TRGMII_RX_ERR_MASK	GENMASK(11, 8)
  #define EN751221_AGC_L2LEN_CHK		BIT(4)
@@ -33,7 +32,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  
  static struct mt7530_priv *
  en751221_trgmii_find_ondie_peer(struct dsa_switch *ds)
-@@ -650,9 +665,12 @@ static void en751221_trgmii_pair_setup(struct mt7530_priv *ext,
+@@ -650,9 +665,12 @@ static void en751221_trgmii_pair_setup(s
  	mt7530_clear(ondie, MT753X_AGC, EN751221_AGC_L2LEN_CHK);
  
  	/* Port 6 of the companion MT7530 is the actual MTK tag endpoint. */
@@ -49,7 +48,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  	mt7530_rmw(ext, MT7530_PCR_P(6), PCR_MATRIX_MASK | PCR_PORT_VLAN_MASK,
  		   PCR_MATRIX(dsa_user_ports(ext->ds)) |
  		   MT7530_PORT_FALLBACK_MODE);
-@@ -1852,8 +1870,12 @@ mt7530_port_set_vlan_unaware(struct dsa_switch *ds, int port)
+@@ -1852,8 +1870,12 @@ mt7530_port_set_vlan_unaware(struct dsa_
  
  		mt7530_write(priv, MT7530_PCR_P(cpu_dp->index),
  			     PCR_MATRIX(dsa_user_ports(priv->ds)));
@@ -64,7 +63,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  	}
  }
  
-@@ -1892,8 +1914,11 @@ mt7530_port_set_vlan_aware(struct dsa_switch *ds, int port)
+@@ -1892,8 +1914,11 @@ mt7530_port_set_vlan_aware(struct dsa_sw
  		 * are forwarded to user ports as tagged, and untagged as
  		 * untagged.
  		 */
@@ -78,4 +77,3 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  	}
  }
  
-

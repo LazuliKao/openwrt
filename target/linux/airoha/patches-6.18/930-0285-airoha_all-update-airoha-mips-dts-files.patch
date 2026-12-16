@@ -9,7 +9,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  arch/mips/boot/dts/econet/en7528.dtsi   | 703 ++++++++++++++++++++++++++++++++
  2 files changed, 1115 insertions(+), 55 deletions(-)
 
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
 @@ -1,9 +1,17 @@
@@ -31,7 +30,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  
  / {
  	compatible = "econet,en751221";
-@@ -34,30 +42,57 @@ cpuintc: interrupt-controller {
+@@ -34,30 +42,57 @@
  		#interrupt-cells = <1>;
  	};
  
@@ -81,8 +80,8 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +		interrupt-controller;
 +		#interrupt-cells = <1>;
 +		econet,shadow-interrupts = <7 2>, <8 3>, <13 12>, <30 29>;
- 	};
- 
++	};
++
 +	timer_hpt: timer@1fbf0400 {
 +		compatible = "econet,en751221-timer";
 +		reg = <0x1fbf0400 0x100>;
@@ -90,8 +89,8 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +		interrupt-parent = <&intc>;
 +		interrupts = <30>;
 +		clocks = <&hpt_clock>;
-+	};
-+
+ 	};
+ 
 +
 +
 +
@@ -99,7 +98,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  	chip_scu: syscon@1fa20000 {
  		compatible = "airoha,chip-scu", "syscon";
  		reg = <0x1fa20000 0x400>;
-@@ -72,32 +107,45 @@ scuclk: system-controller@1fb00000 {
+@@ -72,32 +107,45 @@
  		#reset-cells = <1>;
  	};
  
@@ -164,7 +163,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  	};
  
  	pciecfg: pciecfg@1fb80000 {
-@@ -188,10 +236,39 @@ slot1: pcie@1,0 {
+@@ -188,10 +236,39 @@
  		};
  	};
  
@@ -205,7 +204,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  
  		pinctrl: pinctrl {
  			compatible = "econet,en751221-pinctrl";
-@@ -207,7 +284,14 @@ pinctrl: pinctrl {
+@@ -207,7 +284,14 @@
  			interrupt-controller;
  			#interrupt-cells = <2>;
  
@@ -221,7 +220,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  				mux {
  					function = "pon";
  					groups = "pon";
-@@ -216,35 +300,308 @@ mux {
+@@ -216,35 +300,308 @@
  		};
  	};
  
@@ -553,8 +552,6 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +		};
  	};
  };
-diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/en7528.dtsi
-new file mode 100644
 --- /dev/null
 +++ b/arch/mips/boot/dts/econet/en7528.dtsi
 @@ -0,0 +1,703 @@
@@ -1261,4 +1258,3 @@ new file mode 100644
 +		};
 +	};
 +};
-

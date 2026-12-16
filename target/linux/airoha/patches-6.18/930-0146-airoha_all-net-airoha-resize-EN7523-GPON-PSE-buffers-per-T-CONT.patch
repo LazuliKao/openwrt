@@ -20,7 +20,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 67 ++++++++++++++++++++++++--------
  1 file changed, 50 insertions(+), 17 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
 @@ -3,6 +3,7 @@
@@ -48,7 +47,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  u32 airoha_rr(void __iomem *base, u32 offset)
  {
-@@ -200,6 +205,37 @@ struct net_device *airoha_eth_get_xpon_netdev(void)
+@@ -200,6 +205,37 @@ struct net_device *airoha_eth_get_xpon_n
  }
  EXPORT_SYMBOL_GPL(airoha_eth_get_xpon_netdev);
  
@@ -86,7 +85,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  int airoha_eth_set_xpon_mode(struct net_device *netdev,
  			      enum airoha_xpon_mode mode)
  {
-@@ -233,20 +269,9 @@ int airoha_eth_set_xpon_mode(struct net_device *netdev,
+@@ -233,20 +269,9 @@ int airoha_eth_set_xpon_mode(struct net_
  		      FIELD_PREP(GDM_SHORT_LEN_MASK, ETH_ZLEN) |
  		      FIELD_PREP(GDM_LONG_LEN_MASK, max_frame_len));
  
@@ -110,7 +109,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	/* A mode switch starts from a quiescent GDM2/CDM2 datapath. */
  	airoha_fe_clear(dev->eth, REG_GDM_TXCHN_EN(AIROHA_GDM2_IDX), ~0U);
-@@ -319,6 +344,14 @@ int airoha_eth_set_xpon_tcont_channel(struct net_device *netdev,
+@@ -319,6 +344,14 @@ int airoha_eth_set_xpon_tcont_channel(st
  	airoha_fe_rmw(dev->eth, REG_CDM_HWF_CHN_EN(2),
  		      mask, enable ? mask : 0);
  
@@ -125,4 +124,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	return 0;
  }
  EXPORT_SYMBOL_GPL(airoha_eth_set_xpon_tcont_channel);
-

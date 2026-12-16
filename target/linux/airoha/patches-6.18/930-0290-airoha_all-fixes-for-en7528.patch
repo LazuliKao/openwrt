@@ -10,10 +10,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_qdma.c     | 14 +++++++++++---
  3 files changed, 24 insertions(+), 14 deletions(-)
 
-diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/en7528.dtsi
 --- a/arch/mips/boot/dts/econet/en7528.dtsi
 +++ b/arch/mips/boot/dts/econet/en7528.dtsi
-@@ -480,13 +480,15 @@ eth: ethernet@1fb50000 {
+@@ -480,13 +480,15 @@
  
  			interrupt-parent = <&gic>;
  
@@ -36,10 +35,9 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			             <GIC_SHARED 22 IRQ_TYPE_LEVEL_HIGH>;
  
  			#address-cells = <1>;
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 --- a/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
-@@ -201,7 +201,7 @@ static void econet_set_gdm_port_fwd_cfg(struct econet_gdm_port *port,
+@@ -201,7 +201,7 @@ static void econet_set_gdm_port_fwd_cfg(
  	 * disabled when special-tag mode is enabled. Do not preserve the
  	 * reset value here: some bootloaders leave bit 25 set.
  	 */
@@ -48,7 +46,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  		fc.word &= ~EN751221_GDM_UNTAG_EN;
  	else
  		set_gdm_fwd_cfg_drop_oversize(&fc, true);
-@@ -218,7 +218,7 @@ static int econet_dev_init(struct net_device *dev)
+@@ -218,7 +218,7 @@ static int econet_dev_init(struct net_de
  		port->fport == ETX_FPORT_GDM2 ?
  		ETX_FPORT_QDMA1_CPU : ETX_FPORT_QDMA0_CPU);
  
@@ -57,7 +55,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	    port->fport == ETX_FPORT_GDM1) {
  		struct g1_cport_cfg cport_cfg;
  		struct gdm_vlan vlan;
-@@ -265,7 +265,7 @@ static int econet_dev_open(struct net_device *dev)
+@@ -265,7 +265,7 @@ static int econet_dev_open(struct net_de
  	 * used by the vendor special-tag datapath.
  	 */
  	scoped_guard(spinlock, &port->reg_lock) {
@@ -66,7 +64,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  		    port->fport == ETX_FPORT_GDM1) {
  			struct fwd_cfg fc = econet_rreg(&port->regs->fwd_cfg);
  
-@@ -321,7 +321,7 @@ static int econet_dev_stop(struct net_device *dev)
+@@ -321,7 +321,7 @@ static int econet_dev_stop(struct net_de
  
  	scoped_guard(spinlock, &port->reg_lock) {
  		econet_wreg(0U, &port->regs->stag_en);
@@ -75,10 +73,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  		    port->fport == ETX_FPORT_GDM1) {
  			struct fwd_cfg fc = econet_rreg(&port->regs->fwd_cfg);
  
-diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/airoha/airoha_qdma.c
 --- a/drivers/net/ethernet/airoha/airoha_qdma.c
 +++ b/drivers/net/ethernet/airoha/airoha_qdma.c
-@@ -1306,7 +1306,10 @@ static void econet_init_en751221_qdma(struct econet_qdma *qdma)
+@@ -1306,7 +1306,10 @@ static void econet_init_en751221_qdma(st
  	econet_wreg(val, &qdma->regs->buf_usage_cfg);
  
  	/* Match qdma_dev.c: 16-byte WRR scale, accounting weights by byte. */
@@ -90,7 +87,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  	set_qregs_wrr_mode_by_byte(&wrr, true);
  	econet_wreg(wrr, &qdma->regs->wrr_mode);
  
-@@ -1464,14 +1467,19 @@ static int econet_init_final(struct econet_qdma *qdma)
+@@ -1464,14 +1467,19 @@ static int econet_init_final(struct econ
  	set_qregs_qcfg_msg_word_swap(&qcfg, true);
  	set_qregs_qcfg_dscp_byte_swap(&qcfg, airoha_is(qdma->common.eth, econet_en751221));
  	set_qregs_qcfg_payload_byte_sw(&qcfg, true);
@@ -112,4 +109,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  	if (airoha_is(qdma->common.eth, econet_en751221)) {
  		/*
  		 * Stock QDMA_LAN uses TX_IMMEDIATE_DONE (0x9c180075), while
-

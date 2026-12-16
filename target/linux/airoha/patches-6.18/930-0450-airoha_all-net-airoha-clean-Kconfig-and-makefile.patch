@@ -16,7 +16,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  .../net/ethernet/airoha/airoha_xpon_service_test.c | 189 ---------------
  9 files changed, 352 insertions(+), 588 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -1,10 +1,9 @@
@@ -149,7 +148,6 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
 +	  Add support for xDSL Ethernet support on SoC Family have xDSL controllers
  
  endif # NET_VENDOR_AIROHA
-diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/Makefile
 --- a/drivers/net/ethernet/airoha/Makefile
 +++ b/drivers/net/ethernet/airoha/Makefile
 @@ -5,16 +5,10 @@
@@ -171,8 +169,6 @@ diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/
 +obj-$(CONFIG_AIROHA_XPON) += airoha-xpon.o
 +airoha-xpon-y := airoha_xpon.o airoha_ploam.o airoha_omci.o
  obj-$(CONFIG_AIROHA_XDSL) += airoha_xdsl.o
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethernet/airoha/airoha_gpon_omci.c
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 +++ /dev/null
 @@ -1,261 +0,0 @@
@@ -437,8 +433,6 @@ deleted file mode 100644
 -	omci_device_receive(omci->odev, skb, gem_port_id, omci_flags);
 -	return true;
 -}
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethernet/airoha/airoha_gpon_omci.h
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/airoha_gpon_omci.h
 +++ /dev/null
 @@ -1,66 +0,0 @@
@@ -508,8 +502,6 @@ deleted file mode 100644
 -					const struct omci_identity *identity);
 -
 -#endif /* _AIROHA_GPON_OMCI_H */
-diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/airoha/airoha_omci.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_omci.c
 @@ -0,0 +1,261 @@
@@ -774,8 +766,6 @@ new file mode 100644
 +	omci_device_receive(omci->odev, skb, gem_port_id, omci_flags);
 +	return true;
 +}
-diff --git a/drivers/net/ethernet/airoha/airoha_omci.h b/drivers/net/ethernet/airoha/airoha_omci.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_omci.h
 @@ -0,0 +1,66 @@
@@ -845,7 +835,6 @@ new file mode 100644
 +					const struct omci_identity *identity);
 +
 +#endif /* _AIROHA_GPON_OMCI_H */
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
 @@ -50,7 +50,7 @@
@@ -857,7 +846,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  #include "airoha_regs.h"
  #include "airoha_ploam.h"
  
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/airoha/airoha_xpon.h
 --- a/drivers/net/ethernet/airoha/airoha_xpon.h
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.h
 @@ -15,7 +15,7 @@
@@ -869,8 +857,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/ai
  #include "airoha_ploam.h"
  
  #define V1_XPON_REGION_SIZE		0x00010000
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon_service_test.c b/drivers/net/ethernet/airoha/airoha_xpon_service_test.c
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/airoha_xpon_service_test.c
 +++ /dev/null
 @@ -1,189 +0,0 @@
@@ -1063,4 +1049,3 @@ deleted file mode 100644
 -};
 -
 -kunit_test_suite(airoha_service_test_suite);
-

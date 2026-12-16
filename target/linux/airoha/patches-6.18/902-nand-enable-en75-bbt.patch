@@ -38,10 +38,6 @@ Signed-off-by: Caleb James DeLisle <cjd@cjdns.fr>
  	else
  		return 0;
  
-
-diff --git a/drivers/mtd/nand/en75_bmt.c b/drivers/mtd/nand/en75_bmt.c
-new file mode 100644
-index 000000000000..14dfe055ef9f
 --- /dev/null
 +++ b/drivers/mtd/nand/en75_bmt.c
 @@ -0,0 +1,1465 @@

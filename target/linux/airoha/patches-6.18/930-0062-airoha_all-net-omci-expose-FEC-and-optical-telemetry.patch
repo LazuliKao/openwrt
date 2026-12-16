@@ -17,14 +17,12 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/core.c           | 46 ++++++++++++++++++++++++++++++++++++++++++++++
  3 files changed, 99 insertions(+), 1 deletion(-)
 
-diff --git a/include/net/omci.h b/include/net/omci.h
 --- a/include/net/omci.h
 +++ b/include/net/omci.h
-@@ -9,12 +9,37 @@ struct device;
- struct omci_device;
+@@ -10,11 +10,36 @@ struct omci_device;
  struct sk_buff;
  
-+/**
+ /**
 + * struct omci_telemetry - current PON and optical telemetry
 + * @valid: OMCI_TELEMETRY_F_* bitmap
 + * @bosa_temperature_mc: BOSA temperature in milli-degrees Celsius
@@ -48,7 +46,7 @@ diff --git a/include/net/omci.h b/include/net/omci.h
 +	u8 upstream_fec;
 +};
 +
- /**
++/**
   * struct omci_device_ops - hardware transport and provisioning operations
   * @xmit: transmit an OMCI PDU; consumes @skb only on success
   * @set_tcont: configure a T-CONT mapping
@@ -67,7 +65,6 @@ diff --git a/include/net/omci.h b/include/net/omci.h
  };
  
  struct omci_device *
-diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
 --- a/include/uapi/linux/omci.h
 +++ b/include/uapi/linux/omci.h
 @@ -3,7 +3,7 @@
@@ -124,10 +121,9 @@ diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
 +#define OMCI_CAP_TELEMETRY		(1U << 2)
  
  #endif /* _UAPI_LINUX_OMCI_H */
-diff --git a/net/omci/core.c b/net/omci/core.c
 --- a/net/omci/core.c
 +++ b/net/omci/core.c
-@@ -71,6 +71,49 @@ static struct omci_device *omci_get_from_info(struct genl_info *info)
+@@ -71,6 +71,49 @@ static struct omci_device *omci_get_from
  	return omci_find_locked(id);
  }
  
@@ -177,7 +173,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  static int omci_put_status(struct sk_buff *msg, struct omci_device *odev)
  {
  	u32 owner_portid;
-@@ -113,6 +156,9 @@ static int omci_put_status(struct sk_buff *msg, struct omci_device *odev)
+@@ -113,6 +156,9 @@ static int omci_put_status(struct sk_buf
  			      atomic64_read(&odev->tx_errors), OMCI_ATTR_PAD))
  		return -EMSGSIZE;
  
@@ -187,4 +183,3 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	return omci_agent_put_status(msg, odev);
  }
  
-

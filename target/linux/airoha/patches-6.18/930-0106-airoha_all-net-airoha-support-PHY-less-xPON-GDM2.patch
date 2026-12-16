@@ -18,10 +18,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.h |  1 +
  2 files changed, 39 insertions(+), 20 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -2890,23 +2890,29 @@ static int airoha_dev_open(struct net_device *netdev)
+@@ -2890,23 +2890,29 @@ static int airoha_dev_open(struct net_de
  		return -EBUSY;
  	}
  
@@ -60,7 +59,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	netif_tx_start_all_queues(netdev);
  	err = airoha_set_vip_for_gdm_port(dev, true);
  	if (err)
-@@ -2970,9 +2976,10 @@ static int airoha_dev_stop(struct net_device *netdev)
+@@ -2970,9 +2976,10 @@ static int airoha_dev_stop(struct net_de
  	airoha_qdma_stop(qdma);
  	airoha_update_netdev_features(dev);
  
@@ -72,7 +71,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	}
  
  	return 0;
-@@ -3772,23 +3779,34 @@ airoha_ethtool_get_link_ksettings(struct net_device *netdev,
+@@ -3772,23 +3779,34 @@ airoha_ethtool_get_link_ksettings(struct
  	struct airoha_gdm_dev *dev = netdev_priv(netdev);
  	struct airoha_xpon_link_state state;
  	unsigned long flags;
@@ -90,9 +89,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
 -	if (!state.valid)
 -		return 0;
--
--	cmd->base.speed = state.speed;
--	cmd->base.duplex = state.duplex;
 +	/*
 +	 * A legacy fixed-link can still provide settings before the xPON
 +	 * provider publishes its first state. PHY-less ports are reported
@@ -108,7 +104,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
 +			 cmd->link_modes.supported);
 +	linkmode_set_bit(ETHTOOL_LINK_MODE_FIBRE_BIT,
 +			 cmd->link_modes.advertising);
-+
+ 
+-	cmd->base.speed = state.speed;
+-	cmd->base.duplex = state.duplex;
 +	cmd->base.speed = state.valid ? state.speed : SPEED_UNKNOWN;
 +	cmd->base.duplex = state.valid ? state.duplex : DUPLEX_UNKNOWN;
  	cmd->base.autoneg = AUTONEG_DISABLE;
@@ -117,7 +115,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	cmd->base.phy_address = 0xff;
  
  	return 0;
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -695,6 +695,7 @@ struct airoha_gdm_dev {
@@ -128,4 +125,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  };
  
  struct airoha_gdm_port {
-

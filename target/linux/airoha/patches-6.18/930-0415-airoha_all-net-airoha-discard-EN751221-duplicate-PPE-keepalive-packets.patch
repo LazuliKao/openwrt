@@ -30,10 +30,9 @@ Signed-off-by: Cristian Papa <pcristian292@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.h |  1 +
  2 files changed, 11 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -469,6 +469,16 @@ static void econet_qdma_rx_process_one(struct econet_q_rx *q, u32 cpu_i,
+@@ -469,6 +469,16 @@ static void econet_qdma_rx_process_one(s
  					q->qdma->qdma->id, skb, &desc.msg))
  		return;
  
@@ -50,7 +49,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	if (econet_xpon_receive_data(q->qdma->qdma->eth,
  				     q->qdma->qdma->id, skb, &desc.msg))
  		return;
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -1156,6 +1156,7 @@ struct airoha_gdm_port {
@@ -61,4 +59,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  struct airoha_ppe_host_ops {
  	int (*get_fe_port)(struct airoha_gdm_dev *dev);
-

@@ -14,10 +14,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/clk/clk-en7523.c | 39 +++++++++++++++++++++++++++++++--------
  1 file changed, 31 insertions(+), 8 deletions(-)
 
-diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
-@@ -1480,18 +1480,16 @@ static int en7523_reset_update(struct reset_controller_dev *rcdev,
+@@ -1480,18 +1480,16 @@ static int en7523_reset_update(struct re
  {
  	struct en_rst_data *rst_data = container_of(rcdev, struct en_rst_data, rcdev);
  	u32 addr = rst_data->bank_ofs[id / RST_NR_PER_BANK];
@@ -32,17 +31,17 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 +		val = assert ? 0 : mask;
  	else
 -		val |= assert ? BIT(id % RST_NR_PER_BANK) : 0;
--
--	regmap_update_bits(rst_data->map, addr, BIT(id % RST_NR_PER_BANK),
--			   val);
 +		val = assert ? mask : 0;
  
+-	regmap_update_bits(rst_data->map, addr, BIT(id % RST_NR_PER_BANK),
+-			   val);
+-
 -	return 0;
 +	return regmap_update_bits(rst_data->map, addr, mask, val);
  }
  
  static int en7523_reset_assert(struct reset_controller_dev *rcdev,
-@@ -1506,6 +1504,30 @@ static int en7523_reset_deassert(struct reset_controller_dev *rcdev,
+@@ -1506,6 +1504,30 @@ static int en7523_reset_deassert(struct
  	return en7523_reset_update(rcdev, id, false);
  }
  
@@ -73,7 +72,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  static int en7523_reset_status(struct reset_controller_dev *rcdev,
  			       unsigned long id)
  {
-@@ -1537,6 +1559,7 @@ static int en7523_reset_xlate(struct reset_controller_dev *rcdev,
+@@ -1537,6 +1559,7 @@ static int en7523_reset_xlate(struct res
  static const struct reset_control_ops en7581_reset_ops = {
  	.assert = en7523_reset_assert,
  	.deassert = en7523_reset_deassert,
@@ -81,4 +80,3 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	.status = en7523_reset_status,
  };
  
-

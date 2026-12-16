@@ -29,7 +29,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_ppe.c | 132 +++++++++++++++++++++++++++----
  2 files changed, 123 insertions(+), 16 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -24,6 +24,7 @@
@@ -63,10 +62,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  	struct airoha_flow_table_entry **foe_owner;
  	bool armed;
  	u32 rx_multicast_skip;
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -2707,14 +2707,30 @@ static void airoha_foe_v1_entry_set_queue(struct airoha_foe_entry *entry,
+@@ -2707,14 +2707,30 @@ static void airoha_foe_v1_entry_set_queu
  static int airoha_foe_v1_entry_set_xpon(struct airoha_foe_entry *entry,
  					 struct net_device *odev,
  					 bool vlan_valid, u16 vlan_id,
@@ -100,7 +98,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	if (err)
  		return err;
  	if (info.oam || info.gem_port_id > 0xfff || info.tcont >= 32 ||
-@@ -2888,6 +2904,58 @@ static void airoha_ppe_v1_release_flow_slot(struct airoha_ppe *ppe,
+@@ -2888,6 +2904,58 @@ static void airoha_ppe_v1_release_flow_s
  	flow->v1_ingress_gem = AIROHA_PPE_RX_GEM_NONE;
  }
  
@@ -159,7 +157,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  #if IS_ENABLED(CONFIG_NET_AIROHA_WHNAT)
  /*
   * A WiFi vif went away: stop its bound flows and keep them from being bound
-@@ -3189,6 +3257,18 @@ static void airoha_ppe_v1_rx_check(struct airoha_ppe *ppe, struct sk_buff *skb,
+@@ -3189,6 +3257,18 @@ static void airoha_ppe_v1_rx_check(struc
  		    !airoha_foe_v1_flow_matches_tuple(flow, &tuple))
  			continue;
  
@@ -178,7 +176,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		flow->v1_lastused = jiffies;
  		bind_hash = airoha_ppe_v1_find_bind_way(ppe, flow, hash,
  						     &lookup_raw, &lookup_valid);
-@@ -3237,7 +3317,7 @@ static void airoha_ppe_v1_flush(struct airoha_ppe *ppe)
+@@ -3237,7 +3317,7 @@ static void airoha_ppe_v1_flush(struct a
  		rhashtable_remove_fast(&ppe->common.eth->flow_table, &flow->node,
  				       airoha_flow_table_params);
  		list_del(&flow->v1_list);
@@ -187,7 +185,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	}
  
  	memset(ppe->common.foe, 0, airoha_ppe_v1_foe_size(ppe->common.eth));
-@@ -3276,7 +3356,7 @@ static void airoha_ppe_v1_flush_owner(struct airoha_ppe *ppe,
+@@ -3276,7 +3356,7 @@ static void airoha_ppe_v1_flush_owner(st
  		rhashtable_remove_fast(&ppe->common.eth->flow_table, &flow->node,
  				       airoha_flow_table_params);
  		list_del(&flow->v1_list);
@@ -196,7 +194,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	}
  }
  
-@@ -3524,7 +3604,8 @@ static struct airoha_ppe *airoha_ppe_from_netdev(struct net_device *netdev)
+@@ -3524,7 +3604,8 @@ static struct airoha_ppe *airoha_ppe_fro
  
  static int airoha_ppe_v1_flow_set_output(struct airoha_foe_entry *entry,
  				  struct net_device *odev, bool vlan_valid,
@@ -206,7 +204,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  {
  	struct airoha_gdm_common *gdm;
  	struct dsa_port *dp;
-@@ -3568,10 +3649,6 @@ static int airoha_ppe_v1_flow_set_output(struct airoha_foe_entry *entry,
+@@ -3568,10 +3649,6 @@ static int airoha_ppe_v1_flow_set_output
  	if (!odev)
  		return -EOPNOTSUPP;
  
@@ -217,7 +215,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	/*
  	 * Probe the xPON service API before using direct GDM2 egress. A managed
  	 * GPON port needs QDMA_HW plus GEM/T-CONT metadata; sending a FoE flow
-@@ -3580,7 +3657,7 @@ static int airoha_ppe_v1_flow_set_output(struct airoha_foe_entry *entry,
+@@ -3580,7 +3657,7 @@ static int airoha_ppe_v1_flow_set_output
  	 */
  	if (dsa_port < 0) {
  		err = airoha_foe_v1_entry_set_xpon(entry, odev, vlan_valid, vlan_id,
@@ -226,7 +224,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		if (!err) {
  			*xpon = true;
  			return 0;
-@@ -3589,6 +3666,10 @@ static int airoha_ppe_v1_flow_set_output(struct airoha_foe_entry *entry,
+@@ -3589,6 +3666,10 @@ static int airoha_ppe_v1_flow_set_output
  			return err;
  	}
  
@@ -237,7 +235,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	/* VLAN insertion is only implemented for the GPON/QDMA FoE format. */
  	if (vlan_valid)
  		return -EOPNOTSUPP;
-@@ -3619,6 +3700,7 @@ static int airoha_ppe_v1_flow_offload_replace(struct net_device *dev,
+@@ -3619,6 +3700,7 @@ static int airoha_ppe_v1_flow_offload_re
  	struct flow_action_entry *act;
  	struct airoha_flow_table_entry *flow;
  	struct airoha_flow_data data = {};
@@ -245,7 +243,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	struct airoha_foe_entry entry;
  	struct net_device *odev = NULL;
  	struct in6_addr src_addr6 = {}, dest_addr6 = {};
-@@ -3797,7 +3879,7 @@ static int airoha_ppe_v1_flow_offload_replace(struct net_device *dev,
+@@ -3797,7 +3879,7 @@ static int airoha_ppe_v1_flow_offload_re
  		airoha_foe_v1_entry_set_pppoe(&entry, pppoe_sid);
  
  	err = airoha_ppe_v1_flow_set_output(&entry, odev, vlan_push, vlan_id,
@@ -254,7 +252,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	if (err)
  		return err;
  	if (vlan_push && !xpon)
-@@ -3823,11 +3905,16 @@ static int airoha_ppe_v1_flow_offload_replace(struct net_device *dev,
+@@ -3823,11 +3905,16 @@ static int airoha_ppe_v1_flow_offload_re
  	flow->v1_ingress_gem = AIROHA_PPE_RX_GEM_NONE;
  	flow->v1_owner = owner;
  	INIT_LIST_HEAD(&flow->v1_list);
@@ -272,7 +270,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		return err;
  	}
  
-@@ -3859,7 +3946,7 @@ static int airoha_ppe_v1_flow_offload_destroy(struct net_device *dev,
+@@ -3859,7 +3946,7 @@ static int airoha_ppe_v1_flow_offload_de
  
  	rhashtable_remove_fast(&ppe->common.eth->flow_table, &flow->node,
  			       airoha_flow_table_params);
@@ -281,7 +279,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	return 0;
  }
-@@ -3877,6 +3964,13 @@ static unsigned long airoha_ppe_v1_flow_lastused(struct airoha_ppe *ppe,
+@@ -3877,6 +3964,13 @@ static unsigned long airoha_ppe_v1_flow_
  	u16 hash = flow->hash;
  
  	lockdep_assert_held(&ppe->v1.lock);
@@ -295,7 +293,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	if (!READ_ONCE(ppe->v1.armed) || hash == AIROHA_FOE_V1_INVALID_HASH ||
  	    hash >= ppe->common.eth->soc->ppe_dram_entries ||
  	    ppe->v1.foe_owner[hash] != flow)
-@@ -4076,10 +4170,15 @@ static int airoha_ppe_v1_init(struct airoha_eth *eth)
+@@ -4076,10 +4170,15 @@ static int airoha_ppe_v1_init(struct air
  	eth->ppe = ppe;
  	airoha_ppe_common_enable(&ppe->common);
  
@@ -312,7 +310,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	}
  
  	dev_info(dev, "PPE FoE table at %pad, %u entries\n",
-@@ -4088,6 +4187,8 @@ static int airoha_ppe_v1_init(struct airoha_eth *eth)
+@@ -4088,6 +4187,8 @@ static int airoha_ppe_v1_init(struct air
  		airoha_whnat_set_ppe(ppe);
  	return 0;
  
@@ -321,7 +319,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  error_disable:
  	airoha_ppe_common_disable(&ppe->common);
  	eth->ppe = NULL;
-@@ -4103,6 +4204,7 @@ static void airoha_ppe_v1_deinit(struct airoha_eth *eth)
+@@ -4103,6 +4204,7 @@ static void airoha_ppe_v1_deinit(struct
  	if (!ppe)
  		return;
  
@@ -329,4 +327,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	airoha_whnat_clear_ppe(ppe);
  	if (READ_ONCE(ppe->v1.armed))
  		airoha_ppe_v1_engine_disarm(ppe);
-

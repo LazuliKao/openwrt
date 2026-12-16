@@ -8,7 +8,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/dt-bindings/leds/common.h | 3 +++
  1 file changed, 3 insertions(+)
 
-diff --git a/include/dt-bindings/leds/common.h b/include/dt-bindings/leds/common.h
 --- a/include/dt-bindings/leds/common.h
 +++ b/include/dt-bindings/leds/common.h
 @@ -103,6 +103,7 @@
@@ -27,4 +26,3 @@ diff --git a/include/dt-bindings/leds/common.h b/include/dt-bindings/leds/common
 +#define LED_FUNCTION_XPON_LOS "xpon-los"
  
  #endif /* __DT_BINDINGS_LEDS_H */
-

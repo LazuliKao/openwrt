@@ -12,8 +12,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  MAINTAINERS                                        |   1 +
  2 files changed, 226 insertions(+)
 
-diff --git a/Documentation/devicetree/bindings/pinctrl/econet,en751221-pinctrl.yaml b/Documentation/devicetree/bindings/pinctrl/econet,en751221-pinctrl.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/pinctrl/econet,en751221-pinctrl.yaml
 @@ -0,0 +1,225 @@
@@ -242,10 +240,9 @@ new file mode 100644
 +        };
 +      };
 +    };
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -20348,6 +20348,7 @@ L:	linux-mediatek@lists.infradead.org (moderated for non-subscribers)
+@@ -20348,6 +20348,7 @@ L:	linux-mediatek@lists.infradead.org (m
  S:	Maintained
  F:	Documentation/devicetree/bindings/mfd/econet,en751221-gpio-sysctl.yaml
  F:	Documentation/devicetree/bindings/pinctrl/airoha,en7581-pinctrl.yaml
@@ -253,4 +250,3 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  F:	drivers/pinctrl/airoha/pinctrl-airoha.c
  
  PIN CONTROLLER - AMD
-

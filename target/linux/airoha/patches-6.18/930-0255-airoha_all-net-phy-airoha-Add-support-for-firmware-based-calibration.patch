@@ -15,7 +15,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/phy/airoha/gn25l95.c                   | 377 ++++++++++++++++++++-
  3 files changed, 385 insertions(+), 2 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml b/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
 --- a/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
 +++ b/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
 @@ -24,6 +24,14 @@ properties:
@@ -41,7 +40,6 @@ diff --git a/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml b/Docume
  
              sfp_i2c: i2c-sfp {
                  #address-cells = <1>;
-diff --git a/drivers/net/phy/airoha/Kconfig b/drivers/net/phy/airoha/Kconfig
 --- a/drivers/net/phy/airoha/Kconfig
 +++ b/drivers/net/phy/airoha/Kconfig
 @@ -28,6 +28,7 @@ config EN7572_PHY
@@ -52,7 +50,6 @@ diff --git a/drivers/net/phy/airoha/Kconfig b/drivers/net/phy/airoha/Kconfig
  	select REGMAP_I2C
  	help
  	  Support the Semtech GN25L95 2.5 Gbit/s burst-mode laser driver
-diff --git a/drivers/net/phy/airoha/gn25l95.c b/drivers/net/phy/airoha/gn25l95.c
 --- a/drivers/net/phy/airoha/gn25l95.c
 +++ b/drivers/net/phy/airoha/gn25l95.c
 @@ -15,10 +15,12 @@
@@ -112,7 +109,7 @@ diff --git a/drivers/net/phy/airoha/gn25l95.c b/drivers/net/phy/airoha/gn25l95.c
  };
  
  static const struct regmap_config gn25l95_regmap_config = {
-@@ -76,6 +107,305 @@ static const struct regmap_config gn25l95_regmap_config = {
+@@ -76,6 +107,305 @@ static const struct regmap_config gn25l9
  	.cache_type = REGCACHE_NONE,
  };
  
@@ -418,7 +415,7 @@ diff --git a/drivers/net/phy/airoha/gn25l95.c b/drivers/net/phy/airoha/gn25l95.c
  static int gn25l95_read_a0(struct gn25l95_priv *priv, u8 reg, u8 *buf,
  			   size_t len)
  {
-@@ -268,6 +598,10 @@ static void gn25l95_op_diag_show(struct airoha_lddla *lddla,
+@@ -268,6 +598,10 @@ static void gn25l95_op_diag_show(struct
  		gn25l95_read_a0(priv, 0, &a0_id, 1);
  
  	seq_printf(s, "native A0:   %s\n", priv->native_a0 ? "yes" : "no");
@@ -429,7 +426,7 @@ diff --git a/drivers/net/phy/airoha/gn25l95.c b/drivers/net/phy/airoha/gn25l95.c
  	if (priv->native_a0)
  		seq_printf(s, "A0 id:       0x%02x\n", a0_id);
  	seq_printf(s, "status:      0x%02x\n", status & 0xff);
-@@ -337,7 +671,7 @@ static int gn25l95_probe(struct i2c_client *client)
+@@ -337,7 +671,7 @@ static int gn25l95_probe(struct i2c_clie
  {
  	struct device *dev = &client->dev;
  	struct gn25l95_priv *priv;
@@ -438,7 +435,7 @@ diff --git a/drivers/net/phy/airoha/gn25l95.c b/drivers/net/phy/airoha/gn25l95.c
  	unsigned int status;
  	int ret;
  
-@@ -371,12 +705,50 @@ static int gn25l95_probe(struct i2c_client *client)
+@@ -371,12 +705,50 @@ static int gn25l95_probe(struct i2c_clie
  		return dev_err_probe(dev, ret,
  				     "GN25L95 A2 interface did not respond\n");
  
@@ -497,4 +494,3 @@ diff --git a/drivers/net/phy/airoha/gn25l95.c b/drivers/net/phy/airoha/gn25l95.c
 +MODULE_FIRMWARE(GN25L95_DEFAULT_FW_NAME);
  MODULE_DESCRIPTION("Semtech GN25L95 xPON optical frontend driver");
  MODULE_LICENSE("GPL");
-

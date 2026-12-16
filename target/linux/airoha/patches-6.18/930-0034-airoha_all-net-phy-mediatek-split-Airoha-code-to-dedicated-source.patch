@@ -28,7 +28,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/phy/mediatek/mtk.h           |  13 +++
  8 files changed, 247 insertions(+), 141 deletions(-)
 
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -746,6 +746,14 @@ S:	Maintained
@@ -46,7 +45,6 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  AIROHA PCIE PHY DRIVER
  M:	Lorenzo Bianconi <lorenzo@kernel.org>
  L:	linux-arm-kernel@lists.infradead.org (moderated for non-subscribers)
-diff --git a/drivers/net/phy/mediatek/Kconfig b/drivers/net/phy/mediatek/Kconfig
 --- a/drivers/net/phy/mediatek/Kconfig
 +++ b/drivers/net/phy/mediatek/Kconfig
 @@ -1,4 +1,17 @@
@@ -79,7 +77,6 @@ diff --git a/drivers/net/phy/mediatek/Kconfig b/drivers/net/phy/mediatek/Kconfig
  
  config MTK_NET_PHYLIB
  	tristate
-diff --git a/drivers/net/phy/mediatek/Makefile b/drivers/net/phy/mediatek/Makefile
 --- a/drivers/net/phy/mediatek/Makefile
 +++ b/drivers/net/phy/mediatek/Makefile
 @@ -1,4 +1,5 @@
@@ -88,8 +85,6 @@ diff --git a/drivers/net/phy/mediatek/Makefile b/drivers/net/phy/mediatek/Makefi
  obj-$(CONFIG_MEDIATEK_2P5GE_PHY)	+= mtk-2p5ge.o
  obj-$(CONFIG_MEDIATEK_GE_PHY)		+= mtk-ge.o
  obj-$(CONFIG_MEDIATEK_GE_SOC_PHY)	+= mtk-ge-soc.o
-diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek/airoha-ge-soc.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/mediatek/airoha-ge-soc.c
 @@ -0,0 +1,102 @@
@@ -195,7 +190,6 @@ new file mode 100644
 +MODULE_LICENSE("GPL");
 +
 +MODULE_DEVICE_TABLE(mdio, airoha_socphy_tbl);
-diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.c b/drivers/net/phy/mediatek/mtk-ge-soc.c
 --- a/drivers/net/phy/mediatek/mtk-ge-soc.c
 +++ b/drivers/net/phy/mediatek/mtk-ge-soc.c
 @@ -39,33 +39,6 @@ struct mtk_socphy_shared {
@@ -232,7 +226,7 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.c b/drivers/net/phy/mediatek/mt
  /* One calibration cycle consists of:
   * 1.Set DA_CALIN_FLAG high to start calibration. Keep it high
   *   until AD_CAL_COMP is ready to output calibration result.
-@@ -886,73 +859,6 @@ static int mt798x_phy_config_init(struct phy_device *phydev)
+@@ -886,73 +859,6 @@ static int mt798x_phy_config_init(struct
  	return mt798x_phy_calibration(phydev);
  }
  
@@ -306,7 +300,7 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.c b/drivers/net/phy/mediatek/mt
  static bool mt7988_phy_led_get_polarity(struct phy_device *phydev, int led_num)
  {
  	struct mtk_socphy_shared *priv = phy_package_get_priv(phydev);
-@@ -1089,7 +995,7 @@ static int mt7981_phy_probe(struct phy_device *phydev)
+@@ -1089,7 +995,7 @@ static int mt7981_phy_probe(struct phy_d
  	return mt798x_phy_calibration(phydev);
  }
  
@@ -315,7 +309,7 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.c b/drivers/net/phy/mediatek/mt
  {
  	struct mtk_socphy_priv *priv;
  	struct pinctrl *pinctrl;
-@@ -1109,7 +1015,7 @@ static int an7581_phy_probe(struct phy_device *phydev)
+@@ -1109,7 +1015,7 @@ static int an7581_phy_probe(struct phy_d
  	return 0;
  }
  
@@ -324,7 +318,7 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.c b/drivers/net/phy/mediatek/mt
  				       unsigned long modes)
  {
  	u16 val = 0;
-@@ -1135,12 +1041,6 @@ static int an7581_phy_led_polarity_set(struct phy_device *phydev, int index,
+@@ -1135,12 +1041,6 @@ static int an7581_phy_led_polarity_set(s
  			      MTK_PHY_LED_ON_POLARITY, val);
  }
  
@@ -337,7 +331,7 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.c b/drivers/net/phy/mediatek/mt
  static int en7528_phy_config_init(struct phy_device *phydev)
  {
  	/* The LED controller of the EN7528 powers up with its external
-@@ -1193,38 +1093,13 @@ static struct phy_driver mtk_socphy_driver[] = {
+@@ -1193,38 +1093,13 @@ static struct phy_driver mtk_socphy_driv
  		PHY_ID_MATCH_EXACT(MTK_GPHY_ID_EN7528),
  		.name		= "EcoNet EN7528 PHY",
  		.config_init	= en7528_phy_config_init,
@@ -378,7 +372,7 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.c b/drivers/net/phy/mediatek/mt
  	},
  };
  
-@@ -1234,8 +1109,6 @@ static const struct mdio_device_id __maybe_unused mtk_socphy_tbl[] = {
+@@ -1234,8 +1109,6 @@ static const struct mdio_device_id __may
  	{ PHY_ID_MATCH_EXACT(MTK_GPHY_ID_MT7981) },
  	{ PHY_ID_MATCH_EXACT(MTK_GPHY_ID_MT7988) },
  	{ PHY_ID_MATCH_EXACT(MTK_GPHY_ID_EN7528) },
@@ -387,7 +381,6 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.c b/drivers/net/phy/mediatek/mt
  	{ }
  };
  
-diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.h b/drivers/net/phy/mediatek/mtk-ge-soc.h
 --- a/drivers/net/phy/mediatek/mtk-ge-soc.h
 +++ b/drivers/net/phy/mediatek/mtk-ge-soc.h
 @@ -8,8 +8,8 @@
@@ -409,7 +402,6 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.h b/drivers/net/phy/mediatek/mt
 -int mtk_cal_cycle_wait(struct phy_device *phydev);
 -
  #endif /* _MTK_GE_SOC_H_ */
-diff --git a/drivers/net/phy/mediatek/mtk-phy-lib.c b/drivers/net/phy/mediatek/mtk-phy-lib.c
 --- a/drivers/net/phy/mediatek/mtk-phy-lib.c
 +++ b/drivers/net/phy/mediatek/mtk-phy-lib.c
 @@ -1,10 +1,10 @@
@@ -425,7 +417,7 @@ diff --git a/drivers/net/phy/mediatek/mtk-phy-lib.c b/drivers/net/phy/mediatek/m
  
  /* Difference between functions with mtk_tr* and __mtk_tr* prefixes is
   * mtk_tr* functions: wrapped by page switching operations
-@@ -96,6 +96,34 @@ int mtk_phy_write_page(struct phy_device *phydev, int page)
+@@ -96,6 +96,34 @@ int mtk_phy_write_page(struct phy_device
  }
  EXPORT_SYMBOL_GPL(mtk_phy_write_page);
  
@@ -460,7 +452,7 @@ diff --git a/drivers/net/phy/mediatek/mtk-phy-lib.c b/drivers/net/phy/mediatek/m
  int mtk_phy_led_hw_is_supported(struct phy_device *phydev, u8 index,
  				unsigned long rules,
  				unsigned long supported_triggers)
-@@ -349,6 +377,78 @@ void mtk_phy_leds_state_init(struct phy_device *phydev)
+@@ -349,6 +377,78 @@ void mtk_phy_leds_state_init(struct phy_
  }
  EXPORT_SYMBOL_GPL(mtk_phy_leds_state_init);
  
@@ -539,10 +531,9 @@ diff --git a/drivers/net/phy/mediatek/mtk-phy-lib.c b/drivers/net/phy/mediatek/m
  MODULE_DESCRIPTION("MediaTek Ethernet PHY driver common");
  MODULE_AUTHOR("Sky Huang <SkyLake.Huang@mediatek.com>");
  MODULE_AUTHOR("Daniel Golle <daniel@makrotopia.org>");
-diff --git a/drivers/net/phy/mediatek/mtk.h b/drivers/net/phy/mediatek/mtk.h
 --- a/drivers/net/phy/mediatek/mtk.h
 +++ b/drivers/net/phy/mediatek/mtk.h
-@@ -85,6 +85,7 @@ void __mtk_tr_clr_bits(struct phy_device *phydev, u8 ch_addr, u8 node_addr,
+@@ -85,6 +85,7 @@ void __mtk_tr_clr_bits(struct phy_device
  
  int mtk_phy_read_page(struct phy_device *phydev);
  int mtk_phy_write_page(struct phy_device *phydev, int page);
@@ -550,7 +541,7 @@ diff --git a/drivers/net/phy/mediatek/mtk.h b/drivers/net/phy/mediatek/mtk.h
  
  int mtk_phy_led_hw_is_supported(struct phy_device *phydev, u8 index,
  				unsigned long rules,
-@@ -103,4 +104,16 @@ int mtk_phy_hw_led_blink_set(struct phy_device *phydev, u8 index,
+@@ -103,4 +104,16 @@ int mtk_phy_hw_led_blink_set(struct phy_
  			     bool blinking);
  void mtk_phy_leds_state_init(struct phy_device *phydev);
  
@@ -567,4 +558,3 @@ diff --git a/drivers/net/phy/mediatek/mtk.h b/drivers/net/phy/mediatek/mtk.h
 +				  unsigned long rules);
 +
  #endif /* _MTK_EPHY_H_ */
-

@@ -18,10 +18,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 22 ++++++++++++++++++++--
  1 file changed, 20 insertions(+), 2 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -402,6 +402,14 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -402,6 +402,14 @@ static void airoha_xpon_phy_stop(struct
  
  /* G_GBL_CFG */
  #define GBL_CFG_US_FEC_EN	BIT(16)
@@ -36,7 +35,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  /* G_SN_MSG_CFG */
  #define SN_MSG_CFG_SN_REQ_THR_MASK	GENMASK(31, 24)
-@@ -889,6 +897,15 @@ static int gpon_prepare_hardware(struct xpon_priv *priv)
+@@ -889,6 +897,15 @@ static int gpon_prepare_hardware(struct
  	gpon_rmw(priv, GPON_DBG_IDLE_GEM_THLD, GENMASK(15, 0),
  		 GPON_IDLE_GEM_THLD_DEFAULT);
  
@@ -52,7 +51,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	/* Apply the vendor workaround for invalid BWmap length filtering. */
  	gpon_clear_bits(priv, GPON_DBG_BWM_FILTER_CTRL,
  			BWM_FILTER_LEN_VALID_CHECK_EN);
-@@ -899,8 +916,9 @@ static int gpon_prepare_hardware(struct xpon_priv *priv)
+@@ -899,8 +916,9 @@ static int gpon_prepare_hardware(struct
  				     "failed to start GPON MBI: %#08x\n", mbi);
  
  	dev_info(priv->dev,
@@ -64,4 +63,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		 gpon_read(priv, GPON_DBG_IDLE_GEM_THLD),
  		 gpon_read(priv, GPON_DBG_BWM_FILTER_CTRL));
  	return 0;
-

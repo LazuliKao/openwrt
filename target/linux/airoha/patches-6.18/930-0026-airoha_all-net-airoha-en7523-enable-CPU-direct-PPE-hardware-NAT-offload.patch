@@ -56,10 +56,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_ppe.c | 138 ++++++++++++++++++++++++-------
  3 files changed, 136 insertions(+), 38 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -2269,10 +2269,20 @@ static void airoha_dev_set_mtu(struct net_device *netdev)
+@@ -2269,10 +2269,20 @@ static void airoha_dev_set_mtu(struct ne
  	struct airoha_gdm_dev *dev = netdev_priv(netdev);
  
  	airoha_ppe_set_mtu(dev);
@@ -82,7 +81,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  }
  
  static int airoha_dev_open(struct net_device *netdev)
-@@ -4668,6 +4678,9 @@ static const struct airoha_eth_soc_data en7523_soc_data = {
+@@ -4668,6 +4678,9 @@ static const struct airoha_eth_soc_data
  	.num_ppe = 1,
  	.irq_banks = 2,
  	.ppe_stats_entries = 0,
@@ -92,7 +91,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	.ppe_sram_entries = 512,
  	.ppe_dram_entries = 16 * 1024,
  	.ops = {
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -80,7 +80,7 @@
@@ -147,10 +145,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  	struct dentry *debugfs_dir;
  };
  
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -72,8 +72,14 @@ static u32 airoha_ppe_get_total_sram_num_entries(struct airoha_ppe *ppe)
+@@ -72,8 +72,14 @@ static u32 airoha_ppe_get_total_sram_num
  static u32 airoha_ppe_get_num_entries_shift(u32 entries)
  {
  	switch (entries) {
@@ -166,7 +163,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	default:
  		return __ffs(entries >> 10);
  	}
-@@ -180,11 +186,27 @@ void airoha_ppe_set_mtu(struct airoha_gdm_dev *dev)
+@@ -180,11 +186,27 @@ void airoha_ppe_set_mtu(struct airoha_gd
  			len = max_t(u32, len, netdev->mtu);
  	}
  
@@ -196,7 +193,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	airoha_fe_rmw(eth, REG_PPE_MTU(ppe_id, index),
  		      FP_EGRESS_MTU_MASK(index),
  		      __field_prep(FP_EGRESS_MTU_MASK(index), len));
-@@ -283,12 +305,42 @@ static void airoha_ppe_hw_init(struct airoha_ppe *ppe)
+@@ -283,12 +305,42 @@ static void airoha_ppe_hw_init(struct ai
  					 tb_cfg);
  			}
  
@@ -245,7 +242,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  			break;
  		case en7581:
-@@ -508,7 +560,11 @@ static int airoha_ppe_foe_entry_prepare(struct airoha_eth *eth,
+@@ -508,7 +560,11 @@ static int airoha_ppe_foe_entry_prepare(
  	      AIROHA_FOE_IB1_BIND_TTL;
  	hwe->ib1 = val;
  
@@ -258,7 +255,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	if (netdev) {
  		struct airoha_wdma_info info = {};
  
-@@ -855,17 +911,19 @@ static void airoha_ppe_foe_flow_stats_update(struct airoha_ppe *ppe,
+@@ -855,17 +911,19 @@ static void airoha_ppe_foe_flow_stats_up
  	if (type == PPE_PKT_TYPE_BRIDGE) {
  		data = &hwe->bridge.data;
  		ib2 = &hwe->bridge.ib2;
@@ -281,7 +278,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	pse_port = FIELD_GET(AIROHA_FOE_IB2_PSE_PORT, *ib2);
  	if (pse_port == FE_PSE_PORT_CDM4)
  		return;
-@@ -1464,26 +1522,34 @@ static void airoha_ppe_foe_insert_entry(struct airoha_ppe *ppe,
+@@ -1464,26 +1522,34 @@ static void airoha_ppe_foe_insert_entry(
  	if (state == AIROHA_FOE_STATE_BIND)
  		goto unlock;
  
@@ -330,7 +327,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	index = airoha_ppe_foe_get_entry_hash(ppe, hwe);
  	hlist_for_each_entry_safe(e, n, &ppe->foe_flow[index], list) {
  		if (e->type == FLOW_TYPE_L2_SUBFLOW) {
-@@ -2006,8 +2072,20 @@ static int airoha_ppe_offload_setup(struct airoha_eth *eth)
+@@ -2006,8 +2072,20 @@ static int airoha_ppe_offload_setup(stru
  	int err, ppe_num_stats_entries;
  
  	dev_info(eth->dev, "Setting up PPE offload\n");
@@ -353,7 +350,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	err = npu->ops.ppe_init(npu);
  	if (err && err != -EOPNOTSUPP) {
-@@ -2061,7 +2139,7 @@ int airoha_ppe_setup_tc_block_cb(struct airoha_ppe_dev *dev, void *type_data)
+@@ -2061,7 +2139,7 @@ int airoha_ppe_setup_tc_block_cb(struct
  
  	mutex_lock(&flow_offload_mutex);
  
@@ -362,4 +359,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		dev_info(eth->dev, "NPU not attached, setting up offload\n");
  		err = airoha_ppe_offload_setup(eth);
  	}
-

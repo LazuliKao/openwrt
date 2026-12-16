@@ -39,10 +39,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/internal.h                            |   1 +
  7 files changed, 163 insertions(+), 68 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 --- a/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 +++ b/drivers/net/ethernet/airoha/airoha_gpon_omci.c
-@@ -158,6 +158,11 @@ void airoha_gpon_omci_set_state(struct airoha_gpon_omci *omci, u8 state)
+@@ -158,6 +158,11 @@ void airoha_gpon_omci_set_state(struct a
  	omci_device_set_state(omci->odev, state);
  }
  
@@ -54,10 +53,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethern
  int airoha_gpon_omci_send_dying_gasp(struct airoha_gpon_omci *omci)
  {
  	return omci_device_send_dying_gasp(omci->odev);
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethernet/airoha/airoha_gpon_omci.h
 --- a/drivers/net/ethernet/airoha/airoha_gpon_omci.h
 +++ b/drivers/net/ethernet/airoha/airoha_gpon_omci.h
-@@ -29,6 +29,7 @@ void airoha_gpon_omci_set_onu_id(struct airoha_gpon_omci *omci, u16 onu_id);
+@@ -29,6 +29,7 @@ void airoha_gpon_omci_set_onu_id(struct
  void airoha_gpon_omci_set_channel(struct airoha_gpon_omci *omci,
  				  u16 gem_port_id, bool valid);
  void airoha_gpon_omci_set_state(struct airoha_gpon_omci *omci, u8 state);
@@ -65,10 +63,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethern
  int airoha_gpon_omci_send_dying_gasp(struct airoha_gpon_omci *omci);
  bool airoha_gpon_omci_receive(void *data, struct sk_buff *skb,
  			      u16 gem_port_id, u32 flags);
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -446,8 +446,8 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -446,8 +446,8 @@ static void airoha_xpon_phy_stop(struct
  #define GPON_INT_ACTIVATION_MASK	(INT_PLOAMD_RECV | INT_SN_REQ_RECV | \
  				 INT_SN_ONU_SEND_O3 | INT_RANGING_REQ_RECV | \
  				 INT_SN_ONU_SEND_O4 | INT_SN_REQ_CRS | \
@@ -79,7 +76,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  /*
   * The EN7523 vendor driver enables only the common receive/burst errors.
   * The interleave, BWM FIFO and BWM timing interrupts are EN7521-only and
-@@ -457,7 +457,7 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -457,7 +457,7 @@ static void airoha_xpon_phy_stop(struct
  				 INT_BST_SGL_DIFF | INT_TX_LATE_START | \
  				 INT_RX_EOF_ERR)
  #define GPON_INT_DEFAULT_MASK		(GPON_INT_ACTIVATION_MASK | \
@@ -88,7 +85,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  /* G_GEM_PORT_CFG */
  #define GEM_CMD_WRITE		BIT(31)
-@@ -2169,7 +2169,8 @@ static void gpon_cb_deactivate(void *hw_priv)
+@@ -2169,7 +2169,8 @@ static void gpon_cb_deactivate(void *hw_
  	 * downstream FIFO. Defer the stop/restart sequence until that worker
  	 * has returned; gpon_disable() may cancel work and power down the PHY.
  	 */
@@ -98,7 +95,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		mod_delayed_work(priv->fsm_wq, &priv->restart_work, 0);
  }
  
-@@ -2203,6 +2204,9 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2203,6 +2204,9 @@ static int gpon_enable(struct xpon_priv
  	if (READ_ONCE(priv->mac_enabled))
  		return 0;
  
@@ -108,7 +105,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	dev_info(priv->dev, "starting GPON MAC from state %s\n",
  		 gpon_state_name(ploam_get_state(priv->ploam)));
  
-@@ -2216,30 +2220,25 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2216,30 +2220,25 @@ static int gpon_enable(struct xpon_priv
  	ret = gpon_prepare_hardware(priv);
  	if (ret) {
  		dev_err(priv->dev, "failed to prepare GPON hardware: %d\n", ret);
@@ -147,7 +144,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	 */
  	irq_mask = GPON_INT_DEFAULT_MASK;
  	if (priv->dying_gasp_irq >= 0)
-@@ -2283,14 +2282,23 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2283,14 +2282,23 @@ static int gpon_enable(struct xpon_priv
  		 gpon_read(priv, GPON_INT_ENABLE));
  
  	return 0;
@@ -173,7 +170,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	dev_info(priv->dev,
  		 "stopping GPON MAC: state=%s mbi=%#08x int_status=%#08x\n",
-@@ -2303,9 +2311,11 @@ static void gpon_disable(struct xpon_priv *priv)
+@@ -2303,9 +2311,11 @@ static void gpon_disable(struct xpon_pri
  	 * remains enabled so no activation edge is lost across a restart.
  	 */
  	WRITE_ONCE(priv->mac_enabled, false);
@@ -188,7 +185,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	atomic_set(&priv->pending_irqs, 0);
  	if (current_work() != &priv->irq_work)
-@@ -2323,44 +2333,47 @@ static void gpon_disable(struct xpon_priv *priv)
+@@ -2323,44 +2333,47 @@ static void gpon_disable(struct xpon_pri
  		cancel_delayed_work_sync(&priv->to2_work);
  
  	timer_delete_sync(&priv->ber_timer);
@@ -266,7 +263,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	airoha_gpon_omci_set_state(&priv->omci, GPON_O1_INITIAL);
  	mutex_lock(&priv->link_state_lock);
  	priv->gpon_o5 = false;
-@@ -2472,6 +2485,10 @@ static void gpon_to2_work_fn(struct work_struct *work)
+@@ -2472,6 +2485,10 @@ static void gpon_to2_work_fn(struct work
  	if (ploam_get_state(priv->ploam) == GPON_O6_POPUP) {
  		dev_warn(priv->dev, "GPON TO2 expired in O6, resetting\n");
  		gpon_disable(priv);
@@ -277,7 +274,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	}
  }
  
-@@ -2520,7 +2537,7 @@ static void gpon_restart_work_fn(struct work_struct *work)
+@@ -2520,7 +2537,7 @@ static void gpon_restart_work_fn(struct
  	int ret;
  
  	config_restart = gpon_take_pending_identity(priv, &identity, &key);
@@ -286,7 +283,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		if (config_restart)
  			gpon_apply_runtime_identity(priv, &identity);
  		return;
-@@ -2544,7 +2561,8 @@ static void gpon_restart_work_fn(struct work_struct *work)
+@@ -2544,7 +2561,8 @@ static void gpon_restart_work_fn(struct
  
  	if (stopped) {
  		msleep(GPON_DEACTIVATE_RESTART_MS);
@@ -296,7 +293,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  			return;
  	}
  
-@@ -2553,8 +2571,10 @@ static void gpon_restart_work_fn(struct work_struct *work)
+@@ -2553,8 +2571,10 @@ static void gpon_restart_work_fn(struct
  		dev_warn(priv->dev,
  			 "retrying optical transmitter rearm in %u ms\n",
  			 GPON_REARM_RETRY_MS);
@@ -309,7 +306,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		return;
  	}
  
-@@ -2757,19 +2777,24 @@ static int gpon_sfp_module_start(void *upstream)
+@@ -2757,19 +2777,24 @@ static int gpon_sfp_module_start(void *u
  	state = ploam_get_state(priv->ploam);
  	dev_info(priv->dev, "GPON SFP module start: state=%s\n",
  		 gpon_state_name(state));
@@ -337,7 +334,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	return ret;
  }
  
-@@ -2796,6 +2821,10 @@ static void gpon_sfp_link_up(void *upstream)
+@@ -2796,6 +2821,10 @@ static void gpon_sfp_link_up(void *upstr
  	struct xpon_priv *priv = upstream;
  
  	dev_info(priv->dev, "GPON optical link up\n");
@@ -348,7 +345,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static const struct sfp_upstream_ops gpon_sfp_ops = {
-@@ -2816,16 +2845,26 @@ static const struct sfp_upstream_ops gpon_sfp_ops = {
+@@ -2816,16 +2845,26 @@ static const struct sfp_upstream_ops gpo
  static int gpon_link_start(void *data)
  {
  	struct xpon_priv *priv = data;
@@ -394,7 +391,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	gpon_refresh_netdev_link(priv, true);
  }
  
-@@ -4065,11 +4110,12 @@ static void airoha_xpon_remove(struct platform_device *pdev)
+@@ -4065,11 +4110,12 @@ static void airoha_xpon_remove(struct pl
  	if (priv->sfp_bus && READ_ONCE(priv->optical_active))
  		sfp_upstream_stop(priv->sfp_bus);
  
@@ -412,10 +409,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	} else if (airoha_xpon_is_gpon(priv)) {
  		cancel_work_sync(&priv->irq_work);
  		cancel_delayed_work_sync(&priv->to1_work);
-diff --git a/include/net/omci.h b/include/net/omci.h
 --- a/include/net/omci.h
 +++ b/include/net/omci.h
-@@ -298,6 +298,7 @@ void omci_device_set_onu_id(struct omci_device *odev, u16 onu_id);
+@@ -298,6 +298,7 @@ void omci_device_set_onu_id(struct omci_
  void omci_device_set_channel(struct omci_device *odev, u16 gem_port_id,
  			     bool valid);
  void omci_device_set_state(struct omci_device *odev, u8 state);
@@ -423,10 +419,9 @@ diff --git a/include/net/omci.h b/include/net/omci.h
  int omci_device_set_dying_gasp_enabled(struct omci_device *odev,
  				       bool enabled, u8 source);
  int omci_device_send_dying_gasp(struct omci_device *odev);
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
-@@ -2479,6 +2479,27 @@ void omci_agent_channel_changed(struct omci_device *odev, bool valid)
+@@ -2479,6 +2479,27 @@ void omci_agent_channel_changed(struct o
  		omci_agent_report_operational(odev, false);
  }
  
@@ -454,10 +449,9 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  int omci_agent_put_status(struct sk_buff *msg, struct omci_device *odev)
  {
  	struct omci_agent *agent = &odev->agent;
-diff --git a/net/omci/core.c b/net/omci/core.c
 --- a/net/omci/core.c
 +++ b/net/omci/core.c
-@@ -1480,6 +1480,26 @@ void omci_device_set_state(struct omci_device *odev, u8 state)
+@@ -1480,6 +1480,26 @@ void omci_device_set_state(struct omci_d
  }
  EXPORT_SYMBOL_GPL(omci_device_set_state);
  
@@ -484,10 +478,9 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  void omci_device_receive(struct omci_device *odev, struct sk_buff *skb,
  			 u16 gem_port_id, u32 flags)
  {
-diff --git a/net/omci/internal.h b/net/omci/internal.h
 --- a/net/omci/internal.h
 +++ b/net/omci/internal.h
-@@ -138,6 +138,7 @@ int omci_agent_init(struct omci_device *odev);
+@@ -138,6 +138,7 @@ int omci_agent_init(struct omci_device *
  void omci_agent_cleanup(struct omci_device *odev);
  void omci_agent_receive(struct omci_device *odev, const struct sk_buff *skb);
  void omci_agent_channel_changed(struct omci_device *odev, bool valid);
@@ -495,4 +488,3 @@ diff --git a/net/omci/internal.h b/net/omci/internal.h
  int omci_agent_send_dying_gasp(struct omci_device *odev);
  int omci_agent_put_status(struct sk_buff *msg, struct omci_device *odev);
  int omci_agent_config_get(struct omci_device *odev, u16 key,
-

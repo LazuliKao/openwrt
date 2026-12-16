@@ -11,7 +11,6 @@ storm. Preserve the addresses supplied by the WLAN driver.
  drivers/net/ethernet/mtk_wed_private.h   |  1 -
  2 files changed, 1 insertion(+), 22 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/airoha/airoha_wed.c
 --- a/drivers/net/ethernet/airoha/airoha_wed.c
 +++ b/drivers/net/ethernet/airoha/airoha_wed.c
 @@ -54,7 +54,6 @@
@@ -22,7 +21,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  	bool set_lan_arb;
  };
  
-@@ -82,18 +81,15 @@ static const struct mtk_wed_soc_data airoha_wed_v1_data = {
+@@ -82,18 +81,15 @@ static const struct mtk_wed_soc_data air
  
  static const struct airoha_wed_soc_data en751221_wed_data = {
  	.pcie_base = { 0x1fb81000, 0x1fb83000 },
@@ -41,7 +40,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  };
  
  static const struct of_device_id airoha_wed_of_match[] = {
-@@ -104,21 +100,6 @@ static const struct of_device_id airoha_wed_of_match[] = {
+@@ -104,21 +100,6 @@ static const struct of_device_id airoha_
  	{ /* sentinel */ }
  };
  
@@ -63,7 +62,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  /* -------------------------------------------------------------------------
   * Low-level register helpers
   * ------------------------------------------------------------------------- */
-@@ -714,6 +695,7 @@ mtk_wed_detach(struct mtk_wed_device *dev)
+@@ -714,6 +695,7 @@ mtk_wed_detach(struct mtk_wed_device *de
  static void
  mtk_wed_set_wpdma(struct mtk_wed_device *dev)
  {
@@ -71,7 +70,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  	wed_w32(dev, MTK_WED_WPDMA_CFG_BASE, dev->wlan.wpdma_phys);
  	/* The WiFi driver supplies BAR-relative addresses for each chip. */
  	wed_w32(dev, AIROHA_WED_WPDMA_OFST0,
-@@ -1175,7 +1157,6 @@ mtk_wed_attach(struct mtk_wed_device *dev)
+@@ -1175,7 +1157,6 @@ mtk_wed_attach(struct mtk_wed_device *de
  	dev->irq = hw->irq;
  	dev->wdma_idx = hw->index;
  	dev->version = hw->version;
@@ -79,7 +78,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  
  	ret = dma_set_mask_and_coherent(hw->dev, DMA_BIT_MASK(32));
  	dev_dbg(device,
-@@ -1648,7 +1629,6 @@ int airoha_wed_add_hw(struct airoha_eth *eth, struct device_node *np, int index)
+@@ -1648,7 +1629,6 @@ int airoha_wed_add_hw(struct airoha_eth
  	hw->dev = &pdev->dev;
  	hw->pcie = pcie;
  	hw->pcie_base = soc->pcie_base[index];
@@ -87,7 +86,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  	hw->wdma_phy = wdma_phy;
  	hw->wdma = wdma;
  	hw->index = index;
-diff --git a/drivers/net/ethernet/mtk_wed_private.h b/drivers/net/ethernet/mtk_wed_private.h
 --- a/drivers/net/ethernet/mtk_wed_private.h
 +++ b/drivers/net/ethernet/mtk_wed_private.h
 @@ -49,7 +49,6 @@ struct mtk_wed_hw {
@@ -98,4 +96,3 @@ diff --git a/drivers/net/ethernet/mtk_wed_private.h b/drivers/net/ethernet/mtk_w
  	u32 debugfs_reg;
  	u32 irq_mask;
  	u32 num_flows;
-

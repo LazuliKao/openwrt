@@ -16,7 +16,6 @@ Subject: [PATCH] phy: xpon: preapre en7580, an7581 and an7583 for xgsPON
  drivers/phy/airoha/xpon/xpon.h          |    4 +-
  9 files changed, 2029 insertions(+), 12 deletions(-)
 
-diff --git a/drivers/phy/airoha/xpon/Kconfig b/drivers/phy/airoha/xpon/Kconfig
 --- a/drivers/phy/airoha/xpon/Kconfig
 +++ b/drivers/phy/airoha/xpon/Kconfig
 @@ -38,14 +38,19 @@ config PHY_AIROHA_XPON_EN7523
@@ -41,10 +40,9 @@ diff --git a/drivers/phy/airoha/xpon/Kconfig b/drivers/phy/airoha/xpon/Kconfig
  	default y
  	depends on PHY_AIROHA_XPON
  	depends on ARCH_AIROHA || COMPILE_TEST
-diff --git a/drivers/phy/airoha/xpon/Makefile b/drivers/phy/airoha/xpon/Makefile
 --- a/drivers/phy/airoha/xpon/Makefile
 +++ b/drivers/phy/airoha/xpon/Makefile
-@@ -7,6 +7,7 @@ obj-$(CONFIG_PHY_AIROHA_XPON_EN751627) += en751627.o
+@@ -7,6 +7,7 @@ obj-$(CONFIG_PHY_AIROHA_XPON_EN751627) +
  obj-$(CONFIG_PHY_AIROHA_XPON_EN7528) += en7528.o
  obj-$(CONFIG_PHY_AIROHA_XPON_EN7580) += en7580.o
  obj-$(CONFIG_PHY_AIROHA_XPON_EN7523) += en7523.o
@@ -52,7 +50,6 @@ diff --git a/drivers/phy/airoha/xpon/Makefile b/drivers/phy/airoha/xpon/Makefile
  obj-$(CONFIG_PHY_AIROHA_XPON_AN7581) += an7581.o
  obj-$(CONFIG_PHY_AIROHA_XPON_AN7583) += an7583.o
  obj-$(CONFIG_PHY_AIROHA_XPON_AN7552) += an7552.o
-diff --git a/drivers/phy/airoha/xpon/an7581.c b/drivers/phy/airoha/xpon/an7581.c
 --- a/drivers/phy/airoha/xpon/an7581.c
 +++ b/drivers/phy/airoha/xpon/an7581.c
 @@ -2,8 +2,7 @@
@@ -73,7 +70,7 @@ diff --git a/drivers/phy/airoha/xpon/an7581.c b/drivers/phy/airoha/xpon/an7581.c
  
  #define AN7581_ANA_OFFSET		0xa000
  #define AN7581_PMA_OFFSET		0xb000
-@@ -737,6 +737,8 @@ static int an7581_get_link_state(struct airoha_xpon_phy *priv,
+@@ -737,6 +737,8 @@ static int an7581_get_link_state(struct
  {
  	struct an7581_xpon_phy *an = priv->soc_priv;
  
@@ -82,7 +79,7 @@ diff --git a/drivers/phy/airoha/xpon/an7581.c b/drivers/phy/airoha/xpon/an7581.c
  	mutex_lock(&an->lock);
  	*los = !priv->powered || an7581_los(priv);
  	*ready = priv->powered && an7581_ready(priv);
-@@ -749,6 +751,8 @@ static int an7581_set_tx_enable(struct airoha_xpon_phy *priv, bool enable)
+@@ -749,6 +751,8 @@ static int an7581_set_tx_enable(struct a
  	struct an7581_xpon_phy *an = priv->soc_priv;
  	int ret = 0;
  
@@ -91,7 +88,7 @@ diff --git a/drivers/phy/airoha/xpon/an7581.c b/drivers/phy/airoha/xpon/an7581.c
  	mutex_lock(&an->lock);
  	if (enable && !priv->powered) {
  		ret = -EHOSTDOWN;
-@@ -792,7 +796,7 @@ static int an7581_calibrate_cdr(struct airoha_xpon_phy *priv)
+@@ -792,7 +796,7 @@ static int an7581_calibrate_cdr(struct a
  	int coarse, bit;
  	bool locked;
  
@@ -100,7 +97,7 @@ diff --git a/drivers/phy/airoha/xpon/an7581.c b/drivers/phy/airoha/xpon/an7581.c
  	airoha_xpon_phy_rmw(priv, AN7581_CDR_INJECTION, BIT(24), BIT(24));
  	airoha_xpon_phy_rmw(priv, AN7581_CDR_LPF,
  			    BIT(24) | BIT(16) | BIT(8) | BIT(0),
-@@ -905,6 +909,8 @@ static int an7581_power_off(struct airoha_xpon_phy *priv)
+@@ -905,6 +909,8 @@ static int an7581_power_off(struct airoh
  	struct an7581_xpon_phy *an = priv->soc_priv;
  	int ret = 0;
  
@@ -109,7 +106,7 @@ diff --git a/drivers/phy/airoha/xpon/an7581.c b/drivers/phy/airoha/xpon/an7581.c
  	mutex_lock(&an->lock);
  	WRITE_ONCE(priv->powered, false);
  	an->tx_requested = false;
-@@ -973,7 +979,9 @@ static int an7581_set_mode(struct phy *phy, enum phy_mode mode, int submode)
+@@ -973,7 +979,9 @@ static int an7581_set_mode(struct phy *p
  	struct an7581_xpon_phy *an = priv->soc_priv;
  	int ret = 0;
  
@@ -120,7 +117,7 @@ diff --git a/drivers/phy/airoha/xpon/an7581.c b/drivers/phy/airoha/xpon/an7581.c
  		return -EOPNOTSUPP;
  	mutex_lock(&an->lock);
  	if (priv->powered)
-@@ -991,6 +999,8 @@ static int an7581_power_on(struct phy *phy)
+@@ -991,6 +999,8 @@ static int an7581_power_on(struct phy *p
  	u32 value;
  	int ret;
  
@@ -129,7 +126,7 @@ diff --git a/drivers/phy/airoha/xpon/an7581.c b/drivers/phy/airoha/xpon/an7581.c
  	mutex_lock(&an->lock);
  	if (!priv->initialized) {
  		ret = -EINVAL;
-@@ -1126,6 +1136,8 @@ static int an7581_set_tx_calibration_mode(struct airoha_xpon_phy *priv,
+@@ -1126,6 +1136,8 @@ static int an7581_set_tx_calibration_mod
  	struct an7581_xpon_phy *an = priv->soc_priv;
  	int ret = 0;
  
@@ -138,7 +135,7 @@ diff --git a/drivers/phy/airoha/xpon/an7581.c b/drivers/phy/airoha/xpon/an7581.c
  	mutex_lock(&an->lock);
  	if (!priv->powered) {
  		ret = -EHOSTDOWN;
-@@ -1175,6 +1187,10 @@ static int an7581_probe(struct airoha_xpon_phy *priv, struct platform_device *pd
+@@ -1175,6 +1187,10 @@ static int an7581_probe(struct airoha_xp
  	if (ret)
  		return dev_err_probe(priv->dev, ret, "failed to read chip revision\n");
  	an->revision = revision & 0xffff;
@@ -149,7 +146,6 @@ diff --git a/drivers/phy/airoha/xpon/an7581.c b/drivers/phy/airoha/xpon/an7581.c
  	INIT_DELAYED_WORK(&priv->ready_work, an7581_ready_work);
  	ret = reset_control_assert(priv->reset);
  	if (ret)
-diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
 --- a/drivers/phy/airoha/xpon/an7583.c
 +++ b/drivers/phy/airoha/xpon/an7583.c
 @@ -1,8 +1,9 @@
@@ -171,7 +167,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  
  #define AN7583_ANA_OFFSET		0xf000
  #define AN7583_PMA_OFFSET		0xe000
-@@ -670,6 +672,9 @@ static int an7583_get_link_state(struct airoha_xpon_phy *priv,
+@@ -670,6 +672,9 @@ static int an7583_get_link_state(struct
  {
  	struct an7583_xpon_phy *an = priv->soc_priv;
  
@@ -181,7 +177,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	mutex_lock(&an->lock);
  	*los = !priv->powered || an7583_los(priv);
  	*ready = priv->powered && an7583_ready(priv);
-@@ -682,6 +687,9 @@ static int an7583_set_tx_enable(struct airoha_xpon_phy *priv, bool enable)
+@@ -682,6 +687,9 @@ static int an7583_set_tx_enable(struct a
  	struct an7583_xpon_phy *an = priv->soc_priv;
  	int ret = 0;
  
@@ -191,7 +187,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	mutex_lock(&an->lock);
  	if (enable && !priv->powered) {
  		ret = -EHOSTDOWN;
-@@ -776,6 +784,9 @@ static int an7583_power_off(struct airoha_xpon_phy *priv)
+@@ -776,6 +784,9 @@ static int an7583_power_off(struct airoh
  	struct an7583_xpon_phy *an = priv->soc_priv;
  	int ret = 0;
  
@@ -201,7 +197,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	mutex_lock(&an->lock);
  	WRITE_ONCE(priv->powered, false);
  	an->tx_requested = false;
-@@ -844,8 +855,11 @@ static int an7583_set_mode(struct phy *phy, enum phy_mode mode, int submode)
+@@ -844,8 +855,11 @@ static int an7583_set_mode(struct phy *p
  	struct an7583_xpon_phy *an = priv->soc_priv;
  	int ret = 0;
  
@@ -214,7 +210,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	mutex_lock(&an->lock);
  	if (priv->powered)
  		ret = -EBUSY;
-@@ -862,6 +876,9 @@ static int an7583_power_on(struct phy *phy)
+@@ -862,6 +876,9 @@ static int an7583_power_on(struct phy *p
  	u32 value;
  	int ret;
  
@@ -224,7 +220,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	mutex_lock(&an->lock);
  	if (!priv->initialized) {
  		ret = -EINVAL;
-@@ -990,6 +1007,9 @@ static int an7583_set_tx_calibration_mode(struct airoha_xpon_phy *priv,
+@@ -990,6 +1007,9 @@ static int an7583_set_tx_calibration_mod
  	struct an7583_xpon_phy *an = priv->soc_priv;
  	int ret = 0;
  
@@ -234,7 +230,7 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	mutex_lock(&an->lock);
  	if (!priv->powered) {
  		ret = -EHOSTDOWN;
-@@ -1031,6 +1051,11 @@ static int an7583_probe(struct airoha_xpon_phy *priv, struct platform_device *pd
+@@ -1031,6 +1051,11 @@ static int an7583_probe(struct airoha_xp
  	mutex_init(&an->lock);
  	an->parked = true;
  	priv->soc_priv = an;
@@ -246,8 +242,6 @@ diff --git a/drivers/phy/airoha/xpon/an7583.c b/drivers/phy/airoha/xpon/an7583.c
  	INIT_DELAYED_WORK(&priv->ready_work, an7583_ready_work);
  	ret = reset_control_assert(priv->reset);
  	if (ret)
-diff --git a/drivers/phy/airoha/xpon/an758x-xgspon.c b/drivers/phy/airoha/xpon/an758x-xgspon.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/phy/airoha/xpon/an758x-xgspon.c
 @@ -0,0 +1,1946 @@
@@ -2197,8 +2191,6 @@ new file mode 100644
 +
 +MODULE_DESCRIPTION("Airoha AN7581/AN7583 XGS-PON PHY support");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/phy/airoha/xpon/an758x.h b/drivers/phy/airoha/xpon/an758x.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/phy/airoha/xpon/an758x.h
 @@ -0,0 +1,23 @@
@@ -2225,10 +2217,9 @@ new file mode 100644
 +int airoha_an758x_xgspon_set_tx_enable(struct airoha_xpon_phy *priv, bool enable);
 +
 +#endif
-diff --git a/drivers/phy/airoha/xpon/core.c b/drivers/phy/airoha/xpon/core.c
 --- a/drivers/phy/airoha/xpon/core.c
 +++ b/drivers/phy/airoha/xpon/core.c
-@@ -830,8 +830,7 @@ int airoha_xpon_phy_probe(struct platform_device *pdev)
+@@ -830,8 +830,7 @@ int airoha_xpon_phy_probe(struct platfor
  
  	priv->dev = dev;
  	priv->soc = soc;
@@ -2238,10 +2229,9 @@ diff --git a/drivers/phy/airoha/xpon/core.c b/drivers/phy/airoha/xpon/core.c
  	priv->trans_invert = airoha_xpon_phy_trans_invert(dev);
  	spin_lock_init(&priv->counter_lock);
  	INIT_DELAYED_WORK(&priv->ready_work, airoha_xpon_phy_ready_work);
-diff --git a/drivers/phy/airoha/xpon/en7580.c b/drivers/phy/airoha/xpon/en7580.c
 --- a/drivers/phy/airoha/xpon/en7580.c
 +++ b/drivers/phy/airoha/xpon/en7580.c
-@@ -1189,7 +1189,7 @@ static const struct airoha_xpon_phy_soc_data airoha_en7580_xpon_phy_data = {
+@@ -1189,7 +1189,7 @@ static const struct airoha_xpon_phy_soc_
  	.name = "EN7580",
  	.pma_offset = EN7580_XPON_PHY_PMA_OFFSET,
  	.min_size = EN7580_XPON_PHY_PCS_MIN_SIZE,
@@ -2250,7 +2240,6 @@ diff --git a/drivers/phy/airoha/xpon/en7580.c b/drivers/phy/airoha/xpon/en7580.c
  	.probe = en7580_xpon_phy_probe,
  	.shutdown = en7580_xpon_phy_shutdown,
  	.get_link_state = en7580_phy_get_link_state,
-diff --git a/drivers/phy/airoha/xpon/xpon.h b/drivers/phy/airoha/xpon/xpon.h
 --- a/drivers/phy/airoha/xpon/xpon.h
 +++ b/drivers/phy/airoha/xpon/xpon.h
 @@ -141,6 +141,7 @@ struct reset_control;
@@ -2278,4 +2267,3 @@ diff --git a/drivers/phy/airoha/xpon/xpon.h b/drivers/phy/airoha/xpon/xpon.h
  	/* Each instance pins its backend module rather than the shared core. */
  	struct phy_ops phy_ops;
  	struct regmap *scu;
-

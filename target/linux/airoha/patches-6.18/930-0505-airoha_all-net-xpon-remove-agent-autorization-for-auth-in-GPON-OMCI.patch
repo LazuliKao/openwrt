@@ -16,10 +16,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/xpon/tests.c                          |  42 ++++----
  9 files changed, 56 insertions(+), 326 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -2649,7 +2649,6 @@ static void gpon_cb_state_changed(void *hw_priv, enum gpon_state state)
+@@ -2649,7 +2649,6 @@ static void gpon_cb_state_changed(void *
  	 */
  	switch (state) {
  	case GPON_O2_STANDBY:
@@ -27,7 +26,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		phy_state = AIROHA_XPON_PHY_GPON_OPER_DISABLED;
  		break;
  	case GPON_O3_SERIAL_NUMBER:
-@@ -4430,9 +4429,12 @@ static const struct airoha_gpon_omci_hw_ops airoha_gpon_omci_hw_ops = {
+@@ -4430,9 +4429,12 @@ static const struct airoha_gpon_omci_hw_
  static int airoha_gpon_set_admin(struct xpon_device *xpon, bool up)
  {
  	struct xpon_priv *priv = xpon_device_priv(xpon);
@@ -41,7 +40,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static void airoha_gpon_deactivate(struct xpon_device *xpon)
-diff --git a/include/net/xpon.h b/include/net/xpon.h
 --- a/include/net/xpon.h
 +++ b/include/net/xpon.h
 @@ -243,12 +243,12 @@ struct xpon_device_ops {
@@ -62,7 +60,7 @@ diff --git a/include/net/xpon.h b/include/net/xpon.h
   */
  struct xpon_activation_ops {
  	int (*set_admin)(struct xpon_device *xpon, bool up);
-@@ -260,7 +260,6 @@ int xpon_device_activation_attach(struct xpon_device *xpon,
+@@ -260,7 +260,6 @@ int xpon_device_activation_attach(struct
  				  const struct xpon_activation_ops *ops);
  void xpon_device_activation_detach(struct xpon_device *xpon);
  bool xpon_device_activation_allowed(struct xpon_device *xpon);
@@ -70,7 +68,6 @@ diff --git a/include/net/xpon.h b/include/net/xpon.h
  
  /* Each physical BOB/LDDLA may support a different set of PON modes. */
  struct xpon_optical_path {
-diff --git a/include/uapi/linux/xpon.h b/include/uapi/linux/xpon.h
 --- a/include/uapi/linux/xpon.h
 +++ b/include/uapi/linux/xpon.h
 @@ -28,6 +28,7 @@ enum xpon_link_state {
@@ -97,7 +94,6 @@ diff --git a/include/uapi/linux/xpon.h b/include/uapi/linux/xpon.h
  	XPON_ATTR_ACTIVATION, /* u8, approved */
  	XPON_ATTR_ACTIVATION_PENDING, /* u8, awaiting approval */
  	XPON_ATTR_ACTIVATION_OWNER, /* u32, agent portid (zero for sysfs) */
-diff --git a/net/xpon/activation.c b/net/xpon/activation.c
 --- a/net/xpon/activation.c
 +++ b/net/xpon/activation.c
 @@ -1,87 +1,28 @@
@@ -191,7 +187,7 @@ diff --git a/net/xpon/activation.c b/net/xpon/activation.c
  int xpon_device_activation_attach(struct xpon_device *xpon,
  				  const struct xpon_activation_ops *ops)
  {
-@@ -95,14 +36,14 @@ int xpon_device_activation_attach(struct xpon_device *xpon,
+@@ -95,14 +36,14 @@ int xpon_device_activation_attach(struct
  		ret = -EBUSY;
  		goto out;
  	}
@@ -208,7 +204,7 @@ diff --git a/net/xpon/activation.c b/net/xpon/activation.c
  	xpon_activation_changed(xpon);
  out:
  	mutex_unlock(&xpon->activation_lock);
-@@ -116,17 +57,13 @@ void xpon_device_activation_detach(struct xpon_device *xpon)
+@@ -116,17 +57,13 @@ void xpon_device_activation_detach(struc
  		return;
  
  	mutex_lock(&xpon->activation_lock);
@@ -230,7 +226,7 @@ diff --git a/net/xpon/activation.c b/net/xpon/activation.c
  }
  EXPORT_SYMBOL_GPL(xpon_device_activation_detach);
  
-@@ -139,93 +76,22 @@ void xpon_activation_admin(struct xpon_device *xpon, bool up)
+@@ -139,93 +76,22 @@ void xpon_activation_admin(struct xpon_d
  		goto out;
  
  	if (!up)
@@ -252,15 +248,11 @@ diff --git a/net/xpon/activation.c b/net/xpon/activation.c
 -out:
 -	mutex_unlock(&xpon->activation_lock);
 -}
-+		WRITE_ONCE(xpon->activation_admin_up, false);
- 
+-
 -int xpon_activation_bind(struct xpon_device *xpon, u32 owner, bool bind)
 -{
 -	int ret = 0;
-+	ret = xpon->activation_ops->set_admin(xpon, up);
-+	if (ret)
-+		dev_err(xpon->parent,
-+			"failed to change PON administrative state: %d\n", ret);
++		WRITE_ONCE(xpon->activation_admin_up, false);
  
 -	mutex_lock(&xpon->activation_lock);
 -	if (!xpon->activation_ops) {
@@ -279,6 +271,11 @@ diff --git a/net/xpon/activation.c b/net/xpon/activation.c
 -			goto out;
 -		}
 -		xpon->activation_owner = owner;
++	ret = xpon->activation_ops->set_admin(xpon, up);
++	if (ret)
++		dev_err(xpon->parent,
++			"failed to change PON administrative state: %d\n", ret);
++
 +	if (up) {
 +		if (!ret)
 +			WRITE_ONCE(xpon->activation_admin_up, true);
@@ -335,10 +332,9 @@ diff --git a/net/xpon/activation.c b/net/xpon/activation.c
  	mutex_unlock(&xpon->activation_lock);
 -	return ret;
  }
-diff --git a/net/xpon/core.c b/net/xpon/core.c
 --- a/net/xpon/core.c
 +++ b/net/xpon/core.c
-@@ -834,17 +834,6 @@ struct xpon_device *xpon_device_find_by_ifindex(u32 ifindex)
+@@ -834,17 +834,6 @@ struct xpon_device *xpon_device_find_by_
  	return NULL;
  }
  
@@ -356,7 +352,6 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
  void xpon_device_put(struct xpon_device *xpon)
  {
  	if (xpon)
-diff --git a/net/xpon/genl.c b/net/xpon/genl.c
 --- a/net/xpon/genl.c
 +++ b/net/xpon/genl.c
 @@ -2,11 +2,9 @@
@@ -371,7 +366,7 @@ diff --git a/net/xpon/genl.c b/net/xpon/genl.c
  #include <net/xpon/oam.h>
  
  #include "internal.h"
-@@ -25,8 +23,6 @@ static const struct nla_policy xpon_genl_policy[XPON_ATTR_MAX + 1] = {
+@@ -25,8 +23,6 @@ static const struct nla_policy xpon_genl
  	[XPON_ATTR_REPORT_SETS] = { .type = NLA_U8 },
  	[XPON_ATTR_REPORT_SET] = { .type = NLA_U8 },
  	[XPON_ATTR_THRESHOLD_TQ] = { .type = NLA_U32 },
@@ -380,7 +375,7 @@ diff --git a/net/xpon/genl.c b/net/xpon/genl.c
  };
  
  static struct genl_family xpon_genl_family;
-@@ -51,25 +47,6 @@ static int xpon_genl_put_state(struct sk_buff *msg, struct xpon_device *xpon)
+@@ -51,25 +47,6 @@ static int xpon_genl_put_state(struct sk
  	}
  	if (xpon->oam)
  		caps |= XPON_CAP_OAM;
@@ -406,7 +401,7 @@ diff --git a/net/xpon/genl.c b/net/xpon/genl.c
  	if (nla_put_u32(msg, XPON_ATTR_IFINDEX, xpon->netdev->ifindex) ||
  	    nla_put_u32(msg, XPON_ATTR_MODE, state.mode) ||
  	    nla_put_u32(msg, XPON_ATTR_AVAILABLE_MODES, xpon->modes) ||
-@@ -178,20 +155,6 @@ static int xpon_genl_doit(struct sk_buff *skb, struct genl_info *info)
+@@ -178,20 +155,6 @@ static int xpon_genl_doit(struct sk_buff
  		goto unlock;
  	}
  	switch (cmd) {
@@ -427,7 +422,7 @@ diff --git a/net/xpon/genl.c b/net/xpon/genl.c
  	case XPON_CMD_SET_MODE:
  		ret = a[XPON_ATTR_MODE] ?
  			      xpon_device_set_mode(
-@@ -407,9 +370,6 @@ static const struct genl_ops xpon_genl_ops[] = {
+@@ -407,9 +370,6 @@ static const struct genl_ops xpon_genl_o
  	XPON_OP(XPON_CMD_OAM_TX, GENL_ADMIN_PERM),
  	XPON_OP(XPON_CMD_REPORT_GET, 0),
  	XPON_OP(XPON_CMD_REPORT_SET, GENL_ADMIN_PERM),
@@ -437,7 +432,7 @@ diff --git a/net/xpon/genl.c b/net/xpon/genl.c
  };
  
  static const struct genl_multicast_group xpon_mcgrps[] = {
-@@ -473,36 +433,12 @@ void xpon_genl_oam_receive(struct xpon_device *xpon, u32 id,
+@@ -473,36 +433,12 @@ free:
  }
  EXPORT_SYMBOL_GPL(xpon_genl_oam_receive);
  
@@ -475,7 +470,6 @@ diff --git a/net/xpon/genl.c b/net/xpon/genl.c
  	genl_unregister_family(&xpon_genl_family);
 -	netlink_unregister_notifier(&xpon_netlink_nb);
  }
-diff --git a/net/xpon/internal.h b/net/xpon/internal.h
 --- a/net/xpon/internal.h
 +++ b/net/xpon/internal.h
 @@ -79,16 +79,10 @@ struct xpon_device {
@@ -507,10 +501,9 @@ diff --git a/net/xpon/internal.h b/net/xpon/internal.h
  
  int xpon_sysfs_init(void);
  void xpon_sysfs_exit(void);
-diff --git a/net/xpon/sysfs.c b/net/xpon/sysfs.c
 --- a/net/xpon/sysfs.c
 +++ b/net/xpon/sysfs.c
-@@ -209,59 +209,13 @@ static ssize_t activation_show(struct device *dev,
+@@ -209,59 +209,13 @@ static ssize_t activation_show(struct de
  {
  	struct xpon_device *xpon = dev_get_drvdata(dev);
  
@@ -573,7 +566,7 @@ diff --git a/net/xpon/sysfs.c b/net/xpon/sysfs.c
  	&dev_attr_mode_available.attr,
  	&dev_attr_mode_current.attr,
  	&dev_attr_xepon_profile.attr,
-@@ -381,11 +335,8 @@ void xpon_sysfs_notify(struct xpon_device *xpon, unsigned long changed)
+@@ -381,11 +335,8 @@ void xpon_sysfs_notify(struct xpon_devic
  {
  	if (!xpon->class_dev)
  		return;
@@ -586,10 +579,9 @@ diff --git a/net/xpon/sysfs.c b/net/xpon/sysfs.c
  	if (changed & XPON_EVENT_MODE)
  		sysfs_notify(&xpon->class_dev->kobj, NULL, "mode_current");
  	if (changed & XPON_EVENT_REGISTRATION)
-diff --git a/net/xpon/tests.c b/net/xpon/tests.c
 --- a/net/xpon/tests.c
 +++ b/net/xpon/tests.c
-@@ -282,38 +282,32 @@ static void xpon_test_activation_policy(struct kunit *test)
+@@ -282,38 +282,32 @@ static void xpon_test_activation_policy(
  {
  	struct xpon_test_context *ctx = test->priv;
  	struct xpon_device *xpon = ctx->xpon;

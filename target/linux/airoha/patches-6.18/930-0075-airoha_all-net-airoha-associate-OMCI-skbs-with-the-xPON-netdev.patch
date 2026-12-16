@@ -16,10 +16,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 6 ++++++
  1 file changed, 6 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -3600,6 +3600,12 @@ int airoha_eth_xmit_xpon_oam(struct net_device *netdev, struct sk_buff *skb,
+@@ -3600,6 +3600,12 @@ int airoha_eth_xmit_xpon_oam(struct net_
  		return -EINVAL;
  
  	info.gem_port_id = gem_port_id;
@@ -32,4 +31,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	skb_set_queue_mapping(skb, 7);
  	ret = __airoha_dev_xmit(skb, netdev, &info);
  	return ret == NETDEV_TX_BUSY ? -EBUSY : 0;
-

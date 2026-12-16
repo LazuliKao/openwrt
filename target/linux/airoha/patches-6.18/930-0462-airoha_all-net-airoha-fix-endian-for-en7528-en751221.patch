@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_ppe.c | 10 +++++++---
  1 file changed, 7 insertions(+), 3 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -3735,13 +3735,12 @@ static void airoha_ppe_v1_flush_owner(struct airoha_ppe *ppe,
+@@ -3735,13 +3735,12 @@ static void airoha_ppe_v1_flush_owner(st
  
  /*
   * EN751221 vendor hw_nat (PPE type 3) programs the otherwise unnamed
@@ -26,7 +25,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  					 PPE_GLO_CFG_PSE_HASH_OFS_MASK | \
  					 PPE_GLO_CFG_FLOW_DROP_UPDATE_MASK)
  #define EN751221_PPE_GLO_CFG_STOCK_BIT10	BIT(10)
-@@ -3856,14 +3855,19 @@ static int airoha_ppe_v1_engine_set(struct airoha_ppe *ppe, bool enable)
+@@ -3856,14 +3855,19 @@ static int airoha_ppe_v1_engine_set(stru
  
  		/* Match FUN_00013f50(1) from the stock hw_nat module. */
  		val = readl(reg);
@@ -47,4 +46,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			 PPE_GLO_CFG_TTL_DROP_MASK | PPE_GLO_CFG_EN_MASK);
  		val |= PPE_GLO_CFG_IP4_CS_DROP_MASK |
  		       PPE_GLO_CFG_IP4_L4_CS_DROP_MASK;
-

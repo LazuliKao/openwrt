@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.c | 9 +++++----
  1 file changed, 5 insertions(+), 4 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -920,7 +920,8 @@ static int econet_init_hw_fwd(struct econet_qdma *qdma)
+@@ -920,7 +920,8 @@ static int econet_init_hw_fwd(struct eco
  
  	cfg1 = econet_rreg(&qdma->regs->hwf_cfg1);
  	set_qregs_hwf_cfg1_fwd_desc_n(&cfg1, num_desc);
@@ -21,7 +20,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	set_qregs_hwf_cfg1_start(&cfg1, true);
  	econet_wreg(cfg1, &qdma->regs->hwf_cfg1);
  
-@@ -2246,18 +2247,18 @@ static void econet_prepare_qdma_cfg(struct econet_qdma_cfg *cfg,
+@@ -2246,18 +2247,18 @@ static void econet_prepare_qdma_cfg(stru
  		cfg->num_rx_descs[1] = 512;
  		cfg->num_tx_descs[0] = 128;
  		cfg->num_tx_descs[1] = 128;
@@ -43,4 +42,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  		cfg->done_list_irq_threshold[0] = 16;
  		cfg->num_fwd_descs = 4096;
  		cfg->fwd_low_threshold = 256;
-

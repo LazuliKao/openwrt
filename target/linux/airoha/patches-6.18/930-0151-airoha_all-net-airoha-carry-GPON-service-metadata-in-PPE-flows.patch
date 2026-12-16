@@ -20,10 +20,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_ppe.c | 66 ++++++++++++++++++----
  3 files changed, 123 insertions(+), 43 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -3516,41 +3516,14 @@ static int airoha_dev_set_features(struct net_device *netdev,
+@@ -3516,41 +3516,14 @@ static int airoha_dev_set_features(struc
  }
  
  static int
@@ -69,7 +68,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	spin_lock_bh(&dev->xpon_service_lock);
  	for (i = 0; i < AIROHA_XPON_MAX_SERVICES; i++) {
  		const struct airoha_xpon_service_cfg *service;
-@@ -3566,7 +3539,7 @@ airoha_eth_xpon_classify(struct airoha_gdm_dev *dev, struct sk_buff *skb,
+@@ -3566,7 +3539,7 @@ airoha_eth_xpon_classify(struct airoha_g
  		    (!vlan_valid || service->vlan_id != vlan_id))
  			continue;
  		if (service->pcp_valid &&
@@ -78,7 +77,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			continue;
  		fallback = service;
  		break;
-@@ -3583,6 +3556,65 @@ airoha_eth_xpon_classify(struct airoha_gdm_dev *dev, struct sk_buff *skb,
+@@ -3583,6 +3556,65 @@ airoha_eth_xpon_classify(struct airoha_g
  	return fallback ? 0 : -ENOENT;
  }
  
@@ -144,7 +143,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  int airoha_eth_xpon_add_service(struct net_device *netdev,
  				const struct airoha_xpon_service_cfg *cfg)
  {
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -503,6 +503,7 @@ struct airoha_flow_data {
@@ -155,7 +153,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  		} hdr[2];
  		u8 num;
  	} vlan;
-@@ -893,6 +894,9 @@ int airoha_eth_xmit_xpon_oam(struct net_device *netdev, struct sk_buff *skb,
+@@ -893,6 +894,9 @@ int airoha_eth_xmit_xpon_oam(struct net_
  			     u16 gem_port_id);
  int airoha_eth_xpon_add_service(struct net_device *netdev,
  				const struct airoha_xpon_service_cfg *cfg);
@@ -165,10 +163,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  bool airoha_eth_xpon_del_service(struct net_device *netdev, u32 cookie,
  				  u16 *gem_port_id);
  bool airoha_eth_xpon_has_gem_service(struct net_device *netdev,
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -538,15 +538,35 @@ static void airoha_ppe_foe_set_bridge_addrs(struct airoha_foe_bridge *br,
+@@ -538,15 +538,35 @@ static void airoha_ppe_foe_set_bridge_ad
  	br->src_mac_lo = get_unaligned_be32(eh->h_source + 2);
  }
  
@@ -204,7 +201,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	u8 smac_id = 0xf;
  
  	memset(hwe, 0, sizeof(*hwe));
-@@ -596,6 +616,18 @@ static int airoha_ppe_foe_entry_prepare(struct airoha_eth *eth,
+@@ -596,6 +616,18 @@ static int airoha_ppe_foe_entry_prepare(
  				return -EINVAL;
  			}
  
@@ -223,7 +220,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			if (dsa_port >= 0 || airoha_is_lan_gdm_dev(dev))
  				pse_port = port->id == 4 ? FE_PSE_PORT_GDM4
  							 : port->id;
-@@ -604,14 +636,18 @@ static int airoha_ppe_foe_entry_prepare(struct airoha_eth *eth,
+@@ -604,14 +636,18 @@ static int airoha_ppe_foe_entry_prepare(
  					       * loopback
  					       */
  
@@ -249,7 +246,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			qdata |= FIELD_PREP(AIROHA_FOE_CHANNEL, channel) |
  				 FIELD_PREP(AIROHA_FOE_QID, priority);
  
-@@ -624,7 +660,9 @@ static int airoha_ppe_foe_entry_prepare(struct airoha_eth *eth,
+@@ -624,7 +660,9 @@ static int airoha_ppe_foe_entry_prepare(
  			if (!airoha_is(eth, en7523) &&
  			    airoha_is_lan_gdm_dev(dev))
  				val |= AIROHA_FOE_IB2_FAST_PATH;
@@ -260,7 +257,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  				val |= FIELD_PREP(AIROHA_FOE_IB2_NBQ,
  						  dsa_port);
  			else if (airoha_is(eth, en7523) &&
-@@ -632,10 +670,12 @@ static int airoha_ppe_foe_entry_prepare(struct airoha_eth *eth,
+@@ -632,10 +670,12 @@ static int airoha_ppe_foe_entry_prepare(
  				 dev->nbq != 0)
  				val |= FIELD_PREP(AIROHA_FOE_IB2_NBQ, dev->nbq);
  
@@ -276,7 +273,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		}
  	}
  
-@@ -693,6 +733,9 @@ static int airoha_ppe_foe_entry_prepare(struct airoha_eth *eth,
+@@ -693,6 +733,9 @@ static int airoha_ppe_foe_entry_prepare(
  	} else if (dsa_port >= 0) {
  		l2->etype = BIT(dsa_port);
  		l2->etype |= !data->vlan.num ? BIT(15) : 0;
@@ -286,7 +283,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	} else if (data->pppoe.num) {
  		l2->etype = ETH_P_PPP_SES;
  	}
-@@ -1828,6 +1871,7 @@ static int airoha_ppe_flow_offload_replace(struct airoha_eth *eth,
+@@ -1828,6 +1871,7 @@ static int airoha_ppe_flow_offload_repla
  
  			data.vlan.hdr[data.vlan.num].id = act->vlan.vid;
  			data.vlan.hdr[data.vlan.num].proto = act->vlan.proto;
@@ -294,4 +291,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			data.vlan.num++;
  			break;
  		case FLOW_ACTION_VLAN_POP:
-

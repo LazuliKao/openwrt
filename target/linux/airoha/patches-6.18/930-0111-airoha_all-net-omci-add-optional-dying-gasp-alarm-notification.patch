@@ -23,7 +23,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/internal.h                            |  4 ++
  8 files changed, 145 insertions(+), 3 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 --- a/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 +++ b/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 @@ -5,6 +5,7 @@
@@ -34,7 +33,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethern
  #include <linux/skbuff.h>
  #include <net/omci.h>
  
-@@ -102,6 +103,18 @@ int airoha_gpon_omci_register(struct airoha_gpon_omci *omci,
+@@ -102,6 +103,18 @@ int airoha_gpon_omci_register(struct air
  		return PTR_ERR(omci->odev);
  
  	omci_device_set_identity_info(omci->odev, identity);
@@ -53,7 +52,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethern
  	return 0;
  }
  
-@@ -129,6 +142,11 @@ void airoha_gpon_omci_set_state(struct airoha_gpon_omci *omci, u8 state)
+@@ -129,6 +142,11 @@ void airoha_gpon_omci_set_state(struct a
  	omci_device_set_state(omci->odev, state);
  }
  
@@ -65,10 +64,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethern
  bool airoha_gpon_omci_receive(void *data, struct sk_buff *skb,
  			      u16 gem_port_id, u32 flags)
  {
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethernet/airoha/airoha_gpon_omci.h
 --- a/drivers/net/ethernet/airoha/airoha_gpon_omci.h
 +++ b/drivers/net/ethernet/airoha/airoha_gpon_omci.h
-@@ -28,6 +28,7 @@ void airoha_gpon_omci_set_onu_id(struct airoha_gpon_omci *omci, u16 onu_id);
+@@ -28,6 +28,7 @@ void airoha_gpon_omci_set_onu_id(struct
  void airoha_gpon_omci_set_channel(struct airoha_gpon_omci *omci,
  				  u16 gem_port_id, bool valid);
  void airoha_gpon_omci_set_state(struct airoha_gpon_omci *omci, u8 state);
@@ -76,10 +74,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethern
  bool airoha_gpon_omci_receive(void *data, struct sk_buff *skb,
  			      u16 gem_port_id, u32 flags);
  
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -2420,8 +2420,15 @@ static void gpon_irq_work_fn(struct work_struct *work)
+@@ -2420,8 +2420,15 @@ static void gpon_irq_work_fn(struct work
  		}
  
  		if (active & INT_DYING_GASP) {
@@ -95,10 +92,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		}
  
  		if (active & INT_LOSS_GEM_DEL)
-diff --git a/include/net/omci.h b/include/net/omci.h
 --- a/include/net/omci.h
 +++ b/include/net/omci.h
-@@ -264,6 +264,9 @@ void omci_device_set_onu_id(struct omci_device *odev, u16 onu_id);
+@@ -264,6 +264,9 @@ void omci_device_set_onu_id(struct omci_
  void omci_device_set_channel(struct omci_device *odev, u16 gem_port_id,
  			     bool valid);
  void omci_device_set_state(struct omci_device *odev, u8 state);
@@ -108,7 +104,6 @@ diff --git a/include/net/omci.h b/include/net/omci.h
  void omci_device_receive(struct omci_device *odev, struct sk_buff *skb,
  			 u16 gem_port_id, u32 flags);
  
-diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
 --- a/include/uapi/linux/omci.h
 +++ b/include/uapi/linux/omci.h
 @@ -3,7 +3,7 @@
@@ -144,7 +139,6 @@ diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
  
  	__OMCI_CONFIG_MAX,
  };
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
 @@ -29,6 +29,7 @@
@@ -155,7 +149,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  #define OMCI_MSG_TYPE_TEST		18
  #define OMCI_MSG_TYPE_START_SW_DOWNLOAD 19
  #define OMCI_MSG_TYPE_DOWNLOAD_SECTION	20
-@@ -84,6 +85,10 @@ static bool omci_agent_result_can_be_faked(u8 result)
+@@ -84,6 +85,10 @@ static bool omci_agent_result_can_be_fak
  #define OMCI_CLASS_TRAFFIC_SCHEDULER	278
  #define OMCI_CLASS_VEIP		329
  
@@ -166,7 +160,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  #define OMCI_ANI_G_ENTITY_ID		0x8001
  #define OMCI_ANI_G_RX_LEVEL_MASK	0x0040
  #define OMCI_ANI_G_TX_LEVEL_MASK	0x0004
-@@ -1257,6 +1262,8 @@ int omci_agent_init(struct omci_device *odev)
+@@ -1257,6 +1262,8 @@ int omci_agent_init(struct omci_device *
  	agent->enabled = true;
  	agent->permissive = true;
  	agent->fake_omci = false;
@@ -175,7 +169,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	agent->config.uni_count = 4;
  	agent->config.onu_type = 2;
  	agent->config.traffic_mgmt_option = 0;
-@@ -1764,6 +1771,12 @@ static void omci_agent_log_baseline(struct omci_device *odev,
+@@ -1764,6 +1771,12 @@ static void omci_agent_log_baseline(stru
  			 "OMCI %s: tci=%#06x type=%#04x action=%u class=%u entity=%#06x test_type=%u\n",
  			 direction, get_unaligned_be16(pdu), pdu[2], action,
  			 class_id, entity_id, pdu[8]);
@@ -188,7 +182,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	else
  		dev_info(odev->parent,
  			 "OMCI %s: tci=%#06x type=%#04x action=%u class=%u entity=%#06x result=%u\n",
-@@ -1987,6 +2000,43 @@ void omci_agent_receive(struct omci_device *odev, const struct sk_buff *skb)
+@@ -1987,6 +2000,43 @@ void omci_agent_receive(struct omci_devi
  		omci_agent_report_operational(odev, true);
  }
  
@@ -232,7 +226,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  void omci_agent_channel_changed(struct omci_device *odev, bool valid)
  {
  	struct omci_agent *agent = &odev->agent;
-@@ -1999,6 +2049,8 @@ void omci_agent_channel_changed(struct omci_device *odev, bool valid)
+@@ -1999,6 +2049,8 @@ void omci_agent_channel_changed(struct o
  	agent->last_response_len = 0;
  	agent->last_response_fake = false;
  	agent->upload_index = 0;
@@ -241,7 +235,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	mutex_unlock(&agent->lock);
  
  	if (operational_changed)
-@@ -2017,6 +2069,7 @@ int omci_agent_put_status(struct sk_buff *msg, struct omci_device *odev)
+@@ -2017,6 +2069,7 @@ int omci_agent_put_status(struct sk_buff
  	bool enabled;
  	bool permissive;
  	bool fake_omci;
@@ -249,7 +243,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	bool operational;
  
  	mutex_lock(&agent->lock);
-@@ -2025,6 +2078,7 @@ int omci_agent_put_status(struct sk_buff *msg, struct omci_device *odev)
+@@ -2025,6 +2078,7 @@ int omci_agent_put_status(struct sk_buff
  	enabled = agent->enabled;
  	permissive = agent->permissive;
  	fake_omci = agent->fake_omci;
@@ -257,7 +251,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	operational = agent->operational;
  	profile_configured = agent->config.olt_profile;
  	profile_effective = agent->profile_effective;
-@@ -2036,6 +2090,7 @@ int omci_agent_put_status(struct sk_buff *msg, struct omci_device *odev)
+@@ -2036,6 +2090,7 @@ int omci_agent_put_status(struct sk_buff
  	    nla_put_u8(msg, OMCI_ATTR_AGENT_OPERATIONAL, operational) ||
  	    nla_put_u8(msg, OMCI_ATTR_AGENT_PERMISSIVE, permissive) ||
  	    nla_put_u8(msg, OMCI_ATTR_AGENT_FAKE_OMCI, fake_omci) ||
@@ -265,7 +259,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	    nla_put_u8(msg, OMCI_ATTR_OLT_PROFILE_CONFIGURED,
  		       profile_configured) ||
  	    nla_put_u8(msg, OMCI_ATTR_OLT_PROFILE_EFFECTIVE,
-@@ -2118,6 +2173,11 @@ int omci_agent_config_get(struct omci_device *odev, u16 key,
+@@ -2118,6 +2173,11 @@ int omci_agent_config_get(struct omci_de
  		source = &scalar;
  		source_len = sizeof(scalar);
  		break;
@@ -277,7 +271,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	case OMCI_CONFIG_OLT_PROFILE:
  		scalar = agent->config.olt_profile;
  		source = &scalar;
-@@ -2254,6 +2314,18 @@ int omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -2254,6 +2314,18 @@ int omci_agent_config_set_source(struct
  		agent->config.olt_profile_force_source = source;
  		profile_key = true;
  		break;
@@ -296,7 +290,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	case OMCI_CONFIG_TRAFFIC_MGMT_OPTION:
  	case OMCI_CONFIG_ONU_TYPE:
  	case OMCI_CONFIG_UNI_COUNT:
-@@ -2277,8 +2349,7 @@ int omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -2277,8 +2349,7 @@ int omci_agent_config_set_source(struct
  				agent->operational = false;
  				operational_changed = true;
  			}
@@ -306,7 +300,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  			agent->permissive = !!scalar;
  		else
  			agent->fake_omci = !!scalar;
-@@ -2351,6 +2422,9 @@ int omci_agent_config_source_get(struct omci_device *odev, u16 key, u8 *source)
+@@ -2351,6 +2422,9 @@ int omci_agent_config_source_get(struct
  	case OMCI_CONFIG_OLT_PROFILE_FORCE:
  		*source = agent->config.olt_profile_force_source;
  		break;
@@ -316,10 +310,9 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	default:
  		*source = OMCI_CONFIG_SOURCE_UNSPEC;
  		ret = -ENOENT;
-diff --git a/net/omci/core.c b/net/omci/core.c
 --- a/net/omci/core.c
 +++ b/net/omci/core.c
-@@ -35,6 +35,7 @@ static const struct nla_policy omci_policy[OMCI_ATTR_MAX + 1] = {
+@@ -35,6 +35,7 @@ static const struct nla_policy omci_poli
  	[OMCI_ATTR_AGENT_ENABLED] = { .type = NLA_U8 },
  	[OMCI_ATTR_AGENT_PERMISSIVE] = { .type = NLA_U8 },
  	[OMCI_ATTR_AGENT_FAKE_OMCI] = { .type = NLA_U8 },
@@ -327,7 +320,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	[OMCI_ATTR_CLASS_ID] = { .type = NLA_U16 },
  	[OMCI_ATTR_ENTITY_ID] = { .type = NLA_U16 },
  	[OMCI_ATTR_ATTR_MASK] = { .type = NLA_U16 },
-@@ -750,6 +751,14 @@ static int omci_cmd_agent_set(struct sk_buff *skb, struct genl_info *info)
+@@ -750,6 +751,14 @@ static int omci_cmd_agent_set(struct sk_
  		if (ret)
  			goto out;
  	}
@@ -342,7 +335,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	if (info->attrs[OMCI_ATTR_OLT_PROFILE_CONFIGURED]) {
  		value = nla_get_u8(info->attrs[OMCI_ATTR_OLT_PROFILE_CONFIGURED]);
  		ret = omci_agent_config_set(odev, OMCI_CONFIG_OLT_PROFILE,
-@@ -1402,6 +1411,29 @@ void omci_device_set_identity(struct omci_device *odev,
+@@ -1402,6 +1411,29 @@ void omci_device_set_identity(struct omc
  }
  EXPORT_SYMBOL_GPL(omci_device_set_identity);
  
@@ -372,7 +365,6 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  void omci_device_set_onu_id(struct omci_device *odev, u16 onu_id)
  {
  	spin_lock_bh(&odev->state_lock);
-diff --git a/net/omci/internal.h b/net/omci/internal.h
 --- a/net/omci/internal.h
 +++ b/net/omci/internal.h
 @@ -64,6 +64,7 @@ struct omci_agent_config {
@@ -393,7 +385,7 @@ diff --git a/net/omci/internal.h b/net/omci/internal.h
  	u8 profile_effective;
  	u32 profile_quirks;
  
-@@ -135,6 +138,7 @@ int omci_agent_init(struct omci_device *odev);
+@@ -135,6 +138,7 @@ int omci_agent_init(struct omci_device *
  void omci_agent_cleanup(struct omci_device *odev);
  void omci_agent_receive(struct omci_device *odev, const struct sk_buff *skb);
  void omci_agent_channel_changed(struct omci_device *odev, bool valid);
@@ -401,4 +393,3 @@ diff --git a/net/omci/internal.h b/net/omci/internal.h
  int omci_agent_put_status(struct sk_buff *msg, struct omci_device *odev);
  int omci_agent_config_get(struct omci_device *odev, u16 key,
  			  void *value, size_t *len);
-

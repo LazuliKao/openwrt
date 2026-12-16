@@ -37,10 +37,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/optical/airoha/airoha_lddla_core.c | 37 +++++++++++++++++---------
  1 file changed, 25 insertions(+), 12 deletions(-)
 
-diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optical/airoha/airoha_lddla_core.c
 --- a/drivers/net/optical/airoha/airoha_lddla_core.c
 +++ b/drivers/net/optical/airoha/airoha_lddla_core.c
-@@ -182,17 +182,9 @@ int lddla_rd32(struct airoha_lddla *lddla, u16 addr, u32 *val)
+@@ -182,17 +182,9 @@ int lddla_rd32(struct airoha_lddla *lddl
  	return 0;
  }
  
@@ -60,7 +59,7 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  
  	while (!mutex_trylock(&lddla->lock)) {
  		if (signal_pending(current))
-@@ -204,6 +196,27 @@ int lddla_lock(struct airoha_lddla *lddla)
+@@ -204,6 +196,27 @@ int lddla_lock(struct airoha_lddla *lddl
  	return 0;
  }
  
@@ -88,7 +87,7 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  /* ------------------------------------------------------------------ */
  /* Shared BOB / calibration store                                     */
  /* ------------------------------------------------------------------ */
-@@ -575,7 +588,7 @@ static int airoha_lddla_frontend_tx_rearm(struct optical_frontend *frontend)
+@@ -575,7 +588,7 @@ static int airoha_lddla_frontend_tx_rear
  	if (!lddla || !lddla->ops->tx_rearm)
  		return -EOPNOTSUPP;
  
@@ -97,7 +96,7 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  	if (ret)
  		return ret;
  
-@@ -594,7 +607,7 @@ airoha_lddla_frontend_tx_timing_calibrate(struct optical_frontend *frontend)
+@@ -594,7 +607,7 @@ airoha_lddla_frontend_tx_timing_calibrat
  	if (!lddla || !lddla->ops->tx_timing_calibrate)
  		return -EOPNOTSUPP;
  
@@ -106,4 +105,3 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  	if (ret)
  		return ret;
  
-

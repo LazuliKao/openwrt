@@ -18,8 +18,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.h          |   10 +
  11 files changed, 2998 insertions(+), 2140 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 @@ -0,0 +1,117 @@
@@ -140,7 +138,6 @@ new file mode 100644
 +        sfp = <&pon0>;
 +    };
 +...
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -44,26 +44,17 @@ config NET_AIROHA_SOC_WED
@@ -178,10 +175,9 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
 +	  registration and security support.
  
  endif #NET_VENDOR_AIROHA
-diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/Makefile
 --- a/drivers/net/ethernet/airoha/Makefile
 +++ b/drivers/net/ethernet/airoha/Makefile
-@@ -10,7 +10,6 @@ obj-$(CONFIG_NET_AIROHA_NPU) += airoha_npu.o
+@@ -10,7 +10,6 @@ obj-$(CONFIG_NET_AIROHA_NPU) += airoha_n
  
  airoha-eth-$(CONFIG_NET_AIROHA_SOC_WED) += airoha_wed.o airoha_wed_debugfs.o
  
@@ -193,8 +189,6 @@ diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/
 +# Airoha/EcoNet shared GPON + EPON MAC complex
 +obj-$(CONFIG_AIROHA_XPON) += airoha-xpon.o
 +airoha-xpon-y := airoha_xpon.o airoha_ploam.o
-diff --git a/drivers/net/ethernet/airoha/airoha_epon.c b/drivers/net/ethernet/airoha/airoha_epon.c
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/airoha_epon.c
 +++ /dev/null
 @@ -1,798 +0,0 @@
@@ -996,7 +990,6 @@ deleted file mode 100644
 -MODULE_DESCRIPTION("EcoNet EN7521/EN7526 EPON MAC driver");
 -MODULE_AUTHOR("Benjamin Larsson <benjamin.larsson@genexis.eu>");
 -MODULE_LICENSE("GPL");
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
 @@ -3,6 +3,7 @@
@@ -1016,7 +1009,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  u32 airoha_rr(void __iomem *base, u32 offset)
  {
  	return readl(base + offset);
-@@ -148,6 +151,102 @@ static int airoha_set_macaddr(struct airoha_gdm_dev *dev, const u8 *addr)
+@@ -148,6 +151,102 @@ static int airoha_set_macaddr(struct air
  	return 0;
  }
  
@@ -1119,7 +1112,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static void airoha_set_gdm_port_fwd_cfg(struct airoha_eth *eth, u32 addr,
  					u32 val)
  {
-@@ -1999,9 +2098,9 @@ static void airoha_hw_cleanup(struct airoha_eth *eth)
+@@ -1999,9 +2098,9 @@ static void airoha_hw_cleanup(struct air
  {
  	int i;
  
@@ -1130,7 +1123,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  }
  
  static void airoha_qdma_start_napi(struct airoha_qdma *qdma)
-@@ -3992,12 +4091,15 @@ static int airoha_setup_phylink(struct net_device *netdev)
+@@ -3992,12 +4091,15 @@ static int airoha_setup_phylink(struct n
  	config->type = PHYLINK_NETDEV;
  
  	/*
@@ -1148,7 +1141,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  		__set_bit(PHY_INTERFACE_MODE_INTERNAL,
  			  config->supported_interfaces);
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -151,6 +151,11 @@ enum airoha_gdm_index {
@@ -1163,7 +1155,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  enum {
  	FE_PSE_PORT_CDM1,
  	FE_PSE_PORT_GDM1,
-@@ -767,6 +772,10 @@ static inline bool airoha_qdma_is_lro_queue(struct airoha_queue *q)
+@@ -767,6 +772,10 @@ static inline bool airoha_qdma_is_lro_qu
  	}
  }
  
@@ -1174,8 +1166,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  int airoha_get_fe_port(struct airoha_gdm_dev *dev);
  bool airoha_is_valid_gdm_dev(struct airoha_eth *eth,
  			     struct airoha_gdm_dev *dev);
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon.c b/drivers/net/ethernet/airoha/airoha_gpon.c
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/airoha_gpon.c
 +++ /dev/null
 @@ -1,1295 +0,0 @@
@@ -2474,8 +2464,6 @@ deleted file mode 100644
 -MODULE_DESCRIPTION("EcoNet EN7521/EN7526 GPON MAC driver");
 -MODULE_AUTHOR("Benjamin Larsson <benjamin.larsson@genexis.eu>");
 -MODULE_LICENSE("GPL");
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon.h b/drivers/net/ethernet/airoha/airoha_gpon.h
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/airoha_gpon.h
 +++ /dev/null
 @@ -1,23 +0,0 @@
@@ -2502,7 +2490,6 @@ deleted file mode 100644
 -void gpon_omci_rx_frame(struct net_device *gpon_dev, struct sk_buff *skb);
 -
 -#endif /* _ECONET_GPON_H */
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -95,6 +95,7 @@
@@ -2531,8 +2518,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  
  #define REG_FE_CPORT_CFG		(GDM1_BASE + 0x40)
  #define FE_CPORT_DIS_FE2GSW_CRC		BIT(31)
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
 @@ -0,0 +1,2734 @@
@@ -5270,8 +5255,6 @@ new file mode 100644
 +MODULE_DESCRIPTION("Airoha/EcoNet unified GPON and EPON MAC driver");
 +MODULE_AUTHOR("Benjamin Larsson <benjamin.larsson@genexis.eu>");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/airoha/airoha_xpon.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.h
 @@ -0,0 +1,10 @@
@@ -5285,4 +5268,3 @@ new file mode 100644
 +void gpon_omci_rx_frame(struct net_device *gpon_dev, struct sk_buff *skb);
 +
 +#endif /* _AIROHA_XPON_H */
-
