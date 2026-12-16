@@ -19,10 +19,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_tso.h           |  16 ++
  4 files changed, 303 insertions(+), 19 deletions(-)
 
-diff --git a/Documentation/networking/device_drivers/ethernet/airoha/tso.rst b/Documentation/networking/device_drivers/ethernet/airoha/tso.rst
 --- a/Documentation/networking/device_drivers/ethernet/airoha/tso.rst
 +++ b/Documentation/networking/device_drivers/ethernet/airoha/tso.rst
-@@ -36,9 +36,10 @@ using QDMA. Setting only the TSO bit on a fragmented QDMA chain does not
+@@ -36,9 +36,10 @@ using QDMA. Setting only the TSO bit on
  implement v2. When the option is disabled, EN7523 GDM2 retains software
  segmentation and linear TX.
  
@@ -36,7 +35,7 @@ diff --git a/Documentation/networking/device_drivers/ethernet/airoha/tso.rst b/D
  before a buffer is unmapped. Polling continues while descriptors remain,
  including after the final packet of a connection. Interface shutdown and
  PON channel retirement drain PDMA and reset it before releasing buffers
-@@ -76,3 +77,59 @@ To return an enabled build to linear software TX during diagnosis, disable
+@@ -76,3 +77,59 @@ To return an enabled build to linear sof
  SG and TSO together, for example::
  
    ethtool -K pon0 tso off gso off sg off
@@ -96,10 +95,9 @@ diff --git a/Documentation/networking/device_drivers/ethernet/airoha/tso.rst b/D
 +to the airoha-eth entry in the module loader configuration and reboot. For
 +a built-in driver, use ``airoha_eth.pdma_irq=0`` on the kernel command
 +line. The parameter cannot be switched while the driver is running.
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -8609,7 +8609,8 @@ static int airoha_get_sset_count(struct net_device *netdev, int sset)
+@@ -8609,7 +8609,8 @@ static int airoha_get_sset_count(struct
  	if (sset != ETH_SS_STATS)
  		return -EOPNOTSUPP;
  
@@ -109,7 +107,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  }
  
  static void airoha_get_strings(struct net_device *netdev, u32 sset, u8 *data)
-@@ -8623,6 +8624,7 @@ static void airoha_get_strings(struct net_device *netdev, u32 sset, u8 *data)
+@@ -8623,6 +8624,7 @@ static void airoha_get_strings(struct ne
  	for (i = 0; i < ARRAY_SIZE(airoha_fe_irq_names); i++)
  		if (dev->eth->fe_irq_mask & BIT(i))
  			ethtool_puts(&data, airoha_fe_irq_names[i]);
@@ -117,7 +115,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  }
  
  static void airoha_get_ethtool_stats(struct net_device *netdev,
-@@ -8634,6 +8636,7 @@ static void airoha_get_ethtool_stats(struct net_device *netdev,
+@@ -8634,6 +8636,7 @@ static void airoha_get_ethtool_stats(str
  	for (i = 0; i < ARRAY_SIZE(airoha_fe_irq_names); i++)
  		if (dev->eth->fe_irq_mask & BIT(i))
  			*data++ = atomic64_read(&dev->eth->fe_irq_stats[i]);
@@ -125,7 +123,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  }
  
  static void airoha_ethtool_get_mac_stats(struct net_device *netdev,
-diff --git a/drivers/net/ethernet/airoha/airoha_tso.c b/drivers/net/ethernet/airoha/airoha_tso.c
 --- a/drivers/net/ethernet/airoha/airoha_tso.c
 +++ b/drivers/net/ethernet/airoha/airoha_tso.c
 @@ -1,9 +1,12 @@
@@ -215,7 +212,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_tso.c b/drivers/net/ethernet/air
  enum airoha_tso_version airoha_tso_version(struct airoha_eth *eth)
  {
  	if (!IS_ENABLED(CONFIG_NET_AIROHA_TSO))
-@@ -223,18 +279,90 @@ static void airoha_tso_wake(struct airoha_tso *tso,
+@@ -223,18 +279,90 @@ static void airoha_tso_wake(struct airoh
  	}
  }
  
@@ -308,7 +305,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_tso.c b/drivers/net/ethernet/air
  	int done = 0, i;
  
  	if (!budget)
-@@ -243,11 +371,30 @@ static int airoha_tso_poll(struct napi_struct *napi, int budget)
+@@ -243,11 +371,30 @@ static int airoha_tso_poll(struct napi_s
  		done += airoha_tso_reap(tso, (tso->next_ring + i) % TSO_RINGS,
  				       budget - done);
  	tso->next_ring ^= 1;
@@ -343,7 +340,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_tso.c b/drivers/net/ethernet/air
  	return done;
  }
  
-@@ -259,6 +406,7 @@ netdev_tx_t airoha_tso_xmit(struct sk_buff *skb, struct net_device *dev,
+@@ -259,6 +406,7 @@ netdev_tx_t airoha_tso_xmit(struct sk_bu
  	struct netdev_queue *txq = skb_get_tx_queue(dev, skb);
  	struct airoha_tso_ring *q;
  	unsigned int n = 1 + skb_shinfo(skb)->nr_frags, i;
@@ -351,7 +348,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_tso.c b/drivers/net/ethernet/air
  	u16 index;
  
  	if (unlikely(!tso || ring >= TSO_RINGS || !skb_headlen(skb) ||
-@@ -310,6 +458,9 @@ netdev_tx_t airoha_tso_xmit(struct sk_buff *skb, struct net_device *dev,
+@@ -310,6 +458,9 @@ netdev_tx_t airoha_tso_xmit(struct sk_bu
  	dev_hold(dev);
  	q->head = index;
  	q->queued += n;
@@ -361,7 +358,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_tso.c b/drivers/net/ethernet/air
  	skb_tx_timestamp(skb);
  	netdev_tx_sent_queue(txq, skb->len);
  	if (TSO_DESCS - q->queued <= MAX_SKB_FRAGS + 1)
-@@ -317,7 +468,14 @@ netdev_tx_t airoha_tso_xmit(struct sk_buff *skb, struct net_device *dev,
+@@ -317,7 +468,14 @@ netdev_tx_t airoha_tso_xmit(struct sk_bu
  	dma_wmb();
  	airoha_fe_wr(tso->eth, TSO_RING_CPU(ring), q->head);
  	spin_unlock_bh(&q->lock);
@@ -377,7 +374,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_tso.c b/drivers/net/ethernet/air
  	return NETDEV_TX_OK;
  
  unmap:
-@@ -361,15 +519,59 @@ static void airoha_tso_program(struct airoha_tso *tso)
+@@ -361,15 +519,59 @@ static void airoha_tso_program(struct ai
  	tso->programmed = true;
  }
  
@@ -437,7 +434,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_tso.c b/drivers/net/ethernet/air
  	for (i = 0; i < TSO_RINGS; i++) {
  		spin_lock_bh(&tso->ring[i].lock);
  		spin_unlock_bh(&tso->ring[i].lock);
-@@ -428,9 +630,7 @@ void airoha_tso_flush(struct airoha_eth *eth, struct net_device *stopping)
+@@ -428,9 +630,7 @@ void airoha_tso_flush(struct airoha_eth
  		goto out;
  	}
  	airoha_tso_program(tso);
@@ -448,7 +445,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_tso.c b/drivers/net/ethernet/air
  	airoha_tso_wake(tso, stopping);
  out:
  	mutex_unlock(&tso->mutex);
-@@ -439,11 +639,15 @@ void airoha_tso_flush(struct airoha_eth *eth, struct net_device *stopping)
+@@ -439,11 +639,15 @@ out:
  void airoha_tso_cleanup(struct airoha_eth *eth)
  {
  	struct airoha_tso *tso = eth->tso;
@@ -466,7 +463,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_tso.c b/drivers/net/ethernet/air
  		/* Retain DMA buffers rather than free memory still owned by a
  		 * controller which could not be stopped/reset.
  		 */
-@@ -484,6 +688,9 @@ int airoha_tso_init(struct airoha_eth *eth)
+@@ -484,6 +688,9 @@ int airoha_tso_init(struct airoha_eth *e
  	tso->rst = rst;
  	eth->tso = tso;
  	mutex_init(&tso->mutex);
@@ -476,7 +473,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_tso.c b/drivers/net/ethernet/air
  	hrtimer_setup(&tso->timer, airoha_tso_timer, CLOCK_MONOTONIC,
  		      HRTIMER_MODE_REL);
  	netif_napi_add_tx(eth->napi_dev, &tso->napi, airoha_tso_poll);
-@@ -506,9 +713,10 @@ int airoha_tso_init(struct airoha_eth *eth)
+@@ -506,9 +713,10 @@ int airoha_tso_init(struct airoha_eth *e
  	if (err)
  		goto error;
  	airoha_tso_program(tso);
@@ -490,7 +487,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_tso.c b/drivers/net/ethernet/air
  	return 0;
  error:
  	airoha_tso_cleanup(eth);
-diff --git a/drivers/net/ethernet/airoha/airoha_tso.h b/drivers/net/ethernet/airoha/airoha_tso.h
 --- a/drivers/net/ethernet/airoha/airoha_tso.h
 +++ b/drivers/net/ethernet/airoha/airoha_tso.h
 @@ -9,6 +9,9 @@
@@ -503,7 +499,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_tso.h b/drivers/net/ethernet/air
  netdev_features_t airoha_tso_features_check(struct sk_buff *skb,
  					    struct net_device *dev,
  					    netdev_features_t features);
-@@ -20,6 +23,19 @@ void airoha_tso_flush(struct airoha_eth *eth, struct net_device *stopping);
+@@ -20,6 +23,19 @@ void airoha_tso_flush(struct airoha_eth
  netdev_tx_t airoha_tso_xmit(struct sk_buff *skb, struct net_device *dev,
  			    unsigned int ring, u32 msg0, u32 msg1);
  #else
@@ -523,4 +519,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_tso.h b/drivers/net/ethernet/air
  static inline enum airoha_tso_version
  airoha_tso_version(struct airoha_eth *eth)
  {
-

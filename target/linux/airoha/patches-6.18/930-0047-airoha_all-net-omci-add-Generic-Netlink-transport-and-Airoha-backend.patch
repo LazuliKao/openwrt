@@ -33,7 +33,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/core.c                                | 763 +++++++++++++++++++++++++
  16 files changed, 1197 insertions(+), 222 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -53,11 +53,12 @@ config AIROHA_XPON
@@ -51,19 +50,17 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
 +	  includes IEEE 802.3 MPCP LLID registration and security support.
  
  endif #NET_VENDOR_AIROHA
-diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/Makefile
 --- a/drivers/net/ethernet/airoha/Makefile
 +++ b/drivers/net/ethernet/airoha/Makefile
-@@ -12,4 +12,4 @@ airoha-eth-$(CONFIG_NET_AIROHA_SOC_WED) += airoha_wed.o airoha_wed_debugfs.o
+@@ -12,4 +12,4 @@ airoha-eth-$(CONFIG_NET_AIROHA_SOC_WED)
  
  # Airoha/EcoNet shared GPON + EPON MAC complex
  obj-$(CONFIG_AIROHA_XPON) += airoha-xpon.o
 -airoha-xpon-y := airoha_xpon.o airoha_ploam.o
 +airoha-xpon-y := airoha_xpon.o airoha_ploam.o airoha_gpon_omci.o
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -247,6 +247,41 @@ int airoha_eth_set_xpon_datapath(struct net_device *netdev,
+@@ -247,6 +247,41 @@ int airoha_eth_set_xpon_datapath(struct
  }
  EXPORT_SYMBOL_GPL(airoha_eth_set_xpon_datapath);
  
@@ -105,7 +102,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static void airoha_set_gdm_port_fwd_cfg(struct airoha_eth *eth, u32 addr,
  					u32 val)
  {
-@@ -1050,13 +1085,14 @@ static struct sk_buff *airoha_qdma_lro_rx_skb(struct airoha_queue *q,
+@@ -1050,13 +1085,14 @@ static struct sk_buff *airoha_qdma_lro_r
  static struct sk_buff *airoha_qdma_build_rx_skb(struct airoha_queue *q,
  						struct airoha_qdma_desc *desc,
  						struct airoha_queue_entry *e,
@@ -122,7 +119,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		skb = airoha_qdma_lro_rx_skb(q, desc, e);
  		if (!skb)
  			return NULL;
-@@ -1075,7 +1111,12 @@ static struct sk_buff *airoha_qdma_build_rx_skb(struct airoha_queue *q,
+@@ -1075,7 +1111,12 @@ static struct sk_buff *airoha_qdma_build
  	skb_mark_for_recycle(skb);
  	skb->dev = netdev;
  	skb_record_rx_queue(skb, qid);
@@ -136,7 +133,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	return skb;
  }
-@@ -1142,7 +1183,11 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -1142,7 +1183,11 @@ static int airoha_qdma_rx_process(struct
  
  		netdev = netdev_from_priv(dev);
  		if (!q->skb) { /* first buffer */
@@ -149,7 +146,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			if (!q->skb)
  				goto free_frag;
  		} else { /* scattered frame */
-@@ -1160,6 +1205,40 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -1160,6 +1205,40 @@ static int airoha_qdma_rx_process(struct
  		if (FIELD_GET(QDMA_DESC_MORE_MASK, desc_ctrl))
  			continue;
  
@@ -190,7 +187,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		if (netdev_uses_dsa(netdev)) {
  			struct airoha_gdm_port *port = dev->port;
  
-@@ -2842,11 +2921,12 @@ static int airoha_dev_set_features(struct net_device *netdev,
+@@ -2842,11 +2921,12 @@ static int airoha_dev_set_features(struc
  	return 0;
  }
  
@@ -206,7 +203,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	struct airoha_queue_entry *e;
  	struct airoha_qdma *qdma;
  	struct netdev_queue *txq;
-@@ -2860,25 +2940,35 @@ static netdev_tx_t airoha_dev_xmit(struct sk_buff *skb,
+@@ -2860,25 +2940,35 @@ static netdev_tx_t airoha_dev_xmit(struc
  	rcu_read_lock();
  	qdma = rcu_dereference(dev->qdma);
  	qid = airoha_qdma_get_txq(qdma, skb_get_queue_mapping(skb));
@@ -248,7 +245,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		if (skb_cow_head(skb, 0))
  			goto error;
  
-@@ -2991,6 +3081,11 @@ static netdev_tx_t airoha_dev_xmit(struct sk_buff *skb,
+@@ -2991,6 +3081,11 @@ error_unmap:
  
  	spin_unlock_bh(&q->lock);
  error:
@@ -260,7 +257,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	dev_kfree_skb_any(skb);
  	netdev->stats.tx_dropped++;
  	rcu_read_unlock();
-@@ -2998,6 +3093,31 @@ static netdev_tx_t airoha_dev_xmit(struct sk_buff *skb,
+@@ -2998,6 +3093,31 @@ error:
  	return NETDEV_TX_OK;
  }
  
@@ -292,7 +289,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static void airoha_ethtool_get_drvinfo(struct net_device *netdev,
  				       struct ethtool_drvinfo *info)
  {
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -584,6 +584,16 @@ enum airoha_priv_flags {
@@ -321,7 +317,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  	struct phylink *phylink;
  	struct phylink_config phylink_config;
  };
-@@ -772,6 +784,12 @@ static inline bool airoha_qdma_is_lro_queue(struct airoha_queue *q)
+@@ -772,6 +784,12 @@ static inline bool airoha_qdma_is_lro_qu
  	}
  }
  
@@ -334,8 +330,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  int airoha_eth_set_xpon_mode(struct net_device *netdev,
  			      enum airoha_xpon_mode mode);
  int airoha_eth_set_xpon_datapath(struct net_device *netdev,
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethernet/airoha/airoha_gpon_omci.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 @@ -0,0 +1,79 @@
@@ -418,8 +412,6 @@ new file mode 100644
 +	omci_device_receive(omci->odev, skb, gem_port_id, omci_flags);
 +	return true;
 +}
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethernet/airoha/airoha_gpon_omci.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_gpon_omci.h
 @@ -0,0 +1,29 @@
@@ -452,7 +444,6 @@ new file mode 100644
 +			      u16 gem_port_id, u32 flags);
 +
 +#endif /* _AIROHA_GPON_OMCI_H */
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -973,6 +973,13 @@
@@ -469,7 +460,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  #define QDMA_ETH_RXMSG_SPTAG		GENMASK(21, 14)
  /* RX MSG1 */
  #define QDMA_ETH_RXMSG_DEI_MASK		BIT(31)
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
 @@ -37,11 +37,12 @@
@@ -486,11 +476,10 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  /* Linux 6.18 replaced from_timer() with timer_container_of().
   * Keep the driver buildable on older kernel trees as well.
-@@ -547,23 +548,6 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
-  */
+@@ -548,23 +549,6 @@ static void airoha_xpon_phy_stop(struct
  #define GPON_PHY_GUARD_BIT_NUM	20
  
--/* -----------------------------------------------------------------------
+ /* -----------------------------------------------------------------------
 - * OMCI network device
 - * -------------------------------------------------------------------- */
 -
@@ -507,9 +496,10 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 -	u64			tx_bytes;
 -};
 -
- /* -----------------------------------------------------------------------
+-/* -----------------------------------------------------------------------
   * GPON private data
   * -------------------------------------------------------------------- */
+ 
 @@ -600,7 +584,9 @@ struct gpon_priv {
  	bool			phy_powered;
  	struct device_node	*eth_node;
@@ -521,7 +511,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	struct sfp_bus		*sfp_bus;
  	struct device		*lddla_dev;
  	int			irq;
-@@ -1166,6 +1152,7 @@ static void gpon_cb_set_onu_id(void *hw_priv, u8 onu_id)
+@@ -1166,6 +1152,7 @@ static void gpon_cb_set_onu_id(void *hw_
  
  	dev_info(priv->dev, "GPON assigned ONU-ID %u\n", onu_id);
  	gpon_write(priv, GPON_ONU_ID, ONU_ID_VLD | (onu_id & ONU_ID_MASK));
@@ -529,7 +519,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	gpon_dump_activation_regs(priv, "ONU-ID assigned");
  }
  
-@@ -1355,25 +1342,13 @@ static void gpon_cb_set_ber_interval(void *hw_priv, u32 interval_ms)
+@@ -1355,25 +1342,13 @@ static void gpon_cb_set_ber_interval(voi
  static void gpon_cb_set_omci_gem(void *hw_priv, u16 gem_port_id, bool valid)
  {
  	struct gpon_priv *priv = hw_priv;
@@ -556,7 +546,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static void gpon_cb_set_gem_encryption(void *hw_priv, u16 port_id,
-@@ -1450,6 +1425,7 @@ static void gpon_cb_state_changed(void *hw_priv, enum gpon_state state)
+@@ -1450,6 +1425,7 @@ static void gpon_cb_state_changed(void *
  	dev_info(priv->dev, "GPON state -> %s (%u), activation_reg=%#08x\n",
  		 gpon_state_name(state), state,
  		 gpon_read(priv, GPON_ACTIVATION_ST));
@@ -564,7 +554,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	if (state == GPON_O4_RANGING || state == GPON_O5_OPERATION)
  		gpon_dump_activation_regs(priv, "state transition");
-@@ -1484,22 +1460,16 @@ static void gpon_cb_state_changed(void *hw_priv, enum gpon_state state)
+@@ -1484,22 +1460,16 @@ static void gpon_cb_state_changed(void *
  		mod_delayed_work(priv->fsm_wq, &priv->to2_work,
  				 msecs_to_jiffies(GPON_TO2_MS));
  		netif_carrier_off(priv->netdev);
@@ -587,7 +577,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		break;
  	default:
  		break;
-@@ -1628,7 +1598,6 @@ static int gpon_enable(struct gpon_priv *priv)
+@@ -1628,7 +1598,6 @@ static int gpon_enable(struct gpon_priv
  
  static void gpon_disable(struct gpon_priv *priv)
  {
@@ -595,7 +585,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	int ret;
  
  	dev_info(priv->dev,
-@@ -1675,11 +1644,8 @@ static void gpon_disable(struct gpon_priv *priv)
+@@ -1675,11 +1644,8 @@ static void gpon_disable(struct gpon_pri
  	gpon_reset_activation_context(priv);
  	gpon_write(priv, GPON_OMCI_ID, 0);
  
@@ -609,7 +599,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	ret = gpon_set_fe_datapath(priv, false);
  	if (ret)
-@@ -1697,8 +1663,6 @@ static void gpon_disable(struct gpon_priv *priv)
+@@ -1697,8 +1663,6 @@ static void gpon_disable(struct gpon_pri
  
  	ploam_reset(priv->ploam);
  	netif_carrier_off(priv->netdev);
@@ -618,11 +608,10 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	dev_info(priv->dev, "GPON MAC stopped, state reset to %s\n",
  		 gpon_state_name(ploam_get_state(priv->ploam)));
  }
-@@ -1895,149 +1859,6 @@ static irqreturn_t gpon_isr(int irq, void *data)
- 	return IRQ_HANDLED;
+@@ -1896,149 +1860,6 @@ static irqreturn_t gpon_isr(int irq, voi
  }
  
--/* -----------------------------------------------------------------------
+ /* -----------------------------------------------------------------------
 - * OMCI network device
 - * -------------------------------------------------------------------- */
 -
@@ -765,10 +754,11 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 -	priv->omci_dev = NULL;
 -}
 -
- /* -----------------------------------------------------------------------
+-/* -----------------------------------------------------------------------
   * SFP upstream ops
   * -------------------------------------------------------------------- */
-@@ -2358,19 +2179,34 @@ static int gpon_probe(struct platform_device *pdev)
+ 
+@@ -2358,19 +2179,34 @@ static int gpon_probe(struct platform_de
  		goto err_del_upstream;
  	}
  
@@ -809,7 +799,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  err_unreg_netdev:
  	unregister_netdev(netdev);
  err_del_upstream:
-@@ -2403,7 +2239,11 @@ static void gpon_remove(struct platform_device *pdev)
+@@ -2403,7 +2239,11 @@ static void gpon_remove(struct platform_
  		cancel_delayed_work_sync(&priv->to1_work);
  		cancel_delayed_work_sync(&priv->to2_work);
  	}
@@ -822,7 +812,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	unregister_netdev(priv->netdev);
  	sfp_bus_del_upstream(priv->sfp_bus);
  	sfp_bus_put(priv->sfp_bus);
-@@ -3502,6 +3342,7 @@ static struct platform_driver airoha_xpon_driver = {
+@@ -3502,6 +3342,7 @@ static struct platform_driver airoha_xpo
  		.of_match_table = airoha_xpon_of_match,
  	},
  };
@@ -830,8 +820,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  module_platform_driver(airoha_xpon_driver);
  
  MODULE_DESCRIPTION("Airoha/EcoNet unified GPON and EPON MAC driver");
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/airoha/airoha_xpon.h
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/airoha_xpon.h
 +++ /dev/null
 @@ -1,10 +0,0 @@
@@ -845,8 +833,6 @@ deleted file mode 100644
 -void gpon_omci_rx_frame(struct net_device *gpon_dev, struct sk_buff *skb);
 -
 -#endif /* _AIROHA_XPON_H */
-diff --git a/include/net/omci.h b/include/net/omci.h
-new file mode 100644
 --- /dev/null
 +++ b/include/net/omci.h
 @@ -0,0 +1,36 @@
@@ -886,8 +872,6 @@ new file mode 100644
 +			 u16 gem_port_id, u32 flags);
 +
 +#endif /* _NET_OMCI_H */
-diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
-new file mode 100644
 --- /dev/null
 +++ b/include/uapi/linux/omci.h
 @@ -0,0 +1,76 @@
@@ -967,7 +951,6 @@ new file mode 100644
 +#define OMCI_CAP_HW_MIC		(1U << 0)
 +
 +#endif /* _UAPI_LINUX_OMCI_H */
-diff --git a/net/Kconfig b/net/Kconfig
 --- a/net/Kconfig
 +++ b/net/Kconfig
 @@ -87,6 +87,7 @@ config NET_CRC32C
@@ -978,7 +961,6 @@ diff --git a/net/Kconfig b/net/Kconfig
  source "net/packet/Kconfig"
  source "net/psp/Kconfig"
  source "net/unix/Kconfig"
-diff --git a/net/Makefile b/net/Makefile
 --- a/net/Makefile
 +++ b/net/Makefile
 @@ -20,6 +20,7 @@ obj-$(CONFIG_XFRM)		+= xfrm/
@@ -989,8 +971,6 @@ diff --git a/net/Makefile b/net/Makefile
  obj-$(CONFIG_PACKET)		+= packet/
  obj-$(CONFIG_NET_KEY)		+= key/
  obj-$(CONFIG_BRIDGE)		+= bridge/
-diff --git a/net/omci/Kconfig b/net/omci/Kconfig
-new file mode 100644
 --- /dev/null
 +++ b/net/omci/Kconfig
 @@ -0,0 +1,9 @@
@@ -1003,8 +983,6 @@ new file mode 100644
 +	  a userspace agent through Generic Netlink. It maintains channel state,
 +	  queues received PDUs, and exposes transport statistics. The managed-
 +	  entity MIB and the ITU-T G.988 state machine remain in userspace.
-diff --git a/net/omci/Makefile b/net/omci/Makefile
-new file mode 100644
 --- /dev/null
 +++ b/net/omci/Makefile
 @@ -0,0 +1,4 @@
@@ -1012,8 +990,6 @@ new file mode 100644
 +obj-$(CONFIG_OMCI) += omci.o
 +
 +omci-y := core.o
-diff --git a/net/omci/core.c b/net/omci/core.c
-new file mode 100644
 --- /dev/null
 +++ b/net/omci/core.c
 @@ -0,0 +1,763 @@
@@ -1780,4 +1756,3 @@ new file mode 100644
 +
 +MODULE_DESCRIPTION("Generic OMCI transport");
 +MODULE_LICENSE("GPL");
-

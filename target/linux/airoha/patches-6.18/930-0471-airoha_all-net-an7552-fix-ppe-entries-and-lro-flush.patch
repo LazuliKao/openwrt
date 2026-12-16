@@ -12,10 +12,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_regs.h        |   2 +-
  5 files changed, 450 insertions(+), 58 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -2602,7 +2602,7 @@ static bool airoha_qdma_should_check_ppe_skb(struct airoha_eth *eth,
+@@ -2602,7 +2602,7 @@ static bool airoha_qdma_should_check_ppe
  	if (reason == AIROHA_PPE_CPU_REASON_HIT_UNBIND_RATE_REACHED)
  		return true;
  
@@ -24,7 +23,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		return false;
  
  	return reason == AIROHA_PPE_CPU_REASON_HIT_UNBIND ||
-@@ -2801,6 +2801,15 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -2801,6 +2801,15 @@ static int airoha_qdma_rx_process(struct
  			}
  		}
  
@@ -40,7 +39,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		if (eth->soc->gpon_metadata &&
  		    (READ_ONCE(dev->flags) & AIROHA_PRIV_F_XPON_MANAGED)) {
  			bool consumed;
-@@ -6678,6 +6687,7 @@ static void airoha_fe_lro_disable(struct airoha_eth *eth, int qdma_id)
+@@ -6678,6 +6687,7 @@ static void airoha_fe_lro_disable(struct
  	case airoha_an7552:
  		/* Only the first RXQ map exists on this four-ring variant. */
  		airoha_fe_clear(eth, REG_CDM_LRO_EN(id), AN7552_LRO_RXQ_EN_MASK);
@@ -48,7 +47,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		for (i = 0; i < EN7523_AIROHA_MAX_NUM_LRO_QUEUES; i++)
  			airoha_fe_clear(eth, REG_CDM_LRO_RXQ(id, i),
  					LRO_RXQ_MASK(i));
-@@ -7704,6 +7714,8 @@ static int airoha_dev_stop(struct net_device *netdev)
+@@ -7704,6 +7714,8 @@ static int airoha_dev_stop(struct net_de
  	airoha_tso_flush(dev->eth, netdev);
  	qdma = airoha_qdma_deref(dev);
  	airoha_gdm_update_hw_stats(dev);
@@ -57,7 +56,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	if (econet) {
  		scoped_guard(spinlock, &dev->reg_lock) {
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -619,6 +619,24 @@ struct airoha_foe_bridge {
@@ -117,7 +115,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  	struct airoha_ppe_v1 v1;
  };
  
-@@ -1557,6 +1586,9 @@ void airoha_ppe_set_cpu_port(struct airoha_gdm_dev *dev, u8 ppe_id, u8 fport);
+@@ -1557,6 +1586,9 @@ void airoha_ppe_set_cpu_port(struct airo
  bool airoha_ppe_is_enabled(struct airoha_eth *eth, int index);
  void airoha_ppe_check_skb(struct airoha_ppe_dev *dev, struct sk_buff *skb,
  			  u16 hash, bool rx_wlan);
@@ -127,7 +125,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  int airoha_ppe_setup_tc_wed(struct airoha_eth *eth, struct net_device *dev,
  			    enum tc_setup_type type, void *type_data);
  int airoha_ppe_setup_tc_block_cb(struct airoha_ppe_dev *dev, void *type_data);
-@@ -1564,8 +1596,6 @@ int airoha_ppe_init(struct airoha_eth *eth);
+@@ -1564,8 +1596,6 @@ int airoha_ppe_init(struct airoha_eth *e
  void airoha_ppe_deinit(struct airoha_eth *eth);
  void airoha_ppe_init_upd_mem(struct airoha_gdm_dev *dev, const u8 *addr);
  u32 airoha_ppe_get_total_num_entries(struct airoha_ppe *ppe);
@@ -136,7 +134,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  void airoha_ppe_foe_entry_get_stats(struct airoha_ppe *ppe, u32 hash,
  				    struct airoha_foe_stats64 *stats);
  void airoha_ppe_v1_read_entry(struct airoha_ppe *ppe, u16 hash,
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
 @@ -12,8 +12,12 @@
@@ -166,7 +163,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  static const struct rhashtable_params airoha_flow_table_params = {
  	.head_offset = offsetof(struct airoha_flow_table_entry, node),
  	.key_offset = offsetof(struct airoha_flow_table_entry, cookie),
-@@ -138,17 +148,72 @@ u32 airoha_ppe_get_total_num_entries(struct airoha_ppe *ppe)
+@@ -138,17 +148,72 @@ u32 airoha_ppe_get_total_num_entries(str
  {
  	u32 sram_num_entries = airoha_ppe_get_total_sram_num_entries(ppe);
  
@@ -247,7 +244,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  bool airoha_ppe_is_enabled(struct airoha_eth *eth, int index)
  {
  	if (eth->soc->foe_format == AIROHA_FOE_FORMAT_V1)
-@@ -240,6 +305,10 @@ static void airoha_ppe_hw_init(struct airoha_ppe *ppe)
+@@ -240,6 +305,10 @@ static void airoha_ppe_hw_init(struct ai
  	struct airoha_eth *eth = ppe->common.eth;
  	int i, sram_num_stats_entries;
  
@@ -258,7 +255,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	switch (eth->soc->foe_format) {
  	case AIROHA_FOE_FORMAT_V1:
  		airoha_ppe_v1_hw_init(ppe);
-@@ -422,6 +491,13 @@ static void airoha_ppe_hw_init(struct airoha_ppe *ppe)
+@@ -422,6 +491,13 @@ static void airoha_ppe_hw_init(struct ai
  		if (airoha_is(eth, airoha_an7552))
  			airoha_fe_clear(eth, REG_PPE_TB_CFG(i),
  					PPE_TB_CFG_FIN_FAST_RP_MASK);
@@ -272,7 +269,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  		/* The bind limits reset to zero, which keeps the AN7552 PPE
  		 * from learning any entry. Use the AN7552 SDK values.
-@@ -748,7 +824,7 @@ static int airoha_ppe_foe_entry_prepare(struct airoha_eth *eth,
+@@ -748,7 +824,7 @@ static int airoha_ppe_foe_entry_prepare(
  				return -EINVAL;
  			}
  
@@ -281,7 +278,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			    (dev->flags & AIROHA_PRIV_F_XPON_MANAGED) &&
  			    dev->xpon_mode == AIROHA_XPON_MODE_GPON) {
  				int ret;
-@@ -1160,6 +1236,9 @@ airoha_ppe_foe_get_entry_locked(struct airoha_ppe *ppe, u32 sw_idx)
+@@ -1160,6 +1236,9 @@ airoha_ppe_foe_get_entry_locked(struct a
  
  	lockdep_assert_held(&ppe_lock);
  
@@ -291,7 +288,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	if (sw_idx < sram_num_entries) {
  		u32 hw_idx = airoha_ppe_sw_to_hw_idx(ppe, sw_idx);
  		u32 *hwe = ppe->common.foe + sw_idx * AIROHA_FOE_ENTRY_SIZE;
-@@ -1187,23 +1266,26 @@ airoha_ppe_foe_get_entry_locked(struct airoha_ppe *ppe, u32 sw_idx)
+@@ -1187,23 +1266,26 @@ airoha_ppe_foe_get_entry_locked(struct a
  	return ppe->common.foe + sw_idx * AIROHA_FOE_ENTRY_SIZE;
  }
  
@@ -325,7 +322,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	int err = 0;
  
  	if (ppe->common.eth->soc->foe_format == AIROHA_FOE_FORMAT_V1) {
-@@ -1221,11 +1303,7 @@ int airoha_ppe_debugfs_read_entry(struct airoha_ppe *ppe, u32 index,
+@@ -1221,11 +1303,7 @@ int airoha_ppe_debugfs_read_entry(struct
  
  	/* Keep the SRAM access and its shadow copy under the same lock. */
  	spin_lock_bh(&ppe_lock);
@@ -338,7 +335,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	spin_unlock_bh(&ppe_lock);
  
  	return err;
-@@ -1305,7 +1383,8 @@ static bool airoha_ppe_foe_compare_entry(struct airoha_flow_table_entry *e,
+@@ -1305,7 +1383,8 @@ static bool airoha_ppe_foe_compare_entry
  	int type = FIELD_GET(AIROHA_FOE_IB1_BIND_PACKET_TYPE, e->data.ib1);
  	int len;
  
@@ -348,7 +345,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		return false;
  
  	if (type > PPE_PKT_TYPE_IPV4_DSLITE)
-@@ -1350,10 +1429,12 @@ static int airoha_ppe_foe_commit_entry(struct airoha_ppe *ppe,
+@@ -1350,10 +1429,12 @@ static int airoha_ppe_foe_commit_entry(s
  	struct airoha_foe_entry *hwe = ppe->common.foe + sw_idx * AIROHA_FOE_ENTRY_SIZE;
  	u32 ts = airoha_ppe_get_timestamp(ppe);
  	struct airoha_eth *eth = ppe->common.eth;
@@ -362,7 +359,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	       AIROHA_FOE_ENTRY_SIZE - sizeof(hwe->words[0]));
  	wmb();
  
-@@ -1435,12 +1516,11 @@ airoha_ppe_foe_commit_subflow_entry(struct airoha_ppe *ppe,
+@@ -1435,12 +1516,11 @@ airoha_ppe_foe_commit_subflow_entry(stru
  				    u32 sw_idx, bool rx_wlan)
  {
  	u32 mask = AIROHA_FOE_IB1_BIND_PACKET_TYPE | AIROHA_FOE_IB1_BIND_UDP;
@@ -377,7 +374,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		dev_err(ppe->common.eth->dev,
  			"Failed to get locked entry for subflow commit (hash: %u)\n",
  			sw_idx);
-@@ -1457,7 +1537,6 @@ airoha_ppe_foe_commit_subflow_entry(struct airoha_ppe *ppe,
+@@ -1457,7 +1537,6 @@ airoha_ppe_foe_commit_subflow_entry(stru
  	f->type = FLOW_TYPE_L2_SUBFLOW;
  	f->hash = sw_idx;
  
@@ -385,7 +382,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	hwe.ib1 = (hwe.ib1 & mask) | (e->data.ib1 & ~mask);
  
  	type = FIELD_GET(AIROHA_FOE_IB1_BIND_PACKET_TYPE, hwe.ib1);
-@@ -1466,16 +1545,23 @@ airoha_ppe_foe_commit_subflow_entry(struct airoha_ppe *ppe,
+@@ -1466,16 +1545,23 @@ airoha_ppe_foe_commit_subflow_entry(stru
  		hwe.ipv6.ib2 = e->data.bridge.ib2;
  		hwe.ipv6.l2.src_mac_hi = FIELD_PREP(AIROHA_FOE_MAC_SMAC_ID,
  						    0xf);
@@ -413,7 +410,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	airoha_ppe_foe_commit_entry(ppe, &hwe, sw_idx, rx_wlan);
  
  	return 0;
-@@ -1761,6 +1847,256 @@ airoha_ppe_ipv6_tuple_match(const struct airoha_foe_ipv6 *foe,
+@@ -1761,6 +1847,256 @@ airoha_ppe_ipv6_tuple_match(const struct
  	       foe->dest_port == skb->dst_port;
  }
  
@@ -670,7 +667,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  static bool
  airoha_ppe_foe_entry_match_skb_tuple(struct airoha_flow_table_entry *e,
  				     const struct airoha_ppe_skb_tuple *skb)
-@@ -1817,25 +2153,24 @@ static void airoha_ppe_foe_insert_entry(struct airoha_ppe *ppe,
+@@ -1817,25 +2153,24 @@ static void airoha_ppe_foe_insert_entry(
  {
  	struct airoha_flow_table_entry *e;
  	struct airoha_foe_bridge br = {};
@@ -702,7 +699,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		 * the slot either as INVALID (FOE_UNHIT) or as an auto-created
  		 * UNBIND entry (HIT_UNBIND, when SRAM auto-learn is active);
  		 * both must drive the same UNBIND/INVALID -> BIND commit.
-@@ -1854,7 +2189,8 @@ static void airoha_ppe_foe_insert_entry(struct airoha_ppe *ppe,
+@@ -1854,7 +2189,8 @@ static void airoha_ppe_foe_insert_entry(
  			}
  		}
  
@@ -712,7 +709,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	}
  
  	if (state == AIROHA_FOE_STATE_INVALID)
-@@ -1929,7 +2265,7 @@ static int airoha_ppe_foe_flow_commit_entry(struct airoha_ppe *ppe,
+@@ -1929,7 +2265,7 @@ static int airoha_ppe_foe_flow_commit_en
  	e->hash = 0xffff;
  
  	spin_lock_bh(&ppe_lock);
@@ -721,7 +718,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		hlist_add_head(&e->list, &ppe->pending_flows);
  	else
  		hlist_add_head(&e->list, &ppe->foe_flow[hash]);
-@@ -1968,12 +2304,11 @@ airoha_ppe_foe_flow_l2_entry_update(struct airoha_ppe *ppe,
+@@ -1968,12 +2304,11 @@ airoha_ppe_foe_flow_l2_entry_update(stru
  	lockdep_assert_held(&ppe_lock);
  
  	hlist_for_each_entry_safe(iter, n, &e->l2_flows, l2_subflow_node) {
@@ -736,7 +733,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			continue;
  
  		ib1 = READ_ONCE(hwe->ib1);
-@@ -1997,7 +2332,7 @@ airoha_ppe_foe_flow_l2_entry_update(struct airoha_ppe *ppe,
+@@ -1997,7 +2332,7 @@ airoha_ppe_foe_flow_l2_entry_update(stru
  static void airoha_ppe_foe_flow_entry_update(struct airoha_ppe *ppe,
  					     struct airoha_flow_table_entry *e)
  {
@@ -745,7 +742,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	spin_lock_bh(&ppe_lock);
  
-@@ -2009,11 +2344,23 @@ static void airoha_ppe_foe_flow_entry_update(struct airoha_ppe *ppe,
+@@ -2009,11 +2344,23 @@ static void airoha_ppe_foe_flow_entry_up
  	if (e->hash == 0xffff)
  		goto unlock;
  
@@ -772,7 +769,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	if (!airoha_ppe_foe_compare_entry(e, &hwe)) {
  		e->hash = 0xffff;
  		goto unlock;
-@@ -2701,6 +3048,11 @@ static int airoha_ppe_datapath_init(struct airoha_eth *eth)
+@@ -2701,6 +3048,11 @@ static int airoha_ppe_datapath_init(stru
  	}
  
  	eth->ppe = ppe;
@@ -784,10 +781,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	airoha_ppe_common_enable(&ppe->common);
  	airoha_whnat_set_ppe(ppe);
  	dev_info(eth->dev, "PPE Initialization completed successfully\n");
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
-@@ -126,12 +126,11 @@ static int airoha_ppe_debugfs_foe_json_show(struct seq_file *m, void *private)
+@@ -126,12 +126,11 @@ static int airoha_ppe_debugfs_foe_json_s
  		unsigned char h_source[ETH_ALEN] = {};
  		struct airoha_foe_stats64 stats = {};
  		unsigned char h_dest[ETH_ALEN];
@@ -802,7 +798,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  			continue;
  
  		state = FIELD_GET(AIROHA_FOE_IB1_BIND_STATE, hwe->ib1);
-@@ -247,12 +246,11 @@ static int airoha_ppe_debugfs_foe_show(struct seq_file *m, void *private,
+@@ -247,12 +246,11 @@ static int airoha_ppe_debugfs_foe_show(s
  		unsigned char h_source[ETH_ALEN] = {};
  		struct airoha_foe_stats64 stats = {};
  		unsigned char h_dest[ETH_ALEN];
@@ -817,7 +813,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  			continue;
  
  		state = FIELD_GET(AIROHA_FOE_IB1_BIND_STATE, hwe->ib1);
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -479,7 +479,7 @@
@@ -829,4 +824,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  #define EN7523_PPE_SRAM_HASH1_MODE_MASK		GENMASK(23, 22)
  #define EN7581_PPE_SRAM_HASH1_MODE_MASK		GENMASK(15, 12)
  #define EN7523_PPE_SRAM_HASH1_EN_MASK		BIT(29)
-

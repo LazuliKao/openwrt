@@ -23,10 +23,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/agent.c | 67 ++++++++++++++++++++++++++++++++++++--------------------
  1 file changed, 43 insertions(+), 24 deletions(-)
 
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
-@@ -2308,8 +2308,46 @@ static void omci_agent_reset_olt_objects_locked(struct omci_agent *agent)
+@@ -2308,8 +2308,46 @@ static void omci_agent_reset_olt_objects
  		xa_erase(&agent->mib, index);
  		kfree(object);
  	}
@@ -73,7 +72,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  }
  
  static int omci_agent_hw_update(struct omci_device *odev,
-@@ -3034,7 +3072,9 @@ static u8 omci_agent_set_locked(struct omci_device *odev, u16 class_id,
+@@ -3034,7 +3072,9 @@ static u8 omci_agent_set_locked(struct o
  	if (ret)
  		goto rollback_parameter;
  
@@ -84,7 +83,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	if (class_id == OMCI_CLASS_OLT_G) {
  		ret = omci_agent_profile_refresh_locked(odev, &object->olt_g,
  							profile_changed);
-@@ -3788,10 +3828,7 @@ omci_agent_build_response_locked(struct omci_device *odev,
+@@ -3788,10 +3828,7 @@ omci_agent_build_response_locked(struct
  		*content_len = 32;
  		break;
  	case OMCI_MSG_TYPE_MIB_RESET:
@@ -96,7 +95,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  			content[0] = OMCI_RESULT_PROCESSING_ERROR;
  		else
  			content[0] = OMCI_RESULT_SUCCESS;
-@@ -4624,27 +4661,9 @@ int omci_agent_mib_delete(struct omci_device *odev, u16 class_id,
+@@ -4624,27 +4661,9 @@ unlock:
  void omci_agent_mib_reset(struct omci_device *odev, bool all)
  {
  	struct omci_agent *agent = &odev->agent;
@@ -125,4 +124,3 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	mutex_unlock(&agent->lock);
  }
  
-

@@ -30,8 +30,6 @@ Co-authored-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/dt-bindings/clock/econet,en7580-scu.h      |   12 -
  20 files changed, 2271 insertions(+), 260 deletions(-)
 
-diff --git a/Documentation/admin-guide/pm/econet-cpufreq.rst b/Documentation/admin-guide/pm/econet-cpufreq.rst
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/admin-guide/pm/econet-cpufreq.rst
 @@ -0,0 +1,507 @@
@@ -542,7 +540,6 @@ new file mode 100644
 +Preserving other boot bits is not hardware validation of a new PLL mode or
 +board. Characterizing the 20 MHz CPU path still requires its boot PLL dump
 +and independent frequency measurements before enabling transitions.
-diff --git a/Documentation/admin-guide/pm/index.rst b/Documentation/admin-guide/pm/index.rst
 --- a/Documentation/admin-guide/pm/index.rst
 +++ b/Documentation/admin-guide/pm/index.rst
 @@ -10,3 +10,4 @@ Power Management
@@ -550,7 +547,6 @@ diff --git a/Documentation/admin-guide/pm/index.rst b/Documentation/admin-guide/
     system-wide
     working-state
 +   econet-cpufreq
-diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 --- a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 +++ b/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 @@ -41,7 +41,7 @@ properties:
@@ -628,7 +624,6 @@ diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Do
  additionalProperties: false
  
  examples:
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -8888,6 +8888,7 @@ ECONET MIPS PLATFORM
@@ -639,7 +634,7 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  F:	Documentation/devicetree/bindings/interrupt-controller/econet,en751221-intc.yaml
  F:	Documentation/devicetree/bindings/dma/econet,ecnt-gdma.yaml
  F:	Documentation/devicetree/bindings/dma/econet,ecnt-hsdma.yaml
-@@ -8899,12 +8900,11 @@ F:	Documentation/devicetree/bindings/usb/econet,en7528-xhci.yaml
+@@ -8899,12 +8900,11 @@ F:	Documentation/devicetree/bindings/usb
  F:	arch/mips/boot/dts/econet/
  F:	arch/mips/econet/
  F:	drivers/clocksource/timer-econet-en751221.c
@@ -654,7 +649,6 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  F:	include/dt-bindings/reset/econet,en751221-scu.h
  F:	include/dt-bindings/reset/econet,en7528-scu.h
  F:	include/dt-bindings/reset/econet,en7580-scu.h
-diff --git a/arch/mips/Kconfig b/arch/mips/Kconfig
 --- a/arch/mips/Kconfig
 +++ b/arch/mips/Kconfig
 @@ -392,10 +392,12 @@ config MACH_DECSTATION
@@ -670,7 +664,6 @@ diff --git a/arch/mips/Kconfig b/arch/mips/Kconfig
  	select SERIAL_8250
  	select SERIAL_OF_PLATFORM
  	select SYS_SUPPORTS_BIG_ENDIAN
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
 @@ -1,6 +1,6 @@
@@ -681,7 +674,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  
  #include <dt-bindings/reset/econet,en751221-scu.h>
  #include <dt-bindings/leds/common.h>
-@@ -40,12 +40,38 @@ cpu0: cpu@0 {
+@@ -40,12 +40,38 @@
  			device_type = "cpu";
  			compatible = "mips,mips34Kc";
  			reg = <0>;
@@ -720,7 +713,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  		};
  	};
  
-@@ -60,7 +86,7 @@ spi0: spi@1fa10000 {
+@@ -60,7 +86,7 @@
  		compatible = "econet,en751221-spi";
  		reg = <0x1fa10000 0x140>;
  
@@ -729,7 +722,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  		clock-names = "spi";
  		#address-cells = <1>;
  		#size-cells = <0>;
-@@ -135,7 +161,7 @@ watchdog: watchdog@1fbf0100 {
+@@ -135,7 +161,7 @@
  		compatible = "econet,en751221-wdt";
  		reg = <0x1fbf0100 0x3c>;
  
@@ -738,7 +731,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  		clock-names = "bus";
  	};
  
-@@ -188,7 +214,7 @@ pcie0: pcie@1fb81000 {
+@@ -188,7 +214,7 @@
  		interrupt-parent = <&intc>;
  		interrupts = <23>;
  		interrupt-names = "pcie_irq";
@@ -747,7 +740,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  		clock-names = "sys_ck0";
  		phys = <&pcie_phy0>;
  		phy-names = "pcie-phy0";
-@@ -230,7 +256,7 @@ pcie1: pcie@1fb83000 {
+@@ -230,7 +256,7 @@
  		interrupt-parent = <&intc>;
  		interrupts = <24>;
  		interrupt-names = "pcie_irq";
@@ -756,7 +749,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  		clock-names = "sys_ck1";
  		phys = <&pcie_phy1>;
  		phy-names = "pcie-phy1";
-@@ -340,19 +366,6 @@ mux {
+@@ -340,19 +366,6 @@
  				};
  			};
  
@@ -776,7 +769,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  			pcm1_pins: pcm1-pins {
  				mux {
  					function = "pcm";
-@@ -367,7 +380,6 @@ mux {
+@@ -367,7 +380,6 @@
  				};
  			};
  
@@ -784,7 +777,6 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  			pcm_spi_pins: pcm-spi-pins {
  				mux {
  					function = "pcm_spi";
-diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet/en751627.dtsi
 --- a/arch/mips/boot/dts/econet/en751627.dtsi
 +++ b/arch/mips/boot/dts/econet/en751627.dtsi
 @@ -3,7 +3,7 @@
@@ -796,7 +788,7 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  #include <dt-bindings/phy/phy.h>
  #include <dt-bindings/reset/econet,en751627-scu.h>
  #include <dt-bindings/leds/common.h>
-@@ -48,12 +48,14 @@ cpu@0 {
+@@ -48,12 +48,14 @@
  			device_type = "cpu";
  			compatible = "mips,mips1004Kc";
  			reg = <0>;
@@ -811,7 +803,7 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  		};
  	};
  
-@@ -240,12 +242,12 @@ timer_hpt: timer@1fbf0400 {
+@@ -240,12 +242,12 @@
  			clocks = <&hpt_clock>;
  		};
  
@@ -826,7 +818,7 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  			clock-names = "spi";
  
  			airoha,scu = <&scuclk>, <&chip_scu>;
-@@ -259,7 +261,7 @@ watchdog: watchdog@1fbf0100 {
+@@ -259,7 +261,7 @@
  			compatible = "econet,en751221-wdt";
  			reg = <0x1fbf0100 0x3c>;
  
@@ -835,7 +827,7 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  			clock-names = "bus";
  
  			interrupts = <GIC_SHARED 9 IRQ_TYPE_LEVEL_HIGH>;
-@@ -355,7 +357,7 @@ pcie0: pcie@1fb81000 {
+@@ -355,7 +357,7 @@
  			#size-cells = <2>;
  			interrupts = <GIC_SHARED 23 IRQ_TYPE_LEVEL_HIGH>;
  			interrupt-names = "pcie_irq";
@@ -844,7 +836,7 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  			clock-names = "sys_ck0";
  			phys = <&pcie_phy0>;
  			phy-names = "pcie-phy0";
-@@ -395,7 +397,7 @@ pcie1: pcie@1fb83000 {
+@@ -395,7 +397,7 @@
  			#size-cells = <2>;
  			interrupts = <GIC_SHARED 24 IRQ_TYPE_LEVEL_HIGH>;
  			interrupt-names = "pcie_irq";
@@ -853,7 +845,6 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  			clock-names = "sys_ck1";
  			phys = <&pcie_phy1>;
  			phy-names = "pcie-phy1";
-diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/en7528.dtsi
 --- a/arch/mips/boot/dts/econet/en7528.dtsi
 +++ b/arch/mips/boot/dts/econet/en7528.dtsi
 @@ -3,7 +3,7 @@
@@ -865,7 +856,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  #include <dt-bindings/phy/phy.h>
  #include <dt-bindings/reset/econet,en7528-scu.h>
  #include <dt-bindings/leds/common.h>
-@@ -48,12 +48,93 @@ cpu@0 {
+@@ -48,12 +48,93 @@
  			device_type = "cpu";
  			compatible = "mips,mips1004Kc";
  			reg = <0>;
@@ -959,7 +950,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  		};
  	};
  
-@@ -114,12 +195,13 @@ dramc: memory-controller@1fb20000 {
+@@ -114,12 +195,13 @@
  
  		chip_scu: syscon@1fa20000 {
  			compatible = "airoha,scuclk", "econet,en7528-chip-scu", "syscon";
@@ -974,7 +965,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  
  			airoha,chip-scu = <&chip_scu>;
  			#clock-cells = <1>;
-@@ -395,7 +477,7 @@ spi: spi@1fa10000 {
+@@ -395,7 +477,7 @@
  			reg = <0x1fa10000 0x140>,
  			      <0x1fa11000 0x160>;
  
@@ -983,7 +974,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			clock-names = "spi";
  
  			airoha,scu = <&scuclk>, <&chip_scu>;
-@@ -409,7 +491,7 @@ watchdog: watchdog@1fbf0100 {
+@@ -409,7 +491,7 @@
  			compatible = "econet,en751221-wdt";
  			reg = <0x1fbf0100 0x3c>;
  
@@ -992,7 +983,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			clock-names = "bus";
  
  			interrupts = <GIC_SHARED 9 IRQ_TYPE_LEVEL_HIGH>;
-@@ -505,7 +587,7 @@ pcie0: pcie@1fb81000 {
+@@ -505,7 +587,7 @@
  			#size-cells = <2>;
  			interrupts = <GIC_SHARED 23 IRQ_TYPE_LEVEL_HIGH>;
  			interrupt-names = "pcie_irq";
@@ -1001,7 +992,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			clock-names = "sys_ck0";
  			phys = <&pcie_phy0>;
  			phy-names = "pcie-phy0";
-@@ -545,7 +627,7 @@ pcie1: pcie@1fb83000 {
+@@ -545,7 +627,7 @@
  			#size-cells = <2>;
  			interrupts = <GIC_SHARED 24 IRQ_TYPE_LEVEL_HIGH>;
  			interrupt-names = "pcie_irq";
@@ -1010,7 +1001,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			clock-names = "sys_ck1";
  			phys = <&pcie_phy1>;
  			phy-names = "pcie-phy1";
-@@ -599,9 +681,8 @@ xpon_phy: phy@1faf0000 {
+@@ -599,9 +681,8 @@
  		xpon: xmac@1fb60000 {
  			compatible = "airoha,en7528-xpon";
  
@@ -1022,7 +1013,6 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  
  			interrupts = <GIC_SHARED 26 IRQ_TYPE_LEVEL_HIGH>,
  			             <GIC_SHARED 18 IRQ_TYPE_LEVEL_HIGH>;
-diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/en7580.dtsi
 --- a/arch/mips/boot/dts/econet/en7580.dtsi
 +++ b/arch/mips/boot/dts/econet/en7580.dtsi
 @@ -3,7 +3,7 @@
@@ -1034,7 +1024,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  #include <dt-bindings/phy/phy.h>
  #include <dt-bindings/reset/econet,en7580-scu.h>
  #include <dt-bindings/leds/common.h>
-@@ -48,6 +48,9 @@ cpu0: cpu@0 {
+@@ -48,6 +48,9 @@
  			device_type = "cpu";
  			compatible = "mips,mips1004Kc";
  			reg = <0>;
@@ -1044,7 +1034,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			next-level-cache = <&l2>;
  		};
  
-@@ -55,6 +58,9 @@ cpu1: cpu@1 {
+@@ -55,6 +58,9 @@
  			device_type = "cpu";
  			compatible = "mips,mips1004Kc";
  			reg = <1>;
@@ -1054,7 +1044,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			next-level-cache = <&l2>;
  		};
  
-@@ -62,6 +68,9 @@ cpu2: cpu@2 {
+@@ -62,6 +68,9 @@
  			device_type = "cpu";
  			compatible = "mips,mips1004Kc";
  			reg = <2>;
@@ -1064,7 +1054,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			next-level-cache = <&l2>;
  		};
  
-@@ -69,6 +78,9 @@ cpu3: cpu@3 {
+@@ -69,6 +78,9 @@
  			device_type = "cpu";
  			compatible = "mips,mips1004Kc";
  			reg = <3>;
@@ -1074,7 +1064,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			next-level-cache = <&l2>;
  		};
  
-@@ -106,6 +118,172 @@ l2: l2-cache {
+@@ -106,6 +118,172 @@
  		};
  	};
  
@@ -1247,7 +1237,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  	cpuintc: interrupt-controller {
  		compatible = "mti,cpu-interrupt-controller";
  		interrupt-controller;
-@@ -145,7 +323,7 @@ pcie_phy1: pcie-phy@1fac0000 {
+@@ -145,7 +323,7 @@
  
  		chip_scu: syscon@1fa20000 {
  			compatible = "airoha,chip-scu", "syscon";
@@ -1256,7 +1246,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  		};
  
  		scu_efuse: syscon@1fbf8200 {
-@@ -299,7 +477,7 @@ spi0: spi@1fa10000 {
+@@ -299,7 +477,7 @@
  			      <0x1fa11000 0x160>;
  			reg-names = "ctrl", "nfi";
  
@@ -1265,7 +1255,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			clock-names = "spi";
  
  			airoha,scu = <&scuclk>;
-@@ -312,7 +490,7 @@ watchdog: watchdog@1fbf0100 {
+@@ -312,7 +490,7 @@
  			compatible = "econet,en751221-wdt";
  			reg = <0x1fbf0100 0x3c>;
  
@@ -1274,7 +1264,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			clock-names = "bus";
  
  			interrupts = <GIC_SHARED 9 IRQ_TYPE_LEVEL_HIGH>;
-@@ -564,7 +742,7 @@ pcie0: pcie@1fb81000 {
+@@ -564,7 +742,7 @@
  			#size-cells = <2>;
  			interrupts = <GIC_SHARED 23 IRQ_TYPE_LEVEL_HIGH>;
  			interrupt-names = "pcie_irq";
@@ -1283,7 +1273,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			clock-names = "sys_ck0";
  			phys = <&pcie_phy0>;
  			phy-names = "pcie-phy0";
-@@ -604,7 +782,7 @@ pcie1: pcie@1fb83000 {
+@@ -604,7 +782,7 @@
  			#size-cells = <2>;
  			interrupts = <GIC_SHARED 24 IRQ_TYPE_LEVEL_HIGH>;
  			interrupt-names = "pcie_irq";
@@ -1292,7 +1282,6 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			clock-names = "sys_ck1";
  			phys = <&pcie_phy1>;
  			phy-names = "pcie-phy1";
-diff --git a/arch/mips/econet/init.c b/arch/mips/econet/init.c
 --- a/arch/mips/econet/init.c
 +++ b/arch/mips/econet/init.c
 @@ -11,6 +11,7 @@
@@ -1322,7 +1311,6 @@ diff --git a/arch/mips/econet/init.c b/arch/mips/econet/init.c
  /* 5. Timers */
  void __init plat_time_init(void)
  {
-diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
 @@ -18,10 +18,9 @@
@@ -1544,7 +1532,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  static const struct of_device_id of_match_clk_en7523[];
  
  static enum airoha_pkg_ids
-@@ -561,15 +661,6 @@ static const u32 emmc7581_base[] = { 200000000, 150000000 };
+@@ -561,15 +661,6 @@ static const u32 emmc7581_base[] = { 200
  /* EN751221 / EN7528 */
  static const u32 gsw751221_base[] = { 500000000, 250000000, 400000000, 200000000 };
  
@@ -1560,7 +1548,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  /* AN7583 */
  static const u32 gsw7583_base[] = { 540672000, 270336000, 400000000, 200000000 };
  static const u32 emi7583_base[] = { 540672000, 480000000, 400000000, 300000000 };
-@@ -912,6 +1003,114 @@ static const struct en_clk_desc an7583_base_clks[] = {
+@@ -912,6 +1003,114 @@ static const struct en_clk_desc an7583_b
  	}
  };
  
@@ -1675,7 +1663,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  static const u16 en7581_rst_ofs[] = {
  	REG_RST_CTRL2,
  	REG_RST_CTRL1,
-@@ -1255,32 +1454,37 @@ static struct clk_hw *en7523_register_pcie_clk(struct device *dev,
+@@ -1255,32 +1454,37 @@ static struct clk_hw *en7523_register_pc
  }
  
  static unsigned long en75xx_recalc_rate(struct clk_hw *hw,
@@ -1728,7 +1716,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  }
  
  static int en75xx_get_base_val_for_rate(const struct en_clk_desc *desc,
-@@ -1288,6 +1492,9 @@ static int en75xx_get_base_val_for_rate(const struct en_clk_desc *desc,
+@@ -1288,6 +1492,9 @@ static int en75xx_get_base_val_for_rate(
  {
  	int i;
  
@@ -1738,7 +1726,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	/* Single base rate */
  	if (!desc->base_bits) {
  		if (rate != desc->base_value / div)
-@@ -1429,8 +1636,101 @@ static const struct clk_ops en75xx_clk_ops = {
+@@ -1429,8 +1636,101 @@ static const struct clk_ops en75xx_clk_o
  };
  
  
@@ -1840,7 +1828,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  #if defined(CONFIG_ARM) || defined(CONFIG_ARM64)
  static unsigned long en7523_cpu_smc_get_rate(void)
  {
-@@ -1504,13 +1804,12 @@ static u32 en7523_cpu_xtal_mhz(struct en7523_cpu_clk *cpu_clk)
+@@ -1504,13 +1804,12 @@ static u32 en7523_cpu_xtal_mhz(struct en
  static u32 en7523_cpu_pcw_reg(struct en7523_cpu_clk *cpu_clk)
  {
  	return en7523_cpu_xtal_mhz(cpu_clk) == 25 ?
@@ -1856,7 +1844,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  
  	xtal = en7523_cpu_xtal_mhz(cpu_clk);
  	if (!xtal)
-@@ -1518,10 +1817,7 @@ static unsigned long en7523_cpu_pll_get_rate(struct en7523_cpu_clk *cpu_clk)
+@@ -1518,10 +1817,7 @@ static unsigned long en7523_cpu_pll_get_
  
  	pcw = readl(cpu_clk->chip_scu + en7523_cpu_pcw_reg(cpu_clk));
  
@@ -1868,7 +1856,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  }
  
  static void en7523_cpu_clock_switch(struct en7523_cpu_clk *cpu_clk,
-@@ -1551,8 +1847,8 @@ static int en7523_cpu_pll_set_rate(struct en7523_cpu_clk *cpu_clk,
+@@ -1551,8 +1847,8 @@ static int en7523_cpu_pll_set_rate(struc
  {
  	unsigned long flags;
  	unsigned int state;
@@ -1879,7 +1867,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  
  	ret = en7523_cpu_rate_to_state(rate, &state);
  	if (ret)
-@@ -1562,42 +1858,38 @@ static int en7523_cpu_pll_set_rate(struct en7523_cpu_clk *cpu_clk,
+@@ -1562,42 +1858,38 @@ static int en7523_cpu_pll_set_rate(struc
  	if (!xtal)
  		return -EIO;
  
@@ -1941,7 +1929,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  }
  
  static unsigned long en7523_cpu_clk_recalc_rate(struct clk_hw *hw,
-@@ -1617,7 +1909,17 @@ static unsigned long en7523_cpu_clk_recalc_rate(struct clk_hw *hw,
+@@ -1617,7 +1909,17 @@ static unsigned long en7523_cpu_clk_reca
  static long en7523_cpu_clk_round_rate(struct clk_hw *hw, unsigned long rate,
  				      unsigned long *parent_rate)
  {
@@ -1960,7 +1948,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	rate -= EN7523_CPU_MIN_RATE;
  	rate = DIV_ROUND_CLOSEST(rate, EN7523_CPU_RATE_STEP) *
  	       EN7523_CPU_RATE_STEP;
-@@ -1688,10 +1990,10 @@ static struct clk_hw *en7523_register_cpu_clk(struct device *dev,
+@@ -1688,10 +1990,10 @@ static struct clk_hw *en7523_register_cp
  }
  
  static int en75xx_register_clocks(struct device *dev,
@@ -1974,7 +1962,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	struct clk_hw *hw;
  	int i;
  
-@@ -1703,13 +2005,26 @@ static int en75xx_register_clocks(struct device *dev,
+@@ -1703,13 +2005,26 @@ static int en75xx_register_clocks(struct
  		struct en_clk *en_clk;
  		int err;
  
@@ -2002,7 +1990,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  		en_clk->desc = desc;
  		en_clk->hw.init = &init;
  
-@@ -1723,7 +2038,7 @@ static int en75xx_register_clocks(struct device *dev,
+@@ -1723,7 +2038,7 @@ static int en75xx_register_clocks(struct
  		clk_data->hws[desc->id] = &en_clk->hw;
  	}
  
@@ -2011,7 +1999,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	if (IS_ERR(hw))
  		return PTR_ERR(hw);
  
-@@ -1775,7 +2090,7 @@ static int en7523_clk_hw_init(struct platform_device *pdev,
+@@ -1775,7 +2090,7 @@ static int en7523_clk_hw_init(struct pla
  	struct clk_hw *hw;
  	int err;
  
@@ -2020,7 +2008,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	if (err)
  		return err;
  
-@@ -1920,7 +2235,7 @@ static int en7581_clk_hw_init(struct platform_device *pdev,
+@@ -1920,7 +2235,7 @@ static int en7581_clk_hw_init(struct pla
  	struct regmap *map = priv->scu_chip, *clk_map = priv->scu_np;
  	int err;
  
@@ -2029,7 +2017,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	if (err)
  		return err;
  
-@@ -1949,7 +2264,7 @@ static int an7583_clk_hw_init(struct platform_device *pdev,
+@@ -1949,7 +2264,7 @@ static int an7583_clk_hw_init(struct pla
  	struct regmap *map = priv->scu_chip, *clk_map = priv->scu_np;
  	int err;
  
@@ -2038,7 +2026,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	if (err)
  		return err;
  
-@@ -1984,76 +2299,508 @@ static int econet_register_fixed_rate(struct device *dev, int key,
+@@ -1984,76 +2299,508 @@ static int econet_register_fixed_rate(st
  	return 0;
  }
  
@@ -2070,8 +2058,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 +static unsigned long airoha_xtal_rate(struct airoha_clk_priv *priv)
 +{
 +	u32 strap, value;
- 
--	clk_data->hws[ECONET_CLK_PCIE] = hw;
++
 +	switch (priv->soc_family) {
 +	case AN7583_PKG:
 +	case EN7581_PKG:
@@ -2108,11 +2095,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 +		return 0;
 +	}
 +}
- 
--	/* SPI */
--	rate = data->spi_base;
--	if (data->spi_alt_base && priv->soc_family == data->spi_alt_hir)
--		rate = data->spi_alt_base;
++
 +static bool econet_cpu_rate_supported(struct airoha_clk_priv *priv,
 +				      unsigned long rate)
 +{
@@ -2233,11 +2216,16 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 +		rate = en7580_cpu_pll_rate(&state);
 +	else
 +		rate = 0;
-+
+ 
+-	clk_data->hws[ECONET_CLK_PCIE] = hw;
 +	/* Preserve other boot profiles only while their registers are unchanged. */
 +	if (!rate && !memcmp(&state, &clk->boot_state, sizeof(state)))
 +		rate = clk->boot_rate;
-+
+ 
+-	/* SPI */
+-	rate = data->spi_base;
+-	if (data->spi_alt_base && priv->soc_family == data->spi_alt_hir)
+-		rate = data->spi_alt_base;
 +	return rate;
 +}
 +
@@ -2251,7 +2239,8 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 +	unsigned long rate;
 +	bool rollback_failed;
 +};
-+
+ 
+-	err = regmap_read(map, data->spi_div_reg, &val);
 +static bool en7580_cpu_clk_can_scale(struct econet_cpu_clk *clk)
 +{
 +	struct airoha_clk_priv *priv = clk->priv;
@@ -2397,8 +2386,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 +	econet_cpu_pll_read(priv, &state);
 +	if (!memcmp(&state, &target, sizeof(state)))
 +		return 0;
- 
--	err = regmap_read(map, data->spi_div_reg, &val);
++
 +	/* Reapply the exact previous snapshot, rather than synthesizing it. */
 +	econet_cpu_pll_write(priv->chip_scu_base, change->pll, &old);
 +	econet_cpu_pll_read(priv, &state);
@@ -2495,10 +2483,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 +
 +	return &clk->hw;
 +}
- 
--	val = ((val & data->spi_div_mask) >> __ffs(data->spi_div_mask)) * 2;
--	if (!val)
--		val = data->spi_div_default;
++
 +static int econet_register_live_cpu_clocks(struct device *dev,
 +					   struct airoha_clk_priv *priv,
 +					   struct clk_hw_onecell_data *clk_data,
@@ -2518,8 +2503,9 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 +		return dev_err_probe(dev, PTR_ERR(bus),
 +				     "Failed to register live bus clock\n");
  
--	err = econet_register_fixed_rate(dev, ECONET_CLK_SPI, clk_data,
--					 "spi", rate / val);
+-	val = ((val & data->spi_div_mask) >> __ffs(data->spi_div_mask)) * 2;
+-	if (!val)
+-		val = data->spi_div_default;
 +	clk_data->hws[EN7523_CLK_CPU] = cpu;
 +	clk_data->hws[EN7523_CLK_BUS] = bus;
 +
@@ -2533,7 +2519,9 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 +	const struct airoha_clk_soc_data *soc_data = priv->soc_data;
 +	u32 rate, val;
 +	int err;
-+
+ 
+-	err = econet_register_fixed_rate(dev, ECONET_CLK_SPI, clk_data,
+-					 "spi", rate / val);
 +	err = en75xx_register_clocks(dev, priv, clk_data);
  	if (err)
  		return err;
@@ -2590,7 +2578,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  }
  
  static int econet_clk_hw_init(struct platform_device *pdev,
-@@ -2066,7 +2813,7 @@ static int econet_clk_hw_init(struct platform_device *pdev,
+@@ -2066,7 +2813,7 @@ static int econet_clk_hw_init(struct pla
  	struct regmap *map = priv->scu_chip, *clk_map = priv->scu_np;
  	int err;
  
@@ -2599,7 +2587,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	if (err)
  		return err;
  
-@@ -2141,6 +2888,13 @@ static int airoha_clk_map_resources(struct platform_device *pdev,
+@@ -2141,6 +2888,13 @@ static int airoha_clk_map_resources(stru
  	if (!chip_np)
  		return -ENODEV;
  
@@ -2613,7 +2601,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	priv->scu_chip = syscon_node_to_regmap(chip_np);
  	if (IS_ERR(priv->scu_chip)) {
  		of_node_put(chip_np);
-@@ -2327,10 +3081,16 @@ const char *airoha_id_name(enum airoha_pkg_ids id)
+@@ -2327,10 +3081,16 @@ const char *airoha_id_name(enum airoha_p
  }
  EXPORT_SYMBOL_GPL(airoha_id_name);
  
@@ -2630,7 +2618,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	struct airoha_clk_priv *priv;
  	struct device *dev = &pdev->dev;
  	int err;
-@@ -2370,28 +3130,39 @@ static int en7523_clk_probe(struct platform_device *pdev)
+@@ -2370,28 +3130,39 @@ static int en7523_clk_probe(struct platf
  			return err;
  	}
  
@@ -2680,7 +2668,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	.xpon_tod_clk_reg = EN7528_REG_NP_PER_DOM_CLK_GAT_1,
  	.xpon_tod_clk_mask = EN7528_XPON_TOD_CLK_EN,
  	.xpon_tod_div_reg = EN7528_REG_TOD_DIVIDER_ENABLE,
-@@ -2401,10 +3172,6 @@ static const struct econet_clk_soc_data en7528_econet_data = {
+@@ -2401,10 +3172,6 @@ static const struct econet_clk_soc_data
  };
  
  static const struct econet_clk_soc_data en7580_econet_data = {
@@ -2691,7 +2679,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	.xpon_tod_clk_reg = EN7580_REG_NP_PER_DOM_CLK_GAT_1,
  	.xpon_tod_clk_mask = EN751221_XPON_TOD_CLK_EN,
  	.xpon_tod_div_reg = EN7580_REG_TOD_DIVIDER_ENABLE,
-@@ -2413,7 +3180,11 @@ static const struct econet_clk_soc_data en7580_econet_data = {
+@@ -2413,7 +3180,11 @@ static const struct econet_clk_soc_data
  
  static const struct airoha_clk_soc_data en751221_data = {
  	.old_chip_scu_compatible = "econet,en751221-chip-scu",
@@ -2704,7 +2692,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	.rst_map = en751221_rst_map,
  	.rst_ofs = en751221_rst_ofs,
  	.nr_resets = ARRAY_SIZE(en751221_rst_map),
-@@ -2426,9 +3197,33 @@ static const struct airoha_clk_soc_data en751221_data = {
+@@ -2426,9 +3197,33 @@ static const struct airoha_clk_soc_data
  	.hw_init = econet_clk_hw_init,
  };
  
@@ -2739,7 +2727,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	/* EN7528 keeps the EN751221 NP-SCU reset layout. */
  	.rst_map = en751221_rst_map,
  	.rst_ofs = en751221_rst_ofs,
-@@ -2444,7 +3239,11 @@ static const struct airoha_clk_soc_data en7528_data = {
+@@ -2444,7 +3239,11 @@ static const struct airoha_clk_soc_data
  
  static const struct airoha_clk_soc_data en7580_data = {
  	.old_chip_scu_compatible = "econet,en7580-chip-scu",
@@ -2752,7 +2740,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	/* The MIPS EN7580 retains the legacy NP-SCU reset banks. */
  	.rst_map = en751221_rst_map,
  	.rst_ofs = en751221_rst_ofs,
-@@ -2514,7 +3313,7 @@ static const struct of_device_id of_match_clk_en7523[] = {
+@@ -2514,7 +3313,7 @@ static const struct of_device_id of_matc
  	{ .compatible = "airoha,en7581-scu", .data = &en7581_data },
  	{ .compatible = "airoha,an7583-scu", .data = &an7583_data },
  	{ .compatible = "econet,en751221-scu", .data = &en751221_data },
@@ -2761,7 +2749,6 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	{ .compatible = "econet,en7528-scu", .data = &en7528_data },
  	{ .compatible = "econet,en7580-scu", .data = &en7580_data },
  	{ /* sentinel */ }
-diff --git a/drivers/cpufreq/Kconfig b/drivers/cpufreq/Kconfig
 --- a/drivers/cpufreq/Kconfig
 +++ b/drivers/cpufreq/Kconfig
 @@ -264,6 +264,38 @@ source "drivers/cpufreq/Kconfig.powerpc"
@@ -2803,10 +2790,9 @@ diff --git a/drivers/cpufreq/Kconfig b/drivers/cpufreq/Kconfig
  config BMIPS_CPUFREQ
  	tristate "BMIPS CPUfreq Driver"
  	help
-diff --git a/drivers/cpufreq/Makefile b/drivers/cpufreq/Makefile
 --- a/drivers/cpufreq/Makefile
 +++ b/drivers/cpufreq/Makefile
-@@ -101,6 +101,7 @@ obj-$(CONFIG_POWERNV_CPUFREQ)		+= powernv-cpufreq.o
+@@ -101,6 +101,7 @@ obj-$(CONFIG_POWERNV_CPUFREQ)		+= powern
  
  ##################################################################################
  # Other platform drivers
@@ -2814,10 +2800,9 @@ diff --git a/drivers/cpufreq/Makefile b/drivers/cpufreq/Makefile
  obj-$(CONFIG_BMIPS_CPUFREQ)		+= bmips-cpufreq.o
  obj-$(CONFIG_LOONGSON2_CPUFREQ)		+= loongson2_cpufreq.o
  obj-$(CONFIG_LOONGSON3_CPUFREQ)		+= loongson3_cpufreq.o
-diff --git a/drivers/cpufreq/cpufreq-dt-platdev.c b/drivers/cpufreq/cpufreq-dt-platdev.c
 --- a/drivers/cpufreq/cpufreq-dt-platdev.c
 +++ b/drivers/cpufreq/cpufreq-dt-platdev.c
-@@ -121,6 +121,10 @@ static const struct of_device_id blocklist[] __initconst = {
+@@ -121,6 +121,10 @@ static const struct of_device_id blockli
  	{ .compatible = "calxeda,highbank", },
  	{ .compatible = "calxeda,ecx-2000", },
  
@@ -2828,8 +2813,6 @@ diff --git a/drivers/cpufreq/cpufreq-dt-platdev.c b/drivers/cpufreq/cpufreq-dt-p
  	{ .compatible = "fsl,imx7ulp", },
  	{ .compatible = "fsl,imx7d", },
  	{ .compatible = "fsl,imx7s", },
-diff --git a/drivers/cpufreq/econet-cpufreq.c b/drivers/cpufreq/econet-cpufreq.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/cpufreq/econet-cpufreq.c
 @@ -0,0 +1,253 @@
@@ -3086,7 +3069,6 @@ new file mode 100644
 +MODULE_DESCRIPTION("EcoNet MIPS CPU frequency reporting");
 +MODULE_LICENSE("GPL");
 +MODULE_ALIAS("platform:econet-cpufreq");
-diff --git a/drivers/watchdog/airoha_wdt.c b/drivers/watchdog/airoha_wdt.c
 --- a/drivers/watchdog/airoha_wdt.c
 +++ b/drivers/watchdog/airoha_wdt.c
 @@ -17,6 +17,7 @@
@@ -3111,7 +3093,7 @@ diff --git a/drivers/watchdog/airoha_wdt.c b/drivers/watchdog/airoha_wdt.c
  };
  
  #define WDT_HEARTBEAT			24
-@@ -73,58 +81,183 @@ static void airoha_wdt_enable(struct airoha_wdt_desc *airoha_wdt, u32 load)
+@@ -73,58 +81,183 @@ static void airoha_wdt_enable(struct air
  	writel(val, airoha_wdt->base + TIMER_CTRL);
  }
  
@@ -3121,13 +3103,13 @@ diff --git a/drivers/watchdog/airoha_wdt.c b/drivers/watchdog/airoha_wdt.c
 -	struct airoha_wdt_desc *airoha_wdt = watchdog_get_drvdata(wdog_dev);
 -	u32 load;
 +	u32 ctrl = readl(wdt->base + TIMER_CTRL);
- 
--	load = wdog_dev->timeout * airoha_wdt->wdt_freq;
--	airoha_wdt_enable(airoha_wdt, load);
++
 +	return (ctrl & (WDT_ENABLE | WDT_TIMER_ENABLE)) ==
 +		(WDT_ENABLE | WDT_TIMER_ENABLE);
 +}
  
+-	load = wdog_dev->timeout * airoha_wdt->wdt_freq;
+-	airoha_wdt_enable(airoha_wdt, load);
 +/* Caller holds lock. Preserve the current countdown, then restore the reload. */
 +static int airoha_wdt_retime(struct airoha_wdt_desc *wdt, unsigned int freq)
 +{
@@ -3137,7 +3119,7 @@ diff --git a/drivers/watchdog/airoha_wdt.c b/drivers/watchdog/airoha_wdt.c
 +		return -EINVAL;
 +	if (freq == wdt->wdt_freq)
 +		return 0;
-+
+ 
 +	if (airoha_wdt_running(wdt)) {
 +		remaining = readl(wdt->base + WDT_TIMER_CUR_VALUE);
 +		remaining = DIV_ROUND_UP_ULL(remaining * freq, wdt->wdt_freq);
@@ -3315,7 +3297,7 @@ diff --git a/drivers/watchdog/airoha_wdt.c b/drivers/watchdog/airoha_wdt.c
  }
  
  static const struct watchdog_info airoha_wdt_info = {
-@@ -152,6 +285,7 @@ static int airoha_wdt_probe(struct platform_device *pdev)
+@@ -152,6 +285,7 @@ static int airoha_wdt_probe(struct platf
  	airoha_wdt = devm_kzalloc(dev, sizeof(*airoha_wdt), GFP_KERNEL);
  	if (!airoha_wdt)
  		return -ENOMEM;
@@ -3323,7 +3305,7 @@ diff --git a/drivers/watchdog/airoha_wdt.c b/drivers/watchdog/airoha_wdt.c
  
  	airoha_wdt->soc_data = device_get_match_data(dev);
  	if (!airoha_wdt->soc_data)
-@@ -166,6 +300,7 @@ static int airoha_wdt_probe(struct platform_device *pdev)
+@@ -166,6 +300,7 @@ static int airoha_wdt_probe(struct platf
  		return dev_err_probe(dev, PTR_ERR(bus_clk),
  				     "failed to enable bus clock\n");
  
@@ -3331,7 +3313,7 @@ diff --git a/drivers/watchdog/airoha_wdt.c b/drivers/watchdog/airoha_wdt.c
  	/* Watchdog ticks at half the bus rate */
  	airoha_wdt->wdt_freq = clk_get_rate(bus_clk) / 2;
  	if (!airoha_wdt->wdt_freq)
-@@ -185,6 +320,11 @@ static int airoha_wdt_probe(struct platform_device *pdev)
+@@ -185,6 +320,11 @@ static int airoha_wdt_probe(struct platf
  	watchdog_set_nowayout(wdog_dev, nowayout);
  	watchdog_stop_on_unregister(wdog_dev);
  
@@ -3343,8 +3325,6 @@ diff --git a/drivers/watchdog/airoha_wdt.c b/drivers/watchdog/airoha_wdt.c
  	ret = devm_watchdog_register_device(dev, wdog_dev);
  	if (ret)
  		return ret;
-diff --git a/include/dt-bindings/clock/econet,en751221-scu.h b/include/dt-bindings/clock/econet,en751221-scu.h
-deleted file mode 100644
 --- a/include/dt-bindings/clock/econet,en751221-scu.h
 +++ /dev/null
 @@ -1,12 +0,0 @@
@@ -3360,8 +3340,6 @@ deleted file mode 100644
 -#define EN751221_CLK_GSW	4
 -
 -#endif /* _DT_BINDINGS_CLOCK_ECONET_EN751221_SCU_H_ */
-diff --git a/include/dt-bindings/clock/econet,en751627-scu.h b/include/dt-bindings/clock/econet,en751627-scu.h
-deleted file mode 100644
 --- a/include/dt-bindings/clock/econet,en751627-scu.h
 +++ /dev/null
 @@ -1,12 +0,0 @@
@@ -3377,8 +3355,6 @@ deleted file mode 100644
 -#define EN751627_CLK_GSW		4
 -
 -#endif /* _DT_BINDINGS_CLOCK_ECONET_EN751627_SCU_H_ */
-diff --git a/include/dt-bindings/clock/econet,en7528-scu.h b/include/dt-bindings/clock/econet,en7528-scu.h
-deleted file mode 100644
 --- a/include/dt-bindings/clock/econet,en7528-scu.h
 +++ /dev/null
 @@ -1,12 +0,0 @@
@@ -3394,8 +3370,6 @@ deleted file mode 100644
 -#define EN7528_CLK_GSW		4
 -
 -#endif /* _DT_BINDINGS_CLOCK_ECONET_EN7528_SCU_H_ */
-diff --git a/include/dt-bindings/clock/econet,en7580-scu.h b/include/dt-bindings/clock/econet,en7580-scu.h
-deleted file mode 100644
 --- a/include/dt-bindings/clock/econet,en7580-scu.h
 +++ /dev/null
 @@ -1,12 +0,0 @@
@@ -3411,4 +3385,3 @@ deleted file mode 100644
 -#define EN7580_CLK_GSW		4
 -
 -#endif /* _DT_BINDINGS_CLOCK_ECONET_EN7580_SCU_H_ */
-

@@ -8,7 +8,6 @@ Subject: [PATCH] mips: airoha: select by default airoha serial driver
  arch/mips/boot/dts/econet/en751221.dtsi | 1 -
  2 files changed, 1 insertion(+), 1 deletion(-)
 
-diff --git a/arch/mips/Kconfig b/arch/mips/Kconfig
 --- a/arch/mips/Kconfig
 +++ b/arch/mips/Kconfig
 @@ -401,6 +401,7 @@ config ECONET
@@ -19,10 +18,9 @@ diff --git a/arch/mips/Kconfig b/arch/mips/Kconfig
  	select SERIAL_OF_PLATFORM
  	select SYS_SUPPORTS_BIG_ENDIAN
  	select SYS_SUPPORTS_LITTLE_ENDIAN
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
-@@ -380,7 +380,6 @@ uart1: serial@1fbf0000 {
+@@ -380,7 +380,6 @@
  			reg = <0x1fbf0000 0x30>;
  			reg-io-width = <4>;
  			reg-shift = <2>;
@@ -30,4 +28,3 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  			clock-frequency = <20000000>;
  	
  			interrupts = <0>;
-

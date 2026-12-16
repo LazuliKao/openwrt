@@ -22,10 +22,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_regs.h |  7 +++
  2 files changed, 71 insertions(+), 16 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -79,6 +79,48 @@ static void airoha_qdma_irq_disable(struct airoha_irq_bank *irq_bank,
+@@ -79,6 +79,48 @@ static void airoha_qdma_irq_disable(stru
  	airoha_qdma_set_irqmask(irq_bank, index, mask, 0);
  }
  
@@ -74,7 +73,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static int airoha_set_macaddr(struct airoha_gdm_dev *dev, const u8 *addr)
  {
  	u8 ref_addr[ETH_ALEN] __aligned(2);
-@@ -410,9 +452,9 @@ void airoha_eth_xpon_dump_oam_rx_state(struct net_device *netdev)
+@@ -410,9 +452,9 @@ void airoha_eth_xpon_dump_oam_rx_state(s
  	msg2 = le32_to_cpu(READ_ONCE(desc->msg2));
  	msg3 = le32_to_cpu(READ_ONCE(desc->msg3));
  	cpu_idx = FIELD_GET(RX_RING_CPU_IDX_MASK,
@@ -86,7 +85,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	int_status = airoha_qdma_rr(qdma, REG_INT_STATUS(1));
  	int_enable = airoha_qdma_rr(qdma, REG_INT_ENABLE(0, 1));
  	desc_len = FIELD_GET(EN7523_QDMA_DESC_LEN_MASK, ctrl);
-@@ -1108,7 +1150,7 @@ static int airoha_qdma_fill_rx_queue(struct airoha_queue *q)
+@@ -1108,7 +1150,7 @@ static int airoha_qdma_fill_rx_queue(str
  	}
  
  	if (nframes)
@@ -95,7 +94,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  				RX_RING_CPU_IDX_MASK,
  				FIELD_PREP(RX_RING_CPU_IDX_MASK, q->head));
  
-@@ -1631,22 +1673,27 @@ static int airoha_qdma_init_rx_queue(struct airoha_queue *q,
+@@ -1631,22 +1673,27 @@ static int airoha_qdma_init_rx_queue(str
  	q->ndesc = ndesc;
  	netif_napi_add(eth->napi_dev, &q->napi, airoha_qdma_rx_napi_poll);
  
@@ -133,7 +132,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	airoha_qdma_fill_rx_queue(q);
  
-@@ -1685,9 +1732,10 @@ static void airoha_qdma_cleanup_rx_queue(struct airoha_queue *q)
+@@ -1685,9 +1732,10 @@ static void airoha_qdma_cleanup_rx_queue
  	/* Set RX_DMA_IDX to RX_CPU_IDX to notify the hw the QDMA RX ring is
  	 * empty.
  	 */
@@ -146,7 +145,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			FIELD_PREP(RX_RING_DMA_IDX_MASK, q->tail));
  }
  
-@@ -2215,7 +2263,7 @@ static int airoha_qdma_hw_init(struct airoha_qdma *qdma)
+@@ -2215,7 +2263,7 @@ static int airoha_qdma_hw_init(struct ai
  		if (!qdma->q_rx[i].ndesc)
  			continue;
  
@@ -155,7 +154,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  				  RX_DELAY_INT_MASK);
  	}
  
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -839,6 +839,13 @@
@@ -172,4 +170,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  #define RX_DELAY_INT_MASK		GENMASK(15, 0)
  
  #define RX_RING_DMA_IDX_MASK		GENMASK(15, 0)
-

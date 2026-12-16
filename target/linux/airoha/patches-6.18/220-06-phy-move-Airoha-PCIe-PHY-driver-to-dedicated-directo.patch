@@ -18,8 +18,6 @@ Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
  drivers/phy/airoha/phy-airoha-pcie.c      | 1290 +++++++++++++++++++++++++++++
  6 files changed, 1803 insertions(+), 12 deletions(-)
 
-diff --git a/drivers/phy/Kconfig b/drivers/phy/Kconfig
-index 5d661864b6ff9297072d7528fabf5805dc1bb719..63339eec9887bcc2424426f260cdf97300d10223 100644
 --- a/drivers/phy/Kconfig
 +++ b/drivers/phy/Kconfig
 @@ -102,16 +102,6 @@ config PHY_CAN_TRANSCEIVER
@@ -47,8 +45,6 @@ index 5d661864b6ff9297072d7528fabf5805dc1bb719..63339eec9887bcc2424426f260cdf973
  source "drivers/phy/allwinner/Kconfig"
  source "drivers/phy/amlogic/Kconfig"
  source "drivers/phy/broadcom/Kconfig"
-diff --git a/drivers/phy/Makefile b/drivers/phy/Makefile
-index 423a4d40bb1a7bc998df9d6c2c7204540c810237..54a30f1f4d8e98e02e5dcd0ebece54f3422f06bf 100644
 --- a/drivers/phy/Makefile
 +++ b/drivers/phy/Makefile
 @@ -14,9 +14,9 @@ obj-$(CONFIG_PHY_XGENE)			+= phy-xgene.o
@@ -63,9 +59,6 @@ index 423a4d40bb1a7bc998df9d6c2c7204540c810237..54a30f1f4d8e98e02e5dcd0ebece54f3
  					   amlogic/	\
  					   broadcom/	\
  					   cadence/	\
-diff --git a/drivers/phy/airoha/Kconfig b/drivers/phy/airoha/Kconfig
-new file mode 100644
-index 0000000000000000000000000000000000000000..70b7eac4a2bf10c2a063fda68e20dd4915747a11
 --- /dev/null
 +++ b/drivers/phy/airoha/Kconfig
 @@ -0,0 +1,13 @@
@@ -82,18 +75,12 @@ index 0000000000000000000000000000000000000000..70b7eac4a2bf10c2a063fda68e20dd49
 +	  Say Y here to add support for Airoha PCIe PHY driver.
 +	  This driver create the basic PHY instance and provides initialize
 +	  callback for PCIe GEN3 port.
-diff --git a/drivers/phy/airoha/Makefile b/drivers/phy/airoha/Makefile
-new file mode 100644
-index 0000000000000000000000000000000000000000..3222f749546b1f251ad4ecbffb16682c9dd6339f
 --- /dev/null
 +++ b/drivers/phy/airoha/Makefile
 @@ -0,0 +1,3 @@
 +# SPDX-License-Identifier: GPL-2.0
 +
 +obj-$(CONFIG_PHY_AIROHA_PCIE)		+= phy-airoha-pcie.o
-diff --git a/drivers/phy/airoha/phy-airoha-pcie-regs.h b/drivers/phy/airoha/phy-airoha-pcie-regs.h
-new file mode 100644
-index 0000000000000000000000000000000000000000..b938a7b468fee3f65e4928ebcc1a5f7d2f85b762
 --- /dev/null
 +++ b/drivers/phy/airoha/phy-airoha-pcie-regs.h
 @@ -0,0 +1,494 @@
@@ -591,9 +578,6 @@ index 0000000000000000000000000000000000000000..b938a7b468fee3f65e4928ebcc1a5f7d
 +#define REG_PCIE_PEXTP_DIG_LN_RX30_P1		0x0100
 +
 +#endif /* _PHY_AIROHA_PCIE_H */
-diff --git a/drivers/phy/airoha/phy-airoha-pcie.c b/drivers/phy/airoha/phy-airoha-pcie.c
-new file mode 100644
-index 0000000000000000000000000000000000000000..56e9ade8a9fd3d47ca73271c33ff14967f4ddb08
 --- /dev/null
 +++ b/drivers/phy/airoha/phy-airoha-pcie.c
 @@ -0,0 +1,1290 @@

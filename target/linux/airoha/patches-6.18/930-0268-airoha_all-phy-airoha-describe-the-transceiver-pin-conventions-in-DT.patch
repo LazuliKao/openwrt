@@ -33,7 +33,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/phy/airoha/phy-airoha-xpon.c               | 55 +++++++++++++++++++++-
  2 files changed, 79 insertions(+), 2 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml b/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml
 --- a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml
 +++ b/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml
 @@ -39,6 +39,32 @@ properties:
@@ -69,7 +68,6 @@ diff --git a/Documentation/devicetree/bindings/phy/airoha,en7523-xpon-phy.yaml b
    '#phy-cells':
      const: 0
  
-diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoha-xpon.c
 --- a/drivers/phy/airoha/phy-airoha-xpon.c
 +++ b/drivers/phy/airoha/phy-airoha-xpon.c
 @@ -114,6 +114,21 @@
@@ -102,7 +100,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	enum airoha_xpon_phy_submode submode;
  	struct delayed_work ready_work;
  	bool initialized;
-@@ -709,6 +725,15 @@ static int econet_en751221_xpon_phy_configure(struct airoha_xpon_phy *priv)
+@@ -709,6 +725,15 @@ static int econet_en751221_xpon_phy_conf
  			    priv->submode == AIROHA_XPON_PHY_SUBMODE_GPON ?
  			     XPON_PHYSET10_GPON : 0);
  
@@ -118,7 +116,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	val = airoha_xpon_phy_read(priv, XPON_PHYSET3);
  	airoha_xpon_phy_write(priv, XPON_PHYSET3,
  			      val | XPON_PHYSET3_PLL_RST |
-@@ -724,8 +749,8 @@ static int econet_en751221_xpon_phy_configure(struct airoha_xpon_phy *priv)
+@@ -724,8 +749,8 @@ static int econet_en751221_xpon_phy_conf
  	 * and PHY_READY by delayed work.  Keep interrupts masked until an IRQ
  	 * consumer is added instead of enabling an unhandled source.
  	 *
@@ -129,7 +127,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	 */
  	val = airoha_xpon_phy_read(priv, XPON_INT_STATUS);
  	airoha_xpon_phy_write(priv, XPON_INT_STATUS_CLR, val);
-@@ -881,6 +906,31 @@ static const struct phy_ops airoha_xpon_phy_ops = {
+@@ -881,6 +906,31 @@ static const struct phy_ops airoha_xpon_
  	.owner = THIS_MODULE,
  };
  
@@ -161,7 +159,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  static int airoha_xpon_phy_probe(struct platform_device *pdev)
  {
  	struct device *dev = &pdev->dev;
-@@ -901,6 +951,7 @@ static int airoha_xpon_phy_probe(struct platform_device *pdev)
+@@ -901,6 +951,7 @@ static int airoha_xpon_phy_probe(struct
  	priv->dev = dev;
  	priv->soc = soc;
  	priv->submode = AIROHA_XPON_PHY_SUBMODE_GPON;
@@ -169,4 +167,3 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  	INIT_DELAYED_WORK(&priv->ready_work, airoha_xpon_phy_ready_work);
  
  	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
-

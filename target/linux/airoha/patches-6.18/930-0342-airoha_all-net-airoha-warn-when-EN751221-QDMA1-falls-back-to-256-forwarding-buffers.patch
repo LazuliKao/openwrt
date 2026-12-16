@@ -22,10 +22,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 6 +++++-
  1 file changed, 5 insertions(+), 1 deletion(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -1502,8 +1502,12 @@ static int econet_qdma_init_hfwd(struct airoha_qdma_mips *qdma)
+@@ -1502,8 +1502,12 @@ static int econet_qdma_init_hfwd(struct
  		 * qdma1-buf region exists, otherwise use a conservative fallback.
  		 */
  		if (airoha_is(qdma->qdma->eth, econet_en751221) && qdma->qdma->id == 1 &&
@@ -39,4 +38,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  		size = buf_size * num_desc;
  		if (!dmam_alloc_coherent(qdma->qdma->eth->dev, size, &dma_addr,
-

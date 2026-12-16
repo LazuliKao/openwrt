@@ -18,10 +18,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 44 ++++++++++++++++++++++++++++++-
  1 file changed, 43 insertions(+), 1 deletion(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -527,6 +527,8 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -527,6 +527,8 @@ static void airoha_xpon_phy_stop(struct
  #define GPON_TO1_MS		10000
  /* TO2 timer: 100 ms in O6 without Popup/Swift_Popup → reset to O1 */
  #define GPON_TO2_MS		100
@@ -38,7 +37,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	atomic_t		pending_irqs;
  
  	/*
-@@ -1493,7 +1496,13 @@ static void gpon_cb_deactivate(void *hw_priv)
+@@ -1493,7 +1496,13 @@ static void gpon_cb_deactivate(void *hw_
  {
  	struct gpon_priv *priv = hw_priv;
  
@@ -53,7 +52,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static const struct ploam_ops gpon_ploam_ops = {
-@@ -1736,6 +1745,34 @@ static void gpon_to2_work_fn(struct work_struct *work)
+@@ -1736,6 +1745,34 @@ static void gpon_to2_work_fn(struct work
  	}
  }
  
@@ -88,7 +87,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  /* -----------------------------------------------------------------------
   * Interrupt handler
   * -------------------------------------------------------------------- */
-@@ -2019,6 +2056,7 @@ static void gpon_sfp_module_remove(void *upstream)
+@@ -2019,6 +2056,7 @@ static void gpon_sfp_module_remove(void
  	struct gpon_priv *priv = upstream;
  
  	dev_info(priv->dev, "GPON SFP module removed\n");
@@ -96,7 +95,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (ploam_get_state(priv->ploam) > GPON_O1_INITIAL)
  		gpon_disable(priv);
  }
-@@ -2051,6 +2089,7 @@ static void gpon_sfp_module_stop(void *upstream)
+@@ -2051,6 +2089,7 @@ static void gpon_sfp_module_stop(void *u
  	struct gpon_priv *priv = upstream;
  
  	dev_info(priv->dev, "GPON SFP module stop\n");
@@ -104,7 +103,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	gpon_disable(priv);
  }
  
-@@ -2103,6 +2142,7 @@ static int gpon_ndo_stop(struct net_device *dev)
+@@ -2103,6 +2142,7 @@ static int gpon_ndo_stop(struct net_devi
  
  	dev_info(priv->dev, "stopping %s and GPON upstream\n",
  		 dev->name);
@@ -112,7 +111,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (priv->sfp_bus)
  		sfp_upstream_stop(priv->sfp_bus);
  	netif_stop_queue(dev);
-@@ -2237,6 +2277,7 @@ static int gpon_probe(struct platform_device *pdev)
+@@ -2237,6 +2277,7 @@ static int gpon_probe(struct platform_de
  	INIT_WORK(&priv->irq_work, gpon_irq_work_fn);
  	INIT_DELAYED_WORK(&priv->to1_work, gpon_to1_work_fn);
  	INIT_DELAYED_WORK(&priv->to2_work, gpon_to2_work_fn);
@@ -120,7 +119,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	atomic_set(&priv->pending_irqs, 0);
  
  	priv->irq = platform_get_irq(pdev, 0);
-@@ -2340,6 +2381,7 @@ static void gpon_remove(struct platform_device *pdev)
+@@ -2340,6 +2381,7 @@ static void gpon_remove(struct platform_
  	struct gpon_priv *priv = platform_get_drvdata(pdev);
  
  	dev_info(priv->dev, "removing GPON MAC driver\n");
@@ -128,4 +127,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (priv->irq_enabled)
  		gpon_disable(priv);
  	else {
-

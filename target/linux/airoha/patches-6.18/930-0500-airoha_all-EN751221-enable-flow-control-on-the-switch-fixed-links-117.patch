@@ -34,10 +34,9 @@ Co-authored-by: Cristian Papa <pcristian292@gmail.com>
  drivers/net/dsa/mt7530.c                | 9 ++++++---
  2 files changed, 9 insertions(+), 3 deletions(-)
 
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
-@@ -718,6 +718,7 @@ gport5: port@5 {
+@@ -718,6 +718,7 @@
  					fixed-link {
  						speed = <1000>;
  						full-duplex;
@@ -45,7 +44,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  					};
  				};
  
-@@ -730,6 +731,7 @@ port@6 {
+@@ -730,6 +731,7 @@
  					fixed-link {
  						speed = <1000>;
  						full-duplex;
@@ -53,7 +52,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  					};
  				};
  			};
-@@ -935,6 +937,7 @@ mcm_port6: port@6 {
+@@ -935,6 +937,7 @@
  							fixed-link {
  								speed = <1000>;
  								full-duplex;
@@ -61,10 +60,9 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  							};
  						};
  					};
-diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
 --- a/drivers/net/dsa/mt7530.c
 +++ b/drivers/net/dsa/mt7530.c
-@@ -906,9 +906,12 @@ static void en751221_trgmii_pair_setup(struct mt7530_priv *ext,
+@@ -906,9 +906,12 @@ static void en751221_trgmii_pair_setup(s
  	mt7530_clear(ondie, MT753X_AGC, EN751221_AGC_L2LEN_CHK);
  
  	/*
@@ -80,4 +78,3 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  	 */
  	mt7530_write(ondie, EN751221_GSW_FC_CTL, EN751221_GSW_FC_CTL_VAL);
  	mt7530_write(ext, EN751221_GSW_FC_CTL, EN751221_GSW_FC_CTL_VAL);
-

@@ -13,10 +13,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 27 +++++++++------------------
  1 file changed, 9 insertions(+), 18 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1056,8 +1056,7 @@ static int gpon_set_gem_port_hw(struct gpon_priv *priv, u16 gem_port_id,
+@@ -1056,8 +1056,7 @@ static int gpon_set_gem_port_hw(struct g
  	}
  
  	dev_err(priv->dev,
@@ -26,7 +25,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		gem_port_id, valid, valid && encrypted, ret);
  
  	return ret ?: -EIO;
-@@ -1484,22 +1483,19 @@ static int gpon_cb_set_omci_gem(void *hw_priv, u16 gem_port_id, bool valid)
+@@ -1484,22 +1483,19 @@ static int gpon_cb_set_omci_gem(void *hw
  		ret = gpon_set_gem_port_hw(priv, gem_port_id, false, false);
  		if (ret)
  			dev_err(priv->dev,
@@ -52,7 +51,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  			gem_port_id);
  		return -EINVAL;
  	}
-@@ -1507,16 +1503,14 @@ static int gpon_cb_set_omci_gem(void *hw_priv, u16 gem_port_id, bool valid)
+@@ -1507,16 +1503,14 @@ static int gpon_cb_set_omci_gem(void *hw
  	ret = gpon_set_tcont_hw(priv, 0, onu_id, true);
  	if (ret) {
  		dev_err(priv->dev,
@@ -71,7 +70,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  			gem_port_id, ret);
  		gpon_set_tcont_hw(priv, 0, 0, false);
  		return ret;
-@@ -1527,8 +1521,7 @@ static int gpon_cb_set_omci_gem(void *hw_priv, u16 gem_port_id, bool valid)
+@@ -1527,8 +1521,7 @@ static int gpon_cb_set_omci_gem(void *hw
  	if ((gpon_read(priv, GPON_OMCI_ID) &
  	     (OMCI_PORT_VLD | OMCI_GPID_MASK)) != reg_val) {
  		dev_err(priv->dev,
@@ -81,7 +80,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  			gem_port_id);
  		gpon_set_gem_port_hw(priv, gem_port_id, false, false);
  		gpon_set_tcont_hw(priv, 0, 0, false);
-@@ -1537,12 +1530,10 @@ static int gpon_cb_set_omci_gem(void *hw_priv, u16 gem_port_id, bool valid)
+@@ -1537,12 +1530,10 @@ static int gpon_cb_set_omci_gem(void *hw
  
  	airoha_gpon_omci_set_channel(&priv->omci, gem_port_id, true);
  	dev_info(priv->dev,
@@ -96,4 +95,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		 gpon_read(priv, GPON_OMCI_ID),
  		 gpon_read(priv, GPON_GEM_PORT_STS),
  		 gpon_read(priv, GPON_TCONT_ID_0_1));
-

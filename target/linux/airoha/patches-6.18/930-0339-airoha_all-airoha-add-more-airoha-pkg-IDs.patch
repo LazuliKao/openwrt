@@ -8,7 +8,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/soc/airoha/pkgids.h | 48 +++++++++++++--------------------------
  1 file changed, 16 insertions(+), 32 deletions(-)
 
-diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids.h
 --- a/include/linux/soc/airoha/pkgids.h
 +++ b/include/linux/soc/airoha/pkgids.h
 @@ -87,38 +87,22 @@
@@ -66,4 +65,3 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
  };
  
  enum airoha_pkg_ids {
-

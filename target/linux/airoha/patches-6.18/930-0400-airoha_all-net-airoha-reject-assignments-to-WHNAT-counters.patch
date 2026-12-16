@@ -21,10 +21,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_whnat.c | 6 ++++++
  1 file changed, 6 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_whnat.c b/drivers/net/ethernet/airoha/airoha_whnat.c
 --- a/drivers/net/ethernet/airoha/airoha_whnat.c
 +++ b/drivers/net/ethernet/airoha/airoha_whnat.c
-@@ -52,7 +52,13 @@ static int counter_get(char *buf, const struct kernel_param *kp)
+@@ -52,7 +52,13 @@ static int counter_get(char *buf, const
  	return sysfs_emit(buf, "%u\n", (unsigned int)atomic_read(kp->arg));
  }
  
@@ -38,4 +37,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_whnat.c b/drivers/net/ethernet/a
  	.get = counter_get,
  };
  
-

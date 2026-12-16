@@ -18,7 +18,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/soc/airoha/pkgids.h                  | 722 ++---------------
  11 files changed, 804 insertions(+), 971 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 --- a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 +++ b/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 @@ -38,6 +38,7 @@ properties:
@@ -99,7 +98,6 @@ diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Do
 +      #clock-cells = <1>;
 +      #reset-cells = <1>;
 +    };
-diff --git a/Documentation/devicetree/bindings/mfd/syscon.yaml b/Documentation/devicetree/bindings/mfd/syscon.yaml
 --- a/Documentation/devicetree/bindings/mfd/syscon.yaml
 +++ b/Documentation/devicetree/bindings/mfd/syscon.yaml
 @@ -28,6 +28,7 @@ select:
@@ -118,10 +116,9 @@ diff --git a/Documentation/devicetree/bindings/mfd/syscon.yaml b/Documentation/d
            - al,alpine-sysfabric-service
            - allwinner,sun8i-a83t-system-controller
            - allwinner,sun8i-h3-system-controller
-diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7523.dtsi
 --- a/arch/arm/boot/dts/airoha/en7523.dtsi
 +++ b/arch/arm/boot/dts/airoha/en7523.dtsi
-@@ -247,7 +247,9 @@ scuclk: system-controller@1fb00000 {
+@@ -247,7 +247,9 @@
  		reg = <0x1fb00000 0x1000>,
  		      <0x1efbe000 0x800>;
  		reg-names = "np-scu", "mcucfg";
@@ -131,10 +128,9 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  		#clock-cells = <1>;
  		#reset-cells = <1>;
  	};
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
-@@ -115,10 +115,17 @@ chip_scu: syscon@1fa20000 {
+@@ -115,10 +115,17 @@
  		reg = <0x1fa20000 0x400>;
  	};
  
@@ -152,10 +148,9 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  
  		#clock-cells = <1>;
  		#reset-cells = <1>;
-diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet/en751627.dtsi
 --- a/arch/mips/boot/dts/econet/en751627.dtsi
 +++ b/arch/mips/boot/dts/econet/en751627.dtsi
-@@ -99,11 +99,18 @@ chip_scu: syscon@1fa20000 {
+@@ -99,11 +99,18 @@
  			reg = <0x1fa20000 0x400>;
  		};
  
@@ -174,10 +169,9 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  			#clock-cells = <1>;
  			#reset-cells = <1>;
  		};
-diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/en7580.dtsi
 --- a/arch/mips/boot/dts/econet/en7580.dtsi
 +++ b/arch/mips/boot/dts/econet/en7580.dtsi
-@@ -144,15 +144,23 @@ pcie_phy1: pcie-phy@1fac0000 {
+@@ -144,15 +144,23 @@
  		};
  
  		chip_scu: syscon@1fa20000 {
@@ -202,7 +196,6 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			#clock-cells = <1>;
  			#reset-cells = <1>;
  		};
-diff --git a/arch/mips/econet/init.c b/arch/mips/econet/init.c
 --- a/arch/mips/econet/init.c
 +++ b/arch/mips/econet/init.c
 @@ -18,13 +18,10 @@
@@ -230,7 +223,6 @@ diff --git a/arch/mips/econet/init.c b/arch/mips/econet/init.c
  
  	snprintf(system_type, sizeof(system_type), "EcoNet %s", soc);
  	return system_type;
-diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
 @@ -6,6 +6,7 @@
@@ -656,7 +648,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  
  static u32 en7523_get_base_rate(const struct en_clk_desc *desc, u32 val)
  {
-@@ -917,7 +1229,7 @@ static void en7523_pci_unprepare(struct clk_hw *hw)
+@@ -917,7 +1229,7 @@ static void en7523_pci_unprepare(struct
  static struct clk_hw *en7523_register_pcie_clk(struct device *dev,
  					       struct regmap *clk_map)
  {
@@ -665,7 +657,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	struct clk_init_data init = {
  		.name = "pcie",
  		.ops = &soc_data->pcie_ops,
-@@ -1376,7 +1688,7 @@ static struct clk_hw *en7523_register_cpu_clk(struct device *dev,
+@@ -1376,7 +1688,7 @@ static struct clk_hw *en7523_register_cp
  }
  
  static int en75xx_register_clocks(struct device *dev,
@@ -674,7 +666,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  				  struct clk_hw_onecell_data *clk_data,
  				  struct regmap *map, struct regmap *clk_map)
  {
-@@ -1453,80 +1765,22 @@ static void en7581_pci_disable(struct clk_hw *hw)
+@@ -1453,80 +1765,22 @@ static void en7581_pci_disable(struct cl
  	usleep_range(1000, 2000);
  }
  
@@ -760,7 +752,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	if (IS_ERR(hw)) {
  		if (PTR_ERR(hw) != -EOPNOTSUPP)
  			return PTR_ERR(hw);
-@@ -1632,7 +1886,7 @@ static const struct reset_control_ops en7581_reset_ops = {
+@@ -1632,7 +1886,7 @@ static const struct reset_control_ops en
  };
  
  static int register_resets(struct device *dev, struct regmap *map,
@@ -769,7 +761,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  {
  	struct en_rst_data *rst_data;
  	const u16 *rst_map = soc_data->rst_map;
-@@ -1658,31 +1912,15 @@ static int register_resets(struct device *dev, struct regmap *map,
+@@ -1658,31 +1912,15 @@ static int register_resets(struct device
  }
  
  static int en7581_clk_hw_init(struct platform_device *pdev,
@@ -805,7 +797,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	if (err)
  		return err;
  
-@@ -1699,30 +1937,18 @@ static int en7581_clk_hw_init(struct platform_device *pdev,
+@@ -1699,30 +1937,18 @@ static int en7581_clk_hw_init(struct pla
  	regmap_set_bits(clk_map, REG_RST_CTRL1, BIT(29));
  	regmap_clear_bits(clk_map, REG_RST_CTRL1, BIT(29));
  
@@ -840,7 +832,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	err = en75xx_register_clocks(dev, soc_data, clk_data, map, clk_map);
  	if (err)
  		return err;
-@@ -1739,26 +1965,6 @@ static int an7583_clk_hw_init(struct platform_device *pdev,
+@@ -1739,26 +1965,6 @@ static int an7583_clk_hw_init(struct pla
  	return register_resets(dev, clk_map, soc_data);
  }
  
@@ -867,7 +859,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  static int econet_register_fixed_rate(struct device *dev, int key,
  				      struct clk_hw_onecell_data *clk_data,
  				      const char *name, u32 rate)
-@@ -1779,12 +1985,11 @@ static int econet_register_fixed_rate(struct device *dev, int key,
+@@ -1779,12 +1985,11 @@ static int econet_register_fixed_rate(st
  }
  
  static int econet_register_clocks(struct device *dev,
@@ -882,7 +874,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	struct clk_hw *hw;
  	u32 rate, val;
  	int err;
-@@ -1798,7 +2003,7 @@ static int econet_register_clocks(struct device *dev,
+@@ -1798,7 +2003,7 @@ static int econet_register_clocks(struct
  
  	/* SPI */
  	rate = data->spi_base;
@@ -891,7 +883,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  		rate = data->spi_alt_base;
  
  	err = regmap_read(map, data->spi_div_reg, &val);
-@@ -1852,35 +2057,16 @@ static int econet_register_clocks(struct device *dev,
+@@ -1852,35 +2057,16 @@ static int econet_register_clocks(struct
  }
  
  static int econet_clk_hw_init(struct platform_device *pdev,
@@ -931,7 +923,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	if (err)
  		return err;
  
-@@ -1911,14 +2097,255 @@ static int econet_clk_hw_init(struct platform_device *pdev,
+@@ -1911,14 +2097,255 @@ static int econet_clk_hw_init(struct pla
  	return register_resets(dev, clk_map, soc_data);
  }
  
@@ -1188,7 +1180,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  
  	clk_data = devm_kzalloc(dev,
  				struct_size(clk_data, hws,
-@@ -1928,12 +2355,11 @@ static int en7523_clk_probe(struct platform_device *pdev)
+@@ -1928,12 +2355,11 @@ static int en7523_clk_probe(struct platf
  		return -ENOMEM;
  
  	clk_data->num = soc_data->num_clocks;
@@ -1203,7 +1195,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	if (err)
  		return err;
  
-@@ -1944,62 +2370,14 @@ static int en7523_clk_probe(struct platform_device *pdev)
+@@ -1944,62 +2370,14 @@ static int en7523_clk_probe(struct platf
  			return err;
  	}
  
@@ -1268,7 +1260,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	.spi_div_reg = EN751221_REG_SPI_DIV,
  	.spi_div_mask = EN751221_REG_SPI_DIV_MASK,
  	.spi_div_default = EN751221_SPI_DIV_DEFAULT,
-@@ -2010,7 +2388,6 @@ static const struct econet_clk_soc_data en751221_econet_data = {
+@@ -2010,7 +2388,6 @@ static const struct econet_clk_soc_data
  };
  
  static const struct econet_clk_soc_data en7528_econet_data = {
@@ -1276,7 +1268,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	.spi_base = EN7528_SPI_BASE,
  	.spi_div_reg = EN7528_REG_SPI_DIV,
  	.spi_div_mask = EN7528_REG_SPI_DIV_MASK,
-@@ -2024,7 +2401,6 @@ static const struct econet_clk_soc_data en7528_econet_data = {
+@@ -2024,7 +2401,6 @@ static const struct econet_clk_soc_data
  };
  
  static const struct econet_clk_soc_data en7580_econet_data = {
@@ -1284,7 +1276,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	.spi_base = EN7580_SPI_BASE,
  	.spi_div_reg = EN7580_REG_SPI_DIV,
  	.spi_div_mask = EN751221_REG_SPI_DIV_MASK,
-@@ -2035,7 +2411,8 @@ static const struct econet_clk_soc_data en7580_econet_data = {
+@@ -2035,7 +2411,8 @@ static const struct econet_clk_soc_data
  	.xpon_tod_div_mask = EN751221_XPON_TOD_DIV_EN,
  };
  
@@ -1294,7 +1286,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	.num_clocks = EN751221_MAX_CLKS,
  	.rst_map = en751221_rst_map,
  	.rst_ofs = en751221_rst_ofs,
-@@ -2049,7 +2426,8 @@ static const struct en_clk_soc_data en751221_data = {
+@@ -2049,7 +2426,8 @@ static const struct en_clk_soc_data en75
  	.hw_init = econet_clk_hw_init,
  };
  
@@ -1304,7 +1296,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	.num_clocks = EN7528_MAX_CLKS,
  	/* EN7528 keeps the EN751221 NP-SCU reset layout. */
  	.rst_map = en751221_rst_map,
-@@ -2064,7 +2442,8 @@ static const struct en_clk_soc_data en7528_data = {
+@@ -2064,7 +2442,8 @@ static const struct en_clk_soc_data en75
  	.hw_init = econet_clk_hw_init,
  };
  
@@ -1314,7 +1306,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	.num_clocks = EN7580_MAX_CLKS,
  	/* The MIPS EN7580 retains the legacy NP-SCU reset banks. */
  	.rst_map = en751221_rst_map,
-@@ -2079,6 +2458,57 @@ static const struct en_clk_soc_data en7580_data = {
+@@ -2079,6 +2458,57 @@ static const struct en_clk_soc_data en75
  	.hw_init = econet_clk_hw_init,
  };
  
@@ -1372,10 +1364,9 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  static const struct of_device_id of_match_clk_en7523[] = {
  	{ .compatible = "airoha,en7523-scu", .data = &en7523_data },
  	{ .compatible = "airoha,en7581-scu", .data = &en7581_data },
-diff --git a/drivers/cpufreq/Kconfig.arm b/drivers/cpufreq/Kconfig.arm
 --- a/drivers/cpufreq/Kconfig.arm
 +++ b/drivers/cpufreq/Kconfig.arm
-@@ -18,7 +18,8 @@ config ARM_ALLWINNER_SUN50I_CPUFREQ_NVMEM
+@@ -18,7 +18,8 @@ config ARM_ALLWINNER_SUN50I_CPUFREQ_NVME
  config ARM_AIROHA_SOC_CPUFREQ
  	tristate "Airoha SoC CPUFreq support"
  	depends on ARCH_AIROHA || COMPILE_TEST
@@ -1385,7 +1376,6 @@ diff --git a/drivers/cpufreq/Kconfig.arm b/drivers/cpufreq/Kconfig.arm
  	select PM_OPP
  	default ARCH_AIROHA
  	help
-diff --git a/drivers/cpufreq/airoha-cpufreq.c b/drivers/cpufreq/airoha-cpufreq.c
 --- a/drivers/cpufreq/airoha-cpufreq.c
 +++ b/drivers/cpufreq/airoha-cpufreq.c
 @@ -1,9 +1,9 @@
@@ -1411,7 +1401,7 @@ diff --git a/drivers/cpufreq/airoha-cpufreq.c b/drivers/cpufreq/airoha-cpufreq.c
  	bool use_pmdomain;
  };
  
-@@ -60,63 +55,6 @@ static int airoha_cpufreq_config_clks_nop(struct device *dev,
+@@ -60,63 +55,6 @@ static int airoha_cpufreq_config_clks_no
  static const char * const airoha_cpufreq_clk_names[] = { "cpu", NULL };
  static const char * const airoha_cpufreq_pd_names[] = { "perf", NULL };
  
@@ -1475,7 +1465,7 @@ diff --git a/drivers/cpufreq/airoha-cpufreq.c b/drivers/cpufreq/airoha-cpufreq.c
  static int airoha_cpufreq_probe(struct platform_device *pdev)
  {
  	struct platform_device *cpufreq_dt;
-@@ -126,6 +64,7 @@ static int airoha_cpufreq_probe(struct platform_device *pdev)
+@@ -126,6 +64,7 @@ static int airoha_cpufreq_probe(struct p
  	enum airoha_pkg_ids pkgid = END_PACKAGE_ID;
  	struct device *dev = &pdev->dev;
  	struct device *cpu_dev;
@@ -1483,7 +1473,7 @@ diff --git a/drivers/cpufreq/airoha-cpufreq.c b/drivers/cpufreq/airoha-cpufreq.c
  	struct dev_pm_opp_config config = {
  		.clk_names = airoha_cpufreq_clk_names,
  	};
-@@ -149,12 +88,19 @@ static int airoha_cpufreq_probe(struct platform_device *pdev)
+@@ -149,12 +88,19 @@ static int airoha_cpufreq_probe(struct p
  		return -ENOMEM;
  
  	if (data->clocks_size) {
@@ -1504,7 +1494,7 @@ diff --git a/drivers/cpufreq/airoha-cpufreq.c b/drivers/cpufreq/airoha-cpufreq.c
  		if (pkgid != END_PACKAGE_ID) {
  			for (i = 0; i < data->clocks_size; i++) {
  				if (data->clocks[i].id != pkgid)
-@@ -169,7 +115,7 @@ static int airoha_cpufreq_probe(struct platform_device *pdev)
+@@ -169,7 +115,7 @@ static int airoha_cpufreq_probe(struct p
  
  		if (pkgid_matched)
  			dev_info(dev, "package %s: maximum CPU frequency %s\n",
@@ -1513,7 +1503,7 @@ diff --git a/drivers/cpufreq/airoha-cpufreq.c b/drivers/cpufreq/airoha-cpufreq.c
  				 clocks_values[priv->supported_hw[0]]);
  		else
  			dev_warn(dev,
-@@ -304,11 +250,6 @@ static const struct airoha_hw_clocks airoha_en7523_hw_clocks[] = {
+@@ -304,11 +250,6 @@ static const struct airoha_hw_clocks air
  static const struct airoha_hw_data airoha_en7523 = {
  	.clocks = airoha_en7523_hw_clocks,
  	.clocks_size = ARRAY_SIZE(airoha_en7523_hw_clocks),
@@ -1525,7 +1515,6 @@ diff --git a/drivers/cpufreq/airoha-cpufreq.c b/drivers/cpufreq/airoha-cpufreq.c
  };
  
  static const struct airoha_hw_data airoha_an7581 = {
-diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids.h
 --- a/include/linux/soc/airoha/pkgids.h
 +++ b/include/linux/soc/airoha/pkgids.h
 @@ -1,108 +1,53 @@
@@ -1548,8 +1537,7 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
 -#define AIROHA_NP_SCU_HIR		0x064
 -#define AIROHA_NP_SCU_SUBMODEL		0x0f8
 -#define AIROHA_NP_SCU_SCREG_WR1	0x284
-+struct device_node;
- 
+-
 -#define AIROHA_NP_SCU_HIR_MASK		GENMASK(31, 16)
 -#define AIROHA_NP_SCU_PDIDR_MASK	GENMASK(15, 0)
 -#define AIROHA_NP_SCU_PACKAGE_ID_MASK	GENMASK(3, 0)
@@ -1619,6 +1607,8 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
 -#define AIROHA_MT751020_ENP_HIGH	BIT(5)
 -#define AIROHA_MT751020_ENS_LOW		BIT(2)
 -#define AIROHA_MT751020_ENS_HIGH	BIT(6)
++struct device_node;
++
 +enum airoha_id_source {
 +	FROM_SCU,
 +	FROM_EFUSE,
@@ -1686,7 +1676,7 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
  
  static const char *const airoha_pkg_id_names[] = {
  	AIROHA_PKG_ID_NAME(EN7529DU),
-@@ -338,577 +283,40 @@ static const char *const airoha_pkg_id_names[] = {
+@@ -338,577 +283,40 @@ static const char *const airoha_pkg_id_n
  	AIROHA_PKG_ID_NAME(AN7583FF),
  };
  
@@ -2136,12 +2126,12 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
 -
 -	return "unknown";
 -}
-+enum airoha_pkg_ids airoha_get_pkg_id(struct device_node *np);
- 
+-
 -static inline u32 airoha_pkgid_from_screg(u32 value)
 -{
 -	u32 pkgid = FIELD_GET(AIROHA_NP_SCU_PACKAGE_ID_MASK, value);
--
++enum airoha_pkg_ids airoha_get_pkg_id(struct device_node *np);
+ 
 -	if (value & AIROHA_NP_SCU_PACKAGE_ID_EXT)
 -		pkgid |= BIT(4);
 -
@@ -2171,11 +2161,7 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
 -}
 -
 -static inline u32 get_pkgid_mem(void __iomem *np_scu)
-+enum airoha_id_source airoha_pkg_source(struct device_node *np);
-+const char *airoha_id_name(enum airoha_pkg_ids id);
-+#else
-+static inline enum airoha_pkg_ids airoha_get_pkg_id(struct device_node *np)
- {
+-{
 -	return airoha_pkgid_from_screg(readl(np_scu +
 -					     AIROHA_NP_SCU_SCREG_WR1));
 -}
@@ -2191,19 +2177,21 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
 -		return 0;
 -
 -	return FIELD_GET(AIROHA_NP_SCU_HIR_MASK, value);
-+	return END_PACKAGE_ID;
- }
- 
+-}
+-
 -static inline enum airoha_pkg get_pkg_mem(void __iomem *np_scu)
-+static inline enum airoha_id_source airoha_pkg_source(struct device_node *np)
++enum airoha_id_source airoha_pkg_source(struct device_node *np);
++const char *airoha_id_name(enum airoha_pkg_ids id);
++#else
++static inline enum airoha_pkg_ids airoha_get_pkg_id(struct device_node *np)
  {
 -	return FIELD_GET(AIROHA_NP_SCU_HIR_MASK,
 -			 readl(np_scu + AIROHA_NP_SCU_HIR));
-+	return ID_SOURCE_UNKNOWN;
++	return END_PACKAGE_ID;
  }
  
 -static inline u32 get_pdidr(struct regmap *np_scu)
-+static inline const char *airoha_id_name(enum airoha_pkg_ids id)
++static inline enum airoha_id_source airoha_pkg_source(struct device_node *np)
  {
 -	u32 value;
 -	int err;
@@ -2213,10 +2201,12 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
 -		return 0;
 -
 -	return FIELD_GET(AIROHA_NP_SCU_PDIDR_MASK, value);
--}
--
++	return ID_SOURCE_UNKNOWN;
+ }
+ 
 -static inline u32 get_pdidr_mem(void __iomem *np_scu)
--{
++static inline const char *airoha_id_name(enum airoha_pkg_ids id)
+ {
 -	return FIELD_GET(AIROHA_NP_SCU_PDIDR_MASK,
 -			 readl(np_scu + AIROHA_NP_SCU_PDIDR));
 -}
@@ -2288,4 +2278,3 @@ diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids
 +#endif
  
  #endif
-

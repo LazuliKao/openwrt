@@ -13,7 +13,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/dsa/mt7530.h      | 34 +++++++++++++++++++++++++++++-----
  3 files changed, 53 insertions(+), 7 deletions(-)
 
-diff --git a/drivers/net/dsa/mt7530-mmio.c b/drivers/net/dsa/mt7530-mmio.c
 --- a/drivers/net/dsa/mt7530-mmio.c
 +++ b/drivers/net/dsa/mt7530-mmio.c
 @@ -11,6 +11,7 @@
@@ -24,10 +23,9 @@ diff --git a/drivers/net/dsa/mt7530-mmio.c b/drivers/net/dsa/mt7530-mmio.c
  	{ .compatible = "airoha,an7583-switch", .data = &mt753x_table[ID_AN7583], },
  	{ .compatible = "airoha,en7581-switch", .data = &mt753x_table[ID_EN7581], },
  	{ .compatible = "econet,en7528-switch", .data = &mt753x_table[ID_EN7528], },
-diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
 --- a/drivers/net/dsa/mt7530.c
 +++ b/drivers/net/dsa/mt7530.c
-@@ -1287,7 +1287,8 @@ mt753x_cpu_port_enable(struct dsa_switch *ds, int port)
+@@ -1287,7 +1287,8 @@ mt753x_cpu_port_enable(struct dsa_switch
  	 * is affine to the inbound user port.
  	 */
  	if (priv->id == ID_MT7531 || priv->id == ID_MT7988 ||
@@ -37,7 +35,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  		mt7530_set(priv, MT7531_CFC, MT7531_CPU_PMAP(BIT(port)));
  
  	/* CPU port gets connected to all user ports of
-@@ -2607,7 +2608,7 @@ mt7531_setup_common(struct dsa_switch *ds)
+@@ -2607,7 +2608,7 @@ mt7531_setup_common(struct dsa_switch *d
  	mt7530_set(priv, MT753X_AGC, LOCAL_EN);
  
  	/* Enable Special Tag for rx frames */
@@ -46,7 +44,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  		mt7530_write(priv, MT753X_CPORT_SPTAG_CFG,
  			     CPORT_SW2FE_STAG_EN | CPORT_FE2SW_STAG_EN);
  
-@@ -3281,6 +3282,16 @@ static int mt7988_setup(struct dsa_switch *ds)
+@@ -3281,6 +3282,16 @@ static int mt7988_setup(struct dsa_switc
  			   AN7583_CSR_PHY_CORE_REG_CLK_SEL |
  			   FIELD_PREP(AN7583_CSR_ETHER_AFE_PWD, 0));
  
@@ -63,24 +61,23 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  	/* Reset the switch PHYs */
  	mt7530_write(priv, MT7530_SYS_CTRL, SYS_CTRL_PHY_RST);
  
-@@ -3399,6 +3410,16 @@ const struct mt753x_info mt753x_table[] = {
- 		.phy_write_c45 = mt7531_ind_c45_phy_write,
- 		.mac_port_get_caps = en7581_mac_port_get_caps,
- 	},
-+	[ID_EN7523] = {
-+		.id = ID_EN7523,
-+		.pcs_ops = &mt7530_pcs_ops,
-+		.sw_setup = mt7988_setup,
-+		.phy_read_c22 = mt7531_ind_c22_phy_read,
+@@ -3394,6 +3405,16 @@ const struct mt753x_info mt753x_table[]
+ 		.pcs_ops = &mt7530_pcs_ops,
+ 		.sw_setup = mt7988_setup,
+ 		.phy_read_c22 = mt7531_ind_c22_phy_read,
 +		.phy_write_c22 = mt7531_ind_c22_phy_write,
 +		.phy_read_c45 = mt7531_ind_c45_phy_read,
 +		.phy_write_c45 = mt7531_ind_c45_phy_write,
 +		.mac_port_get_caps = en7581_mac_port_get_caps,
 +	},
- 	[ID_EN7528] = {
- 		.id = ID_EN7528,
- 		.pcs_ops = &mt7530_pcs_ops,
-diff --git a/drivers/net/dsa/mt7530.h b/drivers/net/dsa/mt7530.h
++	[ID_EN7523] = {
++		.id = ID_EN7523,
++		.pcs_ops = &mt7530_pcs_ops,
++		.sw_setup = mt7988_setup,
++		.phy_read_c22 = mt7531_ind_c22_phy_read,
+ 		.phy_write_c22 = mt7531_ind_c22_phy_write,
+ 		.phy_read_c45 = mt7531_ind_c45_phy_read,
+ 		.phy_write_c45 = mt7531_ind_c45_phy_write,
 --- a/drivers/net/dsa/mt7530.h
 +++ b/drivers/net/dsa/mt7530.h
 @@ -22,6 +22,7 @@ enum mt753x_id {
@@ -166,4 +163,3 @@ diff --git a/drivers/net/dsa/mt7530.h b/drivers/net/dsa/mt7530.h
  #define MT7530_GMACCR			0x30e0
  #define  MAX_RX_JUMBO(x)		((x) << 2)
  #define  MAX_RX_JUMBO_MASK		GENMASK(5, 2)
-

@@ -16,10 +16,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/agent.c | 37 ++++++++++++++++++++++++-------------
  1 file changed, 24 insertions(+), 13 deletions(-)
 
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
-@@ -2098,7 +2098,7 @@ static u8 omci_agent_set_locked(struct omci_device *odev, u16 class_id,
+@@ -2098,7 +2098,7 @@ static u8 omci_agent_set_locked(struct o
  {
  	struct omci_agent *agent = &odev->agent;
  	const struct omci_me_desc *desc;
@@ -28,7 +27,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	struct omci_mib_object *object;
  	struct omci_mib_object *existing;
  	bool hardware_applied = false;
-@@ -2121,13 +2121,18 @@ static u8 omci_agent_set_locked(struct omci_device *odev, u16 class_id,
+@@ -2121,13 +2121,18 @@ static u8 omci_agent_set_locked(struct o
  					     OMCI_OLT_QUIRK_ALLOW_SET_CREATE);
  	existing = omci_mib_lookup(agent, class_id, entity_id);
  	existed = !!existing;
@@ -52,7 +51,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	if (!object->data_len)
  		object->data_len = desc ? desc->data_len : sizeof(object->data);
  	if (!object->owner_profile && desc && (desc->flags & OMCI_ME_F_VENDOR))
-@@ -2174,21 +2179,23 @@ static u8 omci_agent_set_locked(struct omci_device *odev, u16 class_id,
+@@ -2174,21 +2179,23 @@ static u8 omci_agent_set_locked(struct o
  			goto rollback_processing;
  	}
  	agent->mib_sync++;
@@ -81,7 +80,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		if (hardware_applied)
  			omci_agent_hw_update(odev, object, OMCI_MSG_TYPE_SET,
  					     object->data);
-@@ -2199,7 +2206,11 @@ static u8 omci_agent_set_locked(struct omci_device *odev, u16 class_id,
+@@ -2199,7 +2206,11 @@ rollback_processing:
  					     object->data);
  		kfree(object);
  	}
@@ -94,7 +93,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  }
  
  static u8 omci_agent_delete_locked(struct omci_device *odev, u16 class_id,
-@@ -2622,7 +2633,7 @@ omci_agent_send_ani_g_test_result(struct omci_device *odev,
+@@ -2622,7 +2633,7 @@ omci_agent_send_ani_g_test_result(struct
  {
  	struct omci_agent *agent = &odev->agent;
  	struct omci_telemetry telemetry = {};
@@ -103,4 +102,3 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	u8 content[17] = {};
  	size_t pdu_len;
  	u16 value;
-

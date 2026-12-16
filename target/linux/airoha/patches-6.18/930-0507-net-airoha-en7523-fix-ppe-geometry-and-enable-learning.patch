@@ -12,7 +12,7 @@ vendor driver, which are already used on AN7552.
 
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -11454,7 +11454,7 @@ const struct airoha_eth_soc_data airoha_en7523_soc_data = {
+@@ -11454,7 +11454,7 @@ const struct airoha_eth_soc_data airoha_
  	.max_gdm_ports = 3,
  	.pse_fq_cfg = PSE_FQ_CFG_EN7523,
  	.ppe_stats_entries = 0,
@@ -23,7 +23,7 @@ vendor driver, which are already used on AN7552.
  	.ops = {
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -417,8 +417,10 @@ static void airoha_ppe_hw_init(struct airoha_ppe *ppe)
+@@ -417,8 +417,10 @@ static void airoha_ppe_hw_init(struct ai
  			airoha_fe_wr(eth, REG_PPE_IP_PROTO_CHK(i), 0x000f000f);
  			airoha_fe_wr(eth, REG_PPE_IP_PROTO_CHK(i) + 0x4, 0x04291106);
  			airoha_fe_wr(eth, REG_PPE_IP_PROTO_CHK(i) + 0x8, 0x00003a01);
@@ -36,7 +36,7 @@ vendor driver, which are already used on AN7552.
  			airoha_fe_wr(eth, REG_PPE_TB_HASH_CFG(i), 0x31003001);
  			/* Remaining vendor PPE config registers (dumped from stock
  			 * fw): KA, MIRROR, L2 bridge cfg / ethertype enable.
-@@ -498,10 +500,10 @@ static void airoha_ppe_hw_init(struct airoha_ppe *ppe)
+@@ -498,10 +500,10 @@ static void airoha_ppe_hw_init(struct ai
  				      PPE_TB_CFG_AGE_UNBIND_MASK |
  				      PPE_TB_CFG_AGE_NON_L4_MASK);
  

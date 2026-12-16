@@ -9,7 +9,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  arch/mips/boot/compressed/decompress.c | 41 +++++++++++++++++++++++++++++++++-
  1 file changed, 40 insertions(+), 1 deletion(-)
 
-diff --git a/arch/mips/boot/compressed/decompress.c b/arch/mips/boot/compressed/decompress.c
 --- a/arch/mips/boot/compressed/decompress.c
 +++ b/arch/mips/boot/compressed/decompress.c
 @@ -71,6 +71,34 @@ void error(char *x)
@@ -55,7 +54,7 @@ diff --git a/arch/mips/boot/compressed/decompress.c b/arch/mips/boot/compressed/
  
  	zimage_start = (unsigned long)(__image_begin);
  	zimage_size = (unsigned long)(__image_end) -
-@@ -105,7 +134,7 @@ void decompress_kernel(unsigned long boot_heap_start)
+@@ -105,7 +134,7 @@ void decompress_kernel(unsigned long boo
  
  	if (IS_ENABLED(CONFIG_MIPS_RAW_APPENDED_DTB) &&
  	    fdt_magic((void *)&__appended_dtb) == FDT_MAGIC) {
@@ -64,7 +63,7 @@ diff --git a/arch/mips/boot/compressed/decompress.c b/arch/mips/boot/compressed/
  
  		dtb_size = fdt_totalsize((void *)&__appended_dtb);
  
-@@ -124,6 +153,16 @@ void decompress_kernel(unsigned long boot_heap_start)
+@@ -124,6 +153,16 @@ void decompress_kernel(unsigned long boo
  		       __appended_dtb, dtb_size);
  	}
  
@@ -81,4 +80,3 @@ diff --git a/arch/mips/boot/compressed/decompress.c b/arch/mips/boot/compressed/
  	/* FIXME: should we flush cache here? */
  	puts("Now, booting the kernel...\n");
  }
-

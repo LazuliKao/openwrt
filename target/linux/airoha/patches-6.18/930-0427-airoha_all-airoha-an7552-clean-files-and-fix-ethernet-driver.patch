@@ -16,7 +16,6 @@ Subject: [PATCH] airoha: an7552: clean files and fix ethernet driver
  drivers/net/phy/mediatek/mtk-ge-soc.h     |   3 +-
  10 files changed, 670 insertions(+), 121 deletions(-)
 
-diff --git a/arch/arm/boot/dts/airoha/an7552-evb.dts b/arch/arm/boot/dts/airoha/an7552-evb.dts
 --- a/arch/arm/boot/dts/airoha/an7552-evb.dts
 +++ b/arch/arm/boot/dts/airoha/an7552-evb.dts
 @@ -8,20 +8,6 @@
@@ -40,7 +39,6 @@ diff --git a/arch/arm/boot/dts/airoha/an7552-evb.dts b/arch/arm/boot/dts/airoha/
  };
  
  &eth {
-diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7552.dtsi
 --- a/arch/arm/boot/dts/airoha/an7552.dtsi
 +++ b/arch/arm/boot/dts/airoha/an7552.dtsi
 @@ -1,8 +1,16 @@
@@ -60,7 +58,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  
  / {
  	compatible = "airoha,an7552";
-@@ -10,22 +18,85 @@ / {
+@@ -10,22 +18,85 @@
  	#address-cells = <1>;
  	#size-cells = <1>;
  
@@ -148,7 +146,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  		};
  	};
  
-@@ -42,6 +113,11 @@ timer {
+@@ -42,6 +113,11 @@
  			     <GIC_PPI 10 IRQ_TYPE_LEVEL_LOW>;
  	};
  
@@ -160,7 +158,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  	gic: interrupt-controller@9000000 {
  		compatible = "arm,gic-v3";
  		reg = <0x09000000 0x20000>,
-@@ -85,6 +161,34 @@ pinctrl: pinctrl {
+@@ -85,6 +161,34 @@
  			#interrupt-cells = <2>;
  			#address-cells = <0>;
  
@@ -195,7 +193,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  			swp1_led_pins: switch-port1-led-pins {
  				mux {
  					function = "phy1_led0";
-@@ -113,6 +217,39 @@ mux {
+@@ -113,6 +217,39 @@
  				};
  			};
  		};
@@ -235,7 +233,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  	};
  
  	uart1: serial@1fbf0000 {
-@@ -124,33 +261,333 @@ uart1: serial@1fbf0000 {
+@@ -124,33 +261,333 @@
  		clock-frequency = <1843200>;
  	};
  
@@ -421,9 +419,9 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
 +			interrupt-controller;
 +			#address-cells = <0>;
 +			#interrupt-cells = <1>;
- 		};
- 	};
- 
++		};
++	};
++
 +	thermal: thermal-sensor@1efbd800 {
 +		compatible = "airoha,en7552-thermal";
 +		reg = <0x1efbd000 0x0fff>;
@@ -452,9 +450,9 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
 +							 <&cpu1 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 +				};
 +			};
-+		};
-+	};
-+
+ 		};
+ 	};
+ 
 +	npu: npu@1e800000 {
 +		compatible = "airoha,an7552-npu";
 +		reg = <0x1e900000 0x313000>;
@@ -578,7 +576,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  		interrupts = <GIC_SPI 37 IRQ_TYPE_LEVEL_HIGH>,
  			     <GIC_SPI 55 IRQ_TYPE_LEVEL_HIGH>,
  			     <GIC_SPI 56 IRQ_TYPE_LEVEL_HIGH>,
-@@ -164,11 +601,15 @@ eth: ethernet@1fb50000 {
+@@ -164,11 +601,15 @@
  		interrupt-names = "lan0", "lan1", "lan2", "lan3",
  				  "wan0", "wan1", "wan2", "wan3",
  				  "fe-error", "pdma";
@@ -595,7 +593,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  
  		gdm1: ethernet@1 {
  			compatible = "airoha,eth-mac";
-@@ -182,6 +623,28 @@ fixed-link {
+@@ -182,6 +623,28 @@
  				pause;
  			};
  		};
@@ -624,7 +622,6 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  	};
  
  	switch: switch@1fb58000 {
-diff --git a/arch/arm/boot/dts/airoha/an7563-evb.dts b/arch/arm/boot/dts/airoha/an7563-evb.dts
 --- a/arch/arm/boot/dts/airoha/an7563-evb.dts
 +++ b/arch/arm/boot/dts/airoha/an7563-evb.dts
 @@ -3,24 +3,131 @@
@@ -769,8 +766,6 @@ diff --git a/arch/arm/boot/dts/airoha/an7563-evb.dts b/arch/arm/boot/dts/airoha/
  	};
  };
  
-diff --git a/arch/arm/boot/dts/airoha/an7563.dtsi b/arch/arm/boot/dts/airoha/an7563.dtsi
-deleted file mode 100644
 --- a/arch/arm/boot/dts/airoha/an7563.dtsi
 +++ /dev/null
 @@ -1,14 +0,0 @@
@@ -788,10 +783,9 @@ deleted file mode 100644
 -&switch {
 -	compatible = "airoha,an7563-switch", "airoha,an7552-switch";
 -};
-diff --git a/drivers/net/dsa/mt7530-mmio.c b/drivers/net/dsa/mt7530-mmio.c
 --- a/drivers/net/dsa/mt7530-mmio.c
 +++ b/drivers/net/dsa/mt7530-mmio.c
-@@ -31,7 +31,6 @@ static int en751221_quiesce_hw_poll(struct mt7530_priv *priv)
+@@ -31,7 +31,6 @@ static int en751221_quiesce_hw_poll(stru
  
  static const struct of_device_id mt7988_of_match[] = {
  	{ .compatible = "airoha,an7552-switch", .data = &mt753x_table[ID_AN7552] },
@@ -799,10 +793,9 @@ diff --git a/drivers/net/dsa/mt7530-mmio.c b/drivers/net/dsa/mt7530-mmio.c
  	{ .compatible = "airoha,en7523-switch", .data = &mt753x_table[ID_EN7523], },
  	{ .compatible = "airoha,an7583-switch", .data = &mt753x_table[ID_AN7583], },
  	{ .compatible = "airoha,en7581-switch", .data = &mt753x_table[ID_EN7581], },
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -3267,18 +3267,16 @@ static int airoha_qdma_modern_init_hfwd(struct airoha_qdma *qdma)
+@@ -3267,18 +3267,16 @@ static int airoha_qdma_modern_init_hfwd(
  				   buf_size != AIROHA_MAX_PACKET_SIZE));
  	airoha_qdma_rmw(qdma, REG_FWD_DSCP_LOW_THR, FWD_DSCP_LOW_THR_MASK,
  			FIELD_PREP(FWD_DSCP_LOW_THR_MASK, 128));
@@ -826,7 +819,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	return read_poll_timeout(airoha_qdma_rr, status,
  				 !(status & LMGR_INIT_START), USEC_PER_MSEC,
-@@ -10342,6 +10340,25 @@ static int airoha_an7583_get_dev_from_sport(struct airoha_eth *eth, u32 sport,
+@@ -10342,6 +10340,25 @@ static int airoha_an7583_get_dev_from_sp
  	return 0;
  }
  
@@ -852,7 +845,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static const struct airoha_eth_xpon_ops econet_xpon_ops = {
  	.set_mode = econet_set_xpon_mode,
  	.set_datapath = econet_set_xpon_datapath,
-@@ -10532,40 +10549,6 @@ const struct airoha_eth_soc_data airoha_an7583_soc_data = {
+@@ -10532,40 +10549,6 @@ const struct airoha_eth_soc_data airoha_
  	},
  };
  
@@ -893,7 +886,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  const struct airoha_eth_soc_data airoha_en7523_soc_data = {
  	.version = airoha_en7523,
  	.xpon_ops = &airoha_xpon_ops,
-@@ -10591,6 +10574,31 @@ const struct airoha_eth_soc_data airoha_en7523_soc_data = {
+@@ -10591,6 +10574,31 @@ const struct airoha_eth_soc_data airoha_
  	},
  };
  
@@ -925,7 +918,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static int airoha_eth_probe(struct platform_device *pdev)
  {
  	const struct airoha_eth_soc_data *soc;
-@@ -11079,7 +11087,6 @@ EXPORT_SYMBOL_GPL(airoha_eth_xdsl_update_link);
+@@ -11079,7 +11087,6 @@ EXPORT_SYMBOL_GPL(airoha_eth_xdsl_update
  
  static const struct of_device_id airoha_eth_of_match[] = {
  	{ .compatible = "airoha,an7552-eth", .data = &an7552_soc_data },
@@ -933,10 +926,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	{ .compatible = "econet,en751221-eth", .data = &econet_en751221_soc_data },
  	{ .compatible = "econet,en751627-eth", .data = &econet_en7528_soc_data },
  	{ .compatible = "econet,en7528-eth", .data = &econet_en7528_soc_data },
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -406,6 +406,13 @@ static void airoha_ppe_hw_init(struct airoha_ppe *ppe)
+@@ -406,6 +406,13 @@ static void airoha_ppe_hw_init(struct ai
  				      PPE_FLOW_CFG_L2_BRIDGE_MASK);
  		}
  
@@ -950,7 +942,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		airoha_fe_rmw(eth, REG_PPE_BIND_RATE(i),
  			      PPE_BIND_RATE_L2B_BIND_MASK |
  			      PPE_BIND_RATE_BIND_MASK,
-@@ -702,12 +709,12 @@ static int airoha_ppe_foe_entry_prepare(struct airoha_eth *eth,
+@@ -702,12 +709,12 @@ static int airoha_ppe_foe_entry_prepare(
  			 * forwarding descriptors queue.
  			 */
  			/* The vendor SDK defines SUPPORT_FAST_PATH only for
@@ -965,7 +957,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			    airoha_is_lan_gdm_dev(dev))
  				val |= AIROHA_FOE_IB2_FAST_PATH;
  			if (xpon_flow)
-@@ -905,12 +912,16 @@ static u32 airoha_ppe_foe_get_entry_hash(struct airoha_ppe *ppe,
+@@ -905,12 +912,16 @@ static u32 airoha_ppe_foe_get_entry_hash
  	hash ^= hv1 ^ hv2 ^ hv3;
  	hash ^= hash >> 16;
  
@@ -985,7 +977,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		 */
  		hash &= (dram_entries - 1);
  		hash += sram_entries;
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -397,6 +397,7 @@
@@ -996,10 +987,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  #define PPE_TB_CFG_AGE_TCP_FIN_MASK		BIT(11)
  #define PPE_TB_CFG_AGE_UDP_MASK			BIT(10)
  #define PPE_TB_CFG_AGE_TCP_MASK			BIT(9)
-diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek/airoha-ge-soc.c
 --- a/drivers/net/phy/mediatek/airoha-ge-soc.c
 +++ b/drivers/net/phy/mediatek/airoha-ge-soc.c
-@@ -3385,14 +3385,6 @@ static int an7583_phy_config_init(struct phy_device *phydev)
+@@ -3385,14 +3385,6 @@ static int an7583_phy_config_init(struct
  	return 0;
  }
  
@@ -1014,11 +1004,10 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  static int an7552_phy_config_init(struct phy_device *phydev)
  {
  	static const u16 amp_regs[CALIB_CONST_TYPE_MAX] = {
-@@ -3498,18 +3490,6 @@ static int an7552_phy_config_init(struct phy_device *phydev)
- }
+@@ -3499,18 +3491,6 @@ out:
  
  static struct phy_driver mtk_socphy_driver[] = {
--	{
+ 	{
 -		.phy_id = AIROHA_GPHY_ID_AN7552,
 -		.phy_id_mask = 0x0000ffff,
 -		.match_phy_device = an7552_phy_match,
@@ -1030,14 +1019,14 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
 -		.read_page = mtk_phy_read_page,
 -		.write_page = mtk_phy_write_page,
 -	},
- 	{
+-	{
  		PHY_ID_MATCH_EXACT(AIROHA_GPHY_ID_EN7512),
  		.name		= "EcoNet EN7512/EN7521 GPHY",
-@@ -3574,6 +3554,16 @@ static struct phy_driver mtk_socphy_driver[] = {
- 		.read_page	= mtk_phy_read_page,
+ 		.config_init	= en7512_phy_config_init,
+@@ -3575,6 +3555,16 @@ static struct phy_driver mtk_socphy_driv
  		.write_page	= mtk_phy_write_page,
  	},
-+	{
+ 	{
 +		PHY_ID_MATCH_EXACT(AIROHA_GPHY_ID_AN7552),
 +		.name = "Airoha AN7552 PHY",
 +		.config_init = an7552_phy_config_init,
@@ -1047,10 +1036,11 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
 +		.read_page = mtk_phy_read_page,
 +		.write_page = mtk_phy_write_page,
 +	},
- 	{
++	{
  		PHY_ID_MATCH_EXACT(AIROHA_GPHY_ID_AN7583),
  		.name		= "Airoha AN7583 PHY",
-@@ -3593,11 +3583,11 @@ static struct phy_driver mtk_socphy_driver[] = {
+ 		.config_init	= an7583_phy_config_init,
+@@ -3593,11 +3583,11 @@ static struct phy_driver mtk_socphy_driv
  module_phy_driver(mtk_socphy_driver);
  
  static const struct mdio_device_id __maybe_unused airoha_socphy_tbl[] = {
@@ -1063,7 +1053,6 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  	{ PHY_ID_MATCH_EXACT(AIROHA_GPHY_ID_AN7583) },
  	{ }
  };
-diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.h b/drivers/net/phy/mediatek/mtk-ge-soc.h
 --- a/drivers/net/phy/mediatek/mtk-ge-soc.h
 +++ b/drivers/net/phy/mediatek/mtk-ge-soc.h
 @@ -12,8 +12,7 @@
@@ -1076,4 +1065,3 @@ diff --git a/drivers/net/phy/mediatek/mtk-ge-soc.h b/drivers/net/phy/mediatek/mt
  #define AIROHA_GPHY_ID_AN7583			0xc0ff0420
  
  #define MTK_EXT_PAGE_ACCESS			0x1f
-

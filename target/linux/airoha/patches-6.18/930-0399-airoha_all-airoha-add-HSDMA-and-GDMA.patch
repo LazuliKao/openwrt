@@ -20,8 +20,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/dma/airoha-hsdma.c                         | 551 +++++++++++++++++++++
  13 files changed, 1725 insertions(+), 42 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/dma/econet,gdma.yaml b/Documentation/devicetree/bindings/dma/econet,gdma.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/dma/econet,gdma.yaml
 @@ -0,0 +1,63 @@
@@ -88,8 +86,6 @@ new file mode 100644
 +        #dma-cells = <1>;
 +        dma-channels = <8>;
 +    };
-diff --git a/Documentation/devicetree/bindings/dma/econet,hsdma.yaml b/Documentation/devicetree/bindings/dma/econet,hsdma.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/dma/econet,hsdma.yaml
 @@ -0,0 +1,60 @@
@@ -153,7 +149,6 @@ new file mode 100644
 +        #dma-cells = <1>;
 +        dma-channels = <2>;
 +    };
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -737,6 +737,15 @@ S:	Supported
@@ -172,7 +167,6 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  AIROHA ETHERNET DRIVER
  M:	Lorenzo Bianconi <lorenzo@kernel.org>
  L:	linux-arm-kernel@lists.infradead.org (moderated for non-subscribers)
-diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7523.dtsi
 --- a/arch/arm/boot/dts/airoha/en7523.dtsi
 +++ b/arch/arm/boot/dts/airoha/en7523.dtsi
 @@ -5,6 +5,7 @@
@@ -183,7 +177,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  #include <dt-bindings/soc/airoha,scu-ssr.h>
  #include <dt-bindings/thermal/thermal.h>
  #include <dt-bindings/phy/phy.h>
-@@ -374,6 +375,56 @@ mux {
+@@ -374,6 +375,56 @@
  					pins = "gpio4";
  				};
  			};
@@ -240,7 +234,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  		};
  
  		pwm: pwm {
-@@ -383,6 +434,116 @@ pwm: pwm {
+@@ -383,6 +434,116 @@
  		};
  	};
  
@@ -357,7 +351,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  	uart1: serial@1fbf0000 {
  		compatible = "ns16550";
  		reg = <0x1fbf0000 0x30>;
-@@ -430,6 +591,27 @@ crypto@1e004000 {
+@@ -430,6 +591,27 @@
  		interrupts = <GIC_SPI 44 IRQ_TYPE_LEVEL_HIGH>;
  	};
  
@@ -385,7 +379,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  	thermal: thermal-sensor@1efbd800 {
  		compatible = "airoha,en7523-thermal";
  		reg = <0x1efbd000 0x0fff>;
-@@ -617,6 +799,8 @@ xpon_phy: phy@1faf0000 {
+@@ -617,6 +799,8 @@
  
  		airoha,scu = <&scuclk>;
  
@@ -394,7 +388,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  		#phy-cells = <0>;
  
  		status = "disabled";
-@@ -762,7 +946,7 @@ eth: ethernet@1fb50000 {
+@@ -762,7 +946,7 @@
  		         <&scuclk EN7523_GDMP_RST>;
  		reset-names = "fe", "pdma", "qdma",
  		              "hsi0-mac", "hsi1-mac", "hsi-mac",
@@ -403,10 +397,9 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  
  		interrupts = <GIC_SPI 37 IRQ_TYPE_LEVEL_HIGH>,
  		             <GIC_SPI 55 IRQ_TYPE_LEVEL_HIGH>,
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
-@@ -18,6 +18,14 @@ / {
+@@ -18,6 +18,14 @@
  	#address-cells = <1>;
  	#size-cells = <1>;
  
@@ -421,7 +414,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  	hpt_clock: clock {
  		compatible = "fixed-clock";
  		#clock-cells = <0>;
-@@ -270,7 +278,7 @@ usb: usb@1fb90000 {
+@@ -270,7 +278,7 @@
  		usb3-lpm-capable;
  	};
  
@@ -430,7 +423,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  		compatible = "ns16550";
  		reg = <0x1fbf0000 0x30>;
  		reg-io-width = <4>;
-@@ -299,7 +307,7 @@ pinctrl: pinctrl {
+@@ -299,7 +307,7 @@
  
  			gpio-controller;
  			#gpio-cells = <2>;
@@ -439,7 +432,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  
  			interrupt-controller;
  			#interrupt-cells = <2>;
-@@ -317,14 +325,136 @@ mux {
+@@ -317,14 +325,136 @@
  					groups = "pon";
  				};
  			};
@@ -519,7 +512,8 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +		airoha,rx-slot-config = <0x10301020 0x10501040
 +					 0x10701060 0x10901080>;
 +		airoha,dma-channel-mask = <0xff>;
-+
+ 
+-		interrupts = <GIC_SHARED 14 IRQ_TYPE_LEVEL_HIGH>;
 +		status = "disabled";
 +	};
 +
@@ -574,13 +568,12 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +		 * mis-parses profile streams.
 +		 */
 +		airoha,zsi-gap-us = <5000>;
- 
--		interrupts = <GIC_SHARED 14 IRQ_TYPE_LEVEL_HIGH>;
++
 +		status = "disabled";
  	};
  
  	xpon_phy: phy@1faf0000 {
-@@ -341,6 +471,8 @@ xpon_phy: phy@1faf0000 {
+@@ -341,6 +471,8 @@
  		airoha,scu = <&scuclk>;
  		airoha,chip-scu = <&chip_scu>;
  
@@ -589,7 +582,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  		#phy-cells = <0>;
  
  		status = "disabled";
-@@ -380,7 +512,7 @@ xdsl: dsl@1f900000 {
+@@ -380,7 +512,7 @@
  		interrupt-names = "dmt";
  
  		resets = <&scuclk EN751221_DMT_RST>,
@@ -598,7 +591,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  		reset-names = "dmt", "ptm";
  
  		ethernet = <&gdm2>;
-@@ -530,13 +662,14 @@ fsw_phy0: ethernet-phy@8 {
+@@ -530,13 +662,14 @@
  				leds {
  					#address-cells = <1>;
  					#size-cells = <0>;
@@ -615,7 +608,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  						reg = <1>;
  						function = LED_FUNCTION_ACTIVITY;
  						status = "disabled";
-@@ -556,13 +689,14 @@ fsw_phy1: ethernet-phy@9 {
+@@ -556,13 +689,14 @@
  				leds {
  					#address-cells = <1>;
  					#size-cells = <0>;
@@ -632,7 +625,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  						reg = <1>;
  						function = LED_FUNCTION_ACTIVITY;
  						status = "disabled";
-@@ -582,13 +716,14 @@ fsw_phy2: ethernet-phy@10 {
+@@ -582,13 +716,14 @@
  				leds {
  					#address-cells = <1>;
  					#size-cells = <0>;
@@ -649,7 +642,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  						reg = <1>;
  						function = LED_FUNCTION_ACTIVITY;
  						status = "disabled";
-@@ -608,13 +743,14 @@ fsw_phy3: ethernet-phy@11 {
+@@ -608,13 +743,14 @@
  				leds {
  					#address-cells = <1>;
  					#size-cells = <0>;
@@ -666,7 +659,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  						reg = <1>;
  						function = LED_FUNCTION_ACTIVITY;
  						status = "disabled";
-@@ -634,13 +770,14 @@ fsw_phy4: ethernet-phy@12 {
+@@ -634,13 +770,14 @@
  				leds {
  					#address-cells = <1>;
  					#size-cells = <0>;
@@ -683,7 +676,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  						reg = <1>;
  						function = LED_FUNCTION_ACTIVITY;
  						status = "disabled";
-@@ -728,14 +865,15 @@ gsw_phy0: ethernet-phy@0 {
+@@ -728,14 +865,15 @@
  						leds {
  							#address-cells = <1>;
  							#size-cells = <0>;
@@ -701,7 +694,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  								reg = <1>;
  								function = LED_FUNCTION_ACTIVITY;
  								status = "disabled";
-@@ -753,14 +891,15 @@ gsw_phy1: ethernet-phy@1 {
+@@ -753,14 +891,15 @@
  						leds {
  							#address-cells = <1>;
  							#size-cells = <0>;
@@ -719,7 +712,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  								reg = <1>;
  								function = LED_FUNCTION_ACTIVITY;
  								status = "disabled";
-@@ -778,14 +917,15 @@ gsw_phy2: ethernet-phy@2 {
+@@ -778,14 +917,15 @@
  						leds {
  							#address-cells = <1>;
  							#size-cells = <0>;
@@ -737,7 +730,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  								reg = <1>;
  								function = LED_FUNCTION_ACTIVITY;
  								status = "disabled";
-@@ -803,14 +943,15 @@ gsw_phy3: ethernet-phy@3 {
+@@ -803,14 +943,15 @@
  						leds {
  							#address-cells = <1>;
  							#size-cells = <0>;
@@ -755,7 +748,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  								reg = <1>;
  								function = LED_FUNCTION_ACTIVITY;
  								status = "disabled";
-@@ -828,14 +969,15 @@ gsw_phy4: ethernet-phy@4 {
+@@ -828,14 +969,15 @@
  						leds {
  							#address-cells = <1>;
  							#size-cells = <0>;
@@ -773,10 +766,9 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  								reg = <1>;
  								function = LED_FUNCTION_ACTIVITY;
  								status = "disabled";
-diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet/en751627.dtsi
 --- a/arch/mips/boot/dts/econet/en751627.dtsi
 +++ b/arch/mips/boot/dts/econet/en751627.dtsi
-@@ -418,11 +418,15 @@ slot1: pcie@1,0 {
+@@ -418,11 +418,15 @@
  			};
  		};
  
@@ -794,8 +786,6 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  		};
  
  		xpon_phy: phy@1faf0000 {
-diff --git a/arch/mips/boot/dts/econet/en7526f.dtsi b/arch/mips/boot/dts/econet/en7526f.dtsi
-new file mode 100644
 --- /dev/null
 +++ b/arch/mips/boot/dts/econet/en7526f.dtsi
 @@ -0,0 +1,29 @@
@@ -828,10 +818,9 @@ new file mode 100644
 +&pcie1 {
 +	status = "disabled";
 +};
-diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/en7528.dtsi
 --- a/arch/mips/boot/dts/econet/en7528.dtsi
 +++ b/arch/mips/boot/dts/econet/en7528.dtsi
-@@ -88,6 +88,17 @@ pcie_phy0: pcie-phy@1faf2000 {
+@@ -88,6 +88,17 @@
  			#phy-cells = <0>;
  		};
  
@@ -849,7 +838,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  		pcie_phy1: pcie-phy@1fac0000 {
  			compatible = "econet,en7528-pcie-phy1";
  			reg = <0x1fac0000 0x1000>;
-@@ -217,9 +228,148 @@ mux {
+@@ -217,9 +228,148 @@
  						groups = "gpio37";
  					};
  				};
@@ -998,7 +987,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  		timer_hpt: timer@1fbf0400 {
  			compatible = "econet,en7528-timer";
  			reg = <0x1fbf0400 0x14>,
-@@ -431,6 +581,9 @@ xpon_phy: phy@1faf0000 {
+@@ -431,6 +581,9 @@
  			interrupts = <GIC_SHARED 27 IRQ_TYPE_LEVEL_HIGH>;
  			interrupt-names = "phy";
  			airoha,scu = <&scuclk>;
@@ -1008,7 +997,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			#phy-cells = <0>;
  
  			status = "disabled";
-@@ -457,14 +610,14 @@ xpon: xmac@1fb60000 {
+@@ -457,14 +610,14 @@
  			status = "disabled";
  		};
  
@@ -1030,7 +1019,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			reg = <0x1fa02000 0xb00>,
  			      <0x1fa06000 0x400>;
  			reg-names = "wed", "wdma";
-@@ -473,7 +626,7 @@ wed0: wed@1fa02000 {
+@@ -473,7 +626,7 @@
  		};
  
  		wed1: wed@1fa03000 {
@@ -1039,10 +1028,9 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			reg = <0x1fa03000 0xb00>,
  			      <0x1fa06400 0x400>;
  			reg-names = "wed", "wdma";
-diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/en7580.dtsi
 --- a/arch/mips/boot/dts/econet/en7580.dtsi
 +++ b/arch/mips/boot/dts/econet/en7580.dtsi
-@@ -600,22 +600,25 @@ slot1: pcie@1,0 {
+@@ -600,22 +600,25 @@
  			};
  		};
  
@@ -1072,7 +1060,6 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  		};
  
  		xsi_pcs: pcs@1fa04000 {
-diff --git a/drivers/dma/Kconfig b/drivers/dma/Kconfig
 --- a/drivers/dma/Kconfig
 +++ b/drivers/dma/Kconfig
 @@ -57,6 +57,30 @@ config DMA_OF
@@ -1106,7 +1093,6 @@ diff --git a/drivers/dma/Kconfig b/drivers/dma/Kconfig
  config ALTERA_MSGDMA
  	tristate "Altera / Intel mSGDMA Engine"
  	depends on HAS_IOMEM
-diff --git a/drivers/dma/Makefile b/drivers/dma/Makefile
 --- a/drivers/dma/Makefile
 +++ b/drivers/dma/Makefile
 @@ -13,6 +13,8 @@ obj-$(CONFIG_DMA_OF) += of-dma.o
@@ -1118,8 +1104,6 @@ diff --git a/drivers/dma/Makefile b/drivers/dma/Makefile
  obj-$(CONFIG_ALTERA_MSGDMA) += altera-msgdma.o
  obj-$(CONFIG_AMBA_PL08X) += amba-pl08x.o
  obj-$(CONFIG_AMCC_PPC440SPE_ADMA) += ppc4xx/
-diff --git a/drivers/dma/airoha-gdma.c b/drivers/dma/airoha-gdma.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/dma/airoha-gdma.c
 @@ -0,0 +1,459 @@
@@ -1582,8 +1566,6 @@ new file mode 100644
 +
 +MODULE_DESCRIPTION("Airoha General-purpose DMA controller");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/dma/airoha-hsdma.c b/drivers/dma/airoha-hsdma.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/dma/airoha-hsdma.c
 @@ -0,0 +1,551 @@
@@ -2138,4 +2120,3 @@ new file mode 100644
 +
 +MODULE_DESCRIPTION("Airoha High Speed DMA controller");
 +MODULE_LICENSE("GPL");
-

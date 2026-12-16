@@ -27,10 +27,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/dsa/mt7530.c | 144 ++++++++++++++++++++++++++++++++++++++++++-----
  1 file changed, 129 insertions(+), 15 deletions(-)
 
-diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
 --- a/drivers/net/dsa/mt7530.c
 +++ b/drivers/net/dsa/mt7530.c
-@@ -125,6 +125,45 @@ core_write(struct mt7530_priv *priv, u32 reg, u32 val)
+@@ -125,6 +125,45 @@ err:
  	mt7530_mutex_unlock(priv);
  }
  
@@ -76,7 +75,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  static void
  core_rmw(struct mt7530_priv *priv, u32 reg, u32 mask, u32 set)
  {
-@@ -575,12 +614,12 @@ static int en751221_trgmii_pick_tap(int first, int last, int fixed)
+@@ -575,12 +614,12 @@ static int en751221_trgmii_pick_tap(int
  	return first + (last - first) / 4;	/* low quarter: away from the far (real) edge */
  }
  
@@ -91,7 +90,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  
  	mt7530_set(tx, MT7530_TRGMII_TXCTRL, TRAIN_TXEN);
  
-@@ -615,19 +654,23 @@ en751221_trgmii_calibrate_direction(struct mt7530_priv *tx,
+@@ -615,19 +654,23 @@ en751221_trgmii_calibrate_direction(stru
  
  		mt7530_rmw(rx, rx_reg, RD_TAP_MASK, RD_TAP(tap));
  
@@ -119,7 +118,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  
  	/*
  	 * Preserve the existing asymmetric policy: sweep the companion RX
-@@ -635,11 +678,13 @@ static void en751221_trgmii_calibrate(struct mt7530_priv *ext,
+@@ -635,11 +678,13 @@ static void en751221_trgmii_calibrate(st
  	 * Midpoint training previously caused CRC errors on internal P5
  	 * under sustained MCM -> SoC traffic.
  	 */
@@ -134,7 +133,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  }
  
  static void en751221_trgmii_set_drive_strength(struct mt7530_priv *priv)
-@@ -661,17 +706,11 @@ static void en751221_trgmii_set_drive_strength(struct mt7530_priv *priv)
+@@ -661,17 +706,11 @@ static void en751221_trgmii_set_drive_st
  	mt7530_write(priv, EN751221_TRGMII_TCK_ODT, clk_odt);
  }
  
@@ -153,7 +152,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  	/* Enable TRGMII and apply the vendor strap override on both sides. */
  	mt7530_write(ext, MT7530_TOP_SIG_CTRL, 0);
  	mt7530_write(ext, MT753X_MTRAP, EN751221_TRGMII_MTRAP_VAL);
-@@ -714,6 +753,71 @@ static void en751221_trgmii_pair_setup(struct mt7530_priv *ext,
+@@ -714,6 +753,71 @@ static void en751221_trgmii_pair_setup(s
  	mcr_up = mcr_down | PMCR_MAC_TX_EN | PMCR_FORCE_LNK;
  	mt7530_write(ondie, MT753X_PMCR_P(5), mcr_up);
  	mt7530_write(ext, MT753X_PMCR_P(6), mcr_up);
@@ -225,7 +224,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  
  	/* The FE PHY bank at addresses 8..11 is not used by these GbE boards. */
  	mt7530_set(ondie, EN751221_TRGMII_FE_PHY_CTRL,
-@@ -765,7 +869,17 @@ static void en751221_trgmii_pair_setup(struct mt7530_priv *ext,
+@@ -765,7 +869,17 @@ static void en751221_trgmii_pair_setup(s
  		   BC_FFP(BIT(6)) | UNM_FFP(BIT(6)) | UNU_FFP(BIT(6)));
  	mt7530_write(ext, MT7530_PSC_P(6), 0x000fff10);
  
@@ -244,4 +243,3 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  
  	ondie->en751221_trgmii_ready = true;
  }
-

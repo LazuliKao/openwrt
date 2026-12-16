@@ -8,7 +8,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 49 ++++++++++++++++++++++++++++++++
  1 file changed, 49 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
 @@ -8,6 +8,8 @@
@@ -20,7 +19,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  #include <linux/tcp.h>
  #include <linux/if_vlan.h>
  #include <linux/pcs/pcs.h>
-@@ -1393,6 +1395,48 @@ static struct sk_buff *airoha_qdma_build_rx_skb(struct airoha_queue *q,
+@@ -1393,6 +1395,48 @@ static struct sk_buff *airoha_qdma_build
  	return skb;
  }
  
@@ -69,7 +68,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static bool airoha_qdma_foe_entry_is_valid(struct airoha_eth *eth, u32 hash)
  {
  	return airoha_is(eth, en7523) ?
-@@ -1486,6 +1530,11 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -1486,6 +1530,11 @@ static int airoha_qdma_rx_process(struct
  		}
  
  		netdev = netdev_from_priv(dev);
@@ -81,4 +80,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		if (!q->skb) { /* first buffer */
  			q->skb = airoha_qdma_build_rx_skb(q, desc, e, netdev, xpon_oam);
  			if (!q->skb)
-

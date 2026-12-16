@@ -16,7 +16,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.h  |  730 +++---
  9 files changed, 4628 insertions(+), 2124 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -77,7 +77,6 @@ config AIROHA_XPON
@@ -27,10 +26,9 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
  	depends on OPTICAL_FRONTEND
  	depends on MFD_SYSCON
  	depends on PTP_1588_CLOCK_OPTIONAL
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -709,7 +709,7 @@ static void econet_qdma_set_irqmask(struct airoha_qdma_mips *qdma, union irq_bit
+@@ -709,7 +709,7 @@ static void econet_qdma_set_irqmask(stru
  }
  
  static int econet_qdma_set_xpon_irq_mips(struct airoha_qdma_mips *qdma,
@@ -39,7 +37,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  {
  	union econet_irq_purpose purpose;
  	union irq_bit bit;
-@@ -719,10 +719,10 @@ static int econet_qdma_set_xpon_irq_mips(struct airoha_qdma_mips *qdma,
+@@ -719,10 +719,10 @@ static int econet_qdma_set_xpon_irq_mips
  		return -EINVAL;
  
  	switch (mode) {
@@ -52,7 +50,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		purpose = IRQ_PURPOSE(EPON_INT, UNSPEC, -1);
  		break;
  	default:
-@@ -827,11 +827,11 @@ static irqreturn_t econet_irq_handler(int irq_num, void *dev_instance)
+@@ -827,11 +827,11 @@ static irqreturn_t econet_irq_handler(in
  				}
  
  				if (p.type == IPS_GPON_INT) {
@@ -66,7 +64,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  					continue;
  				}
  				dev_dbg_ratelimited(qdma->qdma->eth->dev,
-@@ -851,12 +851,12 @@ static irqreturn_t econet_irq_handler(int irq_num, void *dev_instance)
+@@ -851,12 +851,12 @@ static irqreturn_t econet_irq_handler(in
  	 * QDMA aggregator and after dropping irq->lock_irq; the MAC ISR
  	 * performs its own W1C and FIFO drain operations.
  	 */
@@ -83,7 +81,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	return IRQ_HANDLED;
  }
-@@ -2137,7 +2137,7 @@ int airoha_whnat_qdma_xmit(struct airoha_qdma *qdma, struct sk_buff *skb)
+@@ -2137,7 +2137,7 @@ int airoha_whnat_qdma_xmit(struct airoha
  #endif
  
  static int airoha_qdma_mips_set_xpon_irq(struct airoha_qdma *qdma,
@@ -92,7 +90,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  {
  	return qdma->econet ? econet_qdma_set_xpon_irq_mips(qdma->econet, mode, enable) :
  			     -ENODEV;
-@@ -4290,12 +4290,12 @@ static netdev_tx_t __econet_qdma_xmit(struct sk_buff *skb, struct net_device *de
+@@ -4290,12 +4290,12 @@ static netdev_tx_t __econet_qdma_xmit(st
  			goto drop;
  
  		switch (READ_ONCE(port->xpon_mode)) {
@@ -107,7 +105,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			/* Initial EPON support uses LLID/channel 0. Multi-LLID
  			 * classification can be layered on the service API later; the
  			 * important part here is to emit a PWAN descriptor instead of
-@@ -4362,7 +4362,7 @@ static netdev_tx_t __econet_qdma_xmit(struct sk_buff *skb, struct net_device *de
+@@ -4362,7 +4362,7 @@ static netdev_tx_t __econet_qdma_xmit(st
  	 * skb_put_padto() consumes the skb on allocation failure, so do not
  	 * jump to the common drop label in that case.
  	 */
@@ -116,7 +114,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	    !xpon_info.oam && skb->len < ETH_ZLEN) {
  		if (skb_put_padto(skb, ETH_ZLEN)) {
  			dev->stats.tx_dropped++;
-@@ -4598,7 +4598,7 @@ static void airoha_gdm_xdsl_stop(struct airoha_gdm_dev *dev)
+@@ -4598,7 +4598,7 @@ static void airoha_gdm_xdsl_stop(struct
  }
  
  static int econet_set_xpon_mode(struct net_device *netdev,
@@ -125,7 +123,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  {
  	struct airoha_gdm_dev *port;
  	int ret;
-@@ -4606,7 +4606,7 @@ static int econet_set_xpon_mode(struct net_device *netdev,
+@@ -4606,7 +4606,7 @@ static int econet_set_xpon_mode(struct n
  	ret = econet_validate_xpon_gdm2(netdev, &port);
  	if (ret)
  		return ret;
@@ -134,7 +132,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		return -EINVAL;
  
  	/* feDevGdm2Cdm2Stop(XPON_ENABLE) starts both protocols from a fully
-@@ -4622,7 +4622,7 @@ static int econet_set_xpon_mode(struct net_device *netdev,
+@@ -4622,7 +4622,7 @@ static int econet_set_xpon_mode(struct n
  }
  
  static int econet_set_xpon_datapath(struct net_device *netdev,
@@ -143,7 +141,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  {
  	struct airoha_gdm_dev *port;
  	int ret;
-@@ -4632,7 +4632,7 @@ static int econet_set_xpon_datapath(struct net_device *netdev,
+@@ -4632,7 +4632,7 @@ static int econet_set_xpon_datapath(stru
  		return ret;
  
  	switch (mode) {
@@ -152,7 +150,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		/* EN7521 feDevGdm2Cdm2Stop(XPON_DISABLE): only downstream
  		 * receive channels 0 and 1 are released here. T-CONT TX/HWF
  		 * channels are enabled when their Alloc-ID is provisioned.
-@@ -4641,7 +4641,7 @@ static int econet_set_xpon_datapath(struct net_device *netdev,
+@@ -4641,7 +4641,7 @@ static int econet_set_xpon_datapath(stru
  			      EN751221_GPON_RX_CHN_MASK,
  			      enable ? EN751221_GPON_RX_CHN_MASK : 0);
  		break;
@@ -161,7 +159,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		/* eponFeChannelEnable(): LLID 0..7 plus TX 16..23 used by
  		 * the vendor OAM-favour path.
  		 */
-@@ -4685,7 +4685,7 @@ static int econet_set_xpon_tcont_channel(struct net_device *netdev,
+@@ -4685,7 +4685,7 @@ static int econet_set_xpon_tcont_channel
  }
  
  static int econet_register_xpon(struct net_device *netdev,
@@ -170,7 +168,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  				const struct airoha_xpon_link_ops *ops,
  				void *priv)
  {
-@@ -5042,7 +5042,7 @@ static int econet_xpon_get_tx_info(struct net_device *netdev, bool vlan_valid,
+@@ -5042,7 +5042,7 @@ static int econet_xpon_get_tx_info(struc
  	if (ret)
  		return ret;
  	if (!(READ_ONCE(port->flags) & AIROHA_PRIV_F_XPON_MANAGED) ||
@@ -179,7 +177,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		return -EOPNOTSUPP;
  
  	return econet_xpon_lookup_service(port, vlan_valid, vlan_id,
-@@ -5469,7 +5469,7 @@ static void airoha_retire_all(struct net_device *netdev)
+@@ -5469,7 +5469,7 @@ static void airoha_retire_all(struct net
  
  	if (eth->channel_retire)
  		airoha_retire_release_all(eth, netdev,
@@ -188,7 +186,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  					  8 : 32);
  	else
  		airoha_retire_drop(eth, netdev);
-@@ -5492,7 +5492,7 @@ static u16 econet_rx_ingress_gem(struct airoha_qdma *qdma,
+@@ -5492,7 +5492,7 @@ static u16 econet_rx_ingress_gem(struct
  		return AIROHA_PPE_RX_GEM_NONE;
  	port = airoha_eth_get_gdm_dev(eth, AIROHA_GDM2_IDX);
  	if (!port || !(READ_ONCE(port->flags) & AIROHA_PRIV_F_XPON_MANAGED) ||
@@ -197,7 +195,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		return AIROHA_PPE_RX_GEM_NONE;
  
  	return FIELD_GET(ERX_XPON_GEM_MASK, msg->raw[0]);
-@@ -5580,7 +5580,7 @@ bool econet_rx_xpon_oam(struct airoha_eth *eth, u8 qdma_id,
+@@ -5580,7 +5580,7 @@ bool econet_rx_xpon_oam(struct airoha_et
  }
  
  void econet_xpon_irq(struct airoha_eth *eth, u8 qdma_id,
@@ -206,7 +204,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  {
  	const struct airoha_xpon_link_ops *ops;
  	struct airoha_gdm_dev *port;
-@@ -5799,9 +5799,6 @@ static int airoha_validate_xpon_gdm2(struct net_device *netdev,
+@@ -5799,9 +5799,6 @@ static int airoha_validate_xpon_gdm2(str
  	ret = airoha_validate_xpon_link_gdm2(netdev, gdm);
  	if (ret)
  		return ret;
@@ -216,7 +214,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	return 0;
  }
-@@ -5838,116 +5835,253 @@ static void airoha_eth_update_gpon_pse_buf(struct airoha_gdm_dev *dev,
+@@ -5838,116 +5835,253 @@ static void airoha_eth_update_gpon_pse_b
  			PSE_BUF_CHAN_THR_MASK | PSE_BUF_TOTAL_THR_MASK, val);
  }
  
@@ -361,6 +359,10 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
 -	 * frames from 60 to 2000 bytes. Restore the regular FE maximum when
 -	 * switching to EPON so the GPON-specific limit does not leak across
 -	 * modes.
+-	 */
+-	max_frame_len = mode == AIROHA_XPON_MODE_GPON ?
+-			EN7523_GPON_MAX_FRAME_LEN : AIROHA_MAX_RX_SIZE;
+-	airoha_fe_rmw(dev->eth, REG_GDM_LEN_CFG(AIROHA_GDM2_IDX),
 +	eth = dev->eth;
 +	ret = airoha_xpon_fe_mode(eth, mode, &fe_mode);
 +	if (ret)
@@ -375,10 +377,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
 +	 * FE_API_SET_GDMA_MISC_CONFIG() in the SDK modifies GDM2_RLS_MODE
 +	 * for the EN7523 1G GPON MAC only.  Other values of the SDK's
 +	 * FE_MISC_CONFIG enum are not literal GDM2 register bitfields.
- 	 */
--	max_frame_len = mode == AIROHA_XPON_MODE_GPON ?
--			EN7523_GPON_MAX_FRAME_LEN : AIROHA_MAX_RX_SIZE;
--	airoha_fe_rmw(dev->eth, REG_GDM_LEN_CFG(AIROHA_GDM2_IDX),
++	 */
 +	if (airoha_is(eth, airoha_en7523, airoha_an7552))
 +		airoha_fe_rmw(eth, REG_GDM_MISC_CFG, GDM2_RLS_MODE_MASK,
 +			      gpon_1g ? GDM2_RLS_MODE_MASK : 0);
@@ -413,15 +412,16 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
 -	 * together: with the estimator on and the thresholds unset, QDMA1
 -	 * eventually stops releasing frames towards GDM2 and transmit stalls
 -	 * permanently, with no completion, no drop and no error reported.
-+	/*
-+	 * The EN7523 GPON QDMA/PSE estimator requires its threshold table.
-+	 * Do not reuse those thresholds for the xpon_10g QDMA backend: the
-+	 * vendor 10G stack uses channel-close status and T-CONT setup instead.
- 	 */
+-	 */
 -	if (airoha_is(dev->eth, airoha_en7523, airoha_en7581,
 -		      airoha_an7583) &&
 -	    mode == AIROHA_XPON_MODE_GPON)
 -		airoha_qdma_set(&dev->eth->qdma[1], REG_PSE_BUF_USAGE_CFG,
++	/*
++	 * The EN7523 GPON QDMA/PSE estimator requires its threshold table.
++	 * Do not reuse those thresholds for the xpon_10g QDMA backend: the
++	 * vendor 10G stack uses channel-close status and T-CONT setup instead.
++	 */
 +	if (gpon_1g && airoha_is(eth, airoha_en7523)) {
 +		airoha_eth_update_gpon_pse_buf(dev, 1);
 +		airoha_qdma_set(qdma, REG_PSE_BUF_USAGE_CFG,
@@ -469,6 +469,10 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
 -		airoha_fe_rmw(dev->eth, REG_GDM_RXCHN_EN(AIROHA_GDM2_IDX),
 -			      EN7523_GDM2_GPON_RX_CHN_MASK,
 -			      enable ? EN7523_GDM2_GPON_RX_CHN_MASK : 0);
+-		break;
+-	case AIROHA_XPON_MODE_EPON:
+-		/* xpon_1g/eponFeChannelEnable(): LLID channels 0..7,
+-		 * plus TX channels 16..23 for OAM-favour mode.
 +	eth = dev->eth;
 +	ret = airoha_xpon_fe_mode(eth, mode, &fe_mode);
 +	if (ret)
@@ -489,10 +493,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
 +		tx = BIT(0);
 +		rx = GENMASK(1, 0);
 +		hwf = BIT(0);
- 		break;
--	case AIROHA_XPON_MODE_EPON:
--		/* xpon_1g/eponFeChannelEnable(): LLID channels 0..7,
--		 * plus TX channels 16..23 for OAM-favour mode.
++		break;
 +	case AIROHA_XPON_FE_IEEE_1G:
 +		/* xpon_1g/eponFeChannelEnable(): optional OAM-favor TX.
 +		 * Preserve the existing FE default enabling TX channels 16..23.
@@ -542,7 +543,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	return 0;
  }
  
-@@ -5958,7 +6092,8 @@ static int airoha_xpon_set_tcont_channel(struct net_device *netdev,
+@@ -5958,7 +6092,8 @@ static int airoha_xpon_set_tcont_channel
  				      unsigned int channel, bool enable)
  {
  	struct airoha_gdm_dev *dev;
@@ -552,7 +553,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	u32 mask;
  	int ret;
  
-@@ -5968,33 +6103,48 @@ static int airoha_xpon_set_tcont_channel(struct net_device *netdev,
+@@ -5968,33 +6103,48 @@ static int airoha_xpon_set_tcont_channel
  	if (channel >= 32)
  		return -EINVAL;
  
@@ -603,20 +604,20 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
 +	if (gpon_1g)
 +		airoha_fe_rmw(dev->eth, REG_CDM_HWF_CHN_EN(2),
 +			      mask, enable ? mask : 0);
- 
--	if (dev->xpon_mode == AIROHA_XPON_MODE_GPON) {
++
 +	if (gpon_10g && !enable) {
 +		ret = airoha_xpon_qdma_channel_close(dev, channel, true);
 +		if (ret)
 +			return ret;
 +		/* Channel retirement is performed via retire_channel(). */
 +	}
-+
+ 
+-	if (dev->xpon_mode == AIROHA_XPON_MODE_GPON) {
 +	if (gpon_1g) {
  		u32 tx_channels;
  
  		tx_channels = airoha_fe_rr(dev->eth,
-@@ -6006,16 +6156,11 @@ static int airoha_xpon_set_tcont_channel(struct net_device *netdev,
+@@ -6006,16 +6156,11 @@ static int airoha_xpon_set_tcont_channel
  			if (ret)
  				return ret;
  		}
@@ -636,7 +637,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	return 0;
  }
  
-@@ -6025,7 +6170,7 @@ static void airoha_xpon_unregister_link(struct net_device *netdev,
+@@ -6025,7 +6170,7 @@ static void airoha_xpon_unregister_link(
  					void *priv);
  
  static int airoha_xpon_register_link(struct net_device *netdev,
@@ -645,7 +646,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			     const struct airoha_xpon_link_ops *ops,
  			     void *priv)
  {
-@@ -6039,9 +6184,6 @@ static int airoha_xpon_register_link(struct net_device *netdev,
+@@ -6039,9 +6184,6 @@ static int airoha_xpon_register_link(str
  	ret = airoha_validate_xpon_link_gdm2(netdev, &dev);
  	if (ret)
  		return ret;
@@ -655,7 +656,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	mutex_lock(&dev->xpon_lock);
  	if (dev->xpon_ops || dev->xdsl_ops) {
-@@ -8312,7 +8454,7 @@ static int airoha_xpon_get_tx_info(struct net_device *netdev, bool vlan_valid,
+@@ -8312,7 +8454,7 @@ static int airoha_xpon_get_tx_info(struc
  	if (ret)
  		return ret;
  	if (!(dev->flags & AIROHA_PRIV_F_XPON_MANAGED) ||
@@ -664,7 +665,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		return -EOPNOTSUPP;
  
  	ret = airoha_eth_xpon_lookup_service(dev, vlan_valid, vlan_id,
-@@ -8501,7 +8643,7 @@ static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
+@@ -8501,7 +8643,7 @@ static netdev_tx_t __airoha_dev_xmit(str
  	rcu_read_lock();
  	qdma = rcu_dereference(dev->qdma);
  	if (!xpon && (dev->flags & AIROHA_PRIV_F_XPON_MANAGED) &&
@@ -673,7 +674,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		if (airoha_eth_xpon_classify(dev, skb, &classified))
  			goto error;
  		/* Frees the skb on failure; the error path copes with NULL. */
-@@ -9030,9 +9172,18 @@ static int airoha_qdma_set_chan_tx_sched(struct net_device *netdev,
+@@ -9030,9 +9172,18 @@ static int airoha_qdma_set_chan_tx_sched
  	int i;
  
  	qdma = airoha_qdma_deref(dev);
@@ -695,7 +696,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	for (i = 0; i < n_weights; i++) {
  		u32 status;
-@@ -10274,6 +10425,7 @@ static int airoha_alloc_gdm_device(struct airoha_eth *eth,
+@@ -10274,6 +10425,7 @@ static int airoha_alloc_gdm_device(struc
  	}
  
  	mutex_init(&dev->xpon_lock);
@@ -703,7 +704,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	spin_lock_init(&dev->xpon_state_lock);
  	spin_lock_init(&dev->xpon_service_lock);
  	mutex_init(&dev->xdsl_lock);
-@@ -11024,6 +11176,22 @@ static const struct airoha_eth_xpon_ops en7580_xpon_ops = {
+@@ -11024,6 +11176,22 @@ static const struct airoha_eth_xpon_ops
  	.register_link = airoha_xpon_register_link,
  	.unregister_link = airoha_xpon_unregister_link,
  	.update_link = airoha_xpon_update_link,
@@ -726,7 +727,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  };
  
  const struct airoha_eth_soc_data econet_en751221_soc_data = {
-@@ -11423,7 +11591,7 @@ struct net_device *airoha_eth_get_xpon_netdev(void)
+@@ -11423,7 +11591,7 @@ struct net_device *airoha_eth_get_xpon_n
  EXPORT_SYMBOL_GPL(airoha_eth_get_xpon_netdev);
  
  int airoha_eth_set_xpon_mode(struct net_device *netdev,
@@ -735,7 +736,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  {
  	const struct airoha_eth_xpon_ops *ops = airoha_eth_get_xpon_ops(netdev, NULL);
  
-@@ -11432,7 +11600,7 @@ int airoha_eth_set_xpon_mode(struct net_device *netdev,
+@@ -11432,7 +11600,7 @@ int airoha_eth_set_xpon_mode(struct net_
  EXPORT_SYMBOL_GPL(airoha_eth_set_xpon_mode);
  
  int airoha_eth_set_xpon_datapath(struct net_device *netdev,
@@ -744,7 +745,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  {
  	const struct airoha_eth_xpon_ops *ops = airoha_eth_get_xpon_ops(netdev, NULL);
  
-@@ -11452,7 +11620,7 @@ int airoha_eth_set_xpon_tcont_channel(struct net_device *netdev,
+@@ -11452,7 +11620,7 @@ int airoha_eth_set_xpon_tcont_channel(st
  EXPORT_SYMBOL_GPL(airoha_eth_set_xpon_tcont_channel);
  
  int airoha_eth_register_xpon(struct net_device *netdev,
@@ -753,7 +754,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			     const struct airoha_xpon_link_ops *link_ops,
  			     void *priv)
  {
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -35,42 +35,44 @@ struct airoha_ppe_dev;
@@ -795,10 +795,24 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
 +
  /* EN751221/EN7528 QDMA GLB_CFG: loop UMAC TX back instead of sending it. */
 -#define ECONET_GLOBAL_CFG_UMAC_LOOPBACK BIT(17)
--
++#define ECONET_GLOBAL_CFG_UMAC_LOOPBACK		BIT(17)
++
++#define EN751221_DSA_SPORT_BASE			8
++#define EN751221_DSA_NUM_PORTS			5
+ 
 -#define EN751221_DSA_SPORT_BASE 8
 -#define EN751221_DSA_NUM_PORTS 5
--
++#define EN7523_GPON_MAX_FRAME_LEN		2000
++#define EN7523_GPON_PSE_BUF_INIT_CHAN_THR	4
++#define EN7523_GPON_PSE_BUF_INIT_TOTAL_THR	0xe0
++#define EN7523_GPON_PSE_BUF_FEW_CHAN_THR	0x20
++#define EN7523_GPON_PSE_BUF_MANY_CHAN_THR	0x08
++#define EN7523_GPON_PSE_BUF_CHAN_OVERHEAD	0x10
++#define EN7523_GPON_PSE_BUF_FEW_CHAN_MAX	8
++#define EN7523_GPON_DBA_RATE_KBPS		0xa00000
++#define EN7523_GPON_DBA_CBS_BYTES		0x8000
++#define EN7523_GPON_DBA_PBS_BYTES		0xffff
+ 
 -#define EN7523_GPON_MAX_FRAME_LEN 2000
 -#define EN7523_GPON_PSE_BUF_INIT_CHAN_THR 4
 -#define EN7523_GPON_PSE_BUF_INIT_TOTAL_THR 0xe0
@@ -813,28 +827,12 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
 -#define AIROHA_XPON_TX_OFFLOAD_FEATURES                                   \
 -	(NETIF_F_IP_CSUM | NETIF_F_IPV6_CSUM | NETIF_F_SG | NETIF_F_TSO | \
 -	 NETIF_F_TSO6)
-+#define ECONET_GLOBAL_CFG_UMAC_LOOPBACK		BIT(17)
-+
-+#define EN751221_DSA_SPORT_BASE			8
-+#define EN751221_DSA_NUM_PORTS			5
-+
-+#define EN7523_GPON_MAX_FRAME_LEN		2000
-+#define EN7523_GPON_PSE_BUF_INIT_CHAN_THR	4
-+#define EN7523_GPON_PSE_BUF_INIT_TOTAL_THR	0xe0
-+#define EN7523_GPON_PSE_BUF_FEW_CHAN_THR	0x20
-+#define EN7523_GPON_PSE_BUF_MANY_CHAN_THR	0x08
-+#define EN7523_GPON_PSE_BUF_CHAN_OVERHEAD	0x10
-+#define EN7523_GPON_PSE_BUF_FEW_CHAN_MAX	8
-+#define EN7523_GPON_DBA_RATE_KBPS		0xa00000
-+#define EN7523_GPON_DBA_CBS_BYTES		0x8000
-+#define EN7523_GPON_DBA_PBS_BYTES		0xffff
-+
 +#define AIROHA_XPON_TX_OFFLOAD_FEATURES		(NETIF_F_IP_CSUM | NETIF_F_IPV6_CSUM | \
 +						 NETIF_F_SG | NETIF_F_TSO | NETIF_F_TSO6)
  
  enum airoha_mtk_tag_mode {
  	AIROHA_MTK_TAG_IN_SKB,
-@@ -191,30 +193,29 @@ airoha_gdm_common_from_netdev(struct net_device *netdev)
+@@ -191,30 +193,29 @@ airoha_gdm_common_from_netdev(struct net
  	return gdm->magic == AIROHA_GDM_COMMON_MAGIC ? gdm : NULL;
  }
  
@@ -882,7 +880,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  #define TX_DSCP_NUM(_n)     \
  	((_n) == 0 ? 1536 : \
  	 (_n) == 1 ? 128 :  \
-@@ -244,37 +245,36 @@ airoha_gdm_common_from_netdev(struct net_device *netdev)
+@@ -244,37 +245,36 @@ airoha_gdm_common_from_netdev(struct net
  	 (_n) == 15 ? 128 :  \
  		      16)
  
@@ -1235,15 +1233,16 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
 -#define AIROHA_RXD4_FOE_ENTRY GENMASK(15, 0)
 -#define AN7581_AIROHA_RXD4_FOE_ENTRY_INVALID 0xffff
 -#define EN7523_AIROHA_RXD4_FOE_ENTRY_INVALID 0x7fff
-+#define AIROHA_RXD4_PPE_CPU_REASON			GENMASK(20, 16)
-+#define AIROHA_RXD4_FOE_ENTRY				GENMASK(15, 0)
-+#define AN7581_AIROHA_RXD4_FOE_ENTRY_INVALID		0xffff
-+#define EN7523_AIROHA_RXD4_FOE_ENTRY_INVALID		0x7fff
- 
+-
 -#define AIROHA_PPE_CPU_REASON_FOE_UNHIT 0x0d
 -#define AIROHA_PPE_CPU_REASON_HIT_UNBIND 0x0e
 -#define AIROHA_PPE_CPU_REASON_HIT_UNBIND_RATE_REACHED 0x0f
 -#define AIROHA_PPE_CPU_REASON_KEEPALIVE_DUP_OLD_HDR 0x15
++#define AIROHA_RXD4_PPE_CPU_REASON			GENMASK(20, 16)
++#define AIROHA_RXD4_FOE_ENTRY				GENMASK(15, 0)
++#define AN7581_AIROHA_RXD4_FOE_ENTRY_INVALID		0xffff
++#define EN7523_AIROHA_RXD4_FOE_ENTRY_INVALID		0x7fff
++
 +#define AIROHA_PPE_CPU_REASON_FOE_UNHIT			0x0d
 +#define AIROHA_PPE_CPU_REASON_HIT_UNBIND		0x0e
 +#define AIROHA_PPE_CPU_REASON_HIT_UNBIND_RATE_REACHED	0x0f
@@ -1284,7 +1283,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  			     const struct airoha_xpon_link_ops *ops,
  			     void *priv);
  	void (*unregister_link)(struct net_device *netdev,
-@@ -1482,7 +1495,7 @@ static inline bool airoha_is_lan_gdm_dev(struct airoha_gdm_dev *dev)
+@@ -1482,7 +1495,7 @@ static inline bool airoha_is_lan_gdm_dev
  		}                                                  \
  		_found;                                            \
  	})
@@ -1293,7 +1292,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  static inline bool airoha_is_econet(struct airoha_eth *eth)
  {
  	return airoha_is(eth, econet_en751221, econet_en7528, econet_en7580);
-@@ -1531,7 +1544,7 @@ extern const struct airoha_eth_soc_data airoha_an7583_soc_data;
+@@ -1531,7 +1544,7 @@ extern const struct airoha_eth_soc_data
  
  struct net_device *airoha_eth_get_xpon_netdev(void);
  int airoha_eth_register_xpon(struct net_device *netdev,
@@ -1302,7 +1301,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  			     const struct airoha_xpon_link_ops *ops,
  			     void *priv);
  void airoha_eth_unregister_xpon(struct net_device *netdev,
-@@ -1573,9 +1586,9 @@ void airoha_eth_unregister_xdsl(struct net_device *netdev,
+@@ -1573,9 +1586,9 @@ void airoha_eth_unregister_xdsl(struct n
  void airoha_eth_xdsl_update_link(struct net_device *netdev,
  				 const struct airoha_xdsl_link_state *state);
  int airoha_eth_set_xpon_mode(struct net_device *netdev,
@@ -1411,7 +1410,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  static inline u8 get_erx_unknown1(struct qdma_desc_erx *x)
  {
-@@ -2038,8 +2051,8 @@ static inline void set_erx_ppe_entry(struct qdma_desc_erx *x, u16 v)
+@@ -2038,8 +2051,8 @@ static inline void set_erx_ppe_entry(str
  
  /* qdma_desc_erx bitfield_1 */
  
@@ -1422,7 +1421,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  static inline u32 get_erx_unknown2(struct qdma_desc_erx *x)
  {
-@@ -2060,8 +2073,8 @@ static inline void set_erx_untag(struct qdma_desc_erx *x, bool v)
+@@ -2060,8 +2073,8 @@ static inline void set_erx_untag(struct
  
  /* qdma_desc_erx bitfield_3 */
  
@@ -1523,7 +1522,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  /**
   * The size of the packet buffers in hwf_data_addr (and therefore the maximum
-@@ -3072,10 +3085,10 @@ static inline void set_qregs_hwf_cfg_low_th(struct hwf_cfg *x, u16 v)
+@@ -3072,10 +3085,10 @@ static inline void set_qregs_hwf_cfg_low
   * - Bits 15-0: FWD_DESC_N (16 bits)
   */
  
@@ -1538,7 +1537,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  /** Start up the hardware forwarding subsystem */
  static inline bool is_qregs_hwf_cfg1_start(struct qregs_hwf_cfg1 *x)
-@@ -3124,8 +3137,8 @@ static inline void set_qregs_hwf_cfg1_fwd_desc_n(struct qregs_hwf_cfg1 *x,
+@@ -3124,8 +3137,8 @@ static inline void set_qregs_hwf_cfg1_fw
   * WRR control register, called QDMA_CSR_TXWRR_MODE_CFG.
   */
  
@@ -1549,7 +1548,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  /** If enabled, weighting is based on 16 byte units, otherwise 64 byte. */
  static inline bool is_qregs_wrr_mode_use_16b(struct wrr_mode *x)
-@@ -3151,10 +3164,10 @@ static inline void set_qregs_wrr_mode_by_byte(struct wrr_mode *x, bool v)
+@@ -3151,10 +3164,10 @@ static inline void set_qregs_wrr_mode_by
   * Bitfield accessors for: qregs_wrr_weight bitfield_0
   */
  
@@ -1564,7 +1563,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  static inline void set_qregs_wrr_weight_write(struct qregs_wrr_weight *x,
  					      bool v)
-@@ -3200,18 +3213,18 @@ enum qregs_tx_congest_cfg_dyncong_dei_scale {
+@@ -3200,18 +3213,18 @@ enum qregs_tx_congest_cfg_dyncong_dei_sc
  	QREGS_TX_CONGEST_CFG_DYNCONG_DEI_SCALE_SIXTEENTH = 3,
  };
  
@@ -1612,7 +1611,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  static inline void set_qregs_debug_mem_ctl_write(struct mem_ctl *x, bool v)
  {
-@@ -3434,8 +3447,8 @@ static inline void set_qregs_debug_mem_ctl_elem(struct mem_ctl *x, u16 v)
+@@ -3434,8 +3447,8 @@ static inline void set_qregs_debug_mem_c
   * - Bits 27-16: INT_THRESHOLD (when done queue is this full, fire interrupt)
   * - Bits 11-0: SIZE (size of done queue buffer in 4-byte units)
   */
@@ -1623,7 +1622,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  static inline u16 get_qregs_doneq_cfg_int_threshold(struct qregs_doneq_cfg *x)
  {
-@@ -3461,8 +3474,8 @@ static inline void set_qregs_doneq_cfg_size(struct qregs_doneq_cfg *x, u16 v)
+@@ -3461,8 +3474,8 @@ static inline void set_qregs_doneq_cfg_s
   * - Bits 27-16: LENGTH (number of items waiting in the queue)
   * - Bits 11-0: HEAD_INDEX (index of the first item in the list)
   */
@@ -1634,7 +1633,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  static inline u16 get_qregs_doneq_state_length(struct qregs_doneq_state *x)
  {
-@@ -3479,8 +3492,8 @@ static inline u16 get_qregs_doneq_state_head_index(struct qregs_doneq_state *x)
+@@ -3479,8 +3492,8 @@ static inline u16 get_qregs_doneq_state_
   * - Bits 11-0: RING0_SIZE (size of RX ring 0, max 4095)
   * - Bits 27-16: RING1_SIZE (size of RX ring 1, max 4095)
   */
@@ -1645,7 +1644,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  static inline u16 get_qregs_rxring_size_ring0(struct qregs_rxring_size *x)
  {
-@@ -3507,8 +3520,8 @@ static inline void set_qregs_rxring_size_ring1(struct qregs_rxring_size *x,
+@@ -3507,8 +3520,8 @@ static inline void set_qregs_rxring_size
   * - Bits 11-0: RING0_LOW (interrupt threshold for ring 0, max 4095)
   * - Bits 27-16: RING1_LOW (interrupt threshold for ring 1, max 4095)
   */
@@ -1667,7 +1666,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  /** Untag incoming tagged packets (and put the tag in the DESC) */
  static inline bool is_gdm_vlan_urx(struct gdm_vlan *x)
-@@ -4227,7 +4240,7 @@ static inline void set_gdm_vlan_ttx(struct gdm_vlan *x, bool v)
+@@ -4227,7 +4240,7 @@ static inline void set_gdm_vlan_ttx(stru
   * Bitfield accessors for: gdm_pppoe bitfield_0
   */
  
@@ -1691,7 +1690,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  /**
   * Trigger RED packet dropping on 1. Rate-limit-violation OR buffer is full 2.
-@@ -4314,26 +4327,26 @@ static inline void set_gdm_red_dscp_rxm_sz(struct red_drop_criteria *x,
+@@ -4314,26 +4327,26 @@ static inline void set_gdm_red_dscp_rxm_
   * Configuration for GDM
   */
  
@@ -1753,7 +1752,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  static inline enum gdm_pcp_gdm_rx get_gdm_pcp_gdm_rx(struct pcp *x)
  {
-@@ -4621,13 +4634,13 @@ static inline void set_gdm_pcp_cdm_tx(struct pcp *x, u8 v)
+@@ -4621,13 +4634,13 @@ static inline void set_gdm_pcp_cdm_tx(st
   * GDMA1_LPBK_CFG, GDMA2_LPBP_CFG, and REG_GDM_LPBK_CFG (Airoha).
   */
  
@@ -1774,7 +1773,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  static inline u8 get_gdm_lpbk_gap(struct loopback *x)
  {
-@@ -4691,9 +4704,9 @@ static inline void set_gdm_lpbk_enabled(struct loopback *x, bool v)
+@@ -4691,9 +4704,9 @@ static inline void set_gdm_lpbk_enabled(
   * Shut down a channel and release its resources
   */
  
@@ -1787,7 +1786,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  /** Number of the channel to release */
  static inline u8 get_gdm_channel_retire_channel(struct channel_retire *x)
-@@ -4734,8 +4747,8 @@ static inline void set_gdm_channel_retire_release(struct channel_retire *x,
+@@ -4734,8 +4747,8 @@ static inline void set_gdm_channel_retir
   * disabled + all route to PPE.
   */
  
@@ -1798,7 +1797,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  static inline bool is_gdm_rx7_en(struct gdm *x)
  {
-@@ -4760,11 +4773,11 @@ static inline void set_gdm_rx7_fport(struct gdm *x, u8 v)
+@@ -4760,11 +4773,11 @@ static inline void set_gdm_rx7_fport(str
   * used in GDM1, but might still be present in GDM2.
   */
  
@@ -1815,7 +1814,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  /**
   * Add the ethernet trailing CRC to incoming frames (from the switch) this is
-@@ -4834,8 +4847,8 @@ static inline void set_gdm_g1_cport_cfg_unknown(struct g1_cport_cfg *x, u32 v)
+@@ -4834,8 +4847,8 @@ static inline void set_gdm_g1_cport_cfg_
   * Bitfield accessors for: struct clear_counters
   */
  
@@ -1826,7 +1825,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  static inline void set_gdm_cl_cnt_rx(struct clear_counters *x, bool v)
  {
-@@ -4850,10 +4863,10 @@ static inline void set_gdm_cl_cnt_tx(struct clear_counters *x, bool v)
+@@ -4850,10 +4863,10 @@ static inline void set_gdm_cl_cnt_tx(str
   * Bitfield accessors for: gdm_mymac_lsb
   * MAC address bytes c,d,e,f (indices 2-5)
   */
@@ -1841,7 +1840,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  static inline u8 get_gdm_mymac_lsb_c(struct gdm_mymac_lsb *x)
  {
-@@ -4892,9 +4905,9 @@ static inline void set_gdm_mymac_lsb_f(struct gdm_mymac_lsb *x, u8 v)
+@@ -4892,9 +4905,9 @@ static inline void set_gdm_mymac_lsb_f(s
   * Bitfield accessors for: gdm_mymac_msb
   * MAC address bytes a,b (indices 0-1) and LSB matching mask
   */
@@ -1854,7 +1853,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  static inline u8 get_gdm_mymac_msb_lsb_mask(struct gdm_mymac_msb *x)
  {
-@@ -4927,8 +4940,8 @@ static inline void set_gdm_mymac_msb_b(struct gdm_mymac_msb *x, u8 v)
+@@ -4927,8 +4940,8 @@ static inline void set_gdm_mymac_msb_b(s
   * - Bits 31-16: OVERSIZE_LEN (packet larger than this is treated as oversize)
   * - Bits 15-0: RUNT_LEN (packet smaller than this is treated as a runt)
   */
@@ -1865,7 +1864,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  static inline u16 get_gdm_len_th_oversize_len(struct gdm_len_th *x)
  {
-@@ -4952,22 +4965,25 @@ static inline void set_gdm_len_th_runt_len(struct gdm_len_th *x, u16 v)
+@@ -4952,22 +4965,25 @@ static inline void set_gdm_len_th_runt_l
   */
  /* Internally these are properties of the QDMA engine, but they are important
   * to the GDM port driver because they define how QoS can be done. */
@@ -1907,7 +1906,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  /* QDMA datapath. */
  /* The non-dma part of RX packet descriptor */
-diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/airoha/airoha_omci.c
 --- a/drivers/net/ethernet/airoha/airoha_omci.c
 +++ b/drivers/net/ethernet/airoha/airoha_omci.c
 @@ -1,40 +1,33 @@
@@ -1958,7 +1956,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  }
  
  static int airoha_gpon_omci_xmit(struct omci_device *odev,
-@@ -42,7 +35,7 @@ static int airoha_gpon_omci_xmit(struct omci_device *odev,
+@@ -42,7 +35,7 @@ static int airoha_gpon_omci_xmit(struct
  {
  	struct airoha_gpon_omci *omci = omci_device_priv(odev);
  
@@ -1967,7 +1965,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  }
  
  static int
-@@ -51,7 +44,7 @@ airoha_gpon_omci_get_ani_topology(struct omci_device *odev,
+@@ -51,7 +44,7 @@ airoha_gpon_omci_get_ani_topology(struct
  {
  	struct airoha_gpon_omci *omci = omci_device_priv(odev);
  
@@ -1976,7 +1974,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  }
  
  static int airoha_gpon_omci_set_tcont(struct omci_device *odev,
-@@ -60,7 +53,7 @@ static int airoha_gpon_omci_set_tcont(struct omci_device *odev,
+@@ -60,7 +53,7 @@ static int airoha_gpon_omci_set_tcont(st
  {
  	struct airoha_gpon_omci *omci = omci_device_priv(odev);
  
@@ -1985,7 +1983,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  					     alloc_id, valid);
  }
  
-@@ -74,7 +67,7 @@ static int airoha_gpon_omci_set_gem_port(struct omci_device *odev,
+@@ -74,7 +67,7 @@ static int airoha_gpon_omci_set_gem_port
  {
  	struct airoha_gpon_omci *omci = omci_device_priv(odev);
  
@@ -1994,7 +1992,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  						gem_port_id, tcont_entity_id,
  						direction, valid, encrypted);
  }
-@@ -84,7 +77,7 @@ static int airoha_gpon_omci_set_uni(struct omci_device *odev,
+@@ -84,7 +77,7 @@ static int airoha_gpon_omci_set_uni(stru
  {
  	struct airoha_gpon_omci *omci = omci_device_priv(odev);
  
@@ -2003,7 +2001,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  }
  
  static int
-@@ -94,7 +87,7 @@ airoha_gpon_omci_validate_services(struct omci_device *odev,
+@@ -94,7 +87,7 @@ airoha_gpon_omci_validate_services(struc
  {
  	struct airoha_gpon_omci *omci = omci_device_priv(odev);
  
@@ -2012,7 +2010,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  }
  
  static int
-@@ -103,7 +96,7 @@ airoha_gpon_omci_replace_service(struct omci_device *odev,
+@@ -103,7 +96,7 @@ airoha_gpon_omci_replace_service(struct
  {
  	struct airoha_gpon_omci *omci = omci_device_priv(odev);
  
@@ -2021,7 +2019,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  }
  
  static int airoha_gpon_omci_delete_service(struct omci_device *odev,
-@@ -111,7 +104,7 @@ static int airoha_gpon_omci_delete_service(struct omci_device *odev,
+@@ -111,7 +104,7 @@ static int airoha_gpon_omci_delete_servi
  {
  	struct airoha_gpon_omci *omci = omci_device_priv(odev);
  
@@ -2030,7 +2028,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  }
  
  static int airoha_gpon_omci_get_telemetry(struct omci_device *odev,
-@@ -119,7 +112,7 @@ static int airoha_gpon_omci_get_telemetry(struct omci_device *odev,
+@@ -119,7 +112,7 @@ static int airoha_gpon_omci_get_telemetr
  {
  	struct airoha_gpon_omci *omci = omci_device_priv(odev);
  
@@ -2039,7 +2037,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  }
  
  static int
-@@ -128,7 +121,7 @@ airoha_gpon_omci_set_olt_profile(struct omci_device *odev,
+@@ -128,7 +121,7 @@ airoha_gpon_omci_set_olt_profile(struct
  {
  	struct airoha_gpon_omci *omci = omci_device_priv(odev);
  
@@ -2048,7 +2046,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  }
  
  static void airoha_gpon_omci_set_operational(struct omci_device *odev,
-@@ -136,7 +129,7 @@ static void airoha_gpon_omci_set_operational(struct omci_device *odev,
+@@ -136,7 +129,7 @@ static void airoha_gpon_omci_set_operati
  {
  	struct airoha_gpon_omci *omci = omci_device_priv(odev);
  
@@ -2057,7 +2055,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  }
  
  static void
-@@ -145,50 +138,64 @@ airoha_gpon_omci_config_changed(struct omci_device *odev, u16 key,
+@@ -145,50 +138,64 @@ airoha_gpon_omci_config_changed(struct o
  {
  	struct airoha_gpon_omci *omci = omci_device_priv(odev);
  
@@ -2073,8 +2071,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  	struct airoha_gpon_omci *omci = omci_device_priv(odev);
  
 -	return airoha_gpon_omci_hw_set_time_of_day(omci->hw_priv, time);
--}
--
++	return omci->hw_ops->set_time_of_day(omci->hw_priv, time);
+ }
+ 
 -static const struct omci_device_ops airoha_gpon_omci_ops = {
 -	.start = airoha_gpon_omci_start_transport,
 -	.stop = airoha_gpon_omci_stop_transport,
@@ -2091,9 +2090,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
 -	.set_operational = airoha_gpon_omci_set_operational,
 -	.config_changed = airoha_gpon_omci_config_changed,
 -};
-+	return omci->hw_ops->set_time_of_day(omci->hw_priv, time);
-+}
- 
+-
  int airoha_gpon_omci_register(struct airoha_gpon_omci *omci,
  			      struct xpon_device *xpon,
 -			      struct net_device *gdm_dev,
@@ -2148,7 +2145,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  					  &omci->ops, omci);
  	if (IS_ERR(omci->odev))
  		return PTR_ERR(omci->odev);
-@@ -218,7 +225,7 @@ void airoha_gpon_omci_unregister(struct airoha_gpon_omci *omci)
+@@ -218,7 +225,7 @@ void airoha_gpon_omci_unregister(struct
  {
  	omci_device_unregister(omci->odev);
  	omci->odev = NULL;
@@ -2157,7 +2154,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  	omci->hw_priv = NULL;
  }
  
-@@ -272,3 +279,434 @@ bool airoha_gpon_omci_receive(void *data, struct sk_buff *skb, u8 channel,
+@@ -272,3 +279,434 @@ bool airoha_gpon_omci_receive(void *data
  	omci_device_receive(omci->odev, skb, gem_port_id, omci_flags);
  	return true;
  }
@@ -2592,7 +2589,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
 +
 +MODULE_DESCRIPTION("Airoha GPON and XGS-PON OMCI integration");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/net/ethernet/airoha/airoha_omci.h b/drivers/net/ethernet/airoha/airoha_omci.h
 --- a/drivers/net/ethernet/airoha/airoha_omci.h
 +++ b/drivers/net/ethernet/airoha/airoha_omci.h
 @@ -1,12 +1,13 @@
@@ -2655,7 +2651,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.h b/drivers/net/ethernet/ai
  			      void *hw_priv,
  			      const struct omci_identity *identity, bool has_tod);
  int airoha_gpon_omci_start(struct airoha_gpon_omci *omci);
-@@ -65,4 +90,49 @@ void airoha_gpon_omci_hw_set_operational(void *hw_priv, bool operational);
+@@ -65,4 +90,49 @@ void airoha_gpon_omci_hw_set_operational
  void airoha_gpon_omci_hw_config_changed(void *hw_priv, u16 key,
  					const struct omci_identity *identity);
  
@@ -2706,7 +2702,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.h b/drivers/net/ethernet/ai
 +				u16 port_id, u32 flags);
 +
 +#endif /* _AIROHA_OMCI_H */
-diff --git a/drivers/net/ethernet/airoha/airoha_ploam.c b/drivers/net/ethernet/airoha/airoha_ploam.c
 --- a/drivers/net/ethernet/airoha/airoha_ploam.c
 +++ b/drivers/net/ethernet/airoha/airoha_ploam.c
 @@ -1,18 +1,25 @@
@@ -2738,7 +2733,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ploam.c b/drivers/net/ethernet/a
  #include <linux/slab.h>
  #include <linux/random.h>
  #include <linux/string.h>
-@@ -771,3 +778,602 @@ void ploam_set_aes_key(struct ploam_priv *pp, const u8 key[16])
+@@ -771,3 +778,602 @@ void ploam_set_aes_key(struct ploam_priv
  	memcpy(pp->aes_key, key, 16);
  	pp->key_exchange_pending = false;
  }
@@ -3341,7 +3336,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ploam.c b/drivers/net/ethernet/a
 +
 +MODULE_DESCRIPTION("Airoha GPON and XGS-PON PLOAM protocol engines");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/net/ethernet/airoha/airoha_ploam.h b/drivers/net/ethernet/airoha/airoha_ploam.h
 --- a/drivers/net/ethernet/airoha/airoha_ploam.h
 +++ b/drivers/net/ethernet/airoha/airoha_ploam.h
 @@ -1,14 +1,14 @@
@@ -3363,7 +3357,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ploam.h b/drivers/net/ethernet/a
  
  #include <linux/types.h>
  #include <linux/unaligned.h>
-@@ -130,4 +130,81 @@ u32 ploam_get_eqd(const struct ploam_priv *pp);
+@@ -130,4 +130,81 @@ u32 ploam_get_eqd(const struct ploam_pri
  /* Key management — called by hardware after loading key into shadow regs */
  void ploam_set_aes_key(struct ploam_priv *pp, const u8 key[16]);
  
@@ -3446,7 +3440,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ploam.h b/drivers/net/ethernet/a
 +u32 airoha_xgspon_ploam_eqd(const struct airoha_xgspon_ploam *ploam);
 +
 +#endif /* _AIROHA_PLOAM_H */
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
 @@ -41,12 +41,12 @@
@@ -3575,7 +3568,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (ret == -EOPNOTSUPP)
  		ret = 0;
  
-@@ -134,8 +222,8 @@ static int airoha_xpon_tx_enable(struct xpon_priv *priv, bool enable)
+@@ -134,8 +222,8 @@ static int airoha_xpon_tx_enable(struct
  		}
  	}
  
@@ -3586,7 +3579,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		if (ret != -EOPNOTSUPP && ret) {
  			dev_err(priv->dev,
  				"failed to %s optical frontend transmitter: %d\n",
-@@ -147,8 +235,8 @@ static int airoha_xpon_tx_enable(struct xpon_priv *priv, bool enable)
+@@ -147,8 +235,8 @@ static int airoha_xpon_tx_enable(struct
  	if (enable) {
  		ret = airoha_xpon_phy_set_tx_enable(priv->phy, true);
  		if (ret) {
@@ -3597,7 +3590,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  							   false);
  			dev_err(priv->dev,
  				"failed to deassert xPON TX_DISABLE: %d\n",
-@@ -160,34 +248,22 @@ static int airoha_xpon_tx_enable(struct xpon_priv *priv, bool enable)
+@@ -160,34 +248,22 @@ static int airoha_xpon_tx_enable(struct
  	return 0;
  }
  
@@ -3638,7 +3631,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static void airoha_xpon_update_netdev_link(struct xpon_priv *priv, bool link)
  {
  	struct airoha_xpon_link_state state = {
-@@ -199,17 +275,25 @@ static void airoha_xpon_update_netdev_link(struct xpon_priv *priv, bool link)
+@@ -199,17 +275,25 @@ static void airoha_xpon_update_netdev_li
  	};
  
  	switch (priv->mode) {
@@ -3667,7 +3660,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		state.speed = SPEED_10000;
  		state.rx_line_rate_bps = 9953280000ULL;
  		state.tx_line_rate_bps = 9953280000ULL;
-@@ -225,7 +309,7 @@ static void airoha_xpon_update_netdev_link(struct xpon_priv *priv, bool link)
+@@ -225,7 +309,7 @@ static void airoha_xpon_update_netdev_li
  
  static int airoha_xpon_set_fe_mode(struct device *dev,
  				   struct net_device *netdev,
@@ -3676,7 +3669,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  {
  	int ret;
  
-@@ -244,7 +328,7 @@ static int airoha_xpon_set_fe_mode(struct device *dev,
+@@ -244,7 +328,7 @@ static int airoha_xpon_set_fe_mode(struc
  
  static int airoha_xpon_set_fe_datapath(struct device *dev,
  				       struct net_device *netdev,
@@ -3685,7 +3678,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  {
  	int ret;
  
-@@ -264,22 +348,131 @@ static int airoha_xpon_set_fe_datapath(struct device *dev,
+@@ -264,22 +348,131 @@ static int airoha_xpon_set_fe_datapath(s
  	return ret;
  }
  
@@ -3821,7 +3814,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	default:
  		return -EINVAL;
  	}
-@@ -288,20 +481,102 @@ static int airoha_xpon_select_wan(struct regmap *scu,
+@@ -288,20 +481,102 @@ static int airoha_xpon_select_wan(struct
  				  value);
  }
  
@@ -3928,7 +3921,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		submode = AIROHA_XPON_PHY_SUBMODE_XGSPON;
  		break;
  	default:
-@@ -346,7 +621,7 @@ static int airoha_xpon_phy_start(struct device *dev, struct phy *phy,
+@@ -346,7 +621,7 @@ err_exit:
  }
  
  static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
@@ -3937,7 +3930,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  				 bool *powered)
  {
  	int ret;
-@@ -409,27 +684,51 @@ static int airoha_xpon_frontend_set_mode(struct xpon_priv *priv)
+@@ -409,27 +684,51 @@ static int airoha_xpon_frontend_set_mode
  {
  	struct optical_frontend_mode mode = {};
  
@@ -3994,11 +3987,10 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static inline void gpon_set_bits(struct xpon_priv *priv, u32 reg, u32 bits);
-@@ -509,35 +808,6 @@ static void gpon_refresh_netdev_link(struct xpon_priv *priv, bool force)
- 	airoha_xpon_update_netdev_link(priv, link);
+@@ -510,35 +809,6 @@ static void gpon_refresh_netdev_link(str
  }
  
--/* -----------------------------------------------------------------------
+ /* -----------------------------------------------------------------------
 - * Register accessors
 - * -------------------------------------------------------------------- */
 -
@@ -4027,10 +4019,11 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 -	gpon_write(priv, reg, (gpon_read(priv, reg) & ~mask) | val);
 -}
 -
- /* -----------------------------------------------------------------------
+-/* -----------------------------------------------------------------------
   * Low-level hardware helpers
   * -------------------------------------------------------------------- */
-@@ -576,13 +846,13 @@ static int gpon_set_mpi_stop(struct xpon_priv *priv, bool stop)
+ 
+@@ -576,13 +846,13 @@ static int gpon_set_mpi_stop(struct xpon
  static int gpon_set_fe_mode(struct xpon_priv *priv)
  {
  	return airoha_xpon_set_fe_mode(priv->dev, priv->gdm_dev,
@@ -4046,7 +4039,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static int gpon_prepare_hardware(struct xpon_priv *priv)
-@@ -630,8 +900,7 @@ static int gpon_prepare_hardware(struct xpon_priv *priv)
+@@ -630,8 +900,7 @@ static int gpon_prepare_hardware(struct
  	 * additional DBA/BWmap defaults.  EN7528 also starts from the vendor
  	 * 0x4208 reset image, but does not use the EN7523 DBA/BWmap defaults.
  	 */
@@ -4056,7 +4049,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		gpon_write(priv, GPON_DBG_DLY, DBG_DLY_RESET_DEFAULT);
  	gpon_rmw(priv, GPON_DBG_DLY, DBG_DLY_FINE_INT_MASK,
  		 FIELD_PREP(DBG_DLY_FINE_INT_MASK,
-@@ -639,11 +908,10 @@ static int gpon_prepare_hardware(struct xpon_priv *priv)
+@@ -639,11 +908,10 @@ static int gpon_prepare_hardware(struct
  	gpon_rmw(priv, GPON_DBG_IDLE_GEM_THLD, GENMASK(15, 0),
  		 priv->match_data->gpon_idle_gem_threshold);
  
@@ -4070,7 +4063,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		gpon_clear_bits(priv, GPON_DBG_BWM_FILTER_CTRL,
  				BWM_FILTER_LEN_VALID_CHECK_EN);
  
-@@ -1528,7 +1796,7 @@ static void gpon_cb_set_overhead(void *hw_priv, u8 guard_bits, u8 t1_pbits,
+@@ -1528,7 +1796,7 @@ static void gpon_cb_set_overhead(void *h
  			return;
  		}
  
@@ -4088,7 +4081,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		 * Queue a copied desired binding; never acquire RTNL here.
  		 */
  		ret = xpon_endpoint_queue(priv->xpon, &endpoint, false);
-@@ -2254,10 +2522,10 @@ airoha_xpon_get_optical_telemetry(struct xpon_priv *priv,
+@@ -2254,10 +2522,10 @@ airoha_xpon_get_optical_telemetry(struct
  	struct optical_frontend_telemetry optical = {};
  	int ret;
  
@@ -4101,7 +4094,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (ret)
  		return telemetry->valid ? 0 : ret;
  
-@@ -2417,7 +2685,7 @@ static void gpon_cb_state_changed(void *hw_priv, enum gpon_state state)
+@@ -2417,7 +2685,7 @@ static void gpon_cb_state_changed(void *
  			ret = airoha_xpon_tx_enable(priv, true);
  			if (!ret)
  				ret = airoha_xpon_tx_rearm(priv->dev,
@@ -4110,7 +4103,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  			if (ret)
  				dev_warn(
  					priv->dev,
-@@ -2567,7 +2835,7 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2567,7 +2835,7 @@ static int gpon_enable(struct xpon_priv
  	 * including the dedicated XPON_MAC_INTR path.
  	 */
  	ret = airoha_xpon_select_wan(priv->scu, priv->match_data,
@@ -4119,7 +4112,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (ret) {
  		dev_err(priv->dev,
  			"failed to select GPON WAN mode before PHY start: %d\n",
-@@ -2585,7 +2853,7 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2585,7 +2853,7 @@ static int gpon_enable(struct xpon_priv
  			"WAN_CONF after GPON select, before PHY start: %#010x\n",
  			wan_conf);
  
@@ -4128,7 +4121,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  				    &priv->phy_initialized, &priv->phy_powered);
  	if (ret)
  		goto err_disable_frontend;
-@@ -2621,7 +2889,7 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2621,7 +2889,7 @@ static int gpon_enable(struct xpon_priv
  		ret = airoha_xpon_tx_enable(priv, true);
  		if (ret)
  			goto err_stop_phy;
@@ -4137,7 +4130,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		if (ret)
  			goto err_stop_phy;
  	}
-@@ -2689,7 +2957,7 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2689,7 +2957,7 @@ static int gpon_enable(struct xpon_priv
  
  	dev_dbg(priv->dev,
  		"enabling GPON interrupts on IRQ %d with mask=%#08x status=%#08x\n",
@@ -4146,7 +4139,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		gpon_read(priv, GPON_INT_STATUS));
  
  	dev_dbg(priv->dev,
-@@ -2702,7 +2970,7 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2702,7 +2970,7 @@ static int gpon_enable(struct xpon_priv
  
  err_stop_phy:
  	airoha_xpon_tx_enable(priv, false);
@@ -4155,7 +4148,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  			     &priv->phy_initialized, &priv->phy_powered);
  	return ret;
  err_disable_frontend:
-@@ -2738,8 +3006,8 @@ static void gpon_disable(struct xpon_priv *priv)
+@@ -2738,8 +3006,8 @@ static void gpon_disable(struct xpon_pri
  	if (mac_enabled) {
  		gpon_write(priv, GPON_INT_ENABLE, 0);
  		gpon_write(priv, GPON_INT_STATUS, ~0U);
@@ -4166,7 +4159,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	}
  
  	atomic_set(&priv->pending_irqs, 0);
-@@ -2788,7 +3056,7 @@ static void gpon_disable(struct xpon_priv *priv)
+@@ -2788,7 +3056,7 @@ static void gpon_disable(struct xpon_pri
  				 ret);
  		airoha_eth_xpon_flush_services(priv->gdm_dev);
  		ret = airoha_eth_set_xpon_mode(priv->gdm_dev,
@@ -4175,7 +4168,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		if (ret)
  			dev_warn(priv->dev,
  				 "failed to quiesce GPON FE channels: %d\n",
-@@ -2808,7 +3076,7 @@ static void gpon_disable(struct xpon_priv *priv)
+@@ -2808,7 +3076,7 @@ static void gpon_disable(struct xpon_pri
  
  	if (phy_active)
  		airoha_xpon_phy_stop(priv->dev, priv->phy,
@@ -4184,7 +4177,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  				     &priv->phy_initialized,
  				     &priv->phy_powered);
  
-@@ -2923,7 +3191,7 @@ static void airoha_xpon_phy_link_work_fn(struct work_struct *work)
+@@ -2923,7 +3191,7 @@ static void airoha_xpon_phy_link_work_fn
  	 * the MAC generated an interrupt condition but the hard IRQ path did
  	 * not service it.
  	 */
@@ -4193,7 +4186,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	    READ_ONCE(priv->mac_enabled) &&
  	    priv->match_data->version == econet_en7528) {
  		mac_status = gpon_read(priv, GPON_INT_STATUS);
-@@ -2933,11 +3201,11 @@ static void airoha_xpon_phy_link_work_fn(struct work_struct *work)
+@@ -2933,11 +3201,11 @@ static void airoha_xpon_phy_link_work_fn
  			gpon_handle_irq_status(priv, mac_status, mac_enable);
  	}
  
@@ -4207,7 +4200,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	    ploam_get_state(priv->ploam) == GPON_O5_OPERATION) {
  		dev_warn(
  			priv->dev,
-@@ -3012,9 +3280,8 @@ static void gpon_to2_work_fn(struct work_struct *work)
+@@ -3012,9 +3280,8 @@ static void gpon_to2_work_fn(struct work
  	 * O6 is entered on LOS, so ask the PHY whether the fibre came back
  	 * before scheduling anything.  While the light is still gone a restart
  	 * cannot succeed: it relocks nothing, fails, and re-arms itself, which
@@ -4219,7 +4212,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	 */
  	ret = airoha_xpon_phy_get_link_state(priv->phy, &ready, &los);
  	if (!ret && (los || !ready)) {
-@@ -3023,14 +3290,12 @@ static void gpon_to2_work_fn(struct work_struct *work)
+@@ -3023,14 +3290,12 @@ static void gpon_to2_work_fn(struct work
  			"GPON TO2 expired in O6 with the optical link still down, waiting for the fibre\n");
  		gpon_disable(priv);
  		/*
@@ -4237,7 +4230,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		    READ_ONCE(priv->optical_active))
  			mod_delayed_work(
  				priv->fsm_wq, &priv->restart_work,
-@@ -3130,22 +3395,17 @@ static void gpon_restart_work_fn(struct work_struct *work)
+@@ -3130,22 +3395,17 @@ static void gpon_restart_work_fn(struct
  int airoha_gpon_omci_hw_start(void *hw_priv)
  {
  	struct xpon_priv *priv = hw_priv;
@@ -4265,7 +4258,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	if (ret) {
  		WRITE_ONCE(priv->started, false);
-@@ -3164,12 +3424,8 @@ void airoha_gpon_omci_hw_stop(void *hw_priv)
+@@ -3164,12 +3424,8 @@ void airoha_gpon_omci_hw_stop(void *hw_p
  
  	WRITE_ONCE(priv->started, false);
  	cancel_delayed_work_sync(&priv->restart_work);
@@ -4280,7 +4273,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	gpon_refresh_netdev_link(priv, true);
  }
  
-@@ -3282,22 +3538,7 @@ static void gpon_irq_work_fn(struct work_struct *work)
+@@ -3282,22 +3538,7 @@ static void gpon_irq_work_fn(struct work
  		gpon_process_ploam_queue(priv);
  }
  
@@ -4304,7 +4297,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  {
  	struct xpon_priv *priv = data;
  
-@@ -3310,7 +3551,11 @@ static irqreturn_t gpon_dying_gasp_isr(int irq, void *data)
+@@ -3310,7 +3551,11 @@ static irqreturn_t gpon_dying_gasp_isr(i
  		regmap_set_bits(priv->scu, XPON_SCU_DYING_GASP,
  				XPON_SCU_DYING_GASP_STATUS);
  
@@ -4317,14 +4310,13 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		return IRQ_HANDLED;
  
  	atomic_or(INT_DYING_GASP, &priv->pending_irqs);
-@@ -3320,151 +3565,44 @@ static irqreturn_t gpon_dying_gasp_isr(int irq, void *data)
+@@ -3320,108 +3565,6 @@ static irqreturn_t gpon_dying_gasp_isr(i
  }
  
  /* -----------------------------------------------------------------------
 - * SFP upstream ops
-+ * GDM2 xPON lifecycle
-  * -------------------------------------------------------------------- */
- 
+- * -------------------------------------------------------------------- */
+-
 -static void gpon_sfp_attach(void *upstream, struct sfp_bus *bus)
 -{
 -	struct xpon_priv *priv = upstream;
@@ -4341,35 +4333,25 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 -
 -static int gpon_sfp_module_insert(void *upstream,
 -				  const struct sfp_eeprom_id *id)
-+static int gpon_link_start(void *data)
- {
+-{
 -	struct xpon_priv *priv = upstream;
-+	struct xpon_priv *priv = data;
- 
+-
 -	dev_info(priv->dev, "GPON SFP module inserted\n");
-+	/* net/omci owns GPON activation; ndo_open only exposes saved carrier. */
-+	gpon_refresh_netdev_link(priv, true);
- 	return 0;
- }
- 
+-	return 0;
+-}
+-
 -static void gpon_sfp_module_remove(void *upstream)
-+static void gpon_link_stop(void *data)
- {
+-{
 -	struct xpon_priv *priv = upstream;
-+	struct xpon_priv *priv = data;
- 
+-
 -	dev_info(priv->dev, "GPON SFP module removed\n");
 -	WRITE_ONCE(priv->optical_active, false);
 -	cancel_delayed_work_sync(&priv->restart_work);
 -	gpon_disable(priv);
-+	/* net/omci keeps OMCC and activation alive across ndo_stop. */
-+	gpon_refresh_netdev_link(priv, true);
- }
- 
+-}
+-
 -static int gpon_sfp_module_start(void *upstream)
-+static bool airoha_xpon_data_rx(void *data, struct sk_buff *skb, u8 channel,
-+				u16 wire_id)
- {
+-{
 -	struct xpon_priv *priv = upstream;
 -	enum gpon_state state;
 -	int ret = 0;
@@ -4378,23 +4360,11 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 -	dev_info(priv->dev, "GPON SFP module start: state=%s\n",
 -		 gpon_state_name(state));
 -	WRITE_ONCE(priv->optical_active, true);
-+	struct xpon_priv *priv = data;
-+	u8 type = XPON_ENDPOINT_GEM;
- 
+-
 -	/* PHY ready: if we were in emergency stop, stay there. */
 -	if (state == GPON_O1_INITIAL) {
 -		ret = gpon_enable(priv);
-+	if (!priv->xpon)
-+		return false;
-+	if (priv->mode == XPON_MODE_EPON || priv->mode == XPON_MODE_XEPON) {
-+		if (channel >= airoha_ieee_llid_count(priv) ||
-+		    !READ_ONCE(priv->llid[channel].valid)) {
-+			dev_kfree_skb_any(skb);
-+			return true;
-+		}
-+		wire_id = READ_ONCE(priv->llid[channel].value);
-+		type = XPON_ENDPOINT_LLID;
- 	}
+-	}
 -
 -	if (ret)
 -		goto err_inactive;
@@ -4446,54 +4416,42 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 -};
 -
 -/* -----------------------------------------------------------------------
-- * GDM2 xPON lifecycle
-- * -------------------------------------------------------------------- */
--
--static int gpon_link_start(void *data)
--{
--	struct xpon_priv *priv = data;
--
--	/* net/omci owns GPON activation; ndo_open only exposes saved carrier. */
--	gpon_refresh_netdev_link(priv, true);
--	return 0;
--}
--
--static void gpon_link_stop(void *data)
--{
--	struct xpon_priv *priv = data;
--
--	/* net/omci keeps OMCC and activation alive across ndo_stop. */
--	gpon_refresh_netdev_link(priv, true);
--}
--
+  * GDM2 xPON lifecycle
+  * -------------------------------------------------------------------- */
+ 
+@@ -3442,11 +3585,6 @@ static void gpon_link_stop(void *data)
+ 	gpon_refresh_netdev_link(priv, true);
+ }
+ 
 -static void gpon_mac_irq(void *data)
 -{
 -	gpon_isr(0, data);
 -}
 -
--static bool airoha_xpon_data_rx(void *data, struct sk_buff *skb, u8 channel,
--				u16 wire_id)
--{
--	struct xpon_priv *priv = data;
--	u8 type = XPON_ENDPOINT_GEM;
--
--	if (!priv->xpon)
--		return false;
+ static bool airoha_xpon_data_rx(void *data, struct sk_buff *skb, u8 channel,
+ 				u16 wire_id)
+ {
+@@ -3455,8 +3593,8 @@ static bool airoha_xpon_data_rx(void *da
+ 
+ 	if (!priv->xpon)
+ 		return false;
 -	if (priv->mode == AIROHA_XPON_MODE_EPON) {
 -		if (channel >= EPON_MAX_LLID ||
--		    !READ_ONCE(priv->llid[channel].valid)) {
--			dev_kfree_skb_any(skb);
--			return true;
--		}
--		wire_id = READ_ONCE(priv->llid[channel].value);
--		type = XPON_ENDPOINT_LLID;
--	}
++	if (priv->mode == XPON_MODE_EPON || priv->mode == XPON_MODE_XEPON) {
++		if (channel >= airoha_ieee_llid_count(priv) ||
+ 		    !READ_ONCE(priv->llid[channel].valid)) {
+ 			dev_kfree_skb_any(skb);
+ 			return true;
+@@ -3464,7 +3602,7 @@ static bool airoha_xpon_data_rx(void *da
+ 		wire_id = READ_ONCE(priv->llid[channel].value);
+ 		type = XPON_ENDPOINT_LLID;
+ 	}
 -	if (priv->mode == AIROHA_XPON_MODE_GPON &&
 +	if (priv->mode == XPON_MODE_GPON &&
  	    xpon_device_onu_type(priv->xpon) == XPON_ONU_SFU &&
  	    !test_bit(wire_id, priv->service_gems)) {
  		dev_kfree_skb_any(skb);
-@@ -3479,10 +3617,20 @@ static bool airoha_xpon_data_rx(void *data, struct sk_buff *skb, u8 channel,
+@@ -3479,10 +3617,20 @@ static bool airoha_xpon_data_rx(void *da
  	return false;
  }
  
@@ -4515,7 +4473,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.data_rx = airoha_xpon_data_rx,
  };
  
-@@ -3503,28 +3651,6 @@ static const char *epon_llid_state_name(enum airoha_epon_llid_state state)
+@@ -3503,28 +3651,6 @@ static const char *epon_llid_state_name(
  	}
  }
  
@@ -4544,7 +4502,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  /*
   * Set LLID HW discovery state to REGISTERING.
   * Pattern from ref eponMpcpDscvFsmWaitHandler / eponMpcpDiscvGateIntHandler:
-@@ -3572,7 +3698,8 @@ static int epon_program_mac_address(struct xpon_priv *priv, int llid_idx,
+@@ -3572,7 +3698,8 @@ static int epon_program_mac_address(stru
  	u32 mac_low = ((u32)mac[2] << 24) | ((u32)mac[3] << 16) |
  		      ((u32)mac[4] << 8) | mac[5];
  	u32 mac_high = ((u32)mac[0] << 8) | mac[1];
@@ -4554,7 +4512,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	if (epon_wait_mac_cfg(priv) < 0) {
  		dev_err(priv->dev, "LLID%d MAC cfg busy\n", llid_idx);
-@@ -3605,7 +3732,9 @@ static int epon_program_mac_address(struct xpon_priv *priv, int llid_idx,
+@@ -3605,7 +3732,9 @@ static int epon_program_mac_address(stru
   */
  static void epon_discv_cmd(struct xpon_priv *priv, u32 cmd, int llid_idx)
  {
@@ -4565,7 +4523,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	dev_info(priv->dev,
  		 "EPON discovery command: llid=%d cmd=%#08x ctrl=%#08x\n",
-@@ -3636,7 +3765,7 @@ static void epon_retire_work_fn(struct work_struct *work)
+@@ -3636,7 +3765,7 @@ static void epon_retire_work_fn(struct w
  	unsigned long flags;
  	int idx;
  
@@ -4574,7 +4532,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		u32 epoch;
  		int ret;
  
-@@ -3674,8 +3803,12 @@ static void epon_llid_drop(struct xpon_priv *priv, int idx)
+@@ -3674,8 +3803,12 @@ static void epon_llid_drop(struct xpon_p
  			priv->registered_llids--;
  		/* epon_isr() cannot sleep for the channel release */
  		priv->epon_epoch[idx]++;
@@ -4589,7 +4547,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	}
  	xpon_link_report(priv->xpon, idx + 1, 0,
  			 test_bit(idx, &priv->epon_enabled_links) ?
-@@ -3684,6 +3817,55 @@ static void epon_llid_drop(struct xpon_priv *priv, int idx)
+@@ -3684,6 +3817,55 @@ static void epon_llid_drop(struct xpon_p
  			 test_bit(idx, &priv->epon_enabled_links));
  }
  
@@ -4645,7 +4603,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  /* --- Security key --- */
  
  static void epon_set_security_key(struct xpon_priv *priv, int llid_idx,
-@@ -3711,17 +3893,11 @@ static void epon_sw_reset(struct xpon_priv *priv)
+@@ -3711,17 +3893,11 @@ static void epon_sw_reset(struct xpon_pr
  {
  	u32 raw;
  
@@ -4667,7 +4625,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	raw = epon_read(priv, EPON_GLB_CFG);
  	epon_write(priv, EPON_GLB_CFG, raw | GLB_CFG_EPON_MAC_SW_RST);
  	udelay(EPON_RESET_DELAY_US);
-@@ -3734,9 +3910,27 @@ static void epon_sw_reset(struct xpon_priv *priv)
+@@ -3734,9 +3910,27 @@ static void epon_sw_reset(struct xpon_pr
  	epon_write(priv, EPON_GLB_CFG, raw);
  
  	epon_write(priv, EPON_GRD_THRSHLD, EPON_TIMEDRIFT_THRSHLD);
@@ -4698,7 +4656,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	dev_info(
  		priv->dev,
  		"EPON reset complete: glb_cfg=%#08x txfetch=%#08x guard=%#08x\n",
-@@ -3757,13 +3951,14 @@ static int epon_prepare_hardware(struct xpon_priv *priv)
+@@ -3757,13 +3951,14 @@ static int epon_prepare_hardware(struct
  
  	dev_info(priv->dev, "preparing EPON FE and WAN mux\n");
  	ret = airoha_xpon_set_fe_mode(priv->dev, priv->gdm_dev,
@@ -4716,7 +4674,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (ret)
  		return dev_err_probe(priv->dev, ret,
  				     "failed to select EPON WAN mode\n");
-@@ -3786,7 +3981,10 @@ static void epon_hw_init(struct xpon_priv *priv)
+@@ -3786,7 +3981,10 @@ static void epon_hw_init(struct xpon_pri
  	epon_write(priv, EPON_GLB_CFG, cfg);
  
  	epon_write(priv, EPON_PENDING_GNT_NUM, EPON_PENDING_GNT_DEFAULT);
@@ -4728,7 +4686,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	epon_write(priv, EPON_RPT_TIMEOUT_INTVL, EPON_RPT_TIMEOUT_DEFAULT);
  	epon_write(priv, EPON_MAX_FUTURE_GNT, EPON_MAX_FUTURE_GNT_DEFAULT);
  	epon_write(priv, EPON_MIN_PROC_TIME, EPON_MIN_PROC_TIME_DEFAULT);
-@@ -3796,8 +3994,12 @@ static void epon_hw_init(struct xpon_priv *priv)
+@@ -3796,8 +3994,12 @@ static void epon_hw_init(struct xpon_pri
  	/* Enable hardware dying gasp detection per ref (write magic value) */
  	epon_write(priv, EPON_DYINGGSP_CFG, DYINGGSP_CFG_HW_ENABLE);
  
@@ -4743,7 +4701,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	dev_info(
  		priv->dev,
-@@ -3809,227 +4011,6 @@ static void epon_hw_init(struct xpon_priv *priv)
+@@ -3809,227 +4011,6 @@ static void epon_hw_init(struct xpon_pri
  
  /* --- ISR --- */
  
@@ -4971,7 +4929,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  /* --- Enable / Disable --- */
  
  static int epon_enable(struct xpon_priv *priv)
-@@ -4041,23 +4022,37 @@ static int epon_enable(struct xpon_priv *priv)
+@@ -4041,23 +4022,37 @@ static int epon_enable(struct xpon_priv
  		return 0;
  
  	dev_info(priv->dev, "starting EPON MAC\n");
@@ -5018,7 +4976,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		if (!test_bit(idx, &priv->epon_enabled_links))
  			continue;
  		xpon_link_report(priv->xpon, idx + 1, 0, XPON_LINK_REGISTERING,
-@@ -4080,7 +4075,7 @@ static int epon_enable(struct xpon_priv *priv)
+@@ -4080,7 +4075,7 @@ static int epon_enable(struct xpon_priv
  	epon_write(priv, EPON_INT_STATUS, ~0U);
  
  	ret = airoha_xpon_set_fe_datapath(priv->dev, priv->gdm_dev,
@@ -5027,7 +4985,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (ret) {
  		epon_write(priv, EPON_INT_EN, 0);
  		goto err_stop_phy;
-@@ -4101,8 +4096,17 @@ static int epon_enable(struct xpon_priv *priv)
+@@ -4101,8 +4096,17 @@ static int epon_enable(struct xpon_priv
  	mod_delayed_work(priv->fsm_wq, &priv->phy_link_work, 0);
  	epon_write(priv, EPON_INT_STATUS, ~0U);
  	epon_write(priv, EPON_INT_EN, int_en);
@@ -5046,7 +5004,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	dev_info(priv->dev,
  		 "EPON MAC started: glb_cfg=%#08x int_enable=%#08x\n",
  		 epon_read(priv, EPON_GLB_CFG), epon_read(priv, EPON_INT_EN));
-@@ -4112,12 +4116,12 @@ static int epon_enable(struct xpon_priv *priv)
+@@ -4112,12 +4116,12 @@ static int epon_enable(struct xpon_priv
  err_disable_datapath:
  	airoha_xpon_tx_enable(priv, false);
  	airoha_xpon_set_fe_datapath(priv->dev, priv->gdm_dev,
@@ -5061,7 +5019,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  			     &priv->phy_initialized, &priv->phy_powered);
  	return ret;
  err_disable_frontend:
-@@ -4131,8 +4135,18 @@ static void epon_disable(struct xpon_priv *priv)
+@@ -4131,8 +4135,18 @@ static void epon_disable(struct xpon_pri
  
  	airoha_xpon_tx_enable(priv, false);
  
@@ -5081,7 +5039,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	dev_info(priv->dev,
  		 "stopping EPON MAC: registered_llids=%d glb_cfg=%#08x\n",
-@@ -4142,14 +4156,16 @@ static void epon_disable(struct xpon_priv *priv)
+@@ -4142,14 +4156,16 @@ static void epon_disable(struct xpon_pri
  	WRITE_ONCE(priv->phy_link_known, false);
  	WRITE_ONCE(priv->phy_link_up, false);
  	epon_write(priv, EPON_INT_EN, 0);
@@ -5101,7 +5059,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (ret)
  		dev_warn(priv->dev, "failed to disable EPON datapath: %d\n",
  			 ret);
-@@ -4160,13 +4176,15 @@ static void epon_disable(struct xpon_priv *priv)
+@@ -4160,13 +4176,15 @@ static void epon_disable(struct xpon_pri
  	 * waiting for its own retire.
  	 */
  	cancel_work_sync(&priv->epon_retire_work);
@@ -5119,7 +5077,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		priv->llid[idx].state = AIROHA_EPON_LLID_WAIT;
  		priv->llid[idx].valid = false;
  		xpon_link_report(priv->xpon, idx + 1, 0, XPON_LINK_DISABLED,
-@@ -4178,114 +4196,22 @@ static void epon_disable(struct xpon_priv *priv)
+@@ -4178,114 +4196,22 @@ static void epon_disable(struct xpon_pri
  		 epon_read(priv, EPON_GLB_CFG));
  }
  
@@ -5131,11 +5089,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 -
 -	dev_info(priv->dev, "EPON SFP bus attached\n");
 -}
-+/* ---------- GDM2 xPON lifecycle ---------- */
- 
+-
 -static void epon_sfp_detach(void *upstream, struct sfp_bus *bus)
-+static int epon_link_start(void *data)
- {
+-{
 -	struct xpon_priv *priv = upstream;
 -
 -	dev_info(priv->dev, "EPON SFP bus detached\n");
@@ -5212,13 +5168,12 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 -	.link_down = epon_sfp_link_down,
 -};
 -
--/* ---------- GDM2 xPON lifecycle ---------- */
--
--static int epon_link_start(void *data)
--{
--	struct xpon_priv *priv = data;
+ /* ---------- GDM2 xPON lifecycle ---------- */
+ 
+ static int epon_link_start(void *data)
+ {
+ 	struct xpon_priv *priv = data;
 -	int ret = 0;
-+	struct xpon_priv *priv = data;
 +	int ret;
  
  	if (READ_ONCE(priv->started))
@@ -5276,7 +5231,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static const struct airoha_xpon_link_ops *
-@@ -4339,69 +4251,7 @@ airoha_xpon_get_link_ops(struct xpon_priv *priv)
+@@ -4339,69 +4251,7 @@ airoha_xpon_get_link_ops(struct xpon_pri
  	return &epon_link_ops;
  }
  
@@ -5347,7 +5302,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  				 struct xpon_priv *priv)
  {
  	struct device *dev = &pdev->dev;
-@@ -4438,13 +4288,6 @@ static int airoha_xpon_init_gpon(struct platform_device *pdev,
+@@ -4438,13 +4288,6 @@ static int airoha_xpon_init_gpon(struct
  	/* Keep the Linux IRQ line enabled and quiesce the MAC at its source. */
  	gpon_write(priv, GPON_INT_ENABLE, 0);
  	gpon_write(priv, GPON_INT_STATUS, ~0U);
@@ -5361,7 +5316,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	ret = gpon_load_credentials(priv);
  	if (ret)
-@@ -4480,15 +4323,14 @@ static void airoha_xpon_cleanup_gpon(struct xpon_priv *priv)
+@@ -4480,15 +4323,14 @@ static void airoha_xpon_cleanup_gpon(str
  	}
  }
  
@@ -5379,7 +5334,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	priv->fsm_wq = alloc_ordered_workqueue("airoha-epon", WQ_MEM_RECLAIM);
  	if (!priv->fsm_wq)
  		return -ENOMEM;
-@@ -4497,13 +4339,9 @@ static int airoha_xpon_init_epon(struct platform_device *pdev,
+@@ -4497,13 +4339,9 @@ static int airoha_xpon_init_epon(struct
  	epon_write(priv, EPON_INT_EN, 0);
  	epon_write(priv, EPON_INT_STATUS, ~0U);
  	INIT_WORK(&priv->epon_retire_work, epon_retire_work_fn);
@@ -5395,7 +5350,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static void airoha_xpon_cleanup_epon(struct xpon_priv *priv)
-@@ -4511,10 +4349,76 @@ static void airoha_xpon_cleanup_epon(struct xpon_priv *priv)
+@@ -4511,10 +4349,76 @@ static void airoha_xpon_cleanup_epon(str
  	if (!priv->fsm_wq)
  		return;
  	cancel_work_sync(&priv->epon_retire_work);
@@ -5472,7 +5427,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static int airoha_xpon_register_gpon_omci(struct xpon_priv *priv)
  {
  	int ret;
-@@ -4530,7 +4434,8 @@ static int airoha_xpon_register_gpon_omci(struct xpon_priv *priv)
+@@ -4530,7 +4434,8 @@ static int airoha_xpon_register_gpon_omc
  		return ret;
  
  	dev_info(priv->dev, "EN7528 test: registering OMCI device\n");
@@ -5482,7 +5437,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  					priv, &priv->identity, !!priv->tod);
  	dev_info(priv->dev, "EN7528 test: OMCI register returned %d\n", ret);
  	if (ret)
-@@ -4573,7 +4478,7 @@ static int airoha_xpon_resolve_endpoint(struct xpon_device *xpon,
+@@ -4573,7 +4478,7 @@ static int airoha_xpon_resolve_endpoint(
  	int idx;
  
  	if (cfg->type == XPON_ENDPOINT_LLID) {
@@ -5491,7 +5446,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  			return -EINVAL;
  		idx = cfg->link_id - 1;
  		spin_lock_irqsave(&priv->epon_lock, flags);
-@@ -4616,8 +4521,10 @@ static int airoha_xpon_oam_xmit(struct xpon_device *xpon, struct sk_buff *skb,
+@@ -4616,8 +4521,10 @@ static int airoha_xpon_oam_xmit(struct x
  {
  	struct xpon_priv *priv = xpon_device_priv(xpon);
  
@@ -5503,7 +5458,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	return airoha_eth_xmit_xpon_oam(priv->gdm_dev, skb, id - 1, 0);
  }
  
-@@ -4628,8 +4535,10 @@ static int airoha_epon_link_set(struct xpon_device *xpon, u32 id, bool enable)
+@@ -4628,8 +4535,10 @@ static int airoha_epon_link_set(struct x
  	u32 status;
  	int idx = id - 1;
  
@@ -5515,7 +5470,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	spin_lock_irqsave(&priv->epon_lock, flags);
  	if (enable) {
  		set_bit(idx, &priv->epon_enabled_links);
-@@ -4663,36 +4572,58 @@ static int airoha_epon_report(struct xpon_device *xpon, u32 id,
+@@ -4663,36 +4572,58 @@ static int airoha_epon_report(struct xpo
  			      struct xpon_report_config *cfg, bool write)
  {
  	struct xpon_priv *priv = xpon_device_priv(xpon);
@@ -5536,6 +5491,8 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		return -ERANGE;
 -	/* xpon_1g e_rpt_qthld_cfg: command[31], done[30], value[23:8],
 -	 * threshold[7:6], LLID slot[5:3], queue[2:0]. No native bitfields.
+-	 */
+-	cmd = ((id - 1) << 3) | (cfg->set << 6) | cfg->queue;
 +
 +	if (airoha_ieee_is_xepon(priv)) {
 +		/* EN7580 xpon_10g: three separate report-set banks. */
@@ -5551,8 +5508,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +	/* Each command is an indirect MAC transaction, not a per-LLID
 +	 * register. Keep the high LLID selection and the command atomic
 +	 * with respect to other control-plane callers.
- 	 */
--	cmd = ((id - 1) << 3) | (cfg->set << 6) | cfg->queue;
++	 */
 +	mutex_lock(&priv->epon_dba_lock);
 +	if (airoha_ieee_is_xepon(priv))
 +		epon_write(priv, XEPON_EN7580_RPT_QTHLD_CFG2, slot / 8);
@@ -5588,7 +5544,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static int airoha_epon_report_get(struct xpon_device *xpon, u32 id,
-@@ -4709,19 +4640,131 @@ static int airoha_epon_report_set(struct xpon_device *xpon, u32 id,
+@@ -4709,19 +4640,131 @@ static int airoha_epon_report_set(struct
  	return airoha_epon_report(xpon, id, &tmp, true);
  }
  
@@ -5732,7 +5688,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  static int airoha_epon_oam_xmit(struct xpon_oam *oam, struct sk_buff *skb,
  				u8 index)
-@@ -4786,66 +4829,25 @@ static void airoha_xpon_unregister_epon_oam(struct xpon_priv *priv)
+@@ -4786,66 +4829,25 @@ static void airoha_xpon_unregister_epon_
  
  static bool airoha_xpon_is_xgspon(const struct xpon_priv *priv)
  {
@@ -5811,7 +5767,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static void airoha_xgspon_reset(void *data)
-@@ -4855,8 +4857,8 @@ static void airoha_xgspon_reset(void *data)
+@@ -4855,8 +4857,8 @@ static void airoha_xgspon_reset(void *da
  
  	if (pon->xgspon_accessible) {
  		airoha_xgspon_quiesce(pon);
@@ -5822,7 +5778,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	}
  	pon->xgspon_accessible = false;
  	ret = reset_control_assert(pon->mac_reset);
-@@ -4869,8 +4871,9 @@ static int airoha_xgspon_wait(struct xpon_priv *pon, u32 reg,
+@@ -4869,8 +4871,9 @@ static int airoha_xgspon_wait(struct xpo
  {
  	u32 value;
  
@@ -5834,7 +5790,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static int airoha_xgspon_init_tables(struct xpon_priv *pon)
-@@ -4880,50 +4883,50 @@ static int airoha_xgspon_init_tables(struct xpon_priv *pon)
+@@ -4880,50 +4883,50 @@ static int airoha_xgspon_init_tables(str
  	int i, ret;
  
  	/* All 32 T-CONTs use the indirect command interface on EN7580. */
@@ -5912,7 +5868,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (ret)
  		return dev_err_probe(pon->dev, ret, "GPIDX table init timed out\n");
  
-@@ -4935,72 +4938,509 @@ static int airoha_xgspon_prepare(struct xpon_priv *pon)
+@@ -4935,71 +4938,508 @@ static int airoha_xgspon_prepare(struct
  	u32 value;
  	int ret;
  
@@ -5972,43 +5928,13 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	return airoha_xgspon_init_tables(pon);
  }
  
--static int airoha_xgspon_status_show(struct seq_file *s, void *unused)
 +/* The key engine and key banks use numeric, least-significant-word-first
 + * registers. FIFO words instead carry the first wire octet in bits 31:24.
 + */
 +static void airoha_xgspon_key_copy(struct xpon_priv *pon, u32 dst, u32 src)
- {
--	struct xpon_priv *pon = s->private;
++{
 +	int i;
- 
--	seq_puts(s, "stage: MAC prepared; activation and datapath unavailable\n");
--	seq_printf(s, "phy-initialized: %u\nphy-powered: %u\n",
--		   pon->phy_initialized, pon->phy_powered);
--	seq_printf(s, "reset: %#x\nonu-id: %#x\nstate: %#x\n",
--		   airoha_xgspon_read(pon, EN7580_XGSPON_SW_RST),
--		   airoha_xgspon_read(pon, EN7580_XGSPON_ONU_ID),
--		   airoha_xgspon_read(pon, EN7580_XGSPON_ACTIVATION_ST));
--	seq_printf(s, "interrupt-enable: %#x\ninterrupt-status: %#x\n",
--		   airoha_xgspon_read(pon, EN7580_XGSPON_INT_ENABLE),
--		   airoha_xgspon_read(pon, EN7580_XGSPON_INT_STATUS));
--	seq_printf(s, "mbi-mpi-stop: %#x\nploamu-control: %#x\n",
--		   airoha_xgspon_read(pon, EN7580_XGSPON_MBI_MPI_STOP),
--		   airoha_xgspon_read(pon, EN7580_XGSPON_PLOAMU_CTRL));
--	seq_printf(s, "response-time: %#x\nidle-gem-control: %#x\n",
--		   airoha_xgspon_read(pon, EN7580_XGSPON_RSP_TIME),
--		   airoha_xgspon_read(pon, EN7580_XGSPON_IDLE_GEM_CTRL));
--	seq_printf(s, "mib-init: %#x\ngpidx-init: %#x\n",
--		   airoha_xgspon_read(pon, EN7580_XGSPON_MIB_TBL_CONFIG),
--		   airoha_xgspon_read(pon, EN7580_XGSPON_GPIDX_TBL_INIT));
--	seq_printf(s, "fifo-errors: %#x\ntx-errors: %#x\nrx-errors: %#x\n",
--		   airoha_xgspon_read(pon, EN7580_XGSPON_FIFO_ERR_STS),
--		   airoha_xgspon_read(pon, EN7580_XGSPON_TX_ERR_STS),
--		   airoha_xgspon_read(pon, EN7580_XGSPON_RX_ERR_STS));
--	/* Read FIFO occupancy only; do not consume PLOAM or expose keys. */
--	seq_printf(s, "ploamu-fifo: %#x\nploamd-fifo: %#x\n",
--		   airoha_xgspon_read(pon, EN7580_XGSPON_PLOAMU_FIFO_STS),
--		   airoha_xgspon_read(pon, EN7580_XGSPON_PLOAMD_FIFO_STS));
--	return 0;
++
 +	for (i = 0; i < 4; i++)
 +		airoha_xgspon_write(pon, dst + i * 4,
 +				    airoha_xgspon_read(pon, src + i * 4));
@@ -6432,10 +6358,11 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +	return IRQ_HANDLED;
 +}
 +
-+static int airoha_xgspon_status_show(struct seq_file *s, void *unused)
-+{
-+	struct xpon_priv *pon = s->private;
-+
+ static int airoha_xgspon_status_show(struct seq_file *s, void *unused)
+ {
+ 	struct xpon_priv *pon = s->private;
+ 
+-	seq_puts(s, "stage: MAC prepared; activation and datapath unavailable\n");
 +	seq_puts(s, "stage: PLOAM activation through O4; OMCC and datapath pending\n");
 +	seq_printf(s, "control-running: %u\nkeys-ready: %u\n",
 +		   READ_ONCE(pon->xgspon_running), READ_ONCE(pon->xgspon_keys_ready));
@@ -6444,58 +6371,101 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +		   READ_ONCE(pon->xgspon_fifo_errors));
 +	seq_printf(s, "automatic-sn-sent: %u\nautomatic-registration-sent: %u\n",
 +		   READ_ONCE(pon->xgspon_sn_sent), READ_ONCE(pon->xgspon_reg_sent));
-+	seq_printf(s, "phy-initialized: %u\nphy-powered: %u\n",
-+		   pon->phy_initialized, pon->phy_powered);
-+	seq_printf(s, "reset: %#x\nonu-id: %#x\nstate: %#x\n",
+ 	seq_printf(s, "phy-initialized: %u\nphy-powered: %u\n",
+ 		   pon->phy_initialized, pon->phy_powered);
+ 	seq_printf(s, "reset: %#x\nonu-id: %#x\nstate: %#x\n",
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_SW_RST),
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_ONU_ID),
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_ACTIVATION_ST));
 +		   airoha_xgspon_read(pon, XGSPON_MAC_SW_RST),
 +		   airoha_xgspon_read(pon, XGSPON_MAC_ONU_ID),
 +		   airoha_xgspon_read(pon, XGSPON_MAC_ACTIVATION_ST));
-+	seq_printf(s, "interrupt-enable: %#x\ninterrupt-status: %#x\n",
+ 	seq_printf(s, "interrupt-enable: %#x\ninterrupt-status: %#x\n",
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_INT_ENABLE),
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_INT_STATUS));
 +		   airoha_xgspon_read(pon, XGSPON_MAC_INT_ENABLE),
 +		   airoha_xgspon_read(pon, XGSPON_MAC_INT_STATUS));
-+	seq_printf(s, "mbi-mpi-stop: %#x\nploamu-control: %#x\n",
+ 	seq_printf(s, "mbi-mpi-stop: %#x\nploamu-control: %#x\n",
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_MBI_MPI_STOP),
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_PLOAMU_CTRL));
 +		   airoha_xgspon_read(pon, XGSPON_MAC_MBI_MPI_STOP),
 +		   airoha_xgspon_read(pon, XGSPON_MAC_PLOAMU_CTRL));
-+	seq_printf(s, "response-time: %#x\nidle-gem-control: %#x\n",
+ 	seq_printf(s, "response-time: %#x\nidle-gem-control: %#x\n",
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_RSP_TIME),
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_IDLE_GEM_CTRL));
 +		   airoha_xgspon_read(pon, XGSPON_MAC_RSP_TIME),
 +		   airoha_xgspon_read(pon, XGSPON_MAC_IDLE_GEM_CTRL));
-+	seq_printf(s, "mib-init: %#x\ngpidx-init: %#x\n",
+ 	seq_printf(s, "mib-init: %#x\ngpidx-init: %#x\n",
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_MIB_TBL_CONFIG),
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_GPIDX_TBL_INIT));
 +		   airoha_xgspon_read(pon, XGSPON_MAC_MIB_TBL_CONFIG),
 +		   airoha_xgspon_read(pon, XGSPON_MAC_GPIDX_TBL_INIT));
-+	seq_printf(s, "fifo-errors: %#x\ntx-errors: %#x\nrx-errors: %#x\n",
+ 	seq_printf(s, "fifo-errors: %#x\ntx-errors: %#x\nrx-errors: %#x\n",
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_FIFO_ERR_STS),
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_TX_ERR_STS),
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_RX_ERR_STS));
 +		   airoha_xgspon_read(pon, XGSPON_MAC_FIFO_ERR_STS),
 +		   airoha_xgspon_read(pon, XGSPON_MAC_TX_ERR_STS),
 +		   airoha_xgspon_read(pon, XGSPON_MAC_RX_ERR_STS));
-+	/* Read FIFO occupancy only; do not consume PLOAM or expose keys. */
-+	seq_printf(s, "ploamu-fifo: %#x\nploamd-fifo: %#x\n",
+ 	/* Read FIFO occupancy only; do not consume PLOAM or expose keys. */
+ 	seq_printf(s, "ploamu-fifo: %#x\nploamd-fifo: %#x\n",
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_PLOAMU_FIFO_STS),
+-		   airoha_xgspon_read(pon, EN7580_XGSPON_PLOAMD_FIFO_STS));
 +		   airoha_xgspon_read(pon, XGSPON_MAC_PLOAMU_FIFO_STS),
 +		   airoha_xgspon_read(pon, XGSPON_MAC_PLOAMD_FIFO_STS));
-+	return 0;
+ 	return 0;
  }
  DEFINE_SHOW_ATTRIBUTE(airoha_xgspon_status);
- 
-@@ -5043,190 +5483,768 @@ static void airoha_xgspon_debugfs_remove(void *data)
+@@ -5043,15 +5483,6 @@ static void airoha_xgspon_debugfs_remove
  	pon->xgspon_debugfs = NULL;
  }
  
 -static void airoha_xgspon_unregister(void *data)
-+static void airoha_xgspon_phy_stop(void *data)
-+{
-+	struct xpon_priv *pon = data;
-+
-+	airoha_xpon_phy_stop(pon->dev, pon->phy, pon->mode,
-+			     &pon->phy_initialized, &pon->phy_powered);
-+}
-+
+-{
+-	struct xpon_priv *pon = data;
+-
+-	airoha_xgspon_debugfs_remove(pon);
+-	xpon_device_unregister(pon->xpon);
+-	dev_put(pon->gdm_dev);
+-}
+-
+ static void airoha_xgspon_phy_stop(void *data)
+ {
+ 	struct xpon_priv *pon = data;
+@@ -5060,65 +5491,60 @@ static void airoha_xgspon_phy_stop(void
+ 			     &pon->phy_initialized, &pon->phy_powered);
+ }
+ 
+-static int airoha_xgspon_omci_start(struct omci_device *odev)
+-{
+-	/* Activation and the EN7580 OMCC datapath are not implemented yet. */
+-	return -EOPNOTSUPP;
+-}
+-
+-static int airoha_xgspon_omci_xmit(struct omci_device *odev,
+-				   struct sk_buff *skb, u16 gem_port_id)
+-{
+-	/* An error leaves skb ownership with the OMCI core. */
+-	return -EOPNOTSUPP;
+-}
+-
+-static int
+-airoha_xgspon_omci_get_telemetry(struct omci_device *odev,
+-				 struct omci_telemetry *telemetry)
 +static int airoha_xgspon_get_telemetry(void *data,
 +				       struct omci_telemetry *telemetry)
-+{
+ {
+-	struct xpon_priv *pon = omci_device_priv(odev);
 +	struct xpon_priv *pon = data;
-+
-+	memset(telemetry, 0, sizeof(*telemetry));
-+	return airoha_xpon_get_optical_telemetry(pon, telemetry);
-+}
-+
+ 
+ 	memset(telemetry, 0, sizeof(*telemetry));
+ 	return airoha_xpon_get_optical_telemetry(pon, telemetry);
+ }
+ 
+-static const struct omci_device_ops airoha_xgspon_omci_ops = {
+-	.start = airoha_xgspon_omci_start,
+-	.xmit = airoha_xgspon_omci_xmit,
+-	.get_telemetry = airoha_xgspon_omci_get_telemetry,
 +/* PLOAM activation is connected; O5 waits for the OMCC transport. */
 +static const struct airoha_xgspon_ops airoha_xgspon_control_ops = {
 +	.ploam = {
@@ -6512,27 +6482,44 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +	.stop = airoha_xgspon_mac_stop,
 +	.omci_xmit = airoha_xgspon_mac_omci_xmit,
 +	.get_telemetry = airoha_xgspon_get_telemetry,
-+};
-+
+ };
+ 
 +static const struct airoha_xgspon_ops airoha_xgspon_diagnostic_ops;
 +
-+static void airoha_xgspon_omci_unregister(void *data)
-+{
-+	struct xpon_priv *pon = data;
-+
+ static void airoha_xgspon_omci_unregister(void *data)
+ {
+ 	struct xpon_priv *pon = data;
+ 
+-	omci_device_unregister(pon->xgspon_omci);
+-	pon->xgspon_omci = NULL;
 +	airoha_xgspon_unregister(pon->xgspon);
 +	pon->xgspon = NULL;
-+}
-+
-+static int airoha_xgspon_omci_register(struct xpon_priv *pon)
-+{
+ }
+ 
+ static int airoha_xgspon_omci_register(struct xpon_priv *pon)
+ {
+-	u32 capabilities = pon->frontend ? OMCI_CAP_TELEMETRY : 0;
+-	struct omci_device *odev;
 +	const struct airoha_xgspon_ops *ops = pon->phy ?
 +		&airoha_xgspon_control_ops : &airoha_xgspon_diagnostic_ops;
-+	int ret;
-+
-+	ret = omci_identity_load(pon->dev, &pon->identity);
-+	if (ret)
-+		return ret;
+ 	int ret;
+ 
+ 	ret = omci_identity_load(pon->dev, &pon->identity);
+ 	if (ret)
+ 		return ret;
+-
+-	odev = omci_device_register(pon->xpon, capabilities,
+-				    &airoha_xgspon_omci_ops, pon);
+-	if (IS_ERR(odev))
+-		return PTR_ERR(odev);
+-
+-	pon->xgspon_omci = odev;
+-	omci_device_set_identity_info(odev, &pon->identity);
+-	omci_device_set_onu_id(odev, XGSPON_PLOAM_ONU_ID_UNASSIGNED);
+-	omci_device_set_state(odev, EN7580_XGSPON_STATE_O1);
+-	/* Keep OMCC stopped until XGS-PON activation and transport exist. */
+-	return devm_add_action_or_reset(pon->dev,
+-					airoha_xgspon_omci_unregister, pon);
 +	pon->xgspon = airoha_xgspon_register(pon->xpon, ops, pon, &pon->identity,
 +					     pon->xgspon_reg_id);
 +	if (IS_ERR(pon->xgspon)) {
@@ -6541,59 +6528,94 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +		return ret;
 +	}
 +	return 0;
-+}
-+
-+static void airoha_xgspon_phy_link_work(struct work_struct *work)
-+{
-+	struct xpon_priv *pon = container_of(to_delayed_work(work),
-+					     struct xpon_priv, phy_link_work);
-+	bool ready, los;
-+
+ }
+ 
+ static void airoha_xgspon_phy_link_work(struct work_struct *work)
+@@ -5127,106 +5553,698 @@ static void airoha_xgspon_phy_link_work(
+ 					     struct xpon_priv, phy_link_work);
+ 	bool ready, los;
+ 
+-	if (!airoha_xpon_phy_get_link_state(pon->phy, &ready, &los))
 +	if (pon->xgspon &&
 +	    !airoha_xpon_phy_get_link_state(pon->phy, &ready, &los)) {
-+		xpon_device_report_optical(pon->xpon, ready, los);
+ 		xpon_device_report_optical(pon->xpon, ready, los);
 +		airoha_xgspon_notify_link(pon->xgspon, ready && !los);
 +	}
-+
-+	schedule_delayed_work(&pon->phy_link_work,
-+			      msecs_to_jiffies(XPON_LINK_POLL_MS));
-+}
-+
+ 
+ 	schedule_delayed_work(&pon->phy_link_work,
+ 			      msecs_to_jiffies(XPON_LINK_POLL_MS));
+ }
+ 
+-static void airoha_xgspon_phy_link_stop(void *data)
+-{
+-	struct xpon_priv *pon = data;
+-
+-	cancel_delayed_work_sync(&pon->phy_link_work);
+-}
+-
+-static int airoha_xpon_init_xgspon(struct xpon_priv *priv)
 +/* Hardware-only ITU 10G setup: no devres actions. The same routine is
 + * reused for probe, runtime mode switches, and fallback recovery.
 + */
 +static int airoha_itu_prepare_xgspon(struct xpon_priv *priv)
-+{
-+	struct device *dev = priv->dev;
-+	int ret;
-+
+ {
+ 	struct device *dev = priv->dev;
+-	char *name;
+ 	int ret;
+ 
+-	/* The devres actions own GDM2 from this point, including failures. */
+-	ret = devm_add_action_or_reset(dev, airoha_xgspon_unregister, priv);
+-	if (ret)
+-		return ret;
 +	if (!priv->mac_reset)
 +		return -EOPNOTSUPP;
 +
-+	ret = reset_control_assert(priv->mac_reset);
-+	if (ret)
-+		return ret;
+ 	ret = reset_control_assert(priv->mac_reset);
+ 	if (ret)
+ 		return ret;
+-	if (priv->phy) {
+-		/* Devres must reset the MAC before removing its PHY clocks. */
+-		ret = devm_add_action_or_reset(dev, airoha_xgspon_phy_stop, priv);
+-		if (ret)
+-			return ret;
+-	}
+-	ret = devm_add_action_or_reset(dev, airoha_xgspon_reset, priv);
+-	if (ret)
+-		return ret;
+-	/* Select the 10G engine while the MAC is held in reset. */
+-	ret = airoha_xpon_select_wan(priv->scu, priv->match_data, priv->mode);
 +
 +	/* Hold the 10G MAC in reset while selecting WAN_CONF and PHY mode. */
 +	ret = airoha_xpon_select_wan(priv->scu, priv->match_data,
 +				     XPON_MODE_XGSPON);
-+	if (ret)
+ 	if (ret)
+-		return ret;
 +		goto err_reset;
-+	if (priv->phy) {
+ 	if (priv->phy) {
+-		/* Start local PHY clocks before MAC commands, keeping optical TX off. */
+-		ret = airoha_xpon_phy_start(dev, priv->phy, priv->mode,
+-					    &priv->phy_initialized, &priv->phy_powered);
 +		ret = airoha_xpon_phy_start(dev, priv->phy, XPON_MODE_XGSPON,
 +					    &priv->phy_initialized,
 +					    &priv->phy_powered);
-+		if (ret)
+ 		if (ret)
+-			return ret;
 +			goto err_reset;
-+	}
-+	ret = reset_control_deassert(priv->mac_reset);
-+	if (ret)
+ 	}
+ 	ret = reset_control_deassert(priv->mac_reset);
+ 	if (ret)
+-		return ret;
 +		goto err_phy;
-+	priv->xgspon_accessible = true;
-+	ret = airoha_xgspon_prepare(priv);
+ 	priv->xgspon_accessible = true;
+ 	ret = airoha_xgspon_prepare(priv);
+-	if (ret)
+-		return ret;
 +	if (!ret)
 +		return 0;
-+
+ 
+-	ret = airoha_xpon_register_core(priv);
+-	if (ret)
+-		return ret;
 +err_phy:
 +	airoha_xgspon_reset(priv);
 +	airoha_xgspon_phy_stop(priv);
@@ -6602,7 +6624,8 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +	airoha_xgspon_reset(priv);
 +	return ret;
 +}
-+
+ 
+-	ret = airoha_eth_register_xpon(priv->gdm_dev, priv->mode,
 +/* All XGS-PON session resources must be reversible independently of probe. */
 +static void airoha_xgspon_stop_services(struct xpon_priv *priv)
 +{
@@ -6649,32 +6672,47 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +	int ret;
 +
 +	ret = airoha_eth_register_xpon(priv->gdm_dev, XPON_MODE_XGSPON,
-+				       &airoha_xgspon_link_ops, priv);
-+	if (ret)
+ 				       &airoha_xgspon_link_ops, priv);
+ 	if (ret)
+-		return dev_err_probe(dev, ret, "failed to register XGS-PON link provider\n");
+-	/* Detach GDM2 while the MAC, PHY and generic xPON device still exist. */
+-	ret = devm_add_action_or_reset(dev, airoha_xgspon_link_unregister, priv);
+-	if (ret)
+-		return ret;
 +		return dev_err_probe(dev, ret,
 +				     "failed to register XGS-PON link provider\n");
 +	priv->xgspon_link_registered = true;
-+	airoha_xpon_update_netdev_link(priv, false);
-+
-+	ret = airoha_xgspon_omci_register(priv);
-+	if (ret)
+ 	airoha_xpon_update_netdev_link(priv, false);
+ 
+ 	ret = airoha_xgspon_omci_register(priv);
+ 	if (ret)
+-		return dev_err_probe(dev, ret, "failed to register XGS-PON OMCI device\n");
 +		goto err_services;
-+
-+	if (priv->phy) {
+ 
+ 	if (priv->phy) {
 +		ret = omci_device_start(airoha_xgspon_omci_device(priv->xgspon));
 +		if (ret)
 +			goto err_services;
-+		INIT_DELAYED_WORK(&priv->phy_link_work,
-+				  airoha_xgspon_phy_link_work);
-+		schedule_delayed_work(&priv->phy_link_work, 0);
-+	}
-+
+ 		INIT_DELAYED_WORK(&priv->phy_link_work,
+ 				  airoha_xgspon_phy_link_work);
+-		ret = devm_add_action_or_reset(dev,
+-					       airoha_xgspon_phy_link_stop, priv);
+-		if (ret)
+-			return ret;
+ 		schedule_delayed_work(&priv->phy_link_work, 0);
+ 	}
+ 
+-	name = devm_kasprintf(dev, GFP_KERNEL, "airoha-xgspon-%s", dev_name(dev));
 +	name = kasprintf(GFP_KERNEL, "airoha-xgspon-%s", dev_name(dev));
-+	if (name) {
-+		priv->xgspon_debugfs = debugfs_create_dir(name, NULL);
+ 	if (name) {
+ 		priv->xgspon_debugfs = debugfs_create_dir(name, NULL);
+-		if (!IS_ERR_OR_NULL(priv->xgspon_debugfs)) {
 +		if (!IS_ERR_OR_NULL(priv->xgspon_debugfs))
-+			debugfs_create_file("status", 0444, priv->xgspon_debugfs,
-+					    priv, &airoha_xgspon_status_fops);
+ 			debugfs_create_file("status", 0444, priv->xgspon_debugfs,
+ 					    priv, &airoha_xgspon_status_fops);
+-			/* Remove diagnostics before stopping the PHY or resetting MAC. */
+-			ret = devm_add_action_or_reset(dev, airoha_xgspon_debugfs_remove,
+-						       priv);
 +		else
 +			priv->xgspon_debugfs = NULL;
 +		kfree(name);
@@ -6793,11 +6831,15 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +			return ret;
 +		if (priv->mac_reset) {
 +			ret = reset_control_reset(priv->mac_reset);
-+			if (ret)
+ 			if (ret)
+-				dev_warn(dev, "failed to retain XGS-PON debugfs status\n");
 +				return ret;
 +			usleep_range(1000, 2000);
-+		}
-+	}
+ 		}
+ 	}
+-	dev_info(dev,
+-		 "EN7580 XGS-PON MAC prepared in O1; GDM2 managed, PHY powered=%u, activation and datapath disabled\n",
+-		 priv->phy_powered);
 +
 +	WRITE_ONCE(priv->mode, target);
 +	if (target == XPON_MODE_GPON || target == XPON_MODE_XGSPON)
@@ -6844,7 +6886,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +	priv->mode_switch_detached = false;
 +	dev_info(priv->dev, "xPON 1G protocol switched to %s\n",
 +		 airoha_xpon_mode_name(target));
-+	return 0;
+ 	return 0;
 +
 +err_cleanup:
 +	/* No successful registration is left behind on error, so the core
@@ -6972,36 +7014,25 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +};
 +
 +static irqreturn_t airoha_xpon_mac_irq(int irq, void *data)
- {
--	struct xpon_priv *pon = data;
++{
 +	struct xpon_priv *priv = data;
 +	u32 enabled, raw, status, extended = 0;
 +	int idx;
 +	unsigned long flags;
- 
--	airoha_xgspon_debugfs_remove(pon);
--	xpon_device_unregister(pon->xpon);
--	dev_put(pon->gdm_dev);
--}
++
 +	/* This handler runs in hard IRQ context: do not read a potentially
 +	 * sleepable regmap, and never dereference xpon before registration.
 +	 * The software mode is committed only after hardware reconfiguration.
 +	 */
 +	if (!READ_ONCE(priv->xpon))
 +		return IRQ_NONE;
- 
--static void airoha_xgspon_phy_stop(void *data)
--{
--	struct xpon_priv *pon = data;
++
 +	switch (READ_ONCE(priv->mode)) {
 +	case XPON_MODE_GPON:
 +		raw = gpon_read(priv, GPON_INT_STATUS);
 +		if (!raw)
 +			return IRQ_NONE;
- 
--	airoha_xpon_phy_stop(pon->dev, pon->phy, pon->mode,
--			     &pon->phy_initialized, &pon->phy_powered);
--}
++
 +		enabled = gpon_read(priv, GPON_INT_ENABLE);
 +		gpon_handle_irq_status(priv, raw, enabled);
 +		break;
@@ -7029,55 +7060,28 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +		}
 +		if (!status && !extended)
 +			return IRQ_HANDLED;
- 
--static int airoha_xgspon_omci_start(struct omci_device *odev)
--{
--	/* Activation and the EN7580 OMCC datapath are not implemented yet. */
--	return -EOPNOTSUPP;
--}
++
 +		spin_lock_irqsave(&priv->epon_lock, flags);
 +		dev_info(priv->dev,
 +			 "EPON IRQ: status=%#08x enabled=%#08x registered_llids=%d\n",
 +			 status, enabled, priv->registered_llids);
- 
--static int airoha_xgspon_omci_xmit(struct omci_device *odev,
--				   struct sk_buff *skb, u16 gem_port_id)
--{
--	/* An error leaves skb ownership with the OMCI core. */
--	return -EOPNOTSUPP;
--}
++
 +		if (status & EPON_INT_TIMEDRFT) {
 +			u32 drift = epon_read(priv, EPON_TIME_DRFT_STAT) & 0xff;
- 
--static int
--airoha_xgspon_omci_get_telemetry(struct omci_device *odev,
--				 struct omci_telemetry *telemetry)
--{
--	struct xpon_priv *pon = omci_device_priv(odev);
++
 +			dev_info(priv->dev, "EPON: time drift %u\n", drift);
 +			epon_write(priv, EPON_TIME_DRFT_STAT, 0);
 +		}
- 
--	memset(telemetry, 0, sizeof(*telemetry));
--	return airoha_xpon_get_optical_telemetry(pon, telemetry);
--}
++
 +		if (status & EPON_INT_MPCP_TIMEOUT) {
 +			u32 tmout = epon_read(priv, EPON_RPT_MPCP_TIMEOUT);
 +			u8 llidmask = (tmout >> 16) & 0xff;
- 
--static const struct omci_device_ops airoha_xgspon_omci_ops = {
--	.start = airoha_xgspon_omci_start,
--	.xmit = airoha_xgspon_omci_xmit,
--	.get_telemetry = airoha_xgspon_omci_get_telemetry,
--};
++
 +			for (idx = 0; idx < airoha_ieee_llid_count(priv); idx++) {
 +				if (!(llidmask & BIT(idx)) ||
 +				    !test_bit(idx, &priv->epon_enabled_links))
 +					continue;
- 
--static void airoha_xgspon_omci_unregister(void *data)
--{
--	struct xpon_priv *pon = data;
++
 +				dev_info(priv->dev, "EPON: MPCP timeout LLID%d\n", idx);
 +				epon_llid_drop(priv, idx);
 +				priv->llid[idx].state = AIROHA_EPON_LLID_REGISTERING;
@@ -7088,10 +7092,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +				airoha_xpon_update_netdev_link(priv, false);
 +			epon_report_registration(priv);
 +		}
- 
--	omci_device_unregister(pon->xgspon_omci);
--	pon->xgspon_omci = NULL;
--}
++
 +		/*
 +		 * A discovery GATE starts exactly one REGISTER_REQUEST. Completion is
 +		 * reported by REG_REQ_DONE; the command-done bit is not software-owned.
@@ -7111,12 +7112,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +				break;
 +			}
 +		}
- 
--static int airoha_xgspon_omci_register(struct xpon_priv *pon)
--{
--	u32 capabilities = pon->frontend ? OMCI_CAP_TELEMETRY : 0;
--	struct omci_device *odev;
--	int ret;
++
 +		if (status & EPON_INT_REG_REQ_DONE) {
 +			idx = epon_read(priv, EPON_LLID_DSCVRY_CTRL) & (airoha_ieee_is_xepon(priv) ? 0x1f : DSCVRY_TX_MPCP_LLID_MASK);
 +			if (idx < airoha_ieee_llid_count(priv) &&
@@ -7131,35 +7127,20 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +						XPON_REGISTRATION_REGISTERING);
 +			}
 +		}
- 
--	ret = omci_identity_load(pon->dev, &pon->identity);
--	if (ret)
--		return ret;
++
 +		/* REGISTER frames are reported by bits 1..8, one bit per LLID slot. */
 +		for (idx = 0; idx < airoha_ieee_llid_count(priv); idx++) {
 +			u32 sts;
 +			int flag;
 +			u8 mac[ETH_ALEN];
 +			u32 mac_low;
- 
--	odev = omci_device_register(pon->xpon, capabilities,
--				    &airoha_xgspon_omci_ops, pon);
--	if (IS_ERR(odev))
--		return PTR_ERR(odev);
++
 +			if (!(idx < EPON_MAX_LLID ?
 +			    (status & (EPON_INT_LLID0_RGST << idx)) :
 +			    (extended & BIT(idx - EPON_MAX_LLID))) ||
 +			    !test_bit(idx, &priv->epon_enabled_links))
 +				continue;
- 
--	pon->xgspon_omci = odev;
--	omci_device_set_identity_info(odev, &pon->identity);
--	omci_device_set_onu_id(odev, XGSPON_PLOAM_ONU_ID_UNASSIGNED);
--	omci_device_set_state(odev, EN7580_XGSPON_STATE_O1);
--	/* Keep OMCC stopped until XGS-PON activation and transport exist. */
--	return devm_add_action_or_reset(pon->dev,
--					airoha_xgspon_omci_unregister, pon);
--}
++
 +			sts = epon_llid_sts(priv, idx);
 +			flag = (sts >> LLID_STS_RGST_FLG_SHIFT) & 3;
 +			dev_info(
@@ -7201,12 +7182,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +					       idx);
 +				priv->llid[idx].state = AIROHA_EPON_LLID_REGISTER_ACK;
 +				break;
- 
--static void airoha_xgspon_phy_link_work(struct work_struct *work)
--{
--	struct xpon_priv *pon = container_of(to_delayed_work(work),
--					     struct xpon_priv, phy_link_work);
--	bool ready, los;
++
 +			case MPCP_REG_NACK:
 +				dev_info(priv->dev, "EPON: LLID%d NACK, retrying\n",
 +					 idx);
@@ -7217,9 +7193,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +					airoha_xpon_update_netdev_link(priv, false);
 +				epon_report_registration(priv);
 +				break;
- 
--	if (!airoha_xpon_phy_get_link_state(pon->phy, &ready, &los))
--		xpon_device_report_optical(pon->xpon, ready, los);
++
 +			case MPCP_REG_DE_REGISTER:
 +				dev_info(priv->dev, "EPON: LLID%d deregistered\n", idx);
 +				epon_llid_drop(priv, idx);
@@ -7229,10 +7203,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +					airoha_xpon_update_netdev_link(priv, false);
 +				epon_report_registration(priv);
 +				break;
- 
--	schedule_delayed_work(&pon->phy_link_work,
--			      msecs_to_jiffies(XPON_LINK_POLL_MS));
--}
++
 +			case MPCP_REG_RE_REGISTER:
 +				if (priv->llid[idx].state !=
 +				    AIROHA_EPON_LLID_REGISTERED)
@@ -7251,10 +7222,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +				break;
 +			}
 +		}
- 
--static void airoha_xgspon_phy_link_stop(void *data)
--{
--	struct xpon_priv *pon = data;
++
 +		/*
 +		 * REGISTER_ACK completion is the point at which the LLID becomes
 +		 * operational. This follows the vendor interrupt-mode MPCP FSM.
@@ -7289,117 +7257,36 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +				epon_report_registration(priv);
 +			}
 +		}
- 
--	cancel_delayed_work_sync(&pon->phy_link_work);
--}
++
 +		if (status & EPON_INT_RPT_OVRFLW) {
 +			u32 tmout = epon_read(priv, EPON_RPT_MPCP_TIMEOUT);
- 
--static int airoha_xpon_init_xgspon(struct xpon_priv *priv)
--{
--	struct device *dev = priv->dev;
--	char *name;
--	int ret;
++
 +			epon_write(priv, EPON_RPT_MPCP_TIMEOUT, tmout & 0x000000ff);
 +		}
- 
--	/* The devres actions own GDM2 from this point, including failures. */
--	ret = devm_add_action_or_reset(dev, airoha_xgspon_unregister, priv);
--	if (ret)
--		return ret;
--	ret = reset_control_assert(priv->mac_reset);
--	if (ret)
--		return ret;
--	if (priv->phy) {
--		/* Devres must reset the MAC before removing its PHY clocks. */
--		ret = devm_add_action_or_reset(dev, airoha_xgspon_phy_stop, priv);
--		if (ret)
--			return ret;
++
 +		spin_unlock_irqrestore(&priv->epon_lock, flags);
- 	}
--	ret = devm_add_action_or_reset(dev, airoha_xgspon_reset, priv);
--	if (ret)
--		return ret;
--	/* Select the 10G engine while the MAC is held in reset. */
--	ret = airoha_xpon_select_wan(priv->scu, priv->match_data, priv->mode);
--	if (ret)
--		return ret;
--	if (priv->phy) {
--		/* Start local PHY clocks before MAC commands, keeping optical TX off. */
--		ret = airoha_xpon_phy_start(dev, priv->phy, priv->mode,
--					    &priv->phy_initialized, &priv->phy_powered);
--		if (ret)
--			return ret;
++	}
 +		break;
 +	default:
 +		break;
- 	}
--	ret = reset_control_deassert(priv->mac_reset);
--	if (ret)
--		return ret;
--	priv->xgspon_accessible = true;
--	ret = airoha_xgspon_prepare(priv);
--	if (ret)
--		return ret;
- 
--	ret = airoha_xpon_register_core(priv);
--	if (ret)
--		return ret;
--
--	ret = airoha_eth_register_xpon(priv->gdm_dev, priv->mode,
--				       &airoha_xgspon_link_ops, priv);
--	if (ret)
--		return dev_err_probe(dev, ret, "failed to register XGS-PON link provider\n");
--	/* Detach GDM2 while the MAC, PHY and generic xPON device still exist. */
--	ret = devm_add_action_or_reset(dev, airoha_xgspon_link_unregister, priv);
--	if (ret)
--		return ret;
--	airoha_xpon_update_netdev_link(priv, false);
++	}
++
 +	return IRQ_HANDLED;
 +}
- 
--	ret = airoha_xgspon_omci_register(priv);
--	if (ret)
--		return dev_err_probe(dev, ret, "failed to register XGS-PON OMCI device\n");
++
 +static irqreturn_t airoha_xpon_mac_thread(int irq, void *data)
 +{
 +	struct xpon_priv *priv = data;
- 
--	if (priv->phy) {
--		INIT_DELAYED_WORK(&priv->phy_link_work,
--				  airoha_xgspon_phy_link_work);
--		ret = devm_add_action_or_reset(dev,
--					       airoha_xgspon_phy_link_stop, priv);
--		if (ret)
--			return ret;
--		schedule_delayed_work(&priv->phy_link_work, 0);
--	}
++
 +	if (READ_ONCE(priv->mode) != XPON_MODE_XGSPON ||
 +	    !READ_ONCE(priv->xgspon_accessible) || !READ_ONCE(priv->xgspon))
 +		return IRQ_NONE;
- 
--	name = devm_kasprintf(dev, GFP_KERNEL, "airoha-xgspon-%s", dev_name(dev));
--	if (name) {
--		priv->xgspon_debugfs = debugfs_create_dir(name, NULL);
--		if (!IS_ERR_OR_NULL(priv->xgspon_debugfs)) {
--			debugfs_create_file("status", 0444, priv->xgspon_debugfs,
--					    priv, &airoha_xgspon_status_fops);
--			/* Remove diagnostics before stopping the PHY or resetting MAC. */
--			ret = devm_add_action_or_reset(dev, airoha_xgspon_debugfs_remove,
--						       priv);
--			if (ret)
--				dev_warn(dev, "failed to retain XGS-PON debugfs status\n");
--		}
--	}
--	dev_info(dev,
--		 "EN7580 XGS-PON MAC prepared in O1; GDM2 managed, PHY powered=%u, activation and datapath disabled\n",
--		 priv->phy_powered);
--	return 0;
++
 +	return airoha_xgspon_mac_irq(irq, data);
  }
  
  static int airoha_xpon_probe(struct platform_device *pdev)
-@@ -5234,7 +6252,6 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -5234,7 +6252,6 @@ static int airoha_xpon_probe(struct plat
  	struct device *dev = &pdev->dev;
  	const struct airoha_xpon_match_data *data;
  	const struct airoha_xpon_link_ops *link_ops;
@@ -7407,7 +7294,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	struct device_node *eth_node;
  	struct xpon_priv *priv;
  	struct resource *res;
-@@ -5247,33 +6264,17 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -5247,33 +6264,17 @@ static int airoha_xpon_probe(struct plat
  	priv = devm_kzalloc(dev, sizeof(*priv), GFP_KERNEL);
  	if (!priv)
  		return -ENOMEM;
@@ -7446,7 +7333,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	priv->scu = syscon_regmap_lookup_by_phandle(dev->of_node, "airoha,scu");
  	if (IS_ERR(priv->scu)) {
  		ret = dev_err_probe(dev, PTR_ERR(priv->scu),
-@@ -5287,19 +6288,12 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -5287,19 +6288,12 @@ static int airoha_xpon_probe(struct plat
  				    "failed to get xPON MAC reset\n");
  		goto err_put_gdm;
  	}
@@ -7469,7 +7356,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (IS_ERR(priv->phy)) {
  		ret = dev_err_probe(dev, PTR_ERR(priv->phy),
  				    "failed to get digital xPON PHY\n");
-@@ -5328,127 +6322,120 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -5328,127 +6322,120 @@ static int airoha_xpon_probe(struct plat
  	dev_info(dev, "resolved xPON datapath to %s\n", priv->gdm_dev->name);
  
  	res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "mac");
@@ -7503,12 +7390,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +	priv->gpon_reg = priv->xpon_base + GPON_REG_OFFSET;
 +	priv->xgspon_reg = priv->xpon_base + XGSPON_REG_OFFSET;
 +	priv->epon_reg = priv->xpon_base + EPON_REG_OFFSET;
- 
--	if (airoha_xpon_is_xgspon(priv)) {
--		priv->frontend = devm_optical_frontend_get_optional(dev, "pon");
--		if (IS_ERR(priv->frontend)) {
--			ret = PTR_ERR(priv->frontend);
--			priv->frontend = NULL;
++
 +	priv->mac_irq = -1;
 +	if (!priv->match_data->mac_irq_via_eth) {
 +		priv->mac_irq = platform_get_irq_byname(pdev, "mac");
@@ -7518,7 +7400,12 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +			ret = dev_err_probe(dev, priv->mac_irq, "needs mac irq\n");
 +			goto err_put_gdm;
 +		}
-+
+ 
+-	if (airoha_xpon_is_xgspon(priv)) {
+-		priv->frontend = devm_optical_frontend_get_optional(dev, "pon");
+-		if (IS_ERR(priv->frontend)) {
+-			ret = PTR_ERR(priv->frontend);
+-			priv->frontend = NULL;
 +		/* One IRQ descriptor for all PON engines.  GPON/EPON run in
 +		 * hardirq context; XGS-PON is handed to the threaded callback.
 +		 */
@@ -7543,14 +7430,15 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 -	 * first GPON/EPON MAC register initialization.  Keep that ordering:
 -	 * RST_CTRL1[31] is a runtime MAC reset, not a prerequisite for mapping
 -	 * or quiescing the interrupt registers during probe.
-+	/* Dying-gasp is optional but must remain available if a runtime
-+	 * transition enters GPON. The handler ignores other protocols and
-+	 * never queues work after the GPON workqueue has been released.
- 	 */
+-	 */
 -	ret = airoha_xpon_select_wan(priv->scu, data, priv->mode);
 -	if (ret) {
 -		ret = dev_err_probe(dev, ret,
 -				    "failed to prepare xPON WAN mux\n");
++	/* Dying-gasp is optional but must remain available if a runtime
++	 * transition enters GPON. The handler ignores other protocols and
++	 * never queues work after the GPON workqueue has been released.
++	 */
 +	priv->dying_gasp_irq = platform_get_irq_byname_optional(pdev, "dying-gasp");
 +	if (priv->dying_gasp_irq == -ENXIO ||
 +	    priv->dying_gasp_irq == -ENOENT) {
@@ -7675,7 +7563,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	airoha_xpon_update_netdev_link(priv, false);
  
-@@ -5478,36 +6465,28 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -5478,36 +6465,28 @@ static int airoha_xpon_probe(struct plat
  			dev_warn(dev, "failed to add the BIP sysfs group: %d\n",
  				 ret);
  	}
@@ -7724,7 +7612,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  err_put_gdm:
  	if (priv->gdm_dev) {
  		dev_put(priv->gdm_dev);
-@@ -5525,9 +6504,12 @@ static void airoha_xpon_remove(struct platform_device *pdev)
+@@ -5525,9 +6504,12 @@ static void airoha_xpon_remove(struct pl
  	if (!priv)
  		return;
  	if (airoha_xpon_is_xgspon(priv)) {
@@ -7740,7 +7628,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		return;
  	}
  
-@@ -5544,10 +6526,6 @@ static void airoha_xpon_remove(struct platform_device *pdev)
+@@ -5544,10 +6526,6 @@ static void airoha_xpon_remove(struct pl
  	link_ops = airoha_xpon_get_link_ops(priv);
  	airoha_eth_unregister_xpon(priv->gdm_dev, link_ops, priv);
  
@@ -7751,7 +7639,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (!airoha_xpon_is_gpon(priv)) {
  		epon_disable(priv);
  	} else if (airoha_xpon_is_gpon(priv) &&
-@@ -5566,21 +6544,28 @@ static void airoha_xpon_remove(struct platform_device *pdev)
+@@ -5566,21 +6544,28 @@ static void airoha_xpon_remove(struct pl
  	xpon_device_unregister(priv->xpon);
  	priv->xpon = NULL;
  
@@ -7789,7 +7677,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.gpon_fine_delay = 0x1c,
  	.gpon_rsp_time_activation = GPON_RSP_TIME_ACT_EN751221,
  	.gpon_idle_gem_threshold = GPON_IDLE_GEM_THLD_DEFAULT,
-@@ -5601,7 +6586,7 @@ static const struct airoha_xpon_match_data en751221_xpon_data = {
+@@ -5601,7 +6586,7 @@ static const struct airoha_xpon_match_da
   */
  static const struct airoha_xpon_match_data en7528_xpon_data = {
  	.version = econet_en7528,
@@ -7798,7 +7686,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.gpon_fine_delay = 0x1c,
  	.gpon_rsp_time_activation = GPON_RSP_TIME_ACT_EN7528,
  	.gpon_idle_gem_threshold = GPON_IDLE_GEM_THLD_DEFAULT,
-@@ -5619,22 +6604,24 @@ static const struct airoha_xpon_match_data en7528_xpon_data = {
+@@ -5619,22 +6604,24 @@ static const struct airoha_xpon_match_da
  
  static const struct airoha_xpon_match_data en7580_xpon_data = {
  	.version = econet_en7580,
@@ -7830,7 +7718,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.gpon_reset_on_start = true,
  	.xpon_mode_comp = XPON_MODE_GPON |
  			  XPON_MODE_EPON,
-@@ -5646,19 +6633,19 @@ static const struct airoha_xpon_match_data en7523_xpon_data = {
+@@ -5646,19 +6633,19 @@ static const struct airoha_xpon_match_da
   */
  static const struct airoha_xpon_match_data an7552_xpon_data = {
  	.version = airoha_an7552,
@@ -7854,7 +7742,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.gpon_fine_delay = DBG_DLY_FINE_INT_DEFAULT,
  	.gpon_rsp_time_activation = GPON_RSP_TIME_ACT_EN7523,
  	.gpon_idle_gem_threshold = GPON_IDLE_GEM_THLD_EN7523,
-@@ -5669,13 +6656,17 @@ static const struct airoha_xpon_match_data an7581_xpon_data = {
+@@ -5669,13 +6656,17 @@ static const struct airoha_xpon_match_da
  	.gpon_reset_on_start = true,
  	.gpon_rearm_tx_on_overhead = true,
  	.scu_dying_gasp_status = true,
@@ -7874,7 +7762,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.gpon_fine_delay = DBG_DLY_FINE_INT_DEFAULT,
  	.gpon_rsp_time_activation = GPON_RSP_TIME_ACT_EN7523,
  	.gpon_idle_gem_threshold = GPON_IDLE_GEM_THLD_EN7523,
-@@ -5686,7 +6677,11 @@ static const struct airoha_xpon_match_data an7583_xpon_data = {
+@@ -5686,7 +6677,11 @@ static const struct airoha_xpon_match_da
  	.gpon_reset_on_start = true,
  	.gpon_rearm_tx_on_overhead = true,
  	.scu_dying_gasp_status = true,
@@ -7887,7 +7775,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  };
  
  static const struct of_device_id airoha_xpon_of_match[] = {
-@@ -5695,8 +6690,8 @@ static const struct of_device_id airoha_xpon_of_match[] = {
+@@ -5695,8 +6690,8 @@ static const struct of_device_id airoha_
  	{ .compatible = "airoha,en7528-xpon", .data = &en7528_xpon_data },
  	{ .compatible = "airoha,en7580-xpon", .data = &en7580_xpon_data },
  	{ .compatible = "airoha,en7523-xpon", .data = &en7523_xpon_data },
@@ -7897,7 +7785,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	{ .compatible = "airoha,an7583-xpon", .data = &an7583_xpon_data },
  	{}
  };
-@@ -5705,6 +6700,7 @@ MODULE_DEVICE_TABLE(of, airoha_xpon_of_match);
+@@ -5705,6 +6700,7 @@ MODULE_DEVICE_TABLE(of, airoha_xpon_of_m
  static struct platform_driver airoha_xpon_driver = {
  	.probe = airoha_xpon_probe,
  	.remove = airoha_xpon_remove,
@@ -7905,7 +7793,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.driver = {
  		.name = "airoha-xpon",
  		.of_match_table = airoha_xpon_of_match,
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/airoha/airoha_xpon.h
 --- a/drivers/net/ethernet/airoha/airoha_xpon.h
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.h
 @@ -7,7 +7,6 @@
@@ -8838,4 +8725,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/ai
 +#define EPON_RESET_DELAY_US			100
  
  #endif /* _AIROHA_XPON_H */
-

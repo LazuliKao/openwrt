@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_ppe.c | 8 ++------
  1 file changed, 2 insertions(+), 6 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -583,10 +583,8 @@ static int airoha_ppe_foe_entry_prepare(struct airoha_eth *eth,
+@@ -583,10 +583,8 @@ static int airoha_ppe_foe_entry_prepare(
  			struct airoha_gdm_port *port;
  			u8 pse_port, channel, priority;
  
@@ -23,7 +22,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  			port = dev->port;
  			if (!port) {
-@@ -1848,10 +1846,8 @@ static int airoha_ppe_flow_offload_replace(struct airoha_eth *eth,
+@@ -1848,10 +1846,8 @@ static int airoha_ppe_flow_offload_repla
  
  	err = airoha_ppe_foe_entry_prepare(eth, &hwe, odev, offload_type,
  					   &data, l4proto, dsfield);
@@ -35,4 +34,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	if (flow_rule_match_key(rule, FLOW_DISSECTOR_KEY_PORTS)) {
  		struct flow_match_ports ports;
-

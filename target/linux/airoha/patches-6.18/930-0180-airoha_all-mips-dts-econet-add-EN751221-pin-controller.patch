@@ -12,10 +12,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  arch/mips/boot/dts/econet/en751221.dtsi | 26 ++++++++++++++++++++++++++
  1 file changed, 26 insertions(+)
 
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
-@@ -56,6 +56,11 @@ scuclk: clock-controller@1fb00000 {
+@@ -56,6 +56,11 @@
  		#reset-cells = <1>;
  	};
  
@@ -27,7 +26,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  	intc: interrupt-controller@1fb40000 {
  		compatible = "econet,en751221-intc";
  		reg = <0x1fb40000 0x100>;
-@@ -155,6 +160,27 @@ slot1: pcie@1,0 {
+@@ -155,6 +160,27 @@
  		};
  	};
  
@@ -55,4 +54,3 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  	uart: serial@1fbf0000 {
  		compatible = "ns16550";
  		reg = <0x1fbf0000 0x30>;
-

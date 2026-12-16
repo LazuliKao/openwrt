@@ -16,10 +16,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/mtk_wed_private.h   |   1 +
  6 files changed, 122 insertions(+), 29 deletions(-)
 
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
-@@ -240,6 +240,24 @@ slot1: pcie@1,0 {
+@@ -240,6 +240,24 @@
  		};
  	};
  
@@ -44,7 +43,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  	usb: usb@1fb90000 {
  		compatible = "mediatek,mt8173-xhci", "mediatek,mtk-xhci";
  		reg = <0x1fb90000 0x4000>,
-@@ -358,6 +376,7 @@ eth: ethernet@1fb50000 {
+@@ -358,6 +376,7 @@
  		interrupt-parent = <&intc>;
  		interrupts = <21>, <22>;
  		interrupt-names = "qdma0", "qdma1";
@@ -52,10 +51,9 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  
  		resets = <&scuclk EN751221_FE_RST>,
  		         <&scuclk EN751221_FE_QDMA1_RST>,
-diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/en7528.dtsi
 --- a/arch/mips/boot/dts/econet/en7528.dtsi
 +++ b/arch/mips/boot/dts/econet/en7528.dtsi
-@@ -464,19 +464,21 @@ xpon: xmac@1fb60000 {
+@@ -464,19 +464,21 @@
  	  /* <GIC_SHARED 56 IRQ_TYPE_LEVEL_HIGH> => WIFI DMA 1 port 1 */
  	  /* <GIC_SHARED 58 IRQ_TYPE_LEVEL_HIGH> => WIFI DMA 1 for WOE */
  		wed0: wed@1fa02000 {
@@ -80,7 +78,6 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  		};
  
  		eth: ethernet@1fb50000 {
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -49,13 +49,14 @@ config NET_AIROHA_FLOW_STATS
@@ -102,7 +99,6 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
  
  	  If unsure, say N.
  
-diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/airoha/airoha_wed.c
 --- a/drivers/net/ethernet/airoha/airoha_wed.c
 +++ b/drivers/net/ethernet/airoha/airoha_wed.c
 @@ -1,15 +1,15 @@
@@ -159,7 +155,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  	.regmap = {
  		.tx_bm_tkid		= 0x088,
  		.wpdma_rx_ring		= { 0x770, },
-@@ -74,6 +83,44 @@ static const struct mtk_wed_soc_data en7523_data = {
+@@ -74,6 +83,44 @@ static const struct mtk_wed_soc_data en7
  	.wdma_desc_size    = sizeof(struct mtk_wdma_desc),
  };
  
@@ -204,7 +200,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  /* -------------------------------------------------------------------------
   * Low-level register helpers
   * ------------------------------------------------------------------------- */
-@@ -310,7 +357,7 @@ mtk_wed_assign(struct mtk_wed_device *dev)
+@@ -310,7 +357,7 @@ mtk_wed_assign(struct mtk_wed_device *de
  {
  	struct mtk_wed_hw *hw;
  
@@ -213,7 +209,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  	if (dev->wlan.bus_type == MTK_WED_BUS_PCIE) {
  		struct device *device = &dev->wlan.pci_dev->dev;
  		struct pci_dev *pdev = dev->wlan.pci_dev;
-@@ -439,7 +486,7 @@ mtk_wed_tx_buffer_alloc(struct mtk_wed_device *dev)
+@@ -439,7 +486,7 @@ mtk_wed_tx_buffer_alloc(struct mtk_wed_d
  			desc->buf1 = cpu_to_le32(buf_phys + MTK_WED_TXD_SIZE);
  			ctrl = FIELD_PREP(MTK_WDMA_DESC_CTRL_LEN0,
  					  MTK_WED_TXD_SIZE) |
@@ -222,7 +218,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  			       FIELD_PREP(MTK_WDMA_DESC_CTRL_LEN1_V2,
  					  MTK_WED_PKT_SIZE);
  			desc->ctrl = cpu_to_le32(ctrl);
-@@ -573,7 +620,7 @@ mtk_wed_dma_disable(struct mtk_wed_device *dev)
+@@ -573,7 +620,7 @@ mtk_wed_dma_disable(struct mtk_wed_devic
  		 MTK_WDMA_GLO_CFG_RX_INFO2_PRERES |
  		 MTK_WDMA_GLO_CFG_RX_INFO3_PRERES);
  
@@ -231,7 +227,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  
  	airoha_wed_info(dev, "dma_disable: done wed_glo=%08x wpdma_glo=%08x wdma_glo=%08x\n",
  			       wed_r32(dev, MTK_WED_GLO_CFG),
-@@ -684,7 +731,7 @@ mtk_wed_hw_init_early(struct mtk_wed_device *dev)
+@@ -684,7 +731,7 @@ mtk_wed_hw_init_early(struct mtk_wed_dev
  	wed_w32(dev, MTK_WED_WDMA_OFFSET1,
  		dev->hw->index ? 0x65006400 : 0x61006000);
  
@@ -240,7 +236,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  	wed_w32(dev, AIROHA_WED_PCIE_OFST, AIROHA_WED_PCIE_OFST_VENDOR);
  	wed_w32(dev, MTK_WED_PCIE_INT_CTRL,
  		FIELD_PREP(MTK_WED_PCIE_INT_CTRL_POLL_EN, 1));
-@@ -1053,7 +1100,7 @@ mtk_wed_start(struct mtk_wed_device *dev, u32 irq_mask)
+@@ -1053,7 +1100,7 @@ mtk_wed_start(struct mtk_wed_device *dev
  	mtk_wed_configure_irq(dev, irq_mask);
  	mtk_wed_set_ext_int(dev, true, irq_mask);
  
@@ -249,7 +245,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  
  	mtk_wed_dma_enable(dev);
  	dev->running = true;
-@@ -1116,7 +1163,7 @@ mtk_wed_attach(struct mtk_wed_device *dev)
+@@ -1116,7 +1163,7 @@ mtk_wed_attach(struct mtk_wed_device *de
  	dev->irq = hw->irq;
  	dev->wdma_idx = hw->index;
  	dev->version = hw->version;
@@ -258,7 +254,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  
  	ret = dma_set_mask_and_coherent(hw->dev, DMA_BIT_MASK(32));
  	dev_dbg(device,
-@@ -1147,7 +1194,7 @@ mtk_wed_attach(struct mtk_wed_device *dev)
+@@ -1147,7 +1194,7 @@ unlock:
  }
  
  static void
@@ -267,7 +263,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  {
  	u32 wpdma_phys, offset;
  
-@@ -1210,7 +1257,7 @@ mtk_wed_tx_ring_setup(struct mtk_wed_device *dev, int idx,
+@@ -1210,7 +1257,7 @@ mtk_wed_tx_ring_setup(struct mtk_wed_dev
  	wed_w32(dev, MTK_WED_WPDMA_RING_TX(idx) + MTK_WED_RING_OFS_DMA_IDX, 0);
  
  	if (!idx)
@@ -276,7 +272,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  
  	airoha_wed_info(dev, "tx_ring_setup: idx=%d desc=%pad wpdma_base=%08x wed_base=%08x count=%u\n",
  			       idx, &ring->desc_phys,
-@@ -1304,7 +1351,7 @@ mtk_wed_irq_set_mask(struct mtk_wed_device *dev, u32 mask)
+@@ -1304,7 +1351,7 @@ mtk_wed_irq_set_mask(struct mtk_wed_devi
  }
  
  /* -------------------------------------------------------------------------
@@ -285,7 +281,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
   * ------------------------------------------------------------------------- */
  
  int airoha_wed_flow_add(int index)
-@@ -1397,7 +1444,7 @@ void airoha_wed_flow_remove(int index)
+@@ -1397,7 +1444,7 @@ out:
  	mutex_unlock(&hw_lock);
  }
  
@@ -294,7 +290,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  static void
  mtk_wed_ppe_check(struct mtk_wed_device *dev, struct sk_buff *skb,
  		  u32 reason, u32 hash)
-@@ -1477,9 +1524,12 @@ static const struct mtk_wed_ops airoha_wed_ops = {
+@@ -1477,9 +1524,12 @@ static const struct mtk_wed_ops airoha_w
  
  int airoha_wed_add_hw(struct device_node *np, int index)
  {
@@ -307,7 +303,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  	struct regmap *regs;
  	void __iomem *pcie;
  	void __iomem *wdma;
-@@ -1494,6 +1544,13 @@ int airoha_wed_add_hw(struct device_node *np, int index)
+@@ -1494,6 +1544,13 @@ int airoha_wed_add_hw(struct device_node
  		goto err_node_put;
  	}
  
@@ -321,7 +317,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  	pdev = of_find_device_by_node(np);
  	if (!pdev) {
  		err = -EPROBE_DEFER;
-@@ -1512,6 +1569,20 @@ int airoha_wed_add_hw(struct device_node *np, int index)
+@@ -1512,6 +1569,20 @@ int airoha_wed_add_hw(struct device_node
  		goto err_device_put;
  	}
  
@@ -342,7 +338,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  	wdma = of_iomap(np, 1);
  	if (!wdma) {
  		err = -ENOMEM;
-@@ -1523,7 +1594,7 @@ int airoha_wed_add_hw(struct device_node *np, int index)
+@@ -1523,7 +1594,7 @@ int airoha_wed_add_hw(struct device_node
  		goto err_iounmap;
  
  	wdma_phy = res.start;
@@ -351,7 +347,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  	if (!pcie) {
  		err = -ENOMEM;
  		goto err_iounmap;
-@@ -1539,12 +1610,14 @@ int airoha_wed_add_hw(struct device_node *np, int index)
+@@ -1539,12 +1610,14 @@ int airoha_wed_add_hw(struct device_node
  	hw->regs = regs;
  	hw->dev = &pdev->dev;
  	hw->pcie = pcie;
@@ -367,7 +363,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.c b/drivers/net/ethernet/air
  	snprintf(hw->dirname, sizeof(hw->dirname), "wed%d", index);
  
  	mutex_lock(&hw_lock);
-diff --git a/drivers/net/ethernet/airoha/airoha_wed.h b/drivers/net/ethernet/airoha/airoha_wed.h
 --- a/drivers/net/ethernet/airoha/airoha_wed.h
 +++ b/drivers/net/ethernet/airoha/airoha_wed.h
 @@ -1,6 +1,6 @@
@@ -388,7 +383,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_wed.h b/drivers/net/ethernet/air
  #if IS_ENABLED(CONFIG_NET_AIROHA_SOC_WED)
  int airoha_wed_add_hw(struct device_node *np, int index);
  void airoha_wed_exit(void);
-diff --git a/drivers/net/ethernet/mtk_wed_private.h b/drivers/net/ethernet/mtk_wed_private.h
 --- a/drivers/net/ethernet/mtk_wed_private.h
 +++ b/drivers/net/ethernet/mtk_wed_private.h
 @@ -47,6 +47,7 @@ struct mtk_wed_hw {
@@ -399,4 +393,3 @@ diff --git a/drivers/net/ethernet/mtk_wed_private.h b/drivers/net/ethernet/mtk_w
  	u32 debugfs_reg;
  	u32 irq_mask;
  	u32 num_flows;
-

@@ -16,7 +16,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/irqchip/irq-econet-en751221.c | 71 +++++++++++++++++++++++++++++++++++
  5 files changed, 77 insertions(+), 3 deletions(-)
 
-diff --git a/arch/mips/Kconfig b/arch/mips/Kconfig
 --- a/arch/mips/Kconfig
 +++ b/arch/mips/Kconfig
 @@ -2212,8 +2212,6 @@ config MIPS_MT_SMP
@@ -28,7 +27,6 @@ diff --git a/arch/mips/Kconfig b/arch/mips/Kconfig
  	select SYNC_R4K
  	select MIPS_MT
  	select SMP
-diff --git a/arch/mips/econet/Kconfig b/arch/mips/econet/Kconfig
 --- a/arch/mips/econet/Kconfig
 +++ b/arch/mips/econet/Kconfig
 @@ -20,6 +20,7 @@ choice
@@ -39,7 +37,6 @@ diff --git a/arch/mips/econet/Kconfig b/arch/mips/econet/Kconfig
  		help
  		  The EN751221 family includes EN7512, RN7513, EN7521, EN7526.
  		  They are based on single core MIPS 34Kc processors. To boot
-diff --git a/arch/mips/econet/init.c b/arch/mips/econet/init.c
 --- a/arch/mips/econet/init.c
 +++ b/arch/mips/econet/init.c
 @@ -68,6 +68,10 @@ void __init device_tree_init(void)
@@ -53,7 +50,6 @@ diff --git a/arch/mips/econet/init.c b/arch/mips/econet/init.c
  	register_up_smp_ops();
  }
  
-diff --git a/arch/mips/kernel/smp-mt.c b/arch/mips/kernel/smp-mt.c
 --- a/arch/mips/kernel/smp-mt.c
 +++ b/arch/mips/kernel/smp-mt.c
 @@ -115,7 +115,7 @@ static void vsmp_init_secondary(void)
@@ -65,7 +61,6 @@ diff --git a/arch/mips/kernel/smp-mt.c b/arch/mips/kernel/smp-mt.c
  }
  
  static void vsmp_smp_finish(void)
-diff --git a/drivers/irqchip/irq-econet-en751221.c b/drivers/irqchip/irq-econet-en751221.c
 --- a/drivers/irqchip/irq-econet-en751221.c
 +++ b/drivers/irqchip/irq-econet-en751221.c
 @@ -40,6 +40,10 @@
@@ -79,7 +74,7 @@ diff --git a/drivers/irqchip/irq-econet-en751221.c b/drivers/irqchip/irq-econet-
  /**
   * @membase: Base address of the interrupt controller registers
   * @interrupt_shadows: Array of all interrupts, for each value,
-@@ -152,6 +156,72 @@ static void econet_intc_from_parent(struct irq_desc *desc)
+@@ -152,6 +156,72 @@ static void econet_intc_from_parent(stru
  
  static const struct irq_chip econet_irq_chip;
  
@@ -152,7 +147,7 @@ diff --git a/drivers/irqchip/irq-econet-en751221.c b/drivers/irqchip/irq-econet-
  static int econet_intc_map(struct irq_domain *d, u32 irq, irq_hw_number_t hwirq)
  {
  	int ret;
-@@ -182,6 +252,7 @@ static const struct irq_chip econet_irq_chip = {
+@@ -182,6 +252,7 @@ static const struct irq_chip econet_irq_
  	.irq_unmask	= econet_intc_unmask,
  	.irq_mask	= econet_intc_mask,
  	.irq_mask_ack	= econet_intc_mask,
@@ -160,4 +155,3 @@ diff --git a/drivers/irqchip/irq-econet-en751221.c b/drivers/irqchip/irq-econet-
  };
  
  static const struct irq_domain_ops econet_domain_ops = {
-

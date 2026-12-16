@@ -13,7 +13,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/phy/airoha/en8801s.c | 2183 ++++++++++++++++++++++++++------------
  2 files changed, 1523 insertions(+), 663 deletions(-)
 
-diff --git a/drivers/net/phy/airoha/Kconfig b/drivers/net/phy/airoha/Kconfig
 --- a/drivers/net/phy/airoha/Kconfig
 +++ b/drivers/net/phy/airoha/Kconfig
 @@ -1,10 +1,11 @@
@@ -29,7 +28,6 @@ diff --git a/drivers/net/phy/airoha/Kconfig b/drivers/net/phy/airoha/Kconfig
 +	default n
  	help
  	  Currently supports the Airoha EN8811H PHY.
-diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 --- a/drivers/net/phy/airoha/en8801s.c
 +++ b/drivers/net/phy/airoha/en8801s.c
 @@ -1,6 +1,6 @@
@@ -300,7 +298,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  		rules |= BIT(TRIGGER_NETDEV_LINK);
  	else {
  		if (on_evt & LED_ON_EVT_LINK_10M)
-@@ -295,31 +308,31 @@ static unsigned long en8801s_led_events_to_rules(u16 on_evt, u16 blk_evt)
+@@ -295,31 +308,31 @@ static unsigned long en8801s_led_events_
  			rules |= BIT(TRIGGER_NETDEV_LINK_1000);
  	}
  
@@ -341,7 +339,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  					       u16 *on_evt, u16 *blk_evt)
  {
  	unsigned long supported = BIT(TRIGGER_NETDEV_LINK) |
-@@ -336,7 +349,7 @@ static int en8801s_led_rules_to_events(unsigned long rules,
+@@ -336,7 +349,7 @@ static int en8801s_led_rules_to_events(u
  	*blk_evt = 0;
  
  	if (rules & BIT(TRIGGER_NETDEV_LINK))
@@ -350,7 +348,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  	if (rules & BIT(TRIGGER_NETDEV_LINK_10))
  		*on_evt |= LED_ON_EVT_LINK_10M;
  	if (rules & BIT(TRIGGER_NETDEV_LINK_100))
-@@ -345,90 +358,38 @@ static int en8801s_led_rules_to_events(unsigned long rules,
+@@ -345,90 +358,38 @@ static int en8801s_led_rules_to_events(u
  		*on_evt |= LED_ON_EVT_LINK_1000M;
  
  	if (rules & BIT(TRIGGER_NETDEV_TX))
@@ -358,10 +356,11 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +		*blk_evt |= LEDS_BLINK_ALL(TX);
  	if (rules & BIT(TRIGGER_NETDEV_RX))
 -		*blk_evt |= EN8801S_LED_BLINK_RX_ALL;
--
--	return 0;
--}
--
++		*blk_evt |= LEDS_BLINK_ALL(RX);
+ 
+ 	return 0;
+ }
+ 
 -static int en8801s_phase2_init(struct phy_device *phydev);
 -
 -static bool en8801s_phy_id2_match(u16 phy_id2)
@@ -391,11 +390,10 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 -	err = __mdiobus_write(bus, port, MII_MMD_ADDR_DATA_REG, val);
 -	if (err)
 -		return err;
-+		*blk_evt |= LEDS_BLINK_ALL(RX);
- 
- 	return 0;
- }
- 
+-
+-	return 0;
+-}
+-
 -static int __airoha_cl45_read(struct mii_bus *bus, int port,
 -			u32 devad, u32 reg, u16 *read_data)
 +/*
@@ -457,7 +455,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  }
  
  static int __airoha_pbus_write(struct mii_bus *ebus, int pbus_id,
-@@ -548,11 +509,11 @@ static void en8801s_add_pbus_candidate(u8 *candidates, int *count, u8 addr)
+@@ -548,11 +509,11 @@ static void en8801s_add_pbus_candidate(u
  
  static int en8801s_find_pbus_addr(struct phy_device *phydev)
  {
@@ -472,7 +470,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  	u32 pbus_data, smi_data;
  	int count = 0;
  	int retry;
-@@ -614,8 +575,8 @@ static int airoha_tr_reg_write(struct phy_device *phydev,
+@@ -614,8 +575,8 @@ static int airoha_tr_reg_write(struct ph
  			unsigned long tr_address, unsigned long tr_data)
  {
  	int err = 0;
@@ -483,7 +481,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  
  	airoha_mdio_lock(ebus);
  	err = __mdiobus_write(ebus, phy_addr, 0x1f, 0x52b5); /* page select */
-@@ -631,131 +592,63 @@ static int airoha_tr_reg_write(struct phy_device *phydev,
+@@ -631,158 +592,251 @@ static int airoha_tr_reg_write(struct ph
  static int airoha_led_set_usr_def(struct phy_device *phydev, u8 entity,
  			int polar, u16 on_evt, u16 blk_evt)
  {
@@ -498,15 +496,15 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  		on_evt &= ~LED_ON_POL;
  
 -	err = airoha_cl45_write(mbus, phy_addr, 0x1f, LED_ON_CTRL(entity), on_evt | LED_ON_ENABLE);
--	if (err)
--		return err;
--
--	err = airoha_cl45_write(mbus, phy_addr, 0x1f, LED_BLK_CTRL(entity), blk_evt);
 +	err = phy_write_mmd(phydev, MDIO_MMD_VEND2, LED_ON_CTRL(entity),
 +			    on_evt | LED_ON_ENABLE);
  	if (err)
  		return err;
  
+-	err = airoha_cl45_write(mbus, phy_addr, 0x1f, LED_BLK_CTRL(entity), blk_evt);
+-	if (err)
+-		return err;
+-
 -	return 0;
 +	return phy_write_mmd(phydev, MDIO_MMD_VEND2, LED_BLK_CTRL(entity),
 +			     blk_evt);
@@ -557,182 +555,52 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 -				LED_ON_CTRL(entity), &cl45_data);
 -	if (err)
 -		return err;
--
++	return phy_modify_mmd(phydev, MDIO_MMD_VEND2, LED_ON_CTRL(entity),
++			      LED_ON_ENABLE, state ? LED_ON_ENABLE : 0);
++}
+ 
 -	if (state == LED_ENABLE)
 -		cl45_data |= LED_ON_ENABLE;
 -	else
 -		cl45_data &= ~LED_ON_ENABLE;
--
--	return airoha_cl45_write(mbus, phy_addr, 0x1f, LED_ON_CTRL(entity), cl45_data);
--}
--
--static int en8801s_led_route_gpio(struct phy_device *phydev, u8 index)
--{
--	static const u32 gpio_led_rg[] = { 0x1870, 0x1874, 0x1878 };
--	struct en8801s_priv *priv = phydev->priv;
--	struct airoha_leds_config *cfg;
--	struct mii_bus *mbus = phydev_mdio_bus(phydev);
--	unsigned long reg_value;
--	int pbus_addr = phydev_pbus_addr(phydev);
--	int err;
--
--	if (index >= EN8801S_LEDS)
--		return -EINVAL;
--
--	cfg = &priv->led_cfg[index];
--	if (cfg->gpio > EN8801S_LED_GPIO_MAX)
--		return -EINVAL;
--
--	reg_value = airoha_pbus_read(mbus, pbus_addr,
--				     gpio_led_rg[cfg->gpio / 4]);
--	LED_SET_GPIO_SEL(cfg->gpio, index, reg_value);
--	err = airoha_pbus_write(mbus, pbus_addr,
--				 gpio_led_rg[cfg->gpio / 4], reg_value);
--	if (err)
--		return err;
--
--	reg_value = airoha_pbus_read(mbus, pbus_addr, 0x1880);
--	reg_value &= ~BIT(cfg->gpio);
--	err = airoha_pbus_write(mbus, pbus_addr, 0x1880, reg_value);
--	if (err)
--		return err;
--
--	reg_value = airoha_pbus_read(mbus, pbus_addr, 0x186c);
--	reg_value |= BIT(cfg->gpio);
--
--	return airoha_pbus_write(mbus, pbus_addr, 0x186c, reg_value);
-+	return phy_modify_mmd(phydev, MDIO_MMD_VEND2, LED_ON_CTRL(entity),
-+			      LED_ON_ENABLE, state ? LED_ON_ENABLE : 0);
- }
- 
--static void
--en8801s_led_get_control_events(struct en8801s_priv *priv, u8 index,
--			       u16 *on_evt, u16 *blk_evt)
 +static void air8801_led_get_control_events(struct air8801_data *priv, u8 index,
 +					   u16 *on_evt, u16 *blk_evt)
- {
- 	struct airoha_leds_config *cfg = &priv->led_cfg[index];
++{
++	struct airoha_leds_config *cfg = &priv->led_cfg[index];
  
- 	switch (priv->led_control[index]) {
--	case EN8801S_LED_CONTROL_HW:
+-	return airoha_cl45_write(mbus, phy_addr, 0x1f, LED_ON_CTRL(entity), cl45_data);
++	switch (priv->led_control[index]) {
 +	case AIROHA_LED_CONTROL_HW:
- 		*on_evt = cfg->on_cfg;
- 		*blk_evt = cfg->blk_cfg;
- 		break;
--	case EN8801S_LED_CONTROL_ON:
++		*on_evt = cfg->on_cfg;
++		*blk_evt = cfg->blk_cfg;
++		break;
 +	case AIROHA_LED_CONTROL_ON:
- 		*on_evt = LED_ON_EVT_FORCE;
- 		*blk_evt = 0;
- 		break;
--	case EN8801S_LED_CONTROL_BLINK:
++		*on_evt = LED_ON_EVT_FORCE;
++		*blk_evt = 0;
++		break;
 +	case AIROHA_LED_CONTROL_BLINK:
- 		*on_evt = 0;
- 		*blk_evt = LED_BLK_EVT_FORCE;
- 		break;
--	case EN8801S_LED_CONTROL_OFF:
++		*on_evt = 0;
++		*blk_evt = LED_BLK_EVT_FORCE;
++		break;
 +	case AIROHA_LED_CONTROL_OFF:
- 	default:
- 		*on_evt = 0;
- 		*blk_evt = 0;
-@@ -763,110 +656,21 @@ en8801s_led_get_control_events(struct en8801s_priv *priv, u8 index,
- 	}
++	default:
++		*on_evt = 0;
++		*blk_evt = 0;
++		break;
++	}
  }
  
--static int en8801s_led_init(struct phy_device *phydev)
--{
--	struct mii_bus *mbus = phydev_mdio_bus(phydev);
--	struct en8801s_priv *priv = phydev->priv;
--	struct device *dev = priv->dev;
--	unsigned long led_gpio = 0, reg_value = 0;
--	int err = 0, led_id;
--	int gpio_led_rg[3] = {0x1870, 0x1874, 0x1878};
--	u16 cl45_data = LED_DURANTION_TIME;
--	int phy_addr = phydev_phy_addr(phydev);
--	int pbus_addr = phydev_pbus_addr(phydev);
--
--	priv->leds_initialized = false;
--
--	err = airoha_cl45_write(mbus, phy_addr, 0x1f, LED_BLK_DUR, cl45_data);
--	if (err)
--		return err;
--
--	cl45_data >>= 1;
--	err = airoha_cl45_write(mbus, phy_addr, 0x1f, LED_ON_DUR, cl45_data);
--	if (err)
--		return err;
--
--	err = airoha_led_set_mode(phydev, AIROHA_LED_MODE_USER_DEFINE);
--	if (err != 0) {
--		dev_err(dev, "LED fail to set mode, err %d !", err);
--		return err;
--	}
--
--	for (led_id = 0; led_id < EN8801S_LEDS; led_id++) {
--		struct airoha_leds_config *cfg = &priv->led_cfg[led_id];
--
--		reg_value = 0;
--		err = airoha_led_set_state(phydev, led_id, cfg->enable);
--		if (err != 0) {
--			dev_err(dev, "LED fail to set state, err %d !", err);
--			return err;
--		}
--
--		if (cfg->enable == LED_ENABLE) {
--			u16 on_evt, blk_evt;
--
--			if (cfg->gpio > EN8801S_LED_GPIO_MAX) {
--				dev_err(dev,
--					"GPIO%d is out of range; valid GPIOs are 0-%d",
--					cfg->gpio, EN8801S_LED_GPIO_MAX);
--				return -EINVAL;
--			}
--
--			led_gpio |= BIT(cfg->gpio);
--			reg_value = airoha_pbus_read(mbus, pbus_addr,
--					gpio_led_rg[cfg->gpio / 4]);
--			LED_SET_GPIO_SEL(cfg->gpio, led_id, reg_value);
--			dev_dbg(dev, "[Airoha] gpio%d, reg_value 0x%lx",
--				cfg->gpio, reg_value);
--
--			err = airoha_pbus_write(mbus, pbus_addr,
--						gpio_led_rg[cfg->gpio / 4],
--						reg_value);
--			if (err)
--				return err;
--
--			en8801s_led_get_control_events(priv, led_id,
--							&on_evt, &blk_evt);
--			err = airoha_led_set_usr_def(phydev, led_id, cfg->pol,
--							 on_evt, blk_evt);
--			if (err) {
--				dev_err(dev,
--					"LED fail to set user definition, err %d",
--					err);
--				return err;
--			}
--		}
--	}
--
--	reg_value = (airoha_pbus_read(mbus, pbus_addr, 0x1880) & ~led_gpio);
--	err = airoha_pbus_write(mbus, pbus_addr, 0x1880, reg_value);
--	if (err)
--		return err;
--
--	err = airoha_pbus_write(mbus, pbus_addr, 0x186c, led_gpio);
--	if (err)
--		return err;
--
--	priv->leds_initialized = true;
--	return 0;
--}
--
--static int en8801s_led_program(struct phy_device *phydev, u8 index,
+-static int en8801s_led_route_gpio(struct phy_device *phydev, u8 index)
 +static int air8801_led_program(struct phy_device *phydev, u8 index,
- 			       u16 on_evt, u16 blk_evt)
++			       u16 on_evt, u16 blk_evt)
  {
+-	static const u32 gpio_led_rg[] = { 0x1870, 0x1874, 0x1878 };
 -	struct en8801s_priv *priv = phydev->priv;
 +	struct air8801_data *priv = phydev->priv;
  	struct airoha_leds_config *cfg;
+-	struct mii_bus *mbus = phydev_mdio_bus(phydev);
+-	unsigned long reg_value;
+-	int pbus_addr = phydev_pbus_addr(phydev);
  	int err;
  
 -	if (index >= EN8801S_LEDS)
@@ -740,366 +608,280 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  		return -EINVAL;
  
  	cfg = &priv->led_cfg[index];
--
- 	if (!priv->leds_initialized)
- 		return 0;
+-	if (cfg->gpio > EN8801S_LED_GPIO_MAX)
+-		return -EINVAL;
++	if (!priv->leds_initialized)
++		return 0;
  
--	err = en8801s_led_route_gpio(phydev, index);
+-	reg_value = airoha_pbus_read(mbus, pbus_addr,
+-				     gpio_led_rg[cfg->gpio / 4]);
+-	LED_SET_GPIO_SEL(cfg->gpio, index, reg_value);
+-	err = airoha_pbus_write(mbus, pbus_addr,
+-				 gpio_led_rg[cfg->gpio / 4], reg_value);
 +	err = priv->data->led_route_gpio(phydev, index);
  	if (err)
  		return err;
  
-@@ -874,7 +678,7 @@ static int en8801s_led_program(struct phy_device *phydev, u8 index,
+-	reg_value = airoha_pbus_read(mbus, pbus_addr, 0x1880);
+-	reg_value &= ~BIT(cfg->gpio);
+-	err = airoha_pbus_write(mbus, pbus_addr, 0x1880, reg_value);
++	err = airoha_led_set_mode(phydev, AIROHA_LED_MODE_USER_DEFINE);
  	if (err)
  		return err;
  
--	err = airoha_led_set_state(phydev, index, LED_ENABLE);
+-	reg_value = airoha_pbus_read(mbus, pbus_addr, 0x186c);
+-	reg_value |= BIT(cfg->gpio);
 +	err = airoha_led_set_state(phydev, index, true);
- 	if (err)
- 		return err;
++	if (err)
++		return err;
  
-@@ -883,120 +687,103 @@ static int en8801s_led_program(struct phy_device *phydev, u8 index,
- 				      blk_evt & LED_BLK_EVT_MASK);
+-	return airoha_pbus_write(mbus, pbus_addr, 0x186c, reg_value);
++	return airoha_led_set_usr_def(phydev, index, cfg->pol,
++				      on_evt & LED_ON_EVT_MASK,
++				      blk_evt & LED_BLK_EVT_MASK);
  }
  
--static int en8801s_led_apply_control(struct phy_device *phydev, u8 index)
+-static void
+-en8801s_led_get_control_events(struct en8801s_priv *priv, u8 index,
+-			       u16 *on_evt, u16 *blk_evt)
 +static int air8801_led_apply_control(struct phy_device *phydev, u8 index)
  {
--	struct en8801s_priv *priv = phydev->priv;
+-	struct airoha_leds_config *cfg = &priv->led_cfg[index];
 +	struct air8801_data *priv = phydev->priv;
- 	u16 on_evt, blk_evt;
++	u16 on_evt, blk_evt;
  
--	if (index >= EN8801S_LEDS)
+-	switch (priv->led_control[index]) {
+-	case EN8801S_LED_CONTROL_HW:
+-		*on_evt = cfg->on_cfg;
+-		*blk_evt = cfg->blk_cfg;
+-		break;
+-	case EN8801S_LED_CONTROL_ON:
+-		*on_evt = LED_ON_EVT_FORCE;
+-		*blk_evt = 0;
+-		break;
+-	case EN8801S_LED_CONTROL_BLINK:
+-		*on_evt = 0;
+-		*blk_evt = LED_BLK_EVT_FORCE;
+-		break;
+-	case EN8801S_LED_CONTROL_OFF:
+-	default:
+-		*on_evt = 0;
+-		*blk_evt = 0;
+-		break;
+-	}
 +	if (index >= priv->data->max_leds)
- 		return -EINVAL;
--	if (priv->led_cfg[index].enable != LED_ENABLE)
++		return -EINVAL;
 +	if (!priv->led_cfg[index].enable)
- 		return 0;
- 
--	en8801s_led_get_control_events(priv, index, &on_evt, &blk_evt);
++		return 0;
++
 +	air8801_led_get_control_events(priv, index, &on_evt, &blk_evt);
- 
--	return en8801s_led_program(phydev, index, on_evt, blk_evt);
++
 +	return air8801_led_program(phydev, index, on_evt, blk_evt);
- }
- 
--static int en8801s_led_brightness_set(struct phy_device *phydev, u8 index,
--				     enum led_brightness value)
++}
++
 +static int air8801_led_brightness_set(struct phy_device *phydev, u8 index,
 +				      enum led_brightness value)
- {
--	struct en8801s_priv *priv = phydev->priv;
++{
 +	struct air8801_data *priv = phydev->priv;
- 
--	if (index >= EN8801S_LEDS)
++
 +	if (index >= priv->data->max_leds)
- 		return -EINVAL;
- 
--	priv->led_cfg[index].enable = LED_ENABLE;
++		return -EINVAL;
++
 +	priv->led_cfg[index].enable = true;
- 	priv->led_control[index] = value == LED_OFF ?
--				  EN8801S_LED_CONTROL_OFF :
--				  EN8801S_LED_CONTROL_ON;
++	priv->led_control[index] = value == LED_OFF ?
 +				   AIROHA_LED_CONTROL_OFF :
 +				   AIROHA_LED_CONTROL_ON;
- 
--	return en8801s_led_apply_control(phydev, index);
++
 +	return air8801_led_apply_control(phydev, index);
- }
- 
--static int en8801s_led_blink_set(struct phy_device *phydev, u8 index,
--				unsigned long *delay_on,
--				unsigned long *delay_off)
++}
++
 +static int air8801_led_blink_set(struct phy_device *phydev, u8 index,
 +				 unsigned long *delay_on,
 +				 unsigned long *delay_off)
- {
--	struct en8801s_priv *priv = phydev->priv;
++{
 +	struct air8801_data *priv = phydev->priv;
- 
--	if (index >= EN8801S_LEDS)
++
 +	if (index >= priv->data->max_leds)
- 		return -EINVAL;
- 
--	priv->led_cfg[index].enable = LED_ENABLE;
--
--	if (!*delay_on && !*delay_off) {
--		*delay_on = 50;
--		*delay_off = 50;
--	} else {
--		if (!*delay_on)
--			*delay_on = *delay_off;
--		if (!*delay_off)
--			*delay_off = *delay_on;
--	}
--
--	/*
--	 * The EN8801S has a fixed hardware blink period. Report the effective
--	 * timing to the LED core, just like the MediaTek PHY helpers do.
--	 */
--	*delay_on = 50;
--	*delay_off = 50;
++		return -EINVAL;
++
 +	priv->led_cfg[index].enable = true;
 +	*delay_on = priv->data->led_blink_ms;
 +	*delay_off = priv->data->led_blink_ms;
 +	priv->led_control[index] = AIROHA_LED_CONTROL_BLINK;
- 
--	priv->led_control[index] = EN8801S_LED_CONTROL_BLINK;
--
--	return en8801s_led_apply_control(phydev, index);
++
 +	return air8801_led_apply_control(phydev, index);
- }
- 
--static int en8801s_led_hw_is_supported(struct phy_device *phydev, u8 index,
--				      unsigned long rules)
++}
++
 +static int air8801_led_hw_is_supported(struct phy_device *phydev, u8 index,
 +				       unsigned long rules)
- {
++{
 +	struct air8801_data *priv = phydev->priv;
- 	u16 on_evt, blk_evt;
- 
--	if (index >= EN8801S_LEDS)
++	u16 on_evt, blk_evt;
++
 +	if (index >= priv->data->max_leds)
- 		return -EINVAL;
- 
--	return en8801s_led_rules_to_events(rules, &on_evt, &blk_evt);
++		return -EINVAL;
++
 +	return airoha_led_rules_to_events(rules, &on_evt, &blk_evt);
- }
- 
--static int en8801s_led_hw_control_set(struct phy_device *phydev, u8 index,
--				     unsigned long rules)
++}
++
 +static int air8801_led_hw_control_set(struct phy_device *phydev, u8 index,
 +				      unsigned long rules)
- {
--	struct en8801s_priv *priv = phydev->priv;
++{
 +	struct air8801_data *priv = phydev->priv;
- 	struct airoha_leds_config *cfg;
- 	u16 on_evt, blk_evt;
- 	int err;
- 
--	if (index >= EN8801S_LEDS)
++	struct airoha_leds_config *cfg;
++	u16 on_evt, blk_evt;
++	int err;
++
 +	if (index >= priv->data->max_leds)
- 		return -EINVAL;
- 
--	cfg = &priv->led_cfg[index];
--
--	err = en8801s_led_rules_to_events(rules, &on_evt, &blk_evt);
++		return -EINVAL;
++
 +	err = airoha_led_rules_to_events(rules, &on_evt, &blk_evt);
- 	if (err)
- 		return err;
- 
--	cfg->enable = LED_ENABLE;
++	if (err)
++		return err;
++
 +	cfg = &priv->led_cfg[index];
 +	cfg->enable = true;
- 	cfg->on_cfg = on_evt;
- 	cfg->blk_cfg = blk_evt;
- 	priv->led_rules[index] = rules;
--	priv->led_control[index] = EN8801S_LED_CONTROL_HW;
++	cfg->on_cfg = on_evt;
++	cfg->blk_cfg = blk_evt;
++	priv->led_rules[index] = rules;
 +	priv->led_control[index] = AIROHA_LED_CONTROL_HW;
- 
--	return en8801s_led_apply_control(phydev, index);
++
 +	return air8801_led_apply_control(phydev, index);
- }
- 
--static int en8801s_led_hw_control_get(struct phy_device *phydev, u8 index,
--				     unsigned long *rules)
++}
++
 +static int air8801_led_hw_control_get(struct phy_device *phydev, u8 index,
 +				      unsigned long *rules)
- {
--	struct en8801s_priv *priv = phydev->priv;
++{
 +	struct air8801_data *priv = phydev->priv;
- 
--	if (index >= EN8801S_LEDS)
++
 +	if (index >= priv->data->max_leds)
- 		return -EINVAL;
--
- 	if (!rules)
- 		return 0;
- 
--	if (priv->led_cfg[index].enable == LED_ENABLE &&
--	    priv->led_control[index] == EN8801S_LED_CONTROL_HW)
++		return -EINVAL;
++	if (!rules)
++		return 0;
++
 +	if (priv->led_cfg[index].enable &&
 +	    priv->led_control[index] == AIROHA_LED_CONTROL_HW)
- 		*rules = priv->led_rules[index];
- 	else
- 		*rules = 0;
-@@ -1004,20 +791,17 @@ static int en8801s_led_hw_control_get(struct phy_device *phydev, u8 index,
- 	return 0;
- }
- 
--static int en8801s_led_polarity_set(struct phy_device *phydev, int index,
--				   unsigned long modes)
++		*rules = priv->led_rules[index];
++	else
++		*rules = 0;
++
++	return 0;
++}
++
 +static int air8801_led_polarity_set(struct phy_device *phydev, int index,
 +				    unsigned long modes)
- {
- 	const unsigned long supported = BIT(PHY_LED_ACTIVE_LOW) |
- 					BIT(PHY_LED_ACTIVE_HIGH);
--	struct en8801s_priv *priv = phydev->priv;
++{
++	const unsigned long supported = BIT(PHY_LED_ACTIVE_LOW) |
++					BIT(PHY_LED_ACTIVE_HIGH);
 +	struct air8801_data *priv = phydev->priv;
- 	struct airoha_leds_config *cfg;
- 	bool active_low, active_high;
- 
--	if (index < 0 || index >= EN8801S_LEDS)
++	struct airoha_leds_config *cfg;
++	bool active_low, active_high;
++
 +	if (index < 0 || index >= priv->data->max_leds)
- 		return -EINVAL;
--
--	cfg = &priv->led_cfg[index];
--
- 	if (modes & ~supported)
- 		return -EOPNOTSUPP;
- 
-@@ -1026,165 +810,964 @@ static int en8801s_led_polarity_set(struct phy_device *phydev, int index,
- 	if (active_low == active_high)
- 		return -EINVAL;
- 
++		return -EINVAL;
++	if (modes & ~supported)
++		return -EOPNOTSUPP;
++
++	active_low = modes & BIT(PHY_LED_ACTIVE_LOW);
++	active_high = modes & BIT(PHY_LED_ACTIVE_HIGH);
++	if (active_low == active_high)
++		return -EINVAL;
++
 +	cfg = &priv->led_cfg[index];
- 	cfg->pol = active_low ? AIROHA_ACTIVE_LOW : AIROHA_ACTIVE_HIGH;
--
--	if (cfg->enable != LED_ENABLE)
++	cfg->pol = active_low ? AIROHA_ACTIVE_LOW : AIROHA_ACTIVE_HIGH;
 +	if (!cfg->enable)
- 		return 0;
- 
--	return en8801s_led_apply_control(phydev, index);
++		return 0;
++
 +	return air8801_led_apply_control(phydev, index);
  }
  
--static int en8801s_phy_process(struct phy_device *phydev)
-+static int en8801s_led_init(struct phy_device *phydev)
+ static int en8801s_led_init(struct phy_device *phydev)
  {
 -	struct mii_bus *mbus = phydev_mdio_bus(phydev);
--	unsigned long reg_value = 0;
--	int err = 0;
--	int pbus_addr = phydev_pbus_addr(phydev);
+-	struct en8801s_priv *priv = phydev->priv;
 +	struct mii_bus *mbus = phydev->mdio.bus;
 +	struct air8801_data *priv = phydev->priv;
-+	struct device *dev = priv->dev;
-+	unsigned long led_gpio = 0, reg_value = 0;
+ 	struct device *dev = priv->dev;
+ 	unsigned long led_gpio = 0, reg_value = 0;
 +	int pbus_addr = priv->pbus_addr;
-+	int err = 0, led_id;
-+	int gpio_led_rg[3] = {0x1870, 0x1874, 0x1878};
+ 	int err = 0, led_id;
+ 	int gpio_led_rg[3] = {0x1870, 0x1874, 0x1878};
+-	u16 cl45_data = LED_DURANTION_TIME;
+-	int phy_addr = phydev_phy_addr(phydev);
+-	int pbus_addr = phydev_pbus_addr(phydev);
 +	u16 blink_duration = EN8801S_LED_BLINK_UNIT << AIROHA_LED_BLK_DUR_64M;
  
--	reg_value = airoha_pbus_read(mbus, pbus_addr, 0x19e0);
--	reg_value |= BIT(0);
--	err = airoha_pbus_write(mbus, pbus_addr, 0x19e0, reg_value);
-+	priv->leds_initialized = false;
-+
+ 	priv->leds_initialized = false;
+ 
+-	err = airoha_cl45_write(mbus, phy_addr, 0x1f, LED_BLK_DUR, cl45_data);
 +	err = phy_write_mmd(phydev, MDIO_MMD_VEND2, LED_BLK_DUR, blink_duration);
  	if (err)
  		return err;
  
--	reg_value = airoha_pbus_read(mbus, pbus_addr, 0x19e0);
--	reg_value &= ~BIT(0);
--	return airoha_pbus_write(mbus, pbus_addr, 0x19e0, reg_value);
--}
+-	cl45_data >>= 1;
+-	err = airoha_cl45_write(mbus, phy_addr, 0x1f, LED_ON_DUR, cl45_data);
 +	blink_duration >>= 1;
 +	err = phy_write_mmd(phydev, MDIO_MMD_VEND2, LED_ON_DUR, blink_duration);
-+	if (err)
-+		return err;
+ 	if (err)
+ 		return err;
  
--static int en8801s_phase1_init(struct phy_device *phydev)
--{
--	struct en8801s_priv *priv = phydev->priv;
--	struct mii_bus *mbus = phydev_mdio_bus(phydev);
--	struct device *dev = priv->dev;
--	unsigned long pbus_data;
--	int pbus_addr;
--	u16 reg_value;
--	int retry, err = 0;
-+	err = airoha_led_set_mode(phydev, AIROHA_LED_MODE_USER_DEFINE);
-+	if (err != 0) {
-+		dev_err(dev, "LED fail to set mode, err %d !", err);
-+		return err;
-+	}
+@@ -792,7 +846,7 @@ static int en8801s_led_init(struct phy_d
+ 		return err;
+ 	}
  
--	priv->count = 1;
--	msleep(1000);
--	dev_dbg(priv->dev, "phase1 init");
+-	for (led_id = 0; led_id < EN8801S_LEDS; led_id++) {
 +	for (led_id = 0; led_id < priv->data->max_leds; led_id++) {
-+		struct airoha_leds_config *cfg = &priv->led_cfg[led_id];
+ 		struct airoha_leds_config *cfg = &priv->led_cfg[led_id];
  
--	err = en8801s_find_pbus_addr(phydev);
-+		reg_value = 0;
-+		err = airoha_led_set_state(phydev, led_id, cfg->enable);
-+		if (err != 0) {
-+			dev_err(dev, "LED fail to set state, err %d !", err);
-+			return err;
-+		}
-+
+ 		reg_value = 0;
+@@ -802,13 +856,13 @@ static int en8801s_led_init(struct phy_d
+ 			return err;
+ 		}
+ 
+-		if (cfg->enable == LED_ENABLE) {
 +		if (cfg->enable) {
-+			u16 on_evt, blk_evt;
-+
+ 			u16 on_evt, blk_evt;
+ 
+-			if (cfg->gpio > EN8801S_LED_GPIO_MAX) {
 +			if (cfg->gpio > priv->data->max_gpio) {
-+				dev_err(dev,
-+					"GPIO%d is out of range; valid GPIOs are 0-%d",
+ 				dev_err(dev,
+ 					"GPIO%d is out of range; valid GPIOs are 0-%d",
+-					cfg->gpio, EN8801S_LED_GPIO_MAX);
 +					cfg->gpio, priv->data->max_gpio);
-+				return -EINVAL;
-+			}
-+
-+			led_gpio |= BIT(cfg->gpio);
-+			reg_value = airoha_pbus_read(mbus, pbus_addr,
-+					gpio_led_rg[cfg->gpio / 4]);
-+			LED_SET_GPIO_SEL(cfg->gpio, led_id, reg_value);
-+			dev_dbg(dev, "[Airoha] gpio%d, reg_value 0x%lx",
-+				cfg->gpio, reg_value);
-+
-+			err = airoha_pbus_write(mbus, pbus_addr,
-+						gpio_led_rg[cfg->gpio / 4],
-+						reg_value);
-+			if (err)
-+				return err;
-+
+ 				return -EINVAL;
+ 			}
+ 
+@@ -825,7 +879,7 @@ static int en8801s_led_init(struct phy_d
+ 			if (err)
+ 				return err;
+ 
+-			en8801s_led_get_control_events(priv, led_id,
 +			air8801_led_get_control_events(priv, led_id,
-+							&on_evt, &blk_evt);
-+			err = airoha_led_set_usr_def(phydev, led_id, cfg->pol,
-+							 on_evt, blk_evt);
-+			if (err) {
-+				dev_err(dev,
-+					"LED fail to set user definition, err %d",
-+					err);
-+				return err;
-+			}
-+		}
-+	}
-+
-+	reg_value = (airoha_pbus_read(mbus, pbus_addr, 0x1880) & ~led_gpio);
-+	err = airoha_pbus_write(mbus, pbus_addr, 0x1880, reg_value);
- 	if (err)
- 		return err;
+ 							&on_evt, &blk_evt);
+ 			err = airoha_led_set_usr_def(phydev, led_id, cfg->pol,
+ 							 on_evt, blk_evt);
+@@ -851,340 +905,869 @@ static int en8801s_led_init(struct phy_d
+ 	return 0;
+ }
  
--	pbus_addr = priv->pbus_addr;
--	err = airoha_pbus_write(mbus, pbus_addr, EN8801S_RG_BUCK_CTL, 0x03);
-+	err = airoha_pbus_write(mbus, pbus_addr, 0x186c, led_gpio);
- 	if (err)
- 		return err;
- 
--	pbus_data = airoha_pbus_read(mbus, pbus_addr, EN8801S_RG_PROD_VER);
--	priv->pro_version = pbus_data & 0xf;
--	dev_dbg(dev, "version: %d", priv->pro_version);
-+	priv->leds_initialized = true;
-+	return 0;
-+}
- 
--	mdelay(10);
--	pbus_data = (airoha_pbus_read(mbus, pbus_addr, EN8801S_RG_LTR_CTL) & 0xfffffffc) | BIT(2);
--	err = airoha_pbus_write(mbus, pbus_addr, EN8801S_RG_LTR_CTL, pbus_data);
+-static int en8801s_led_program(struct phy_device *phydev, u8 index,
+-			       u16 on_evt, u16 blk_evt)
 +static int __an8801_pbus_write(struct phy_device *phydev, u32 addr, u32 data)
-+{
+ {
+-	struct en8801s_priv *priv = phydev->priv;
+-	struct airoha_leds_config *cfg;
 +	struct mii_bus *bus = phydev->mdio.bus;
 +	int phy_addr = phydev->mdio.addr;
 +	int restore_err;
-+	int err;
-+
-+	err = __mdiobus_write(bus, phy_addr, 0x1f, 4);
- 	if (err)
- 		return err;
+ 	int err;
  
--	/* Write phy polarity */
--	mdelay(500);
--	pbus_data &= ~(BIT(2) | GENMASK(1, 0));
--	pbus_data |= EN8801S_POLARITY(true, priv->rx_reverse) |
--		     EN8801S_POLARITY(false, priv->tx_reverse);
--	err = airoha_pbus_write(mbus, pbus_addr, EN8801S_RG_LTR_CTL, pbus_data);
+-	if (index >= EN8801S_LEDS)
+-		return -EINVAL;
++	err = __mdiobus_write(bus, phy_addr, 0x1f, 4);
++	if (err)
++		return err;
+ 
+-	cfg = &priv->led_cfg[index];
 +	err = __mdiobus_write(bus, phy_addr, 0x10, 0);
 +	if (err)
 +		goto restore;
@@ -1113,12 +895,17 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +	if (err)
 +		goto restore;
 +	err = __mdiobus_write(bus, phy_addr, 0x14, data & 0xffff);
-+
+ 
+-	if (!priv->leds_initialized)
+-		return 0;
 +restore:
 +	restore_err = __mdiobus_write(bus, phy_addr, 0x1f, 0);
 +	return err ? err : restore_err;
 +}
-+
+ 
+-	err = en8801s_led_route_gpio(phydev, index);
+-	if (err)
+-		return err;
 +static int __an8801_pbus_read(struct phy_device *phydev, u32 addr, u32 *data)
 +{
 +	struct mii_bus *bus = phydev->mdio.bus;
@@ -1126,18 +913,16 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +	int data_high, data_low;
 +	int restore_err;
 +	int err;
-+
+ 
+-	err = airoha_led_set_mode(phydev, AIROHA_LED_MODE_USER_DEFINE);
 +	err = __mdiobus_write(bus, phy_addr, 0x1f, 4);
  	if (err)
  		return err;
  
--	mdelay(500);
--	if (priv->pro_version == 4) {
--		pbus_data = airoha_pbus_read(mbus, pbus_addr, 0x1900);
--		dev_dbg(dev, "Before 0x1900 0x%lx", pbus_data);
--		err = airoha_pbus_write(mbus, pbus_addr, 0x1900, 0x101009f);
+-	err = airoha_led_set_state(phydev, index, LED_ENABLE);
 +	err = __mdiobus_write(bus, phy_addr, 0x10, 0);
-+	if (err)
+ 	if (err)
+-		return err;
 +		goto restore;
 +	err = __mdiobus_write(bus, phy_addr, 0x15, addr >> 16);
 +	if (err)
@@ -1145,7 +930,10 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +	err = __mdiobus_write(bus, phy_addr, 0x16, addr & 0xffff);
 +	if (err)
 +		goto restore;
-+
+ 
+-	return airoha_led_set_usr_def(phydev, index, cfg->pol,
+-				      on_evt & LED_ON_EVT_MASK,
+-				      blk_evt & LED_BLK_EVT_MASK);
 +	data_high = __mdiobus_read(bus, phy_addr, 0x17);
 +	if (data_high < 0) {
 +		err = data_high;
@@ -1164,71 +952,119 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +restore:
 +	restore_err = __mdiobus_write(bus, phy_addr, 0x1f, 0);
 +	return err ? err : restore_err;
-+}
-+
+ }
+ 
+-static int en8801s_led_apply_control(struct phy_device *phydev, u8 index)
 +static int an8801_pbus_write(struct phy_device *phydev, u32 addr, u32 data)
-+{
+ {
+-	struct en8801s_priv *priv = phydev->priv;
+-	u16 on_evt, blk_evt;
+-
+-	if (index >= EN8801S_LEDS)
+-		return -EINVAL;
+-	if (priv->led_cfg[index].enable != LED_ENABLE)
+-		return 0;
 +	struct mii_bus *bus = phydev->mdio.bus;
 +	int err;
-+
+ 
+-	en8801s_led_get_control_events(priv, index, &on_evt, &blk_evt);
 +	airoha_mdio_lock(bus);
 +	err = __an8801_pbus_write(phydev, addr, data);
 +	airoha_mdio_unlock(bus);
-+
+ 
+-	return en8801s_led_program(phydev, index, on_evt, blk_evt);
 +	return err;
-+}
-+
+ }
+ 
+-static int en8801s_led_brightness_set(struct phy_device *phydev, u8 index,
+-				     enum led_brightness value)
 +static int an8801_pbus_read_checked(struct phy_device *phydev, u32 addr,
 +				    u32 *data)
-+{
+ {
+-	struct en8801s_priv *priv = phydev->priv;
+-
+-	if (index >= EN8801S_LEDS)
+-		return -EINVAL;
 +	struct mii_bus *bus = phydev->mdio.bus;
 +	int err;
-+
+ 
+-	priv->led_cfg[index].enable = LED_ENABLE;
+-	priv->led_control[index] = value == LED_OFF ?
+-				  EN8801S_LED_CONTROL_OFF :
+-				  EN8801S_LED_CONTROL_ON;
 +	airoha_mdio_lock(bus);
 +	err = __an8801_pbus_read(phydev, addr, data);
 +	airoha_mdio_unlock(bus);
-+
+ 
+-	return en8801s_led_apply_control(phydev, index);
 +	return err;
-+}
-+
+ }
+ 
+-static int en8801s_led_blink_set(struct phy_device *phydev, u8 index,
+-				unsigned long *delay_on,
+-				unsigned long *delay_off)
 +static u32 an8801_pbus_read(struct phy_device *phydev, u32 addr)
-+{
+ {
+-	struct en8801s_priv *priv = phydev->priv;
 +	u32 data;
 +	int err;
-+
+ 
+-	if (index >= EN8801S_LEDS)
+-		return -EINVAL;
 +	err = an8801_pbus_read_checked(phydev, addr, &data);
 +	if (err) {
 +		dev_err(&phydev->mdio.dev, "PBUS read %#x failed: %pe",
 +			addr, ERR_PTR(err));
 +		return INVALID_DATA;
 +	}
-+
+ 
+-	priv->led_cfg[index].enable = LED_ENABLE;
 +	return data;
 +}
-+
+ 
+-	if (!*delay_on && !*delay_off) {
+-		*delay_on = 50;
+-		*delay_off = 50;
+-	} else {
+-		if (!*delay_on)
+-			*delay_on = *delay_off;
+-		if (!*delay_off)
+-			*delay_off = *delay_on;
+-	}
 +static int an8801_pbus_update_bits(struct phy_device *phydev, u32 addr,
 +				   u32 mask, u32 set)
 +{
 +	struct mii_bus *bus = phydev->mdio.bus;
 +	u32 old, new;
 +	int err;
-+
+ 
+-	/*
+-	 * The EN8801S has a fixed hardware blink period. Report the effective
+-	 * timing to the LED core, just like the MediaTek PHY helpers do.
+-	 */
+-	*delay_on = 50;
+-	*delay_off = 50;
 +	airoha_mdio_lock(bus);
 +	err = __an8801_pbus_read(phydev, addr, &old);
 +	if (err)
 +		goto unlock;
-+
+ 
+-	priv->led_control[index] = EN8801S_LED_CONTROL_BLINK;
 +	new = (old & ~mask) | (set & mask);
 +	if (new != old)
 +		err = __an8801_pbus_write(phydev, addr, new);
-+
+ 
+-	return en8801s_led_apply_control(phydev, index);
 +unlock:
 +	airoha_mdio_unlock(bus);
 +	return err;
-+}
-+
+ }
+ 
+-static int en8801s_led_hw_is_supported(struct phy_device *phydev, u8 index,
+-				      unsigned long rules)
 +static int en8801s_led_route_gpio(struct phy_device *phydev, u8 index)
-+{
+ {
+-	u16 on_evt, blk_evt;
 +	static const u32 gpio_led_rg[] = { 0x1870, 0x1874, 0x1878 };
 +	struct air8801_data *priv = phydev->priv;
 +	struct airoha_leds_config *cfg;
@@ -1236,14 +1072,16 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +	unsigned long reg_value;
 +	int pbus_addr = priv->pbus_addr;
 +	int err;
-+
+ 
+-	if (index >= EN8801S_LEDS)
 +	if (index >= priv->data->max_leds)
 +		return -EINVAL;
 +
 +	cfg = &priv->led_cfg[index];
 +	if (cfg->gpio > priv->data->max_gpio)
-+		return -EINVAL;
-+
+ 		return -EINVAL;
+ 
+-	return en8801s_led_rules_to_events(rules, &on_evt, &blk_evt);
 +	reg_value = airoha_pbus_read(mbus, pbus_addr,
 +				     gpio_led_rg[cfg->gpio / 4]);
 +	LED_SET_GPIO_SEL(cfg->gpio, index, reg_value);
@@ -1262,31 +1100,43 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +	reg_value |= BIT(cfg->gpio);
 +
 +	return airoha_pbus_write(mbus, pbus_addr, 0x186c, reg_value);
-+}
-+
+ }
+ 
+-static int en8801s_led_hw_control_set(struct phy_device *phydev, u8 index,
+-				     unsigned long rules)
 +static int an8801_led_route_gpio(struct phy_device *phydev, u8 index)
-+{
+ {
+-	struct en8801s_priv *priv = phydev->priv;
 +	struct air8801_data *priv = phydev->priv;
-+	struct airoha_leds_config *cfg;
+ 	struct airoha_leds_config *cfg;
+-	u16 on_evt, blk_evt;
 +	u32 reg, mask;
-+	int err;
-+
+ 	int err;
+ 
+-	if (index >= EN8801S_LEDS)
 +	if (index >= priv->data->max_leds)
-+		return -EINVAL;
-+
-+	cfg = &priv->led_cfg[index];
+ 		return -EINVAL;
+ 
+ 	cfg = &priv->led_cfg[index];
 +	if (cfg->gpio > priv->data->max_gpio)
 +		return -EINVAL;
-+
+ 
+-	err = en8801s_led_rules_to_events(rules, &on_evt, &blk_evt);
 +	err = an8801_pbus_update_bits(phydev, 0x10000054,
 +				       BIT(cfg->gpio), BIT(cfg->gpio));
-+	if (err)
-+		return err;
-+
+ 	if (err)
+ 		return err;
+ 
+-	cfg->enable = LED_ENABLE;
+-	cfg->on_cfg = on_evt;
+-	cfg->blk_cfg = blk_evt;
+-	priv->led_rules[index] = rules;
+-	priv->led_control[index] = EN8801S_LED_CONTROL_HW;
 +	reg = an8801_pbus_read(phydev, 0x10000058);
 +	if (reg == INVALID_DATA)
 +		return -EIO;
-+
+ 
+-	return en8801s_led_apply_control(phydev, index);
 +	mask = GENMASK(cfg->gpio * 3 + 2, cfg->gpio * 3);
 +	reg &= ~mask;
 +	reg |= (u32)index << (cfg->gpio * 3);
@@ -1296,23 +1146,35 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +
 +	return an8801_pbus_update_bits(phydev, 0x10000070,
 +					 BIT(cfg->gpio), 0);
-+}
-+
+ }
+ 
+-static int en8801s_led_hw_control_get(struct phy_device *phydev, u8 index,
+-				     unsigned long *rules)
 +static int an8801_led_init(struct phy_device *phydev)
-+{
+ {
+-	struct en8801s_priv *priv = phydev->priv;
 +	struct air8801_data *priv = phydev->priv;
 +	u16 blink_duration = AN8801_LED_BLINK_UNIT << AIROHA_LED_BLK_DUR_64M;
 +	int i, err;
-+
+ 
+-	if (index >= EN8801S_LEDS)
+-		return -EINVAL;
 +	priv->leds_initialized = false;
-+
+ 
+-	if (!rules)
+-		return 0;
 +	err = phy_write_mmd(phydev, MDIO_MMD_VEND2, LED_BLK_DUR, blink_duration);
 +	if (err)
 +		return err;
 +	err = phy_write_mmd(phydev, MDIO_MMD_VEND2, LED_ON_DUR, blink_duration >> 1);
 +	if (err)
 +		return err;
-+
+ 
+-	if (priv->led_cfg[index].enable == LED_ENABLE &&
+-	    priv->led_control[index] == EN8801S_LED_CONTROL_HW)
+-		*rules = priv->led_rules[index];
+-	else
+-		*rules = 0;
 +	err = airoha_led_set_mode(phydev, AIROHA_LED_MODE_USER_DEFINE);
 +	if (err)
 +		return err;
@@ -1322,45 +1184,40 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +		u16 on_evt, blk_evt;
 +
 +		err = airoha_led_set_state(phydev, i, cfg->enable);
- 		if (err)
- 			return err;
++		if (err)
++			return err;
 +		if (cfg->enable != true)
 +			continue;
- 
--		pbus_data = airoha_pbus_read(mbus, pbus_addr, 0x1900);
--		dev_dbg(dev, "After 0x1900 0x%lx", pbus_data);
--		pbus_data = airoha_pbus_read(mbus, pbus_addr, 0x19a8);
--		dev_dbg(dev, "Before 19a8 0x%lx", pbus_data);
--		err = airoha_pbus_write(mbus, pbus_addr,
--				0x19a8, pbus_data & ~BIT(16));
++
 +		err = an8801_led_route_gpio(phydev, i);
- 		if (err)
- 			return err;
- 
--		pbus_data = airoha_pbus_read(mbus, pbus_addr, 0x19a8);
--		dev_dbg(dev, "After 19a8 0x%lx", pbus_data);
++		if (err)
++			return err;
++
 +		air8801_led_get_control_events(priv, i, &on_evt, &blk_evt);
 +		err = airoha_led_set_usr_def(phydev, i, cfg->pol,
 +					     on_evt, blk_evt);
 +		if (err)
 +			return err;
- 	}
++	}
  
--	pbus_data = airoha_pbus_read(mbus, pbus_addr, EN8801S_RG_SMI_ADDR); /* SMI ADDR */
--	pbus_data = (pbus_data & 0xffff0000) |
--		     ((unsigned long)pbus_addr << 8) |
--		     (unsigned long)phydev_phy_addr(phydev);
--	dev_dbg(dev, "SMI_ADDR=%lx (renew)", pbus_data);
--	err = airoha_pbus_write(mbus, pbus_addr, EN8801S_RG_SMI_ADDR, pbus_data);
 +	priv->leds_initialized = true;
-+	return 0;
-+}
-+
+ 	return 0;
+ }
+ 
+-static int en8801s_led_polarity_set(struct phy_device *phydev, int index,
+-				   unsigned long modes)
 +static int an8801_ack_interrupt(struct phy_device *phydev)
-+{
+ {
+-	const unsigned long supported = BIT(PHY_LED_ACTIVE_LOW) |
+-					BIT(PHY_LED_ACTIVE_HIGH);
+-	struct en8801s_priv *priv = phydev->priv;
+-	struct airoha_leds_config *cfg;
+-	bool active_low, active_high;
 +	u32 status;
 +	int err;
-+
+ 
+-	if (index < 0 || index >= EN8801S_LEDS)
+-		return -EINVAL;
 +	err = an8801_pbus_write(phydev, 0x10285404, 0x102);
 +	if (err)
 +		return err;
@@ -1374,24 +1231,23 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +	if (err)
 +		return err;
 +	err = an8801_pbus_write(phydev, 0x10285404, 0x12);
- 	if (err)
- 		return err;
++	if (err)
++		return err;
  
--	mdelay(10);
--	retry = MAX_RETRY;
--	while (1) {
--		mdelay(10);
--		reg_value = phy_read(phydev, MII_PHYSID2);
--		if (en8801s_phy_id2_match(reg_value)) {
--			dev_dbg(dev, "PHY ID2 0x%04x ready", reg_value);
--			break; /* wait GPHY ready */
+-	cfg = &priv->led_cfg[index];
 +	return an8801_pbus_write(phydev, 0x10285704, 0x1f);
 +}
-+
+ 
+-	if (modes & ~supported)
+-		return -EOPNOTSUPP;
 +static int an8801_config_intr(struct phy_device *phydev)
 +{
 +	int err;
-+
+ 
+-	active_low = modes & BIT(PHY_LED_ACTIVE_LOW);
+-	active_high = modes & BIT(PHY_LED_ACTIVE_HIGH);
+-	if (active_low == active_high)
+-		return -EINVAL;
 +	if (phydev->interrupts == PHY_INTERRUPT_ENABLED) {
 +		err = an8801_pbus_write(phydev, 0x1000007c,
 +					  BIT(AN8801_INTERRUPT_GPIO) << 16);
@@ -1406,45 +1262,73 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +	}
 +	if (err)
 +		return err;
-+
+ 
+-	cfg->pol = active_low ? AIROHA_ACTIVE_LOW : AIROHA_ACTIVE_HIGH;
 +	return an8801_ack_interrupt(phydev);
 +}
-+
+ 
+-	if (cfg->enable != LED_ENABLE)
+-		return 0;
 +static int an8801_did_interrupt(struct phy_device *phydev)
 +{
 +	u32 status;
 +	int err;
-+
+ 
+-	return en8801s_led_apply_control(phydev, index);
 +	err = an8801_pbus_read_checked(phydev, 0x10285704, &status);
 +	if (err)
 +		return err;
 +
 +	return !!(status & 0x11);
-+}
-+
+ }
+ 
+-static int en8801s_phy_process(struct phy_device *phydev)
 +static irqreturn_t an8801_handle_interrupt(struct phy_device *phydev)
-+{
+ {
+-	struct mii_bus *mbus = phydev_mdio_bus(phydev);
+-	unsigned long reg_value = 0;
+-	int err = 0;
+-	int pbus_addr = phydev_pbus_addr(phydev);
 +	int err;
-+
+ 
+-	reg_value = airoha_pbus_read(mbus, pbus_addr, 0x19e0);
+-	reg_value |= BIT(0);
+-	err = airoha_pbus_write(mbus, pbus_addr, 0x19e0, reg_value);
 +	err = an8801_did_interrupt(phydev);
 +	if (err <= 0)
 +		return IRQ_NONE;
 +
 +	err = an8801_ack_interrupt(phydev);
-+	if (err)
+ 	if (err)
+-		return err;
 +		return IRQ_NONE;
-+
+ 
+-	reg_value = airoha_pbus_read(mbus, pbus_addr, 0x19e0);
+-	reg_value &= ~BIT(0);
+-	return airoha_pbus_write(mbus, pbus_addr, 0x19e0, reg_value);
 +	phy_trigger_machine(phydev);
 +	return IRQ_HANDLED;
-+}
-+
+ }
+ 
+-static int en8801s_phase1_init(struct phy_device *phydev)
 +static int an8801_find_closest_r50(const u16 *table, size_t size, u16 target)
-+{
+ {
+-	struct en8801s_priv *priv = phydev->priv;
+-	struct mii_bus *mbus = phydev_mdio_bus(phydev);
+-	struct device *dev = priv->dev;
+-	unsigned long pbus_data;
+-	int pbus_addr;
+-	u16 reg_value;
+-	int retry, err = 0;
 +	int left = 0, right = size - 1;
-+
+ 
+-	priv->count = 1;
+-	msleep(1000);
+-	dev_dbg(priv->dev, "phase1 init");
 +	while (left <= right) {
 +		int mid = left + ((right - left) >> 1);
-+
+ 
+-	err = en8801s_find_pbus_addr(phydev);
 +		if (table[mid] == target)
 +			return mid;
 +		if (table[mid] < target)
@@ -1493,9 +1377,11 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +	cl45_value = (cl45_value & GENMASK(15, 10)) + (6 << 10);
 +	err = phy_modify_mmd(phydev, AN8801_MMD_VSPEC1, 0x12,
 +			     GENMASK(15, 10), cl45_value);
-+	if (err)
-+		return err;
-+
+ 	if (err)
+ 		return err;
+ 
+-	pbus_addr = priv->pbus_addr;
+-	err = airoha_pbus_write(mbus, pbus_addr, EN8801S_RG_BUCK_CTL, 0x03);
 +	val = phy_read_mmd(phydev, AN8801_MMD_VSPEC1, 0x16);
 +	if (val < 0)
 +		return val;
@@ -1504,9 +1390,12 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +	cl45_value = (temp_cl45 & GENMASK(15, 10)) + (9 << 10);
 +	cl45_value |= (temp_cl45 & GENMASK(5, 0)) + 6;
 +	err = phy_modify_mmd(phydev, AN8801_MMD_VSPEC1, 0x16, mask, cl45_value);
-+	if (err)
-+		return err;
-+
+ 	if (err)
+ 		return err;
+ 
+-	pbus_data = airoha_pbus_read(mbus, pbus_addr, EN8801S_RG_PROD_VER);
+-	priv->pro_version = pbus_data & 0xf;
+-	dev_dbg(dev, "version: %d", priv->pro_version);
 +	val = phy_read_mmd(phydev, AN8801_MMD_VSPEC1, 0x17);
 +	if (val < 0)
 +		return val;
@@ -1516,7 +1405,10 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +			     GENMASK(13, 8), cl45_value);
 +	if (err)
 +		return err;
-+
+ 
+-	mdelay(10);
+-	pbus_data = (airoha_pbus_read(mbus, pbus_addr, EN8801S_RG_LTR_CTL) & 0xfffffffc) | BIT(2);
+-	err = airoha_pbus_write(mbus, pbus_addr, EN8801S_RG_LTR_CTL, pbus_data);
 +	val = phy_read_mmd(phydev, AN8801_MMD_VSPEC1, 0x18);
 +	if (val < 0)
 +		return val;
@@ -1525,9 +1417,15 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +	cl45_value = (temp_cl45 & GENMASK(13, 8)) + (9 << 8);
 +	cl45_value |= (temp_cl45 & GENMASK(5, 0)) + 6;
 +	err = phy_modify_mmd(phydev, AN8801_MMD_VSPEC1, 0x18, mask, cl45_value);
-+	if (err)
-+		return err;
-+
+ 	if (err)
+ 		return err;
+ 
+-	/* Write phy polarity */
+-	mdelay(500);
+-	pbus_data &= ~(BIT(2) | GENMASK(1, 0));
+-	pbus_data |= EN8801S_POLARITY(true, priv->rx_reverse) |
+-		     EN8801S_POLARITY(false, priv->tx_reverse);
+-	err = airoha_pbus_write(mbus, pbus_addr, EN8801S_RG_LTR_CTL, pbus_data);
 +	val = phy_read_mmd(phydev, AN8801_MMD_VSPEC1, 0x19);
 +	if (val < 0)
 +		return val;
@@ -1535,9 +1433,14 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +	cl45_value = (cl45_value & GENMASK(13, 8)) + (6 << 8);
 +	err = phy_modify_mmd(phydev, AN8801_MMD_VSPEC1, 0x19,
 +			     GENMASK(13, 8), cl45_value);
-+	if (err)
-+		return err;
-+
+ 	if (err)
+ 		return err;
+ 
+-	mdelay(500);
+-	if (priv->pro_version == 4) {
+-		pbus_data = airoha_pbus_read(mbus, pbus_addr, 0x1900);
+-		dev_dbg(dev, "Before 0x1900 0x%lx", pbus_data);
+-		err = airoha_pbus_write(mbus, pbus_addr, 0x1900, 0x101009f);
 +	val = phy_read_mmd(phydev, AN8801_MMD_VSPEC1, 0x20);
 +	if (val < 0)
 +		return val;
@@ -1581,10 +1484,16 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +	for (i = 0; i < ARRAY_SIZE(init); i++) {
 +		err = phy_write_mmd(phydev, AN8801_MMD_VSPEC1,
 +				    init[i].reg, init[i].val);
-+		if (err)
-+			return err;
+ 		if (err)
+ 			return err;
 +	}
-+
+ 
+-		pbus_data = airoha_pbus_read(mbus, pbus_addr, 0x1900);
+-		dev_dbg(dev, "After 0x1900 0x%lx", pbus_data);
+-		pbus_data = airoha_pbus_read(mbus, pbus_addr, 0x19a8);
+-		dev_dbg(dev, "Before 19a8 0x%lx", pbus_data);
+-		err = airoha_pbus_write(mbus, pbus_addr,
+-				0x19a8, pbus_data & ~BIT(16));
 +	return 0;
 +}
 +
@@ -1630,18 +1539,26 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +			value |= AN8801_RGMII_RXDELAY_ALIGN;
 +		value |= AN8801_RGMII_RXDELAY_FORCE;
 +		err = an8801_pbus_write(phydev, 0x1021c02c, value);
-+		if (err)
-+			return err;
+ 		if (err)
+ 			return err;
 +	}
-+
+ 
+-		pbus_data = airoha_pbus_read(mbus, pbus_addr, 0x19a8);
+-		dev_dbg(dev, "After 19a8 0x%lx", pbus_data);
 +	if (priv->txdelay_force) {
 +		value = priv->txdelay_step & AN8801_RGMII_DELAY_STEP_MASK;
 +		value |= AN8801_RGMII_TXDELAY_FORCE;
 +		err = an8801_pbus_write(phydev, 0x1021c024, value);
 +		if (err)
 +			return err;
-+	}
-+
+ 	}
+ 
+-	pbus_data = airoha_pbus_read(mbus, pbus_addr, EN8801S_RG_SMI_ADDR); /* SMI ADDR */
+-	pbus_data = (pbus_data & 0xffff0000) |
+-		     ((unsigned long)pbus_addr << 8) |
+-		     (unsigned long)phydev_phy_addr(phydev);
+-	dev_dbg(dev, "SMI_ADDR=%lx (renew)", pbus_data);
+-	err = airoha_pbus_write(mbus, pbus_addr, EN8801S_RG_SMI_ADDR, pbus_data);
 +	return 0;
 +}
 +
@@ -1663,7 +1580,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +			if (err)
 +				return err;
 +			mdelay(80);
- 		}
++		}
 +	} else {
 +		static const struct {
 +			u32 reg;
@@ -1684,21 +1601,25 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +				return err;
 +		}
 +	}
- 
--		retry--;
--		if (retry == 0) {
--			dev_err(dev, "Initialize fail! phy=0x%x pbus=0x%x PHYSID2=0x%04x expected 0x%04x/0x%04x",
--				phydev_phy_addr(phydev), pbus_addr, reg_value, EN8801SC_PHY_ID2, EN8801SN_PHY_ID2);
--			return -ETIMEDOUT;
++
 +	pbus_value = an8801_pbus_read(phydev, 0x1022a0f8);
 +	if (pbus_value == INVALID_DATA)
 +		return -EIO;
 +	pbus_value &= ~GENMASK(1, 0);
 +	pbus_value |= priv->polarity;
 +	err = an8801_pbus_write(phydev, 0x1022a0f8, pbus_value);
-+	if (err)
-+		return err;
-+
+ 	if (err)
+ 		return err;
+ 
+-	mdelay(10);
+-	retry = MAX_RETRY;
+-	while (1) {
+-		mdelay(10);
+-		reg_value = phy_read(phydev, MII_PHYSID2);
+-		if (en8801s_phy_id2_match(reg_value)) {
+-			dev_dbg(dev, "PHY ID2 0x%04x ready", reg_value);
+-			break; /* wait GPHY ready */
+-		}
 +	err = phy_write_mmd(phydev, AN8801_MMD_VSPEC2, 0x600, 0x1e);
 +	if (err)
 +		return err;
@@ -1708,7 +1629,12 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +	err = phy_write_mmd(phydev, MDIO_MMD_AN, 60, 0);
 +	if (err)
 +		return err;
-+
+ 
+-		retry--;
+-		if (retry == 0) {
+-			dev_err(dev, "Initialize fail! phy=0x%x pbus=0x%x PHYSID2=0x%04x expected 0x%04x/0x%04x",
+-				phydev_phy_addr(phydev), pbus_addr, reg_value, EN8801SC_PHY_ID2, EN8801SN_PHY_ID2);
+-			return -ETIMEDOUT;
 +	err = an8801_led_init(phydev);
 +	if (err)
 +		return err;
@@ -1809,18 +1735,24 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +			err = an8801_pbus_write(phydev, 0x10220000, reg_value);
 +			if (err)
 +				return err;
-+		}
-+	}
-+
+ 		}
+ 	}
+ 
+-	/* Software Reset PHY */
+-	reg_value = phy_read(phydev, MII_BMCR);
+-	reg_value |= BMCR_RESET;
+-	err = phy_write(phydev, MII_BMCR, reg_value);
 +	if (pre_speed == phydev->speed || !phydev->link)
 +		return 0;
 +
 +	pre_speed = phydev->speed;
 +	err = phy_write_mmd(phydev, AN8801_MMD_VSPEC2,
 +			    AN8801_PHY_PRE_SPEED_REG, pre_speed);
-+	if (err)
-+		return err;
-+
+ 	if (err)
+ 		return err;
+ 
+-	retry = MAX_RETRY;
+-	do {
 +	if (priv->sgmii_mode == AN8801_SGMII_AN) {
 +		for (retry = AN8801_MAX_SGMII_AN_RETRY; retry; retry--) {
 +			reg_value = an8801_pbus_read(phydev, 0x10220b04);
@@ -1830,7 +1762,12 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +				break;
 +			mdelay(1);
 +		}
-+		mdelay(10);
+ 		mdelay(10);
+-		reg_value = phy_read(phydev, MII_BMCR);
+-		retry--;
+-		if (retry == 0) {
+-			dev_err(dev, "Reset fail !");
+-			return -ETIMEDOUT;
 +
 +		switch (pre_speed) {
 +		case SPEED_1000:
@@ -1843,17 +1780,28 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +			reg_value = 0xd001;
 +			break;
  		}
+-	} while (reg_value & BMCR_RESET);
 +		err = an8801_pbus_write(phydev, 0x10220010, reg_value);
 +		if (err)
 +			return err;
-+
+ 
+-	phydev->dev_flags = PHY_STATE_INIT;
+-	dev_dbg(dev, "Phase1 initialize OK !");
 +		reg_value = an8801_pbus_read(phydev, 0x10220000);
 +		if (reg_value == INVALID_DATA)
 +			return -EIO;
 +		reg_value |= AN8801_SGMII_AN_RESET | AN8801_SGMII_AN_RESTART;
 +		return an8801_pbus_write(phydev, 0x10220000, reg_value);
 +	}
-+
+ 
+-	if (priv->pro_version == 4) {
+-		err = en8801s_phase2_init(phydev);
+-		if (err != 0) {
+-			dev_err(dev, "en8801_phase2_init failed");
+-			phydev->dev_flags = PHY_STATE_FAIL;
+-			return 0;
+-		}
+-		phydev->dev_flags = PHY_STATE_PROCESS;
 +	switch (pre_speed) {
 +	case SPEED_1000:
 +		err = an8801_pbus_write(phydev, 0x102260e4, 0xff11);
@@ -1918,10 +1866,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  	}
 +}
  
--	/* Software Reset PHY */
--	reg_value = phy_read(phydev, MII_BMCR);
--	reg_value |= BMCR_RESET;
--	err = phy_write(phydev, MII_BMCR, reg_value);
+-	return 0;
 +static int an8801r_read_status(struct phy_device *phydev)
 +{
 +	int pre_speed = phydev->speed;
@@ -1929,25 +1874,15 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +	int err;
 +
 +	err = genphy_read_status(phydev);
- 	if (err)
- 		return err;
++	if (err)
++		return err;
 +	if (!phydev->link) {
 +		phydev->speed = 0;
 +		return 0;
 +	}
 +	if (pre_speed == phydev->speed)
 +		return 0;
- 
--	retry = MAX_RETRY;
--	do {
--		mdelay(10);
--		reg_value = phy_read(phydev, MII_BMCR);
--		retry--;
--		if (retry == 0) {
--			dev_err(dev, "Reset fail !");
--			return -ETIMEDOUT;
--		}
--	} while (reg_value & BMCR_RESET);
++
 +	value = an8801_pbus_read(phydev, 0x10005054);
 +	if (value == INVALID_DATA)
 +		return -EIO;
@@ -1955,20 +1890,10 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +		value |= BIT(0);
 +	else
 +		value &= ~BIT(0);
- 
--	phydev->dev_flags = PHY_STATE_INIT;
--	dev_dbg(dev, "Phase1 initialize OK !");
++
 +	return an8801_pbus_write(phydev, 0x10005054, value);
 +}
- 
--	if (priv->pro_version == 4) {
--		err = en8801s_phase2_init(phydev);
--		if (err != 0) {
--			dev_err(dev, "en8801_phase2_init failed");
--			phydev->dev_flags = PHY_STATE_FAIL;
--			return 0;
--		}
--		phydev->dev_flags = PHY_STATE_PROCESS;
++
 +static int an8801_read_status(struct phy_device *phydev)
 +{
 +	switch (phydev->interface) {
@@ -1978,10 +1903,9 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +		return an8801r_read_status(phydev);
 +	default:
 +		return -EOPNOTSUPP;
- 	}
++	}
 +}
- 
--	return 0;
++
 +static int en8801s_phy_process(struct phy_device *phydev)
 +{
 +	struct air8801_data *priv = phydev->priv;
@@ -2017,7 +1941,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  	int cl22_value;
  	int retry, err = 0;
  
-@@ -1342,80 +1925,80 @@ static int en8801s_phase2_init(struct phy_device *phydev)
+@@ -1342,80 +1925,80 @@ static int en8801s_phase2_init(struct ph
  	if (err)
  		return err;
  
@@ -2119,7 +2043,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  	if (err)
  		return err;
  
-@@ -1432,24 +2015,17 @@ static int en8801s_phase2_init(struct phy_device *phydev)
+@@ -1432,24 +2015,17 @@ static int en8801s_phase2_init(struct ph
  	}
  
  	pbus_data = airoha_pbus_read(mbus, pbus_addr, 0x1c38); /* RAW#2 */
@@ -2152,7 +2076,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  	if (err)
  		return err;
  
-@@ -1470,7 +2046,7 @@ static int en8801s_phase2_init(struct phy_device *phydev)
+@@ -1470,7 +2046,7 @@ static int en8801s_phase2_init(struct ph
  	else
  		reg_1e_324 &= ~DEV1E_324_SMI_DET_DEGLITCH_OFF;
  
@@ -2161,7 +2085,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  	if (err)
  		return err;
  
-@@ -1478,11 +2054,11 @@ static int en8801s_phase2_init(struct phy_device *phydev)
+@@ -1478,11 +2054,11 @@ static int en8801s_phase2_init(struct ph
  	if (err != 0)
  		dev_err(dev, "en8801s_led_init fail (err:%d) !", err);
  
@@ -2176,7 +2100,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  		pbus_data = airoha_pbus_read(mbus, pbus_addr, 0x1960);
  		if (0xa == ((pbus_data & 0x07c00000) >> 22)) {
  			pbus_data = (pbus_data & 0xf83fffff) | (0xc << 22);
-@@ -1521,17 +2097,141 @@ static int en8801s_phase2_init(struct phy_device *phydev)
+@@ -1521,17 +2097,141 @@ static int en8801s_phase2_init(struct ph
  	return 0;
  }
  
@@ -2322,7 +2246,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  		preSpeed = phydev->speed = 0;
  
  	if (phydev->dev_flags == PHY_STATE_PROCESS) {
-@@ -1540,9 +2240,9 @@ static int en8801s_read_status(struct phy_device *phydev)
+@@ -1540,9 +2240,9 @@ static int en8801s_read_status(struct ph
  	}
  
  	if (phydev->dev_flags == PHY_STATE_INIT) {
@@ -2335,7 +2259,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  				err = en8801s_phase2_init(phydev);
  				if (err != 0) {
  					dev_err(dev, "en8801_phase2_init failed");
-@@ -1552,10 +2252,10 @@ static int en8801s_read_status(struct phy_device *phydev)
+@@ -1552,10 +2252,10 @@ static int en8801s_read_status(struct ph
  				phydev->dev_flags = PHY_STATE_PROCESS;
  			}
  		}
@@ -2348,7 +2272,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  		preSpeed = phydev->speed;
  
  		if (preSpeed == SPEED_10) {
-@@ -1661,90 +2361,158 @@ static int en8801s_read_status(struct phy_device *phydev)
+@@ -1661,90 +2361,158 @@ static int en8801s_read_status(struct ph
  	return err;
  }
  
@@ -2385,6 +2309,15 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +	if (!priv->data)
 +		return dev_err_probe(dev, -EINVAL,
 +				     "missing PHY data");
++
++	if (!priv->data->max_leds || !priv->data->default_leds_config)
++		return dev_err_probe(dev, -EINVAL,
++				     "invalid PHY LED data");
++
++	priv->led_cfg = devm_kcalloc(dev, priv->data->max_leds,
++				      sizeof(*priv->led_cfg), GFP_KERNEL);
++	if (!priv->led_cfg)
++		return -ENOMEM;
  
 -	if (!err) {
 -		if (pbus_addr >= PHY_MAX_ADDR) {
@@ -2393,9 +2326,10 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 -					     "invalid PBUS address %#x\n",
 -					     pbus_addr);
 -		}
-+	if (!priv->data->max_leds || !priv->data->default_leds_config)
-+		return dev_err_probe(dev, -EINVAL,
-+				     "invalid PHY LED data");
++	priv->led_control = devm_kcalloc(dev, priv->data->max_leds,
++				          sizeof(*priv->led_control), GFP_KERNEL);
++	if (!priv->led_control)
++		return -ENOMEM;
  
 -		pbus_addr_from_firmware = true;
 -		dev_info(dev, "firmware PBUS address is %#x", pbus_addr);
@@ -2404,22 +2338,12 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 -		return dev_err_probe(dev, err,
 -				     "failed to read PBUS address property\n");
 -	}
-+	priv->led_cfg = devm_kcalloc(dev, priv->data->max_leds,
-+				      sizeof(*priv->led_cfg), GFP_KERNEL);
-+	if (!priv->led_cfg)
-+		return -ENOMEM;
-+
-+	priv->led_control = devm_kcalloc(dev, priv->data->max_leds,
-+				          sizeof(*priv->led_control), GFP_KERNEL);
-+	if (!priv->led_control)
-+		return -ENOMEM;
- 
--	priv->count = 0;
 +	priv->led_rules = devm_kcalloc(dev, priv->data->max_leds,
 +				        sizeof(*priv->led_rules), GFP_KERNEL);
 +	if (!priv->led_rules)
 +		return -ENOMEM;
-+
+ 
+-	priv->count = 0;
 +	phydev->priv = priv;
 +	priv->fail_starts = 0;
  	priv->first_init = true;
@@ -2441,8 +2365,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +		priv->polarity = AN8801_POL_TX_NOR_RX_NOR;
 +		priv->surge = AN8801_SURGE_0R;
 +		priv->sgmii_mode = AN8801_SGMII_AN;
- 
--	dev_dbg(dev, "EN8801S initialized, PHY addr 0x%lx", phy_addr);
++
 +		if (device_property_present(dev, "airoha,polarity")) {
 +			err = device_property_read_u32(dev, "airoha,polarity", &val);
 +			if (err)
@@ -2453,8 +2376,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +			priv->polarity = val;
 +		}
  
--	return 0;
--}
+-	dev_dbg(dev, "EN8801S initialized, PHY addr 0x%lx", phy_addr);
 +		if (device_property_present(dev, "airoha,surge")) {
 +			err = device_property_read_u32(dev, "airoha,surge", &val);
 +			if (err)
@@ -2465,13 +2387,8 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +			priv->surge = val;
 +		}
  
--static int airoha_mmd_read(struct phy_device *phydev,
--			int devad, u16 reg)
--{
--	struct mii_bus *mbus = phydev_mdio_bus(phydev);
--	int phy_addr = phydev_phy_addr(phydev);
--	int err = 0;
--	u16 cl45_value;
+-	return 0;
+-}
 +		if (device_property_present(dev, "airoha,sgmii-mode")) {
 +			err = device_property_read_u32(dev, "airoha,sgmii-mode", &val);
 +			if (err)
@@ -2482,9 +2399,13 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +			priv->sgmii_mode = val;
 +		}
  
--	err = __airoha_cl45_read(mbus, phy_addr, devad, reg, &cl45_value);
--	if (err)
--		return err;
+-static int airoha_mmd_read(struct phy_device *phydev,
+-			int devad, u16 reg)
+-{
+-	struct mii_bus *mbus = phydev_mdio_bus(phydev);
+-	int phy_addr = phydev_phy_addr(phydev);
+-	int err = 0;
+-	u16 cl45_value;
 +		if (device_property_present(dev, "airoha,rxclk-delay")) {
 +			err = device_property_read_u32(dev, "airoha,rxclk-delay", &val);
 +			if (err)
@@ -2497,7 +2418,10 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +			priv->rxdelay_align =
 +				device_property_present(dev, "airoha,rxclk-delay-align");
 +		}
-+
+ 
+-	err = __airoha_cl45_read(mbus, phy_addr, devad, reg, &cl45_value);
+-	if (err)
+-		return err;
 +		if (device_property_present(dev, "airoha,txclk-delay")) {
 +			err = device_property_read_u32(dev, "airoha,txclk-delay", &val);
 +			if (err)
@@ -2526,8 +2450,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +						     "invalid PBUS address %#x\n",
 +						     pbus_addr);
 +			}
- 
--	return cl45_value;
++
 +			pbus_addr_from_firmware = true;
 +			dev_info(dev, "firmware PBUS address is %#x", pbus_addr);
 +		} else if (err != -EINVAL) {
@@ -2547,7 +2470,8 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +		dev_dbg(dev, "EN8801S initialized, PHY addr 0x%lx", phy_addr);
 +		break;
 +	}
-+
+ 
+-	return cl45_value;
 +	air8801_led_set_defaults(priv);
 +	return 0;
  }
@@ -2567,7 +2491,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  
  	if (MDIO_MMD_AN == devad && MDIO_AN_EEE_ADV == reg) {
  		if (val == 0) {
-@@ -1773,57 +2541,148 @@ static int airoha_mmd_write(struct phy_device *phydev,
+@@ -1773,57 +2541,148 @@ static int airoha_mmd_write(struct phy_d
  			}
  		}
  	}
@@ -2654,7 +2578,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +};
 +
  static struct phy_driver Airoha_driver[] = {
-+	{
+ 	{
 +		PHY_ID_MATCH_MODEL(AN8801_PHY_ID),
 +		.features		= PHY_GBIT_FEATURES,
 +		.name			= "Airoha AN8801",
@@ -2674,7 +2598,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
 +		.led_polarity_set	= air8801_led_polarity_set,
 +		.driver_data		= &an8801_data,
 +	},
- 	{
++	{
  		PHY_ID_MATCH_EXACT(EN8801SC_PHY_ID),
  		.features		= PHY_GBIT_FEATURES,
  		.name			= "Airoha EN8801SC",
@@ -2741,7 +2665,7 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  	{ PHY_ID_MATCH_EXACT(EN8801SC_PHY_ID) },
  	{ PHY_ID_MATCH_EXACT(EN8801SN_PHY_ID) },
  	{ }
-@@ -1831,7 +2690,7 @@ static const struct mdio_device_id __maybe_unused en8801s_tbl[] = {
+@@ -1831,7 +2690,7 @@ static const struct mdio_device_id __may
  
  MODULE_DEVICE_TABLE(mdio, en8801s_tbl);
  
@@ -2750,4 +2674,3 @@ diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
  MODULE_AUTHOR("Airoha");
  MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
  MODULE_LICENSE("GPL");
-

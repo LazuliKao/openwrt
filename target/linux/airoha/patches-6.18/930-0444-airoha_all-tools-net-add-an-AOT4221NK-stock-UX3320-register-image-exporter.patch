@@ -21,7 +21,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  tools/net/optical/ux3320-stock-dump.c              | 100 +++++++++++++++++++
  3 files changed, 212 insertions(+)
 
-diff --git a/Documentation/networking/device_drivers/ethernet/index.rst b/Documentation/networking/device_drivers/ethernet/index.rst
 --- a/Documentation/networking/device_drivers/ethernet/index.rst
 +++ b/Documentation/networking/device_drivers/ethernet/index.rst
 @@ -60,6 +60,7 @@ Contents:
@@ -32,8 +31,6 @@ diff --git a/Documentation/networking/device_drivers/ethernet/index.rst b/Docume
     wangxun/txgbe
     wangxun/txgbevf
     wangxun/ngbe
-diff --git a/Documentation/networking/device_drivers/ethernet/ux3320.rst b/Documentation/networking/device_drivers/ethernet/ux3320.rst
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/networking/device_drivers/ethernet/ux3320.rst
 @@ -0,0 +1,111 @@
@@ -148,8 +145,6 @@ new file mode 100644
 +Use this provider in place of the experimental EN757x-core UX3320 provider
 +in PR #99; the new compatible is ``ux,ux3320b1`` rather than
 +``airoha,ux3320``. Other MAC/PHY commits from that PR are independent.
-diff --git a/tools/net/optical/ux3320-stock-dump.c b/tools/net/optical/ux3320-stock-dump.c
-new file mode 100644
 --- /dev/null
 +++ b/tools/net/optical/ux3320-stock-dump.c
 @@ -0,0 +1,100 @@
@@ -253,4 +248,3 @@ new file mode 100644
 +	unlink(argv[1]);
 +	return 1;
 +}
-

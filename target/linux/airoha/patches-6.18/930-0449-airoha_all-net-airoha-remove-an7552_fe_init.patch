@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 180 ++++++++++++++++---------------
  1 file changed, 91 insertions(+), 89 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -6613,38 +6613,22 @@ static void airoha_fe_pse_iq_init(struct airoha_eth *eth)
+@@ -6613,38 +6613,22 @@ static void airoha_fe_pse_iq_init(struct
  		      FIELD_PREP(PSE_IQ_RES2_P4_MASK, 0x34));
  }
  
@@ -27,7 +26,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	airoha_fe_wr(eth, eth->soc->pse_fq_cfg, 0x500);
 -	airoha_fe_wr(eth, REG_FE_RST_GLO_CFG, FE_RST_CORE_MASK);
 -	usleep_range(1000, 2000);
--
+ 
 -	/* The SDK leaves the OQ reservations at their silicon defaults. */
 -	airoha_fe_wr(eth, AN7552_PSE_SHARE_USED_THD, 0x01e001f4);
 -	airoha_fe_wr(eth, REG_FE_PCE_CFG, 0);
@@ -39,7 +38,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
 -		      CDM_VIP_QSEL_MASK | CDM_OAM_QSEL_MASK,
 -		      FIELD_PREP(CDM_VIP_QSEL_MASK, 4) |
 -		      FIELD_PREP(CDM_OAM_QSEL_MASK, 15));
- 
+-
 -	/* Match fe_set_qdma_fc_map(); PSE port 2, OQs 10 and 11. */
 -	airoha_fe_wr(eth, AN7552_QDMA2_FC_MAPPING5, 0x004b004a);
 -	airoha_fe_clear(eth, REG_FE_CPORT_CFG, FE_CPORT_QUEUE_XFC_MASK);
@@ -61,7 +60,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  }
  
  static int airoha_fe_init(struct airoha_eth *eth)
-@@ -6680,8 +6664,6 @@ static int airoha_fe_init(struct airoha_eth *eth)
+@@ -6680,8 +6664,6 @@ static int airoha_fe_init(struct airoha_
  	}
  
  	airoha_fe_pse_iq_init(eth);
@@ -70,7 +69,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	/* VIP classification is shared by the EcoNet and Airoha FEs.
  	 * EN7516/EN7527/EN7528 additionally use the same 4-bit CRSN layout
-@@ -6700,8 +6682,13 @@ static int airoha_fe_init(struct airoha_eth *eth)
+@@ -6700,8 +6682,13 @@ static int airoha_fe_init(struct airoha_
  
  	airoha_fe_maccr_init(eth);
  
@@ -86,7 +85,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	/* set vip queue selection to ring 1 */
  	airoha_fe_rmw(eth, REG_CDM_FWD_CFG(1),
  		      airoha_is(eth, airoha_en7523) ?
-@@ -6715,49 +6702,46 @@ static int airoha_fe_init(struct airoha_eth *eth)
+@@ -6715,49 +6702,46 @@ static int airoha_fe_init(struct airoha_
  		      airoha_is(eth, airoha_en7523) ?
  		      FIELD_PREP(EN7523_CDM_VIP_QSEL_MASK, 0x4) :
  		      FIELD_PREP(CDM_VIP_QSEL_MASK, 0x4));
@@ -171,7 +170,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		airoha_fe_set(eth, REG_GDM_MISC_CFG,
  			      GDM2_RDM_ACK_WAIT_PREF_MASK |
  			      GDM2_CHN_VLD_MODE_MASK);
-@@ -6789,29 +6773,33 @@ static int airoha_fe_init(struct airoha_eth *eth)
+@@ -6789,29 +6773,33 @@ static int airoha_fe_init(struct airoha_
  		      FIELD_PREP(IP_ASSEMBLE_NBQ_MASK, 22));
  	}
  
@@ -218,7 +217,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	airoha_fe_crsn_qsel_init(eth);
  
-@@ -6827,6 +6815,10 @@ static int airoha_fe_init(struct airoha_eth *eth)
+@@ -6827,6 +6815,10 @@ static int airoha_fe_init(struct airoha_
  		airoha_fe_wr(eth, REG_CDM_FAQ_THR_CFG(2), 0xc40003f0);
  	}
  
@@ -229,7 +228,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	airoha_fe_clear(eth, REG_FE_CPORT_CFG, FE_CPORT_QUEUE_XFC_MASK);
  	if (!airoha_is(eth, airoha_en7523))
  		airoha_fe_set(eth, REG_FE_CPORT_CFG, FE_CPORT_PORT_XFC_MASK);
-@@ -6836,11 +6828,12 @@ static int airoha_fe_init(struct airoha_eth *eth)
+@@ -6836,11 +6828,12 @@ static int airoha_fe_init(struct airoha_
  			      FIELD_PREP(FE_CPORT_FE2SW_IPG, 2));
  	}
  
@@ -247,7 +246,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	/* disable IFC by default */
  	airoha_fe_clear(eth, REG_FE_CSR_IFC_CFG, FE_IFC_EN_MASK);
-@@ -6849,8 +6842,15 @@ static int airoha_fe_init(struct airoha_eth *eth)
+@@ -6849,8 +6842,15 @@ static int airoha_fe_init(struct airoha_
  	if (airoha_is(eth, airoha_en7523))
  		airoha_fe_set(eth, GDM1_BASE_STAG_EN, CPORT_TX_STAG_EN | CPORT_RX_STAG_EN | GDM1_RX_LAN_SPORT);
  
@@ -265,7 +264,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	/* enable Frame Engine interrupts */
  	if (airoha_is(eth, airoha_en7523))
-@@ -6860,6 +6860,8 @@ static int airoha_fe_init(struct airoha_eth *eth)
+@@ -6860,6 +6860,8 @@ static int airoha_fe_init(struct airoha_
  		      GDM2_TX_INTR2_MASK | GDM2_TX_INTR1_MASK |
  		      GDM2_TX_INTR0_MASK | PSE_FQ_EMPTY_MASK);
  
@@ -274,4 +273,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	return airoha_fe_mc_vlan_clear(eth);
  }
  
-

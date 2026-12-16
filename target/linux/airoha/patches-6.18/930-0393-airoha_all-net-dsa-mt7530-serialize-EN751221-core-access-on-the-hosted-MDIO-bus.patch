@@ -33,10 +33,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/dsa/mt7530.h |  2 ++
  2 files changed, 48 insertions(+), 35 deletions(-)
 
-diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
 --- a/drivers/net/dsa/mt7530.c
 +++ b/drivers/net/dsa/mt7530.c
-@@ -57,6 +57,42 @@ mt7530_mutex_unlock(struct mt7530_priv *priv)
+@@ -57,6 +57,42 @@ mt7530_mutex_unlock(struct mt7530_priv *
  		mutex_unlock(&priv->bus->mdio_lock);
  }
  
@@ -79,7 +78,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  static void
  core_write(struct mt7530_priv *priv, u32 reg, u32 val)
  {
-@@ -69,29 +105,11 @@ core_write(struct mt7530_priv *priv, u32 reg, u32 val)
+@@ -69,29 +105,11 @@ core_write(struct mt7530_priv *priv, u32
  	 * normal pseudo-PHY derived from the MDIO switch address.
  	 */
  	if (priv->id == ID_EN751221) {
@@ -113,7 +112,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  		return;
  	}
  
-@@ -132,19 +150,8 @@ core_read(struct mt7530_priv *priv, u32 reg)
+@@ -132,19 +150,8 @@ core_read(struct mt7530_priv *priv, u32
  	int ret;
  
  	/* Same access paths as core_write(). */
@@ -135,7 +134,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  
  	mt7530_mutex_lock(priv);
  	ret = bus->write(bus, MT753X_CTRL_PHY_ADDR(priv->mdiodev->addr),
-@@ -2799,6 +2806,9 @@ int mt7530_setup_mdio(struct mt7530_priv *priv)
+@@ -2799,6 +2806,9 @@ int mt7530_setup_mdio(struct mt7530_priv
  	if (!mnp)
  		ds->user_mii_bus = bus;
  
@@ -145,7 +144,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  	bus->priv = priv;
  	bus->name = KBUILD_MODNAME "-mii";
  	snprintf(bus->id, MII_BUS_ID_SIZE, KBUILD_MODNAME "-%d", idx++);
-@@ -2814,6 +2824,7 @@ int mt7530_setup_mdio(struct mt7530_priv *priv)
+@@ -2814,6 +2824,7 @@ int mt7530_setup_mdio(struct mt7530_priv
  
  	ret = devm_of_mdiobus_register(dev, bus, mnp);
  	if (ret) {
@@ -153,7 +152,6 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  		dev_err(dev, "failed to register MDIO bus: %d\n", ret);
  		if (priv->irq_domain && !mnp)
  			mt7530_free_mdio_irq(priv);
-diff --git a/drivers/net/dsa/mt7530.h b/drivers/net/dsa/mt7530.h
 --- a/drivers/net/dsa/mt7530.h
 +++ b/drivers/net/dsa/mt7530.h
 @@ -889,6 +889,7 @@ struct mt753x_info {
@@ -172,4 +170,3 @@ diff --git a/drivers/net/dsa/mt7530.h b/drivers/net/dsa/mt7530.h
  	struct regmap		*regmap;
  	struct reset_control	*rstc;
  	struct regulator	*core_pwr;
-

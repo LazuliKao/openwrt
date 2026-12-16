@@ -11,7 +11,6 @@ Subject: [PATCH] memory: airoha: update dramc
  drivers/memory/airoha-dramc.c                      | 169 +++++++++++++++++----
  5 files changed, 180 insertions(+), 31 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/memory-controllers/airoha,dramc.yaml b/Documentation/devicetree/bindings/memory-controllers/airoha,dramc.yaml
 --- a/Documentation/devicetree/bindings/memory-controllers/airoha,dramc.yaml
 +++ b/Documentation/devicetree/bindings/memory-controllers/airoha,dramc.yaml
 @@ -39,6 +39,12 @@ properties:
@@ -67,10 +66,9 @@ diff --git a/Documentation/devicetree/bindings/memory-controllers/airoha,dramc.y
  additionalProperties: false
  
  examples:
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
-@@ -103,6 +103,13 @@ timer_hpt: timer@1fbf0400 {
+@@ -103,6 +103,13 @@
  
  
  
@@ -84,10 +82,9 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  	chip_scu: syscon@1fa20000 {
  		compatible = "airoha,chip-scu", "syscon";
  		reg = <0x1fa20000 0x400>;
-diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/en7528.dtsi
 --- a/arch/mips/boot/dts/econet/en7528.dtsi
 +++ b/arch/mips/boot/dts/econet/en7528.dtsi
-@@ -105,6 +105,13 @@ pcie_phy1: pcie-phy@1fac0000 {
+@@ -105,6 +105,13 @@
  			#phy-cells = <0>;
  		};
  
@@ -101,10 +98,9 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  		chip_scu: syscon@1fa20000 {
  			compatible = "airoha,scuclk", "econet,en7528-chip-scu", "syscon";
  			reg = <0x1fa20000 0x400>;
-diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/en7580.dtsi
 --- a/arch/mips/boot/dts/econet/en7580.dtsi
 +++ b/arch/mips/boot/dts/econet/en7580.dtsi
-@@ -152,7 +152,6 @@ pinctrl: pinctrl {
+@@ -152,7 +152,6 @@
  				compatible = "econet,en7580-pinctrl";
  				airoha,chip-scu = <&chip_scu>;
  
@@ -112,7 +108,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  				interrupts = <GIC_SHARED 10 IRQ_TYPE_LEVEL_HIGH>;
  
  				gpio-controller;
-@@ -303,7 +302,6 @@ dramc: memory-controller@1fb24000 {
+@@ -303,7 +302,6 @@
  			reg = <0x1fb24000 0x1000>,
  			      <0x1fb28000 0x1000>;
  			reg-names = "dramc", "ddrphy";
@@ -120,7 +116,6 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  		};
  
  		crypto@1fb70000 {
-diff --git a/drivers/memory/airoha-dramc.c b/drivers/memory/airoha-dramc.c
 --- a/drivers/memory/airoha-dramc.c
 +++ b/drivers/memory/airoha-dramc.c
 @@ -41,6 +41,14 @@
@@ -179,7 +174,7 @@ diff --git a/drivers/memory/airoha-dramc.c b/drivers/memory/airoha-dramc.c
  	const struct airoha_dramc_soc_data *soc;
  	u64 rank_size[AIROHA_MAX_RANKS];
  	u32 mode_register[AIROHA_MAX_MODE_REGISTERS];
-@@ -165,6 +186,34 @@ static u64 airoha_dramc_size(struct airoha_dramc *dramc)
+@@ -165,6 +186,34 @@ static u64 airoha_dramc_size(struct airo
  	return BIT_ULL(boundary) * rank_count;
  }
  
@@ -214,7 +209,7 @@ diff --git a/drivers/memory/airoha-dramc.c b/drivers/memory/airoha-dramc.c
  /**
   * en751221_dramc_type() - read the configured EN751221 DRAM protocol
   * @dramc: DRAM controller state
-@@ -174,15 +223,15 @@ static u64 airoha_dramc_size(struct airoha_dramc *dramc)
+@@ -174,15 +223,15 @@ static u64 airoha_dramc_size(struct airo
   */
  static enum airoha_dram_type en751221_dramc_type(struct airoha_dramc *dramc)
  {
@@ -233,7 +228,7 @@ diff --git a/drivers/memory/airoha-dramc.c b/drivers/memory/airoha-dramc.c
  	    EN751221_DRAMC_DDR2_EN)
  		return AIROHA_DRAM_DDR2;
  
-@@ -190,24 +239,21 @@ static enum airoha_dram_type en751221_dramc_type(struct airoha_dramc *dramc)
+@@ -190,24 +239,21 @@ static enum airoha_dram_type en751221_dr
  }
  
  /**
@@ -265,7 +260,7 @@ diff --git a/drivers/memory/airoha-dramc.c b/drivers/memory/airoha-dramc.c
  	}
  }
  
-@@ -262,25 +308,60 @@ static enum airoha_dram_type en7523_dramc_type(struct airoha_dramc *dramc)
+@@ -262,25 +308,60 @@ static enum airoha_dram_type en7523_dram
  }
  
  /**
@@ -333,7 +328,7 @@ diff --git a/drivers/memory/airoha-dramc.c b/drivers/memory/airoha-dramc.c
  }
  
  /**
-@@ -410,7 +491,12 @@ static ssize_t frequency_show(struct device *dev,
+@@ -410,7 +491,12 @@ static ssize_t frequency_show(struct dev
  			      struct device_attribute *attr, char *buf)
  {
  	struct airoha_dramc *dramc = dev_get_drvdata(dev);
@@ -347,7 +342,7 @@ diff --git a/drivers/memory/airoha-dramc.c b/drivers/memory/airoha-dramc.c
  
  	if (rate < 0)
  		return rate;
-@@ -431,7 +517,12 @@ static ssize_t dram_data_rate_show(struct device *dev,
+@@ -431,7 +517,12 @@ static ssize_t dram_data_rate_show(struc
  				   struct device_attribute *attr, char *buf)
  {
  	struct airoha_dramc *dramc = dev_get_drvdata(dev);
@@ -361,7 +356,7 @@ diff --git a/drivers/memory/airoha-dramc.c b/drivers/memory/airoha-dramc.c
  
  	if (rate < 0)
  		return rate;
-@@ -491,7 +582,16 @@ static ssize_t dram_size_show(struct device *dev,
+@@ -491,7 +582,16 @@ static ssize_t dram_size_show(struct dev
  {
  	struct airoha_dramc *dramc = dev_get_drvdata(dev);
  
@@ -379,7 +374,7 @@ diff --git a/drivers/memory/airoha-dramc.c b/drivers/memory/airoha-dramc.c
  }
  static DEVICE_ATTR_RO(dram_size);
  
-@@ -627,6 +727,9 @@ static umode_t airoha_dramc_attr_is_visible(struct kobject *kobj,
+@@ -627,6 +727,9 @@ static umode_t airoha_dramc_attr_is_visi
  	struct device *dev = kobj_to_dev(kobj);
  	struct airoha_dramc *dramc = dev_get_drvdata(dev);
  
@@ -389,7 +384,7 @@ diff --git a/drivers/memory/airoha-dramc.c b/drivers/memory/airoha-dramc.c
  	if ((attr == &dev_attr_rank_count.attr ||
  	     attr == &dev_attr_rank_sizes.attr) && !dramc->rank_count)
  		return 0;
-@@ -696,12 +799,22 @@ static int airoha_dramc_probe(struct platform_device *pdev)
+@@ -696,12 +799,22 @@ static int airoha_dramc_probe(struct pla
  					     "failed to get chip SCU regmap\n");
  	}
  
@@ -412,7 +407,7 @@ diff --git a/drivers/memory/airoha-dramc.c b/drivers/memory/airoha-dramc.c
  	.rank_config_offset = EN751221_DRAMC_RKCFG,
  	.rank_size_offset = EN751221_DRAMC_RKCFG,
  	.rank_mode_mask = EN751221_DRAMC_RKMODE,
-@@ -725,23 +838,27 @@ static const struct airoha_dramc_soc_data en7523_dramc_data = {
+@@ -725,23 +838,27 @@ static const struct airoha_dramc_soc_dat
  
  static const struct airoha_dramc_soc_data en7528_dramc_data = {
  	.channel_count = 1,
@@ -443,4 +438,3 @@ diff --git a/drivers/memory/airoha-dramc.c b/drivers/memory/airoha-dramc.c
  };
  
  static const struct airoha_dramc_soc_data an7552_an7583_dramc_data = {
-

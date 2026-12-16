@@ -18,7 +18,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_qdma.c        |  3316 -------
  11 files changed, 13613 insertions(+), 13569 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/Makefile
 --- a/drivers/net/ethernet/airoha/Makefile
 +++ b/drivers/net/ethernet/airoha/Makefile
 @@ -4,8 +4,7 @@
@@ -31,8 +30,6 @@ diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/
  airoha-eth-$(CONFIG_NET_AIROHA_PPE_DEBUGFS) += airoha_ppe_debugfs.o
  airoha-eth-$(CONFIG_NET_AIROHA_SOC_WED) += airoha_wed.o airoha_wed_debugfs.o
  
-diff --git a/drivers/net/ethernet/airoha/airoha_common.c b/drivers/net/ethernet/airoha/airoha_common.c
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/airoha_common.c
 +++ /dev/null
 @@ -1,244 +0,0 @@
@@ -280,8 +277,6 @@ deleted file mode 100644
 -
 -MODULE_LICENSE("GPL");
 -MODULE_DESCRIPTION("Shared helpers for Airoha and EcoNet Ethernet drivers");
-diff --git a/drivers/net/ethernet/airoha/airoha_common.h b/drivers/net/ethernet/airoha/airoha_common.h
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/airoha_common.h
 +++ /dev/null
 @@ -1,139 +0,0 @@
@@ -424,7 +419,6 @@ deleted file mode 100644
 -}
 -
 -#endif /* AIROHA_COMMON_H */
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
 @@ -1,13 +1,10048 @@
@@ -10477,7 +10471,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  static int airoha_eth_probe(struct platform_device *pdev)
  {
-@@ -16,9 +10051,9 @@ static int airoha_eth_probe(struct platform_device *pdev)
+@@ -16,9 +10051,9 @@ static int airoha_eth_probe(struct platf
  	int err;
  
  	soc = of_device_get_match_data(&pdev->dev);
@@ -10489,7 +10483,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	eth = devm_kzalloc(&pdev->dev, sizeof(*eth), GFP_KERNEL);
  	if (!eth)
-@@ -28,7 +10063,10 @@ static int airoha_eth_probe(struct platform_device *pdev)
+@@ -28,7 +10063,10 @@ static int airoha_eth_probe(struct platf
  	eth->soc = soc;
  	platform_set_drvdata(pdev, eth);
  
@@ -10501,7 +10495,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	if (err)
  		platform_set_drvdata(pdev, NULL);
  
-@@ -39,11 +10077,13 @@ static void airoha_eth_remove(struct platform_device *pdev)
+@@ -39,11 +10077,13 @@ static void airoha_eth_remove(struct pla
  {
  	struct airoha_eth *eth = platform_get_drvdata(pdev);
  
@@ -10518,7 +10512,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	platform_set_drvdata(pdev, NULL);
  }
  
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -7,19 +7,153 @@
@@ -10730,7 +10723,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  	void *priv;
  };
  
-@@ -1065,16 +1193,11 @@ static inline bool airoha_is_lan_gdm_dev(struct airoha_gdm_dev *dev)
+@@ -1065,16 +1193,11 @@ static inline bool airoha_is_lan_gdm_dev
  	_found; \
  })
  
@@ -10748,7 +10741,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  static inline bool airoha_qdma_is_lro_queue(struct airoha_queue *q)
  {
  	struct airoha_qdma *qdma = q->qdma;
-@@ -1182,4 +1305,3416 @@ static inline int airoha_ppe_debugfs_init(struct airoha_ppe_common *ppe)
+@@ -1182,4 +1305,3416 @@ static inline int airoha_ppe_debugfs_ini
  }
  #endif
  
@@ -14165,8 +14158,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
 +	})
 +
  #endif /* AIROHA_ETH_H */
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 +++ /dev/null
 @@ -1,1929 +0,0 @@
@@ -16099,8 +16090,6 @@ deleted file mode 100644
 -	.num_ppe = 1,
 -	.ppe_dram_entries = 16 * 1024,
 -};
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.h b/drivers/net/ethernet/airoha/airoha_eth_gen1.h
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/airoha_eth_gen1.h
 +++ /dev/null
 @@ -1,3423 +0,0 @@
@@ -19527,8 +19516,6 @@ deleted file mode 100644
 -	})
 -
 -#endif /* ECONET_ETH_H */
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen2.c b/drivers/net/ethernet/airoha/airoha_eth_gen2.c
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/airoha_eth_gen2.c
 +++ /dev/null
 @@ -1,4479 +0,0 @@
@@ -24011,10 +23998,9 @@ deleted file mode 100644
 -		.get_dev_from_sport = airoha_en7523_get_dev_from_sport,
 -	},
 -};
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -135,7 +135,7 @@ u32 airoha_ppe_get_total_num_entries(struct airoha_ppe *ppe)
+@@ -135,7 +135,7 @@ u32 airoha_ppe_get_total_num_entries(str
  
  bool airoha_ppe_is_enabled(struct airoha_eth *eth, int index)
  {
@@ -24023,7 +24009,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		return !index && eth->ppe_dev && eth->ppe_dev->enabled;
  
  	if (index >= eth->soc->num_ppe)
-@@ -2391,7 +2391,7 @@ static void airoha_ppe_common_disable(struct airoha_ppe_common *common)
+@@ -2391,7 +2391,7 @@ static void airoha_ppe_common_disable(st
  		common->eth->ppe_dev = NULL;
  }
  
@@ -24032,7 +24018,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  {
  	int foe_size, err, ppe_num_stats_entries;
  	u32 ppe_num_entries;
-@@ -2479,7 +2479,7 @@ static int airoha_ppe_gen2_init(struct airoha_eth *eth)
+@@ -2479,7 +2479,7 @@ error_flow_table_destroy:
  	return err;
  }
  
@@ -24041,7 +24027,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  {
  	struct airoha_npu *npu;
  
-@@ -3786,7 +3786,7 @@ static int econet_ppe_setup_tc(struct airoha_ppe_dev *ppe_dev,
+@@ -3786,7 +3786,7 @@ static int econet_ppe_setup_tc(struct ai
  	}
  }
  
@@ -24050,7 +24036,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  {
  	u32 dram_entries = eth->soc->ppe_dram_entries;
  	size_t foe_size = econet_ppe_foe_size(eth);
-@@ -3889,7 +3889,7 @@ static int airoha_ppe_gen1_init(struct airoha_eth *eth)
+@@ -3889,7 +3889,7 @@ static int airoha_ppe_gen1_init(struct a
  	return 0;
  }
  
@@ -24059,7 +24045,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  {
  	struct airoha_ppe_dev *ppe_dev = eth->ppe_dev;
  	struct econet_ppe *ppe;
-@@ -3907,19 +3907,19 @@ static void airoha_ppe_gen1_deinit(struct airoha_eth *eth)
+@@ -3907,19 +3907,19 @@ static void airoha_ppe_gen1_deinit(struc
  
  int airoha_ppe_init(struct airoha_eth *eth)
  {
@@ -24085,10 +24071,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  }
  EXPORT_SYMBOL_GPL(airoha_ppe_deinit);
  
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
-@@ -690,7 +690,7 @@ int airoha_ppe_debugfs_init(struct airoha_ppe_common *common)
+@@ -690,7 +690,7 @@ int airoha_ppe_debugfs_init(struct airoh
  {
  	int err;
  
@@ -24097,8 +24082,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  		return airoha_ppe_debugfs_create_common(common,
  			&airoha_ppe_debugfs_foe_all_fops,
  			&airoha_ppe_debugfs_foe_json_fops,
-diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/airoha/airoha_qdma.c
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/airoha_qdma.c
 +++ /dev/null
 @@ -1,3316 +0,0 @@
@@ -27418,4 +27401,3 @@ deleted file mode 100644
 -		airoha_qdma_cleanup_tx_queue(&qdma->q_tx[i]);
 -	}
 -}
-

@@ -32,7 +32,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/me.h                                  |  24 +++
  9 files changed, 518 insertions(+), 37 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 --- a/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 @@ -62,6 +62,14 @@ struct econet_hw_stats {
@@ -61,7 +60,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  
  	struct econet_qdma *qdma;
  
-@@ -1382,6 +1394,56 @@ static int econet_xpon_get_tx_info(struct net_device *netdev, bool vlan_valid,
+@@ -1382,6 +1394,56 @@ static int econet_xpon_get_tx_info(struc
  					  pcp_valid, pcp, info);
  }
  
@@ -118,7 +117,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  static int econet_xpon_add_service(struct net_device *netdev,
  				   const struct airoha_xpon_service_cfg *cfg)
  {
-@@ -1396,11 +1458,32 @@ static int econet_xpon_add_service(struct net_device *netdev,
+@@ -1396,11 +1458,32 @@ static int econet_xpon_add_service(struc
  		return ret;
  
  	spin_lock_bh(&port->xpon_service_lock);
@@ -155,7 +154,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  			empty = i;
  			break;
  		}
-@@ -1414,6 +1497,8 @@ static int econet_xpon_add_service(struct net_device *netdev,
+@@ -1414,6 +1497,8 @@ static int econet_xpon_add_service(struc
  			port->xpon_services[i].default_service = false;
  	port->xpon_services[empty] = *cfg;
  	port->xpon_services[empty].valid = true;
@@ -164,7 +163,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	spin_unlock_bh(&port->xpon_service_lock);
  
  	return 0;
-@@ -1430,15 +1515,13 @@ static bool econet_xpon_del_service(struct net_device *netdev, u32 cookie,
+@@ -1430,15 +1515,13 @@ static bool econet_xpon_del_service(stru
  		return false;
  
  	spin_lock_bh(&port->xpon_service_lock);
@@ -184,7 +183,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	}
  	spin_unlock_bh(&port->xpon_service_lock);
  
-@@ -1476,6 +1559,8 @@ static void econet_xpon_flush_services(struct net_device *netdev)
+@@ -1476,6 +1559,8 @@ static void econet_xpon_flush_services(s
  
  	spin_lock_bh(&port->xpon_service_lock);
  	memset(port->xpon_services, 0, sizeof(port->xpon_services));
@@ -193,10 +192,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	spin_unlock_bh(&port->xpon_service_lock);
  }
  
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen2.c b/drivers/net/ethernet/airoha/airoha_eth_gen2.c
 --- a/drivers/net/ethernet/airoha/airoha_eth_gen2.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth_gen2.c
-@@ -207,12 +207,20 @@ static int airoha_eth_gen2_set_xpon_mode(struct net_device *netdev,
+@@ -207,12 +207,20 @@ static int airoha_eth_gen2_set_xpon_mode
  			EN7523_GPON_MAX_FRAME_LEN : AIROHA_MAX_RX_SIZE;
  	airoha_fe_rmw(dev->eth, REG_GDM_LEN_CFG(AIROHA_GDM2_IDX),
  		      GDM_SHORT_LEN_MASK | GDM_LONG_LEN_MASK,
@@ -219,7 +217,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen2.c b/drivers/net/etherne
  
  	/* A mode switch starts from a quiescent GDM2/CDM2 datapath. */
  	airoha_fe_clear(dev->eth, REG_GDM_TXCHN_EN(AIROHA_GDM2_IDX), ~0U);
-@@ -1579,17 +1587,18 @@ static int airoha_dev_open(struct net_device *netdev)
+@@ -1579,17 +1587,18 @@ static int airoha_dev_open(struct net_de
  	u32 pse_port = FE_PSE_PORT_PPE1;
  	int err, qdma_id;
  
@@ -243,7 +241,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen2.c b/drivers/net/etherne
  	}
  
  	/*
-@@ -1608,8 +1617,24 @@ static int airoha_dev_open(struct net_device *netdev)
+@@ -1608,8 +1617,24 @@ static int airoha_dev_open(struct net_de
  		netdev_dbg(netdev,
  			   "no PHY or fixed-link, using xPON link state\n");
  
@@ -270,7 +268,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen2.c b/drivers/net/etherne
  
  	netif_tx_start_all_queues(netdev);
  	err = airoha_set_vip_for_gdm_port(dev, true);
-@@ -1635,7 +1660,8 @@ static int airoha_dev_open(struct net_device *netdev)
+@@ -1635,7 +1660,8 @@ static int airoha_dev_open(struct net_de
  	airoha_set_gdm_port_fwd_cfg(eth, REG_GDM_FWD_CFG(port->id),
  				    pse_port);
  
@@ -280,7 +278,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen2.c b/drivers/net/etherne
  		airoha_dev_lro_enable(dev);
  
  	airoha_update_netdev_features(dev);
-@@ -1855,7 +1881,8 @@ static void airoha_dev_set_qdma(struct airoha_gdm_dev *dev)
+@@ -1855,7 +1881,8 @@ static void airoha_dev_set_qdma(struct a
  			((dev->port->id == AIROHA_GDM3_IDX ||
  			  dev->port->id == AIROHA_GDM4_IDX ||
  			  dev->port->id == AIROHA_GDM2_IDX) &&
@@ -290,7 +288,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen2.c b/drivers/net/etherne
  	}
  
  	ppe_id = !airoha_is_lan_gdm_dev(dev) && airoha_ppe_is_enabled(eth, 1);
-@@ -4145,6 +4172,9 @@ static int airoha_en7523_get_sport(struct airoha_gdm_port *port, int nbq)
+@@ -4145,6 +4172,9 @@ static int airoha_en7523_get_sport(struc
  static u32 airoha_en7523_get_vip_port(struct airoha_gdm_port *port, int nbq)
  {
  	switch (port->id) {
@@ -300,10 +298,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen2.c b/drivers/net/etherne
  	case AIROHA_GDM3_IDX:
  		if (nbq == 4)
  			return XSI_PCIE0_VIP_PORT_MASK;
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 --- a/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 +++ b/drivers/net/ethernet/airoha/airoha_gpon_omci.c
-@@ -213,6 +213,12 @@ void airoha_gpon_omci_set_state(struct airoha_gpon_omci *omci, u8 state)
+@@ -213,6 +213,12 @@ void airoha_gpon_omci_set_state(struct a
  	omci_device_set_state(omci->odev, state);
  }
  
@@ -316,10 +313,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethern
  void airoha_gpon_omci_reset_session(struct airoha_gpon_omci *omci)
  {
  	omci_device_reset_session(omci->odev);
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethernet/airoha/airoha_gpon_omci.h
 --- a/drivers/net/ethernet/airoha/airoha_gpon_omci.h
 +++ b/drivers/net/ethernet/airoha/airoha_gpon_omci.h
-@@ -32,6 +32,7 @@ void airoha_gpon_omci_set_onu_id(struct airoha_gpon_omci *omci, u16 onu_id);
+@@ -32,6 +32,7 @@ void airoha_gpon_omci_set_onu_id(struct
  void airoha_gpon_omci_set_channel(struct airoha_gpon_omci *omci,
  				  u16 gem_port_id, bool valid);
  void airoha_gpon_omci_set_state(struct airoha_gpon_omci *omci, u8 state);
@@ -327,10 +323,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethern
  void airoha_gpon_omci_reset_session(struct airoha_gpon_omci *omci);
  int airoha_gpon_omci_send_dying_gasp(struct airoha_gpon_omci *omci);
  bool airoha_gpon_omci_receive(void *data, struct sk_buff *skb,
-diff --git a/drivers/net/ethernet/airoha/airoha_ploam.c b/drivers/net/ethernet/airoha/airoha_ploam.c
 --- a/drivers/net/ethernet/airoha/airoha_ploam.c
 +++ b/drivers/net/ethernet/airoha/airoha_ploam.c
-@@ -204,8 +204,10 @@ static void ploam_send_encrypt_key(struct ploam_priv *pp)
+@@ -204,8 +204,10 @@ static void ploam_send_encrypt_key(struc
  	u8 content[PLOAM_CONTENT_LEN] = {};
  	int i;
  
@@ -343,7 +338,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ploam.c b/drivers/net/ethernet/a
  	for (i = 0; i < 2; i++) {
  		content[0] = pp->key_idx;
  		content[1] = i;
-@@ -452,10 +454,15 @@ static void handle_request_key(struct ploam_priv *pp, u8 onu_id)
+@@ -452,10 +454,15 @@ static void handle_request_key(struct pl
  		return;
  
  	pp->key_exchange_pending = true;
@@ -360,10 +355,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ploam.c b/drivers/net/ethernet/a
  }
  
  /* PLOAM_DOWN_CONFIGURE_PORT_ID (0x0E) — unicast */
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1111,9 +1111,15 @@ static void gpon_load_aes_shadow(struct xpon_priv *priv, const u8 key[16],
+@@ -1111,9 +1111,15 @@ static void gpon_load_aes_shadow(struct
  {
  	int i;
  
@@ -380,7 +374,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	gpon_write(priv, GPON_AES_CFG,
  		   switch_superframe & AES_KEY_SWITCH_CNT_MASK);
-@@ -1248,6 +1254,14 @@ static int gpon_tcont_entity_to_index(struct xpon_priv *priv, u16 entity_id,
+@@ -1248,6 +1254,14 @@ static int gpon_tcont_entity_to_index(st
  
  	mutex_lock(&priv->tcont_lock);
  	found = gpon_find_tcont_entity_locked(priv, entity_id);
@@ -395,7 +389,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (found >= 0)
  		*index = found;
  	mutex_unlock(&priv->tcont_lock);
-@@ -1286,6 +1300,9 @@ static int gpon_set_gem_port_hw(struct xpon_priv *priv, u16 gem_port_id,
+@@ -1286,6 +1300,9 @@ static int gpon_set_gem_port_hw(struct x
  	if (gem_port_id >= GPON_MAX_GEM_ID)
  		return -EINVAL;
  
@@ -405,7 +399,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	cfg = GEM_CMD_WRITE | gem_port_id;
  	if (valid)
  		cfg |= GEM_VALID;
-@@ -1351,8 +1368,11 @@ static int gpon_set_alloc_id_hw(struct xpon_priv *priv, u16 alloc_id,
+@@ -1351,8 +1368,11 @@ static int gpon_set_alloc_id_hw(struct x
  	}
  
  	ret = gpon_config_tcont_hw(priv, index, alloc_id, true);
@@ -418,7 +412,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  out:
  	mutex_unlock(&priv->tcont_lock);
  	return ret;
-@@ -1890,7 +1910,18 @@ static void gpon_cb_set_gem_encryption(void *hw_priv, u16 port_id,
+@@ -1890,7 +1910,18 @@ static void gpon_cb_set_gem_encryption(v
  	struct xpon_priv *priv = hw_priv;
  	int ret;
  
@@ -438,7 +432,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (ret)
  		dev_err(priv->dev,
  			"failed to update GEM port %u encryption: %d\n",
-@@ -1912,6 +1943,8 @@ static void gpon_cb_set_alloc_id(void *hw_priv, u16 alloc_id, bool allocate)
+@@ -1912,6 +1943,8 @@ static void gpon_cb_set_alloc_id(void *h
  	if (ret)
  		dev_err(priv->dev, "failed to %s Alloc-ID %u: %d\n",
  			allocate ? "assign" : "remove", alloc_id, ret);
@@ -447,7 +441,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  int airoha_gpon_omci_hw_set_olt_profile(void *hw_priv,
-@@ -2107,6 +2140,33 @@ int airoha_gpon_omci_hw_replace_service(void *hw_priv,
+@@ -2107,6 +2140,33 @@ int airoha_gpon_omci_hw_replace_service(
  	};
  	ret = gpon_tcont_entity_to_index(priv, service->tcont_entity_id,
  					 &tcont_index);
@@ -481,7 +475,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (ret)
  		return ret;
  	cfg.tcont = tcont_index;
-diff --git a/include/net/omci.h b/include/net/omci.h
 --- a/include/net/omci.h
 +++ b/include/net/omci.h
 @@ -241,6 +241,8 @@ struct omci_telemetry {
@@ -501,17 +494,16 @@ diff --git a/include/net/omci.h b/include/net/omci.h
  	u16 vlan_id;
  	u8 pcp;
  	u8 queue;
-@@ -355,5 +358,6 @@ int omci_device_set_dying_gasp_enabled(struct omci_device *odev,
+@@ -355,5 +358,6 @@ int omci_device_set_dying_gasp_enabled(s
  int omci_device_send_dying_gasp(struct omci_device *odev);
  void omci_device_receive(struct omci_device *odev, struct sk_buff *skb,
  			 u16 gem_port_id, u32 flags);
 +int omci_device_reconcile_services(struct omci_device *odev);
  
  #endif /* _NET_OMCI_H */
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
-@@ -902,7 +902,6 @@ omci_agent_profile_refresh_locked(struct omci_device *odev,
+@@ -902,7 +902,6 @@ apply_profile:
  	if (changed) {
  		omci_agent_reset_table_snapshot_locked(agent);
  		agent->upload_index = 0;
@@ -519,7 +511,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		omci_agent_free_object_array(&snapshot);
  		xa_destroy(&snapshot);
  		dev_info(odev->parent,
-@@ -1110,6 +1109,231 @@ omci_agent_seed_nokia_locked(struct omci_device *odev, u8 profile)
+@@ -1110,6 +1109,231 @@ omci_agent_seed_nokia_locked(struct omci
  			return ret;
  	}
  
@@ -751,7 +743,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	return 0;
  }
  
-@@ -1245,6 +1469,18 @@ static void omci_agent_refresh_identity_locked(struct omci_agent *agent)
+@@ -1245,6 +1469,18 @@ static void omci_agent_refresh_identity_
  						  OMCI_CLASS_TRAFFIC_SCHEDULER);
  		object->data[27] = min_t(u16, schedulers, U8_MAX);
  		put_unaligned_be16(32, object->data + 29);
@@ -770,7 +762,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	}
  
  	object = omci_mib_lookup(agent, OMCI_CLASS_HUAWEI_SW_IMAGE_EXT, 0);
-@@ -1569,6 +1805,21 @@ static int omci_agent_populate_defaults(struct omci_device *odev)
+@@ -1569,6 +1805,21 @@ static int omci_agent_populate_defaults(
  	if (ret)
  		return ret;
  
@@ -792,7 +784,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	for (i = 0; i < topology.tcont_count; i++) {
  		u16 scheduler_id = topology.scheduler_base + i;
  
-@@ -2643,6 +2894,8 @@ omci_agent_stage_service_rule_locked(struct omci_device *odev,
+@@ -2643,6 +2894,8 @@ omci_agent_stage_service_rule_locked(str
  				 service.tcont_entity_id);
  	if (!tcont || get_unaligned_be16(tcont->data) == 0xffff)
  		return -ENOENT;
@@ -801,7 +793,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	service.direction = gem->data[4];
  	service.multicast = multicast;
  	service.multicast_ani_entity_id = ani_entity_id;
-@@ -4516,7 +4769,6 @@ __omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -4516,7 +4769,6 @@ __omci_agent_config_set_source(struct om
  		omci_agent_reset_duplicate_locked(agent);
  		omci_agent_reset_table_snapshot_locked(agent);
  		agent->upload_index = 0;
@@ -809,7 +801,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	}
  	if (!ret && notify && changed)
  		omci_agent_identity_state_locked(agent, &identity);
-@@ -4662,8 +4914,7 @@ int omci_agent_mib_set(struct omci_device *odev,
+@@ -4662,8 +4914,7 @@ int omci_agent_mib_set(struct omci_devic
  	} else if (local->class_id == OMCI_CLASS_VLAN_TAGGING_FILTER_DATA) {
  		omci_vlan_filter_parse_create(local, local->data);
  	} else if (local->class_id == OMCI_CLASS_EXTENDED_VLAN) {
@@ -819,7 +811,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		if (local->attr_mask & OMCI_EXT_VLAN_TABLE_MASK)
  			omci_ext_vlan_update_rule(&local->extended_vlan,
  						  local->data);
-@@ -4679,10 +4930,8 @@ int omci_agent_mib_set(struct omci_device *odev,
+@@ -4679,10 +4930,8 @@ int omci_agent_mib_set(struct omci_devic
  	datapath = omci_agent_datapath_class(agent, local->class_id);
  	if (!ret && datapath)
  		ret = omci_agent_reconcile_services_locked(odev);
@@ -831,7 +823,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  
  unlock:
  	mutex_unlock(&agent->lock);
-@@ -4709,10 +4958,8 @@ int omci_agent_mib_delete(struct omci_device *odev, u16 class_id,
+@@ -4709,10 +4958,8 @@ int omci_agent_mib_delete(struct omci_de
  	datapath = omci_agent_datapath_class(agent, class_id);
  	if (!ret && datapath)
  		ret = omci_agent_reconcile_services_locked(odev);
@@ -843,7 +835,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  
  unlock:
  	mutex_unlock(&agent->lock);
-@@ -4757,3 +5004,20 @@ int omci_agent_mib_next(struct omci_device *odev, u32 index,
+@@ -4757,3 +5004,20 @@ int omci_agent_mib_next(struct omci_devi
  	mutex_unlock(&agent->lock);
  	return ret;
  }
@@ -864,7 +856,6 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
 +	return ret;
 +}
 +EXPORT_SYMBOL_GPL(omci_device_reconcile_services);
-diff --git a/net/omci/me.h b/net/omci/me.h
 --- a/net/omci/me.h
 +++ b/net/omci/me.h
 @@ -20,12 +20,36 @@ struct omci_mib_object;
@@ -904,4 +895,3 @@ diff --git a/net/omci/me.h b/net/omci/me.h
  #define OMCI_CLASS_TCONT		262
  #define OMCI_CLASS_ANI_G		263
  #define OMCI_CLASS_UNI_G		264
-

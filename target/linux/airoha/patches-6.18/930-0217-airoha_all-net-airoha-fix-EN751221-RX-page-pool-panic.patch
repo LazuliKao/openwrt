@@ -12,10 +12,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.c | 34 ++++++++++++++++----------------
  1 file changed, 17 insertions(+), 17 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -673,12 +673,7 @@ static int econet_init_rx_queue(struct econet_q_rx *q,
+@@ -673,12 +673,7 @@ static int econet_init_rx_queue(struct e
  
  	memset(q->desc, 0, q->ndesc * sizeof(*q->desc));
  
@@ -29,7 +28,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  	econet_wreg(lower_32_bits(dma_addr), &q->qchain_regs->rxbase);
  
-@@ -1385,14 +1380,6 @@ struct econet_qdma *econet_qdma_new(struct econet_eth *eth,
+@@ -1385,14 +1380,6 @@ struct econet_qdma *econet_qdma_new(stru
  	if (!qdma->napi_dev)
  		return ERR_PTR(-ENOMEM);
  
@@ -44,7 +43,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	err = econet_init(eth->dev, qdma, irqs, num_irqs);
  	if (err) {
  		econet_qdma_destroy(qdma);
-@@ -2107,10 +2094,15 @@ static bool econet_en751221_dsa_sport(u8 sport)
+@@ -2107,10 +2094,15 @@ static bool econet_en751221_dsa_sport(u8
  static struct net_device *econet_get_sport_dev(struct econet_eth_pvt *eth,
  					     u8 sport)
  {
@@ -62,7 +61,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	    (eth->soc->en751221_special_tag &&
  	     econet_en751221_dsa_sport(sport)))
  		return eth->ports[0];
-@@ -2218,7 +2210,15 @@ static void econet_prepare_qdma_cfg(struct econet_qdma_cfg *cfg,
+@@ -2218,7 +2210,15 @@ static void econet_prepare_qdma_cfg(stru
  	cfg->fwd_low_threshold = 32;
  	cfg->num_fwd_descs = 256;
  	cfg->num_channels = ECONET_NUM_CHANNELS;
@@ -79,4 +78,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	cfg->soc = soc;
  
  	/*
-

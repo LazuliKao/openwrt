@@ -18,10 +18,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 23 ++++++++++++++++-------
  1 file changed, 16 insertions(+), 7 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -552,6 +552,7 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -552,6 +552,7 @@ static void airoha_xpon_phy_stop(struct
  #define GPON_TO2_MS		100
  /* Restart delay after an OLT Deactivate_ONU-ID request. */
  #define GPON_DEACTIVATE_RESTART_MS	500
@@ -29,7 +28,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  #define GPON_MAX_GEM_ID		4096
  #define GPON_MAX_TCONT		32
-@@ -2078,17 +2079,25 @@ static void gpon_restart_work_fn(struct work_struct *work)
+@@ -2078,17 +2079,25 @@ static void gpon_restart_work_fn(struct
  	if (!READ_ONCE(priv->started))
  		return;
  
@@ -62,4 +61,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	ret = gpon_enable(priv);
  	if (ret)
-

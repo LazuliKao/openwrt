@@ -16,10 +16,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 1 +
  1 file changed, 1 insertion(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1852,6 +1852,7 @@ static void gpon_disable(struct gpon_priv *priv)
+@@ -1852,6 +1852,7 @@ static void gpon_disable(struct gpon_pri
  			      &priv->phy_powered);
  
  	ploam_reset(priv->ploam);
@@ -27,4 +26,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	airoha_eth_xpon_set_carrier(priv->gdm_dev, false);
  	dev_info(priv->dev, "GPON MAC stopped, state reset to %s\n",
  		 gpon_state_name(ploam_get_state(priv->ploam)));
-

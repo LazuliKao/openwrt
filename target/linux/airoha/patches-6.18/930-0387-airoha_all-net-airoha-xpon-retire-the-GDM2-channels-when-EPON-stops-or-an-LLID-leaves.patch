@@ -37,10 +37,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.h |  3 +++
  2 files changed, 33 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -3398,12 +3398,31 @@ static void epon_report_registration(struct xpon_priv *priv)
+@@ -3398,12 +3398,31 @@ static void epon_report_registration(str
  		XPON_REGISTRATION_REGISTERING);
  }
  
@@ -72,7 +71,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	}
  	if (priv->oam)
  		xpon_oam_llid_unregistered(priv->oam, idx);
-@@ -3864,6 +3883,15 @@ static void epon_disable(struct xpon_priv *priv)
+@@ -3864,6 +3883,15 @@ static void epon_disable(struct xpon_pri
  	if (ret)
  		dev_warn(priv->dev, "failed to disable EPON datapath: %d\n", ret);
  
@@ -88,7 +87,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	airoha_xpon_phy_stop(priv->dev, priv->phy,
  			      AIROHA_XPON_MODE_EPON,
  			      &priv->phy_initialized,
-@@ -4196,6 +4224,7 @@ static int airoha_xpon_init_epon(struct platform_device *pdev,
+@@ -4196,6 +4224,7 @@ static int airoha_xpon_init_epon(struct
  	/* Keep the Linux IRQ line enabled and quiesce the MAC at its source. */
  	epon_write(priv, EPON_INT_EN, 0);
  	epon_write(priv, EPON_INT_STATUS, ~0U);
@@ -96,7 +95,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	ret = airoha_xpon_request_mac_irq(pdev, priv, epon_isr);
  	if (ret) {
  		destroy_workqueue(priv->fsm_wq);
-@@ -4209,6 +4238,7 @@ static void airoha_xpon_cleanup_epon(struct xpon_priv *priv)
+@@ -4209,6 +4238,7 @@ static void airoha_xpon_cleanup_epon(str
  {
  	if (!priv->fsm_wq)
  		return;
@@ -104,7 +103,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	destroy_workqueue(priv->fsm_wq);
  	priv->fsm_wq = NULL;
  }
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/airoha/airoha_xpon.h
 --- a/drivers/net/ethernet/airoha/airoha_xpon.h
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.h
 @@ -401,6 +401,9 @@ struct xpon_priv {
@@ -117,4 +115,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/ai
  
  	u8			hw_sn[8];
  	u8			hw_passwd[10];
-

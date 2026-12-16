@@ -9,7 +9,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/spi/spi-airoha-snfi.c | 612 ++++++++++--------------------------------
  2 files changed, 142 insertions(+), 478 deletions(-)
 
-diff --git a/drivers/spi/Kconfig b/drivers/spi/Kconfig
 --- a/drivers/spi/Kconfig
 +++ b/drivers/spi/Kconfig
 @@ -61,14 +61,14 @@ config SPI_OFFLOAD
@@ -31,7 +30,6 @@ diff --git a/drivers/spi/Kconfig b/drivers/spi/Kconfig
  
  config SPI_ALTERA
  	tristate "Altera SPI Controller platform driver"
-diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 --- a/drivers/spi/spi-airoha-snfi.c
 +++ b/drivers/spi/spi-airoha-snfi.c
 @@ -1,3 +1,4 @@
@@ -118,7 +116,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  				    u8 op_cmd, int op_len)
  {
  	int err;
-@@ -255,12 +294,12 @@ static int airoha_snand_set_fifo_op(struct airoha_snand_ctrl *as_ctrl,
+@@ -255,12 +294,12 @@ static int airoha_snand_set_fifo_op(stru
  					0, 250 * USEC_PER_MSEC);
  }
  
@@ -134,7 +132,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  					   const u8 *data, int len)
  {
  	int i;
-@@ -296,7 +335,7 @@ static int airoha_snand_write_data_to_fifo(struct airoha_snand_ctrl *as_ctrl,
+@@ -296,7 +335,7 @@ static int airoha_snand_write_data_to_fi
  	return 0;
  }
  
@@ -143,7 +141,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  					    u8 *ptr, int len)
  {
  	int i;
-@@ -330,8 +369,8 @@ static int airoha_snand_read_data_from_fifo(struct airoha_snand_ctrl *as_ctrl,
+@@ -330,8 +369,8 @@ static int airoha_snand_read_data_from_f
  	return 0;
  }
  
@@ -154,7 +152,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  {
  	int err;
  
-@@ -392,7 +431,7 @@ static int airoha_snand_set_mode(struct airoha_snand_ctrl *as_ctrl,
+@@ -392,7 +431,7 @@ static int airoha_snand_set_mode(struct
  	return regmap_write(as_ctrl->regmap_ctrl, REG_SPI_CTRL_DUMMY, 0);
  }
  
@@ -163,7 +161,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  				   const u8 *data, int len, int buswidth)
  {
  	int i, data_len;
-@@ -417,11 +456,11 @@ static int airoha_snand_write_data(struct airoha_snand_ctrl *as_ctrl,
+@@ -417,11 +456,11 @@ static int airoha_snand_write_data(struc
  		int err;
  
  		data_len = min(len - i, SPI_MAX_TRANSFER_SIZE);
@@ -177,7 +175,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  						      data_len);
  		if (err < 0)
  			return err;
-@@ -430,7 +469,7 @@ static int airoha_snand_write_data(struct airoha_snand_ctrl *as_ctrl,
+@@ -430,7 +469,7 @@ static int airoha_snand_write_data(struc
  	return 0;
  }
  
@@ -186,7 +184,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  				  u8 *data, int len, int buswidth)
  {
  	int i, data_len;
-@@ -455,11 +494,11 @@ static int airoha_snand_read_data(struct airoha_snand_ctrl *as_ctrl,
+@@ -455,11 +494,11 @@ static int airoha_snand_read_data(struct
  		int err;
  
  		data_len = min(len - i, SPI_MAX_TRANSFER_SIZE);
@@ -200,7 +198,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  						       data_len);
  		if (err < 0)
  			return err;
-@@ -468,7 +507,7 @@ static int airoha_snand_read_data(struct airoha_snand_ctrl *as_ctrl,
+@@ -468,7 +507,7 @@ static int airoha_snand_read_data(struct
  	return 0;
  }
  
@@ -209,7 +207,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  {
  	int err;
  
-@@ -483,7 +522,21 @@ static int airoha_snand_nfi_init(struct airoha_snand_ctrl *as_ctrl)
+@@ -483,7 +522,21 @@ static int airoha_snand_nfi_init(struct
  				  SPI_NFI_ALL_IRQ_EN, SPI_NFI_AHB_DONE_EN);
  }
  
@@ -232,7 +230,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  {
  	if (op->addr.nbytes != 2)
  		return false;
-@@ -515,7 +568,7 @@ static bool airoha_snand_is_page_ops(const struct spi_mem_op *op)
+@@ -515,7 +568,7 @@ static bool airoha_snand_is_page_ops(con
  	}
  }
  
@@ -241,7 +239,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  				     const struct spi_mem_op *op)
  {
  	if (!spi_mem_default_supports_op(mem, op))
-@@ -524,7 +577,7 @@ static bool airoha_snand_supports_op(struct spi_mem *mem,
+@@ -524,7 +577,7 @@ static bool airoha_snand_supports_op(str
  	if (op->cmd.buswidth != 1)
  		return false;
  
@@ -250,7 +248,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  		return true;
  
  	return (!op->addr.nbytes || op->addr.buswidth == 1) &&
-@@ -532,407 +585,11 @@ static bool airoha_snand_supports_op(struct spi_mem *mem,
+@@ -532,407 +585,11 @@ static bool airoha_snand_supports_op(str
  	       (!op->data.nbytes || op->data.buswidth == 1);
  }
  
@@ -661,7 +659,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	int op_len, addr_len, dummy_len;
  	u8 buf[20], *data;
  	int i, err;
-@@ -955,17 +612,27 @@ static int airoha_snand_exec_op(struct spi_mem *mem,
+@@ -955,17 +612,27 @@ static int airoha_snand_exec_op(struct s
  		*data++ = 0xff;
  
  	/* switch to manual mode */
@@ -692,7 +690,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  				      op->cmd.buswidth);
  	if (err)
  		return err;
-@@ -973,7 +640,7 @@ static int airoha_snand_exec_op(struct spi_mem *mem,
+@@ -973,7 +640,7 @@ static int airoha_snand_exec_op(struct s
  	/* addr part */
  	data += op_len;
  	if (addr_len) {
@@ -701,7 +699,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  					      op->addr.buswidth);
  		if (err)
  			return err;
-@@ -982,7 +649,7 @@ static int airoha_snand_exec_op(struct spi_mem *mem,
+@@ -982,7 +649,7 @@ static int airoha_snand_exec_op(struct s
  	/* dummy */
  	data += addr_len;
  	if (dummy_len) {
@@ -710,7 +708,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  					      op->dummy.buswidth);
  		if (err)
  			return err;
-@@ -991,36 +658,28 @@ static int airoha_snand_exec_op(struct spi_mem *mem,
+@@ -991,36 +658,28 @@ static int airoha_snand_exec_op(struct s
  	/* data */
  	if (op->data.nbytes) {
  		if (op->data.dir == SPI_MEM_DATA_IN)
@@ -755,7 +753,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	u8 *txrx_buf;
  
  	/* prepare device buffer */
-@@ -1051,20 +710,13 @@ static const struct regmap_config spi_nfi_regmap_config = {
+@@ -1051,20 +710,13 @@ static const struct regmap_config spi_nf
  	.max_register	= REG_SPI_NFI_SNF_NFI_CNFG,
  };
  
@@ -779,7 +777,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	int err;
  
  	ctrl = devm_spi_alloc_host(dev, sizeof(*as_ctrl));
-@@ -1099,50 +751,62 @@ static int airoha_snand_probe(struct platform_device *pdev)
+@@ -1099,50 +751,62 @@ static int airoha_snand_probe(struct pla
  		return dev_err_probe(dev, PTR_ERR(as_ctrl->spi_clk),
  				     "unable to get spi clk\n");
  
@@ -788,10 +786,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 -				  REG_SPI_CTRL_SFC_STRAP, &sfc_strap);
 -		if (err)
 -			return err;
-+	np = of_parse_phandle(dev->of_node, "airoha,scu", 0);
-+	if (!np)
-+		return dev_err_probe(dev, -EINVAL, "cannot get scuclk");
- 
+-
 -		if (!(sfc_strap & 0x04)) {
 -			dma_enable = false;
 -			dev_warn(dev, "Detected booting in RESERVED mode (UART_TXD was short to GND).\n");
@@ -800,6 +795,10 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 -			dev_warn(dev, "Unplug UART cable and power cycle board to get full performance.\n");
 -		}
 -	}
++	np = of_parse_phandle(dev->of_node, "airoha,scu", 0);
++	if (!np)
++		return dev_err_probe(dev, -EINVAL, "cannot get scuclk");
++
 +	as_ctrl->scuclk = syscon_node_to_regmap(np);
 +	of_node_put(np);
 +	if (IS_ERR(as_ctrl->scuclk))
@@ -865,4 +864,3 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  MODULE_AUTHOR("Lorenzo Bianconi <lorenzo@kernel.org>");
  MODULE_AUTHOR("Ray Liu <ray.liu@airoha.com>");
  MODULE_LICENSE("GPL");
-

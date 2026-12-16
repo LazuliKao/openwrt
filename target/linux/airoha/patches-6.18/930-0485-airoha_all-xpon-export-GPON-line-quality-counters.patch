@@ -17,10 +17,9 @@ diagnostics.
  include/linux/phy/phy-airoha-xpon.h       | 14 ++++++++
  5 files changed, 129 insertions(+), 2 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1963,7 +1963,60 @@ static ssize_t gpon_bip_show(struct device *dev, struct device_attribute *attr,
+@@ -1963,7 +1963,60 @@ static ssize_t gpon_bip_show(struct devi
  }
  static DEVICE_ATTR_RO(gpon_bip);
  
@@ -82,10 +81,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  static const struct attribute_group gpon_bip_group = {
  	.attrs = gpon_bip_attrs,
-diff --git a/drivers/phy/airoha/xpon/core.c b/drivers/phy/airoha/xpon/core.c
 --- a/drivers/phy/airoha/xpon/core.c
 +++ b/drivers/phy/airoha/xpon/core.c
-@@ -227,6 +227,48 @@ int airoha_xpon_phy_take_gpon_bip(struct phy *phy, u32 *count)
+@@ -227,6 +227,48 @@ int airoha_xpon_phy_take_gpon_bip(struct
  }
  EXPORT_SYMBOL_GPL(airoha_xpon_phy_take_gpon_bip);
  
@@ -134,10 +132,9 @@ diff --git a/drivers/phy/airoha/xpon/core.c b/drivers/phy/airoha/xpon/core.c
  int airoha_xpon_phy_get_gpon_tx_counters(struct phy *phy,
  					 u32 *frame_count,
  					 u32 *burst_count)
-diff --git a/drivers/phy/airoha/xpon/en7523.c b/drivers/phy/airoha/xpon/en7523.c
 --- a/drivers/phy/airoha/xpon/en7523.c
 +++ b/drivers/phy/airoha/xpon/en7523.c
-@@ -111,7 +111,13 @@ static int airoha_en7523_xpon_phy_configure(struct airoha_xpon_phy *priv)
+@@ -111,7 +111,13 @@ static int airoha_en7523_xpon_phy_config
  		return dev_err_probe(priv->dev, ret,
  				     "failed to enable xPON I/O mux\n");
  
@@ -152,7 +149,7 @@ diff --git a/drivers/phy/airoha/xpon/en7523.c b/drivers/phy/airoha/xpon/en7523.c
  }
  
  static void en7523_xpon_phy_complete_ready(struct airoha_xpon_phy *priv)
-@@ -125,6 +131,8 @@ static void en7523_xpon_phy_complete_ready(struct airoha_xpon_phy *priv)
+@@ -125,6 +131,8 @@ static void en7523_xpon_phy_complete_rea
  
  static const struct airoha_xpon_phy_soc_data airoha_en7523_xpon_phy_data = {
  	.name = "EN7523",
@@ -161,7 +158,6 @@ diff --git a/drivers/phy/airoha/xpon/en7523.c b/drivers/phy/airoha/xpon/en7523.c
  	.min_size = 0x480c,
  	.gpon_bit_delay_reg = XPON_GPON_TX_BIT_DELAY,
  	.gpon_bit_delay_mask = XPON_GPON_TX_BIT_DELAY_MASK,
-diff --git a/drivers/phy/airoha/xpon/xpon.h b/drivers/phy/airoha/xpon/xpon.h
 --- a/drivers/phy/airoha/xpon/xpon.h
 +++ b/drivers/phy/airoha/xpon/xpon.h
 @@ -43,6 +43,16 @@ struct reset_control;
@@ -181,10 +177,9 @@ diff --git a/drivers/phy/airoha/xpon/xpon.h b/drivers/phy/airoha/xpon/xpon.h
  #define XPON_RX_COUNTER_CTRL2			0x0298
  #define XPON_GPON_PREAMBLE			0x0400
  #define XPON_GPON_DELIMITER_GUARD		0x0404
-diff --git a/include/linux/phy/phy-airoha-xpon.h b/include/linux/phy/phy-airoha-xpon.h
 --- a/include/linux/phy/phy-airoha-xpon.h
 +++ b/include/linux/phy/phy-airoha-xpon.h
-@@ -49,6 +49,20 @@ int airoha_xpon_phy_get_gpon_tx_counters(struct phy *phy,
+@@ -49,6 +49,20 @@ int airoha_xpon_phy_get_gpon_tx_counters
  					 u32 *burst_count);
  int airoha_xpon_phy_get_gpon_fec_status(struct phy *phy,
  					bool *downstream, bool *upstream);
@@ -205,4 +200,3 @@ diff --git a/include/linux/phy/phy-airoha-xpon.h b/include/linux/phy/phy-airoha-
  int airoha_xpon_phy_set_gpon_overhead(struct phy *phy, u8 guard_bits,
  				      u8 t1_pbits, u8 t2_pbits,
  				      u8 t3_pattern,
-

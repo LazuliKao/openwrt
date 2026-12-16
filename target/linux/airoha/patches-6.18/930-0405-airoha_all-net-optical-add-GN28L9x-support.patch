@@ -34,7 +34,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/optical/semtech/gn25l95.c        | 622 ++++++++++++++++++++++++++-
  5 files changed, 729 insertions(+), 11 deletions(-)
 
-diff --git a/Documentation/driver-api/index.rst b/Documentation/driver-api/index.rst
 --- a/Documentation/driver-api/index.rst
 +++ b/Documentation/driver-api/index.rst
 @@ -120,6 +120,7 @@ Subsystem-specific APIs
@@ -45,8 +44,6 @@ diff --git a/Documentation/driver-api/index.rst b/Documentation/driver-api/index
     parport-lowlevel
     phy/index
     pin-control
-diff --git a/Documentation/driver-api/semtech-gn28l9x.rst b/Documentation/driver-api/semtech-gn28l9x.rst
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/driver-api/semtech-gn28l9x.rst
 @@ -0,0 +1,105 @@
@@ -155,10 +152,9 @@ new file mode 100644
 +``/sys/kernel/debug/<I2C-device>/diag``. GN28L96 also exposes ``tx_rearm``.
 +Physical burst-enable and TX_DISABLE GPIOs remain owned by the digital PHY
 +consumer, as described in :doc:`optical-frontend`.
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -19496,6 +19496,7 @@ F:	Documentation/devicetree/bindings/net/airoha,en7572.yaml
+@@ -19496,6 +19496,7 @@ F:	Documentation/devicetree/bindings/net
  F:	Documentation/devicetree/bindings/net/optical-frontend.yaml
  F:	Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
  F:	Documentation/devicetree/bindings/net/semtech,gn28l96.yaml
@@ -166,7 +162,6 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  F:	Documentation/driver-api/optical-frontend.rst
  F:	drivers/net/optical/
  F:	include/linux/optical_frontend.h
-diff --git a/drivers/net/optical/semtech/Kconfig b/drivers/net/optical/semtech/Kconfig
 --- a/drivers/net/optical/semtech/Kconfig
 +++ b/drivers/net/optical/semtech/Kconfig
 @@ -1,13 +1,18 @@
@@ -191,7 +186,6 @@ diff --git a/drivers/net/optical/semtech/Kconfig b/drivers/net/optical/semtech/K
 +	  The driver is an independent
  	  provider of the generic optical frontend subsystem and is not tied to
  	  Airoha MAC or PHY drivers.
-diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech/gn25l95.c
 --- a/drivers/net/optical/semtech/gn25l95.c
 +++ b/drivers/net/optical/semtech/gn25l95.c
 @@ -1,6 +1,6 @@
@@ -254,7 +248,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  };
  
  static const struct regmap_config gn25l95_regmap_config = {
-@@ -229,6 +264,64 @@ static const struct gn25l95_chip_data gn25l98_data = {
+@@ -229,6 +264,64 @@ static const struct gn25l95_chip_data gn
  	.variant = GN25L9X_VARIANT_98,
  };
  
@@ -319,7 +313,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  static int gn25l95_vendor_write_byte(struct gn25l95_priv *priv, u8 reg,
  				     u8 val)
  {
-@@ -823,6 +916,11 @@ static int gn25l95_read_a0(struct gn25l95_priv *priv, u8 reg, u8 *buf,
+@@ -823,6 +916,11 @@ static int gn25l95_read_a0(struct gn25l9
  	};
  	int ret;
  
@@ -331,7 +325,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  	ret = i2c_transfer(adap, msgs, ARRAY_SIZE(msgs));
  	if (ret < 0)
  		return ret;
-@@ -830,6 +928,444 @@ static int gn25l95_read_a0(struct gn25l95_priv *priv, u8 reg, u8 *buf,
+@@ -830,6 +928,444 @@ static int gn25l95_read_a0(struct gn25l9
  	return ret == ARRAY_SIZE(msgs) ? 0 : -EIO;
  }
  
@@ -796,7 +790,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  static int
  gn25l95_frontend_get_state(struct optical_frontend *frontend,
  			     struct optical_frontend_state *state)
-@@ -935,6 +1484,8 @@ gn25l95_frontend_get_state(struct optical_frontend *frontend,
+@@ -935,6 +1484,8 @@ gn25l95_frontend_get_state(struct optica
  	if (ret)
  		return ret;
  
@@ -805,7 +799,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  	state->present = true;
  	state->ready = !(status & GN25L95_STATUS_DATA_READY_BAR);
  	state->rx_los = !!(status & GN25L95_STATUS_RX_LOS);
-@@ -966,6 +1517,7 @@ static int gn25l95_tx_rearm_locked(struct gn25l95_priv *priv)
+@@ -966,6 +1517,7 @@ static int gn25l95_tx_rearm_locked(struc
  		return -EAGAIN;
  	}
  
@@ -813,7 +807,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  	if ((status & GN25L95_STATUS_TX_FAULT) &&
  	    !(status & GN25L95_STATUS_SOFT_TX_DISABLE)) {
  		ret = regmap_update_bits(priv->regmap, GN25L95_STATUS_CTRL,
-@@ -1030,6 +1582,18 @@ static int gn25l95_frontend_tx_enable(struct optical_frontend *frontend, bool en
+@@ -1030,6 +1582,18 @@ static int gn25l95_frontend_tx_enable(st
  
  	if (priv->data->variant == GN25L9X_VARIANT_98)
  		ret = gn25l98_tx_enable_locked(priv, enable);
@@ -832,7 +826,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  
  	mutex_unlock(&priv->lock);
  
-@@ -1043,6 +1607,12 @@ static const struct optical_frontend_ops gn25l95_frontend_ops = {
+@@ -1043,6 +1607,12 @@ static const struct optical_frontend_ops
  	.tx_rearm = gn25l95_frontend_tx_rearm,
  };
  
@@ -845,7 +839,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  static int gn25l95_diag_show(struct seq_file *s, void *unused)
  {
  	struct gn25l95_priv *priv = s->private;
-@@ -1054,12 +1624,19 @@ static int gn25l95_diag_show(struct seq_file *s, void *unused)
+@@ -1054,12 +1624,19 @@ static int gn25l95_diag_show(struct seq_
  	if (priv->native_a0)
  		gn25l95_read_a0(priv, 0, &a0_id, 1);
  
@@ -868,7 +862,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  	if (priv->native_a0)
  		seq_printf(s, "A0 id:       0x%02x\n", a0_id);
  	seq_printf(s, "status:      0x%02x\n", status & 0xff);
-@@ -1111,8 +1688,9 @@ static void gn25l95_debugfs_init(struct gn25l95_priv *priv)
+@@ -1111,8 +1688,9 @@ static void gn25l95_debugfs_init(struct
  	priv->debugfs = debugfs_create_dir(dev_name(priv->dev), NULL);
  	debugfs_create_file("diag", 0444, priv->debugfs, priv,
  			    &gn25l95_diag_fops);
@@ -880,7 +874,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  }
  
  static int
-@@ -1195,6 +1773,25 @@ static int gn25l95_probe(struct i2c_client *client)
+@@ -1195,6 +1773,25 @@ static int gn25l95_probe(struct i2c_clie
  	if (ret)
  		priv->fw_name = priv->data->default_fw_name;
  
@@ -906,7 +900,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  	if (priv->data->variant == GN25L9X_VARIANT_95) {
  		ret = gn25l95_soft_reset(priv);
  		if (ret)
-@@ -1234,6 +1831,7 @@ static int gn25l95_probe(struct i2c_client *client)
+@@ -1234,6 +1831,7 @@ static int gn25l95_probe(struct i2c_clie
  		dev_info(dev, "board BOSA calibration programmed\n");
  	}
  
@@ -914,7 +908,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  	priv->native_a0 = !gn25l95_read_a0(priv, 0, &a0_id, 1);
  	if (priv->native_a0)
  		dev_info(dev, "native SFF A0/A2 interface detected (A0 id 0x%02x)\n",
-@@ -1241,6 +1839,7 @@ static int gn25l95_probe(struct i2c_client *client)
+@@ -1241,6 +1839,7 @@ static int gn25l95_probe(struct i2c_clie
  	else
  		dev_info(dev, "A2-only interface detected; host-calibrated mode\n");
  
@@ -922,7 +916,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  	ret = regmap_read(priv->regmap, GN25L95_STATUS_CTRL, &status);
  	if (ret)
  		return dev_err_probe(dev, ret, "failed to read frontend status\n");
-@@ -1257,7 +1856,9 @@ static int gn25l95_probe(struct i2c_client *client)
+@@ -1257,7 +1856,9 @@ static int gn25l95_probe(struct i2c_clie
  	}
  
  	priv->frontend = devm_optical_frontend_register(
@@ -933,7 +927,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  	if (IS_ERR(priv->frontend))
  		return dev_err_probe(dev, PTR_ERR(priv->frontend),
  				     "failed to register optical frontend\n");
-@@ -1287,6 +1888,8 @@ static void gn25l95_remove(struct i2c_client *client)
+@@ -1287,6 +1888,8 @@ static void gn25l95_remove(struct i2c_cl
  static const struct of_device_id gn25l95_of_match[] = {
  	{ .compatible = "semtech,gn25l95", .data = &gn25l95_data },
  	{ .compatible = "semtech,gn25l98", .data = &gn25l98_data },
@@ -942,7 +936,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  	{ }
  };
  MODULE_DEVICE_TABLE(of, gn25l95_of_match);
-@@ -1294,6 +1897,8 @@ MODULE_DEVICE_TABLE(of, gn25l95_of_match);
+@@ -1294,6 +1897,8 @@ MODULE_DEVICE_TABLE(of, gn25l95_of_match
  static const struct i2c_device_id gn25l95_i2c_ids[] = {
  	{ "gn25l95", (kernel_ulong_t)&gn25l95_data },
  	{ "gn25l98", (kernel_ulong_t)&gn25l98_data },
@@ -959,4 +953,3 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
 +MODULE_FIRMWARE(GN28L96_DEFAULT_FW_NAME);
 +MODULE_DESCRIPTION("Semtech GN25L9x/GN28L9x xPON optical frontend driver");
  MODULE_LICENSE("GPL");
-

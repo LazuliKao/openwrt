@@ -21,14 +21,12 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/internal.h       |  2 +
  5 files changed, 159 insertions(+), 11 deletions(-)
 
-diff --git a/include/net/omci.h b/include/net/omci.h
 --- a/include/net/omci.h
 +++ b/include/net/omci.h
-@@ -15,6 +15,26 @@ enum omci_gem_port_direction {
- 	OMCI_GEM_PORT_DIRECTION_BIDIRECTIONAL = 3,
+@@ -16,6 +16,26 @@ enum omci_gem_port_direction {
  };
  
-+/**
+ /**
 + * struct omci_olt_g - parsed OLT-G identification attributes
 + * @vendor_id: four-character OLT vendor identifier
 + * @equipment_id: OLT equipment or model identifier
@@ -48,10 +46,10 @@ diff --git a/include/net/omci.h b/include/net/omci.h
 +	bool valid;
 +};
 +
- /**
++/**
   * struct omci_vlan_filter_entry - parsed VLAN tagging filter entry
   * @tci: original VLAN tag control information value
-diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
+  * @vid: VLAN identifier
 --- a/include/uapi/linux/omci.h
 +++ b/include/uapi/linux/omci.h
 @@ -3,13 +3,16 @@
@@ -101,10 +99,9 @@ diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
  enum omci_event {
  	OMCI_EVENT_UNSPEC,
  	OMCI_EVENT_CHANNEL_UP,
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
-@@ -67,7 +67,6 @@ static bool omci_agent_result_can_be_faked(u8 result)
+@@ -67,7 +67,6 @@ static bool omci_agent_result_can_be_fak
  #define OMCI_CLASS_MAC_BRIDGE_SERVICE_PROFILE 45
  #define OMCI_CLASS_MAC_BRIDGE_CONFIG_DATA 46
  #define OMCI_CLASS_MAC_BRIDGE_PORT_CONFIG_DATA 47
@@ -112,7 +109,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  #define OMCI_CLASS_NETWORK_ADDRESS	137
  #define OMCI_CLASS_AUTH_METHOD		148
  #define OMCI_CLASS_ONU_G		256
-@@ -94,6 +93,80 @@ static bool omci_agent_result_can_be_faked(u8 result)
+@@ -94,6 +93,80 @@ static bool omci_agent_result_can_be_fak
  #define OMCI_EXT_VLAN_ASSOC_PTR_MASK	0x0200
  #define OMCI_EXT_VLAN_DSCP_MAP_MASK	0x0100
  
@@ -193,7 +190,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  static void omci_vlan_filter_parse_entries(struct omci_vlan_tagging_filter *filter,
  					   const u8 *data)
  {
-@@ -320,8 +393,8 @@ static int omci_ext_vlan_parse_set(struct omci_mib_object *object, u16 mask,
+@@ -320,8 +393,8 @@ static int omci_ext_vlan_parse_set(struc
  	return 0;
  }
  
@@ -204,7 +201,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  {
  	switch (object->class_id) {
  	case OMCI_CLASS_VLAN_TAGGING_FILTER_DATA:
-@@ -337,10 +410,12 @@ static int omci_vlan_parse_create(struct omci_mib_object *object,
+@@ -337,10 +410,12 @@ static int omci_vlan_parse_create(struct
  	return 0;
  }
  
@@ -219,7 +216,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	case OMCI_CLASS_VLAN_TAGGING_FILTER_DATA:
  		return omci_vlan_filter_parse_set(object, mask, data, len);
  	case OMCI_CLASS_EXTENDED_VLAN:
-@@ -685,7 +760,7 @@ static u8 omci_agent_create_locked(struct omci_device *odev,
+@@ -685,7 +760,7 @@ static u8 omci_agent_create_locked(struc
  	if (omci_mib_lookup(agent, class_id, entity_id))
  		return OMCI_RESULT_INSTANCE_EXISTS;
  	memcpy(object.data, content, sizeof(object.data));
@@ -228,7 +225,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	if (ret)
  		return OMCI_RESULT_PARAMETER_ERROR;
  	ret = omci_agent_hw_update(odev, &object, OMCI_MSG_TYPE_CREATE,
-@@ -715,8 +790,8 @@ static u8 omci_agent_set_locked(struct omci_device *odev, u16 class_id,
+@@ -715,8 +790,8 @@ static u8 omci_agent_set_locked(struct o
  			OMCI_RESULT_DEVICE_BUSY : OMCI_RESULT_UNKNOWN_INSTANCE;
  	object->attr_mask |= mask;
  	memcpy(object->data, content + 2, sizeof(object->data) - 2);
@@ -239,7 +236,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	if (ret)
  		return ret == -ENOSPC ? OMCI_RESULT_DEVICE_BUSY :
  					 OMCI_RESULT_PARAMETER_ERROR;
-@@ -1210,7 +1285,12 @@ int omci_agent_mib_set(struct omci_device *odev,
+@@ -1210,7 +1285,12 @@ int omci_agent_mib_set(struct omci_devic
  	int ret;
  
  	local.origin = OMCI_MIB_ORIGIN_LOCAL;
@@ -253,10 +250,9 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		omci_vlan_filter_parse_create(&local, local.data);
  	} else if (local.class_id == OMCI_CLASS_EXTENDED_VLAN) {
  		local.extended_vlan.max_table_size = OMCI_EXT_VLAN_MAX_RULES;
-diff --git a/net/omci/core.c b/net/omci/core.c
 --- a/net/omci/core.c
 +++ b/net/omci/core.c
-@@ -423,6 +423,33 @@ static int omci_cmd_tx(struct sk_buff *skb, struct genl_info *info)
+@@ -423,6 +423,33 @@ out_unlock_devices:
  	return ret;
  }
  
@@ -290,7 +286,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  static int omci_put_vlan_filter(struct sk_buff *msg,
  				const struct omci_mib_object *object)
  {
-@@ -581,7 +608,8 @@ static int omci_put_mib_object(struct sk_buff *msg,
+@@ -581,7 +608,8 @@ static int omci_put_mib_object(struct sk
  	    nla_put_u32(msg, OMCI_ATTR_INDEX, next_index) ||
  	    (name && nla_put_string(msg, OMCI_ATTR_NAME, name)))
  		return -EMSGSIZE;
@@ -300,7 +296,6 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	    omci_put_extended_vlan(msg, object))
  		return -EMSGSIZE;
  	return 0;
-diff --git a/net/omci/internal.h b/net/omci/internal.h
 --- a/net/omci/internal.h
 +++ b/net/omci/internal.h
 @@ -23,6 +23,7 @@
@@ -319,4 +314,3 @@ diff --git a/net/omci/internal.h b/net/omci/internal.h
  	struct omci_vlan_tagging_filter vlan_filter;
  	struct omci_extended_vlan extended_vlan;
  };
-

@@ -17,10 +17,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_regs.h |  8 ++------
  2 files changed, 7 insertions(+), 14 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -196,8 +196,6 @@ int airoha_eth_set_xpon_mode(struct net_device *netdev,
+@@ -196,8 +196,6 @@ int airoha_eth_set_xpon_mode(struct net_
  	airoha_fe_clear(dev->eth, REG_GDM_TXCHN_EN(AIROHA_GDM2_IDX), ~0U);
  	airoha_fe_clear(dev->eth, REG_GDM_RXCHN_EN(AIROHA_GDM2_IDX), ~0U);
  	airoha_fe_clear(dev->eth, REG_CDM_HWF_CHN_EN(2), ~0U);
@@ -29,7 +28,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	return 0;
  }
-@@ -215,13 +213,12 @@ int airoha_eth_set_xpon_datapath(struct net_device *netdev,
+@@ -215,13 +213,12 @@ int airoha_eth_set_xpon_datapath(struct
  
  	switch (mode) {
  	case AIROHA_XPON_MODE_GPON:
@@ -48,7 +47,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		break;
  	case AIROHA_XPON_MODE_EPON:
  		/* xpon_1g/eponFeChannelEnable(): LLID channels 0..7,
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -207,12 +207,8 @@
@@ -66,4 +64,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  #define EN7523_GDM2_EPON_TX_CHN_MASK	(GENMASK(7, 0) | GENMASK(23, 16))
  #define EN7523_GDM2_EPON_RX_CHN_MASK	GENMASK(7, 0)
  #define EN7523_CDM2_EPON_HWF_CHN_MASK	GENMASK(7, 0)
-

@@ -16,10 +16,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon_tod.h |  7 ++++-
  7 files changed, 56 insertions(+), 29 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -6786,9 +6786,11 @@ static void airoha_fe_pse_init(struct airoha_eth *eth)
+@@ -6786,9 +6786,11 @@ static void airoha_fe_pse_init(struct ai
  {
  	u32 reset = FE_RST_CORE_MASK;
  
@@ -34,7 +33,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	if (!airoha_is(eth, airoha_an7552))
  		reset |= FE_RST_GDM3_MBI_ARB_MASK | FE_RST_GDM4_MBI_ARB_MASK;
-@@ -10965,10 +10967,6 @@ const struct airoha_eth_soc_data econet_en7580_soc_data = {
+@@ -10965,10 +10967,6 @@ const struct airoha_eth_soc_data econet_
  	.ops = {
  		.get_sport = airoha_en7580_get_sport,
  		.get_dev_from_sport = airoha_en7580_get_dev_from_sport,
@@ -45,7 +44,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	},
  };
  
-@@ -11113,11 +11111,13 @@ static int airoha_eth_probe(struct platform_device *pdev)
+@@ -11113,11 +11111,13 @@ static int airoha_eth_probe(struct platf
  		goto error;
  	}
  
@@ -64,7 +63,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	}
  
  	/* These are global FE reset domains on every supported generation.
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -1386,7 +1386,7 @@ struct airoha_eth {
@@ -76,7 +74,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  	struct airoha_npu __rcu *npu;
  
-diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/airoha/airoha_omci.c
 --- a/drivers/net/ethernet/airoha/airoha_omci.c
 +++ b/drivers/net/ethernet/airoha/airoha_omci.c
 @@ -11,6 +11,7 @@
@@ -87,10 +84,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.c b/drivers/net/ethernet/ai
  
  static int airoha_gpon_omci_start_transport(struct omci_device *odev)
  {
-diff --git a/drivers/net/ethernet/airoha/airoha_omci.h b/drivers/net/ethernet/airoha/airoha_omci.h
 --- a/drivers/net/ethernet/airoha/airoha_omci.h
 +++ b/drivers/net/ethernet/airoha/airoha_omci.h
-@@ -61,8 +61,6 @@ int airoha_gpon_omci_hw_get_telemetry(void *hw_priv,
+@@ -61,8 +61,6 @@ int airoha_gpon_omci_hw_get_telemetry(vo
  				      struct omci_telemetry *telemetry);
  int airoha_gpon_omci_hw_set_olt_profile(void *hw_priv,
  					const struct omci_olt_profile_state *state);
@@ -99,10 +95,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_omci.h b/drivers/net/ethernet/ai
  void airoha_gpon_omci_hw_set_operational(void *hw_priv, bool operational);
  void airoha_gpon_omci_hw_config_changed(void *hw_priv, u16 key,
  					const struct omci_identity *identity);
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -5438,8 +5438,10 @@ static int airoha_xpon_probe(struct platform_device *pdev)
+@@ -5438,8 +5438,10 @@ static int airoha_xpon_probe(struct plat
  
  	if (airoha_xpon_is_gpon(priv)) {
  		ret = airoha_xpon_tod_init(pdev, priv);
@@ -114,10 +109,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		ret = airoha_xpon_register_gpon_omci(priv);
  		if (ret) {
  			ret = dev_err_probe(dev, ret, "error on register OMCI");
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon_tod.c b/drivers/net/ethernet/airoha/airoha_xpon_tod.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon_tod.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon_tod.c
-@@ -418,6 +418,7 @@ int airoha_xpon_tod_init(struct platform_device *pdev, struct xpon_priv *priv)
+@@ -418,6 +418,7 @@ int airoha_xpon_tod_init(struct platform
  	struct airoha_xpon_tod *tod;
  	struct timespec64 now;
  	struct resource *res;
@@ -125,7 +119,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon_tod.c b/drivers/net/etherne
  	int ret;
  
  	res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "tod");
-@@ -429,34 +430,48 @@ int airoha_xpon_tod_init(struct platform_device *pdev, struct xpon_priv *priv)
+@@ -429,34 +430,48 @@ int airoha_xpon_tod_init(struct platform
  		return dev_err_probe(dev, -EOPNOTSUPP, "unsupported ToD integration\n");
  	if (resource_size(res) < TOD_RESOURCE_SIZE)
  		return dev_err_probe(dev, -EINVAL, "ToD register resource is too small\n");
@@ -185,7 +179,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon_tod.c b/drivers/net/etherne
  
  	tod->info = (struct ptp_clock_info) {
  		.owner = THIS_MODULE,
-@@ -472,10 +487,16 @@ int airoha_xpon_tod_init(struct platform_device *pdev, struct xpon_priv *priv)
+@@ -472,10 +487,16 @@ int airoha_xpon_tod_init(struct platform
  	if (IS_ERR(tod->clock)) {
  		ret = PTR_ERR(tod->clock);
  		tod->clock = NULL;
@@ -203,7 +197,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon_tod.c b/drivers/net/etherne
 +	devres_release_group(dev, group);
 +	return ret;
  }
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon_tod.h b/drivers/net/ethernet/airoha/airoha_xpon_tod.h
 --- a/drivers/net/ethernet/airoha/airoha_xpon_tod.h
 +++ b/drivers/net/ethernet/airoha/airoha_xpon_tod.h
 @@ -2,11 +2,16 @@
@@ -224,4 +217,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon_tod.h b/drivers/net/etherne
 +int airoha_gpon_omci_hw_set_time_of_day(void *hw_priv,
 +					const struct omci_time_of_day *time);
  #endif /* _AIROHA_XPON_TOD_H */
-

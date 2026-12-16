@@ -14,10 +14,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  arch/arm64/boot/dts/airoha/an7583.dtsi | 3 +++
  3 files changed, 9 insertions(+)
 
-diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7523.dtsi
 --- a/arch/arm/boot/dts/airoha/en7523.dtsi
 +++ b/arch/arm/boot/dts/airoha/en7523.dtsi
-@@ -968,6 +968,9 @@ eth: ethernet@1fb50000 {
+@@ -968,6 +968,9 @@
  		             <GIC_SPI 60 IRQ_TYPE_LEVEL_HIGH>,
  		             <GIC_SPI 49 IRQ_TYPE_LEVEL_HIGH>,
  		             <GIC_SPI 64 IRQ_TYPE_LEVEL_HIGH>;
@@ -27,10 +26,9 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  
  		memory-region = <&qdma0_buf>, <&qdma1_buf>;
  		memory-region-names = "qdma0-buf", "qdma1-buf";
-diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha/an7581.dtsi
 --- a/arch/arm64/boot/dts/airoha/an7581.dtsi
 +++ b/arch/arm64/boot/dts/airoha/an7581.dtsi
-@@ -930,6 +930,9 @@ eth: ethernet@1fb50000 {
+@@ -930,6 +930,9 @@
  				     <GIC_SPI 60 IRQ_TYPE_LEVEL_HIGH>,
  				     <GIC_SPI 49 IRQ_TYPE_LEVEL_HIGH>,
  				     <GIC_SPI 64 IRQ_TYPE_LEVEL_HIGH>;
@@ -40,10 +38,9 @@ diff --git a/arch/arm64/boot/dts/airoha/an7581.dtsi b/arch/arm64/boot/dts/airoha
  
  			memory-region = <&qdma0_buf>, <&qdma1_buf>;
  			memory-region-names = "qdma0-buf", "qdma1-buf";
-diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha/an7583.dtsi
 --- a/arch/arm64/boot/dts/airoha/an7583.dtsi
 +++ b/arch/arm64/boot/dts/airoha/an7583.dtsi
-@@ -711,6 +711,9 @@ eth: ethernet@1fb50000 {
+@@ -711,6 +711,9 @@
  				     <GIC_SPI 60 IRQ_TYPE_LEVEL_HIGH>,
  				     <GIC_SPI 49 IRQ_TYPE_LEVEL_HIGH>,
  				     <GIC_SPI 64 IRQ_TYPE_LEVEL_HIGH>;
@@ -53,4 +50,3 @@ diff --git a/arch/arm64/boot/dts/airoha/an7583.dtsi b/arch/arm64/boot/dts/airoha
  
  			memory-region = <&qdma0_buf>, <&qdma1_buf>;
  			memory-region-names = "qdma0-buf", "qdma1-buf";
-

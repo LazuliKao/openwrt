@@ -23,8 +23,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/sysfs.c                           | 699 +++++++++++++++++++++++++++++
  9 files changed, 922 insertions(+), 9 deletions(-)
 
-diff --git a/Documentation/ABI/testing/sysfs-class-omci b/Documentation/ABI/testing/sysfs-class-omci
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/ABI/testing/sysfs-class-omci
 @@ -0,0 +1,115 @@
@@ -143,7 +141,6 @@ new file mode 100644
 +Description:
 +		Read-only OLT-G identity learned from the OLT.  "unknown" is returned
 +		until the corresponding OLT-G attribute has been received.
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -18835,6 +18835,7 @@ F:	include/uapi/misc/ocxl.h
@@ -154,7 +151,6 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  F:	Documentation/devicetree/bindings/net/omci.yaml
  F:	include/net/omci.h
  F:	include/uapi/linux/omci.h
-diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
 --- a/include/uapi/linux/omci.h
 +++ b/include/uapi/linux/omci.h
 @@ -3,7 +3,7 @@
@@ -174,11 +170,10 @@ diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
  
  	__OMCI_ATTR_MAX,
  };
-@@ -290,6 +291,29 @@ enum omci_config_key {
- 
+@@ -291,6 +292,29 @@ enum omci_config_key {
  #define OMCI_CONFIG_MAX (__OMCI_CONFIG_MAX - 1)
  
-+/**
+ /**
 + * enum omci_onu_type - deployment role advertised by an ONU/ONT
 + * @OMCI_ONU_TYPE_OTHER: deployment role is not one of the predefined types
 + * @OMCI_ONU_TYPE_SFU: Single Family Unit ONT
@@ -201,9 +196,10 @@ diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
 +	OMCI_ONU_TYPE_CBU,
 +};
 +
- /**
++/**
   * enum omci_olt_profile - OLT interoperability policy profile
   * @OMCI_OLT_PROFILE_UNSPEC: no forced profile
+  * @OMCI_OLT_PROFILE_GENERIC: standards-oriented profile without vendor quirks
 @@ -331,6 +355,7 @@ enum omci_config_source {
  	OMCI_CONFIG_SOURCE_NVMEM,
  	OMCI_CONFIG_SOURCE_DRIVER,
@@ -212,7 +208,6 @@ diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
  };
  
  enum omci_fec_status {
-diff --git a/net/omci/Kconfig b/net/omci/Kconfig
 --- a/net/omci/Kconfig
 +++ b/net/omci/Kconfig
 @@ -6,7 +6,9 @@ config OMCI
@@ -226,7 +221,6 @@ diff --git a/net/omci/Kconfig b/net/omci/Kconfig
  
  	  Extended OMCI parsing and hardware-specific provisioning remain
  	  optional capabilities supplied by the GPON hardware driver.
-diff --git a/net/omci/Makefile b/net/omci/Makefile
 --- a/net/omci/Makefile
 +++ b/net/omci/Makefile
 @@ -1,3 +1,3 @@
@@ -234,10 +228,9 @@ diff --git a/net/omci/Makefile b/net/omci/Makefile
  obj-$(CONFIG_OMCI) += omci.o
 -omci-y := core.o agent.o me.o wire.o identity.o profiles.o
 +omci-y := core.o agent.o me.o wire.o identity.o profiles.o sysfs.o
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
-@@ -734,6 +734,25 @@ static struct omci_olt_g *omci_agent_olt_g_locked(struct omci_agent *agent)
+@@ -734,6 +734,25 @@ static struct omci_olt_g *omci_agent_olt
  	return &object->olt_g;
  }
  
@@ -263,7 +256,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  static void
  omci_agent_profile_state_locked(struct omci_agent *agent,
  				const struct omci_olt_g *olt,
-@@ -1596,7 +1615,8 @@ int omci_agent_init(struct omci_device *odev)
+@@ -1596,7 +1615,8 @@ int omci_agent_init(struct omci_device *
  	agent->dying_gasp = false;
  	agent->config.dying_gasp_source = OMCI_CONFIG_SOURCE_DEFAULT;
  	agent->config.uni_count = 4;
@@ -273,7 +266,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	agent->config.traffic_mgmt_option = 0;
  	agent->config.olt_profile = OMCI_OLT_PROFILE_AUTO;
  	agent->config.olt_profile_force = OMCI_OLT_PROFILE_UNSPEC;
-@@ -4100,6 +4120,7 @@ int omci_agent_put_status(struct sk_buff *msg, struct omci_device *odev)
+@@ -4100,6 +4120,7 @@ int omci_agent_put_status(struct sk_buff
  	u8 profile_configured;
  	u8 profile_effective;
  	u8 profile_forced;
@@ -281,7 +274,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	bool enabled;
  	bool permissive;
  	bool fake_omci;
-@@ -4117,6 +4138,7 @@ int omci_agent_put_status(struct sk_buff *msg, struct omci_device *odev)
+@@ -4117,6 +4138,7 @@ int omci_agent_put_status(struct sk_buff
  	profile_configured = agent->config.olt_profile;
  	profile_effective = agent->profile_effective;
  	profile_forced = agent->config.olt_profile_force;
@@ -289,7 +282,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	profile_quirks = agent->profile_quirks;
  	mutex_unlock(&agent->lock);
  
-@@ -4125,6 +4147,7 @@ int omci_agent_put_status(struct sk_buff *msg, struct omci_device *odev)
+@@ -4125,6 +4147,7 @@ int omci_agent_put_status(struct sk_buff
  	    nla_put_u8(msg, OMCI_ATTR_AGENT_PERMISSIVE, permissive) ||
  	    nla_put_u8(msg, OMCI_ATTR_AGENT_FAKE_OMCI, fake_omci) ||
  	    nla_put_u8(msg, OMCI_ATTR_AGENT_DYING_GASP, dying_gasp) ||
@@ -297,7 +290,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	    nla_put_u8(msg, OMCI_ATTR_OLT_PROFILE_CONFIGURED,
  		       profile_configured) ||
  	    nla_put_u8(msg, OMCI_ATTR_OLT_PROFILE_EFFECTIVE,
-@@ -4447,8 +4470,13 @@ __omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -4447,8 +4470,13 @@ __omci_agent_config_set_source(struct om
  			changed = agent->config.traffic_mgmt_option != scalar;
  			agent->config.traffic_mgmt_option = scalar;
  		} else if (key == OMCI_CONFIG_ONU_TYPE) {
@@ -311,7 +304,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		} else if (key == OMCI_CONFIG_UNI_COUNT) {
  			scalar = clamp_t(u8, scalar, 1, 16);
  			changed = agent->config.uni_count != scalar;
-@@ -4510,8 +4538,18 @@ int omci_agent_config_set_source(struct omci_device *odev, u16 key,
+@@ -4510,8 +4538,18 @@ int omci_agent_config_set_source(struct
  int omci_agent_config_set(struct omci_device *odev, u16 key,
  			  const void *value, size_t len)
  {
@@ -332,7 +325,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  					      true);
  }
  
-@@ -4546,6 +4584,9 @@ int omci_agent_config_source_get(struct omci_device *odev, u16 key, u8 *source)
+@@ -4546,6 +4584,9 @@ int omci_agent_config_source_get(struct
  	case OMCI_CONFIG_PASSWORD:
  		*source = agent->config.password_source;
  		break;
@@ -342,10 +335,9 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	case OMCI_CONFIG_OLT_PROFILE:
  		*source = agent->config.olt_profile_source;
  		break;
-diff --git a/net/omci/core.c b/net/omci/core.c
 --- a/net/omci/core.c
 +++ b/net/omci/core.c
-@@ -36,6 +36,7 @@ static const struct nla_policy omci_policy[OMCI_ATTR_MAX + 1] = {
+@@ -36,6 +36,7 @@ static const struct nla_policy omci_poli
  	[OMCI_ATTR_AGENT_PERMISSIVE] = { .type = NLA_U8 },
  	[OMCI_ATTR_AGENT_FAKE_OMCI] = { .type = NLA_U8 },
  	[OMCI_ATTR_AGENT_DYING_GASP] = { .type = NLA_U8 },
@@ -353,7 +345,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	[OMCI_ATTR_CLASS_ID] = { .type = NLA_U16 },
  	[OMCI_ATTR_ENTITY_ID] = { .type = NLA_U16 },
  	[OMCI_ATTR_ATTR_MASK] = { .type = NLA_U16 },
-@@ -1334,6 +1335,13 @@ omci_device_register(struct device *parent, u32 ifindex, u32 capabilities,
+@@ -1334,6 +1335,13 @@ omci_device_register(struct device *pare
  			kfree(odev);
  			return ERR_PTR(ret);
  		}
@@ -367,7 +359,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	}
  
  	mutex_lock(&omci_devices_lock);
-@@ -1412,6 +1420,7 @@ void omci_device_unregister(struct omci_device *odev)
+@@ -1412,6 +1420,7 @@ void omci_device_unregister(struct omci_
  	mutex_unlock(&odev->owner_lock);
  	if (owner_net)
  		put_net(owner_net);
@@ -375,7 +367,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	omci_agent_cleanup(odev);
  	kfree(odev);
  }
-@@ -1492,7 +1501,7 @@ int omci_device_set_dying_gasp_enabled(struct omci_device *odev,
+@@ -1492,7 +1501,7 @@ int omci_device_set_dying_gasp_enabled(s
  {
  	u8 value = enabled;
  
@@ -419,7 +411,6 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  }
  module_exit(omci_exit);
  
-diff --git a/net/omci/internal.h b/net/omci/internal.h
 --- a/net/omci/internal.h
 +++ b/net/omci/internal.h
 @@ -68,6 +68,7 @@ struct omci_agent_config {
@@ -438,7 +429,7 @@ diff --git a/net/omci/internal.h b/net/omci/internal.h
  	const struct omci_device_ops *ops;
  	void *priv;
  	u32 id;
-@@ -162,6 +164,8 @@ int omci_agent_config_get(struct omci_device *odev, u16 key,
+@@ -162,6 +164,8 @@ int omci_agent_config_get(struct omci_de
  			  void *value, size_t *len);
  int omci_agent_config_set(struct omci_device *odev, u16 key,
  			  const void *value, size_t len);
@@ -447,7 +438,7 @@ diff --git a/net/omci/internal.h b/net/omci/internal.h
  int omci_agent_config_set_source(struct omci_device *odev, u16 key,
  				 const void *value, size_t len, u8 source);
  int omci_agent_config_source_get(struct omci_device *odev, u16 key, u8 *source);
-@@ -177,6 +181,7 @@ void omci_agent_mib_reset(struct omci_device *odev, bool all);
+@@ -177,6 +181,7 @@ void omci_agent_mib_reset(struct omci_de
  int omci_agent_mib_next(struct omci_device *odev, u32 index,
  			struct omci_mib_object *object, u32 *next_index,
  			const char **name);
@@ -455,7 +446,7 @@ diff --git a/net/omci/internal.h b/net/omci/internal.h
  
  bool omci_profile_valid(u8 profile);
  bool omci_profile_forceable(u8 profile);
-@@ -190,4 +195,9 @@ int omci_profile_resolve_multicast_ani(u8 profile,
+@@ -190,4 +195,9 @@ int omci_profile_resolve_multicast_ani(u
  				       u16 bridge_port_entity_id,
  				       u16 *ani_entity_id);
  
@@ -465,8 +456,6 @@ diff --git a/net/omci/internal.h b/net/omci/internal.h
 +void omci_sysfs_unregister(struct omci_device *odev);
 +
  #endif /* _NET_OMCI_INTERNAL_H */
-diff --git a/net/omci/sysfs.c b/net/omci/sysfs.c
-new file mode 100644
 --- /dev/null
 +++ b/net/omci/sysfs.c
 @@ -0,0 +1,699 @@
@@ -1169,4 +1158,3 @@ new file mode 100644
 +	device_unregister(odev->class_dev);
 +	odev->class_dev = NULL;
 +}
-

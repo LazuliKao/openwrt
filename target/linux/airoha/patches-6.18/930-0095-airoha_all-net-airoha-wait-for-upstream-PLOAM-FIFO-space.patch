@@ -17,10 +17,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 28 ++++++++++++++++++++++------
  1 file changed, 22 insertions(+), 6 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -563,6 +563,7 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -563,6 +563,7 @@ static void airoha_xpon_phy_stop(struct
  
  #define GPON_CMD_TIMEOUT_US		10000
  #define GPON_TABLE_TIMEOUT_US		100000
@@ -28,7 +27,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  /*
   * Effective TX-enable guard observed on the stock RTF8225VW SDK.
-@@ -1127,6 +1128,21 @@ static inline void gpon_ploam_write_word(struct gpon_priv *priv, u32 val)
+@@ -1127,6 +1128,21 @@ static inline void gpon_ploam_write_word
  	gpon_write(priv, GPON_PLOAMu_WDATA, val);
  }
  
@@ -50,7 +49,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static void gpon_hw_send_ploam(struct gpon_priv *priv,
  			       const struct ploam_msg *msg, int times)
  {
-@@ -1140,13 +1156,13 @@ static void gpon_hw_send_ploam(struct gpon_priv *priv,
+@@ -1140,13 +1156,13 @@ static void gpon_hw_send_ploam(struct gp
  		 msg->value[2]);
  	for (t = 0; t < times; t++) {
  		u32 avail;
@@ -70,4 +69,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  			break;
  		}
  
-

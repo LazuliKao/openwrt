@@ -26,10 +26,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/soc/airoha/airoha_offload.h |   6 +
  3 files changed, 158 insertions(+), 48 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -5229,7 +5229,8 @@ static int airoha_alloc_gdm_device(struct airoha_eth *eth,
+@@ -5229,7 +5229,8 @@ static int airoha_alloc_gdm_device(struc
  	err = of_get_ethdev_address(np, netdev);
  	if (err) {
  		if (err == -EPROBE_DEFER)
@@ -39,7 +38,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  		eth_hw_addr_random(netdev);
  		dev_info(eth->dev, "generated random MAC address %pM\n",
-@@ -5507,6 +5508,17 @@ static int airoha_probe(struct platform_device *pdev)
+@@ -5507,6 +5508,17 @@ static int airoha_probe(struct platform_
  	if (err)
  		goto error_napi_stop;
  
@@ -57,7 +56,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	return 0;
  
  error_napi_stop:
-diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/airoha/airoha_npu.c
 --- a/drivers/net/ethernet/airoha/airoha_npu.c
 +++ b/drivers/net/ethernet/airoha/airoha_npu.c
 @@ -136,6 +136,20 @@ struct airoha_npu_soc_data {
@@ -81,7 +79,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  #define MBOX_MSG_FUNC_ID	GENMASK(14, 11)
  #define MBOX_MSG_STATIC_BUF	BIT(5)
  #define MBOX_MSG_STATUS		GENMASK(4, 2)
-@@ -1403,7 +1417,13 @@ struct airoha_npu *airoha_npu_get(struct device *dev)
+@@ -1403,7 +1417,13 @@ struct airoha_npu *airoha_npu_get(struct
  
  	npu = platform_get_drvdata(pdev);
  	if (!npu) {
@@ -96,7 +94,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  		goto error_module_put;
  	}
  
-@@ -1513,7 +1533,7 @@ static const struct airoha_npu_soc_data en7523_npu_soc_data = {
+@@ -1513,7 +1533,7 @@ static const struct airoha_npu_soc_data
  		[WLAN_FUNC_GET_WAIT_RXDESC_BASE] = 4,
  		[WLAN_FUNC_GET_WAIT_WCID_DBG_COUNTER] = 5,
  
@@ -105,7 +103,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  		[WLAN_FUNC_GET_WAIT_DMA_ADDR] = WLAN_FUNC_GET_WAIT_MAX,
  		[WLAN_FUNC_GET_WAIT_RING_SIZE] = WLAN_FUNC_GET_WAIT_MAX,
  		[WLAN_FUNC_GET_WAIT_NPU_SUPPORT_MAP] = WLAN_FUNC_GET_WAIT_MAX,
-@@ -1524,7 +1544,7 @@ static const struct airoha_npu_soc_data en7523_npu_soc_data = {
+@@ -1524,7 +1544,7 @@ static const struct airoha_npu_soc_data
  		[WLAN_FUNC_SET_WAIT_PCIE_ADDR] = 0,
  		[WLAN_FUNC_SET_WAIT_DESC] = 1,
  		[WLAN_FUNC_SET_WAIT_NPU_INIT_DONE] = 2,
@@ -114,7 +112,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  		[WLAN_FUNC_SET_WAIT_BA_WIN_SIZE] = 4,
  		[WLAN_FUNC_SET_WAIT_DRIVER_MODEL] = 5,
  		[WLAN_FUNC_SET_WAIT_DEL_STA] = 6,
-@@ -1534,17 +1554,17 @@ static const struct airoha_npu_soc_data en7523_npu_soc_data = {
+@@ -1534,17 +1554,17 @@ static const struct airoha_npu_soc_data
  		[WLAN_FUNC_SET_WAIT_FLUSHONE_TIMEOUT] = 10,
  		[WLAN_FUNC_SET_WAIT_FLUSHALL_TIMEOUT] = 11,
  		[WLAN_FUNC_SET_WAIT_IS_FORCE_TO_CPU] = 12,
@@ -137,7 +135,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  		[WLAN_FUNC_SET_WAIT_RX_RING_FOR_TXDONE_HW_BASE] = WLAN_FUNC_SET_WAIT_MAX,
  		[WLAN_FUNC_SET_WAIT_TX_PKT_BUF_ADDR] = WLAN_FUNC_SET_WAIT_MAX,
  		[WLAN_FUNC_SET_WAIT_INODE_TXRX_REG_ADDR] = WLAN_FUNC_SET_WAIT_MAX,
-@@ -1706,25 +1726,127 @@ static const struct regmap_config regmap_config = {
+@@ -1706,25 +1726,127 @@ static const struct regmap_config regmap
  	.disable_locking	= true,
  };
  
@@ -269,7 +267,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	npu->soc_data = of_device_get_match_data(dev);
  	if (!npu->soc_data)
  		return -ENODEV;
-@@ -1756,6 +1878,7 @@ static int airoha_npu_probe(struct platform_device *pdev)
+@@ -1756,6 +1878,7 @@ static int airoha_npu_probe(struct platf
  	of_node_put(np);
  	if (!rmem)
  		return -ENODEV;
@@ -277,7 +275,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  
  	np = of_parse_phandle(dev->of_node, "airoha,scu", 0);
  	if (!np)
-@@ -1794,9 +1917,8 @@ static int airoha_npu_probe(struct platform_device *pdev)
+@@ -1794,9 +1917,8 @@ static int airoha_npu_probe(struct platf
  		return err;
  
  	/*
@@ -289,7 +287,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	 */
  	for (i = 0; i < npu->soc_data->max_cores; i++) {
  		struct airoha_npu_core *core = &npu->cores[i];
-@@ -1823,38 +1945,8 @@ static int airoha_npu_probe(struct platform_device *pdev)
+@@ -1823,38 +1945,8 @@ static int airoha_npu_probe(struct platf
  			return err;
  	}
  
@@ -329,7 +327,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  
  	return 0;
  }
-@@ -1864,7 +1956,7 @@ static void airoha_npu_remove(struct platform_device *pdev)
+@@ -1864,7 +1956,7 @@ static void airoha_npu_remove(struct pla
  	struct airoha_npu *npu = platform_get_drvdata(pdev);
  	airoha_npu_debugfs_remove(npu);
  }
@@ -338,7 +336,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  static struct platform_driver airoha_npu_driver = {
  	.probe = airoha_npu_probe,
  	.remove = airoha_npu_remove,
-diff --git a/include/linux/soc/airoha/airoha_offload.h b/include/linux/soc/airoha/airoha_offload.h
 --- a/include/linux/soc/airoha/airoha_offload.h
 +++ b/include/linux/soc/airoha/airoha_offload.h
 @@ -223,6 +223,7 @@ struct airoha_npu {
@@ -349,7 +346,7 @@ diff --git a/include/linux/soc/airoha/airoha_offload.h b/include/linux/soc/airoh
  struct airoha_npu *airoha_npu_get(struct device *dev);
  void airoha_npu_put(struct airoha_npu *npu);
  
-@@ -273,6 +274,11 @@ static inline void airoha_npu_wlan_disable_irq(struct airoha_npu *npu, int q)
+@@ -273,6 +274,11 @@ static inline void airoha_npu_wlan_disab
  	npu->ops.wlan_disable_irq(npu, q);
  }
  #else
@@ -361,4 +358,3 @@ diff --git a/include/linux/soc/airoha/airoha_offload.h b/include/linux/soc/airoh
  static inline struct airoha_npu *airoha_npu_get(struct device *dev)
  {
  	return NULL;
-

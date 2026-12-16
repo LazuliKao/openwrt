@@ -23,10 +23,9 @@ Seed an empty OLT-G on every profile, and make what follows safe:
  net/xpon/omci/agent.c | 52 ++++++++++++++++++++++++++++++++++++++++++++-------
  1 file changed, 45 insertions(+), 7 deletions(-)
 
-diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
 --- a/net/xpon/omci/agent.c
 +++ b/net/xpon/omci/agent.c
-@@ -270,6 +270,7 @@ static int omci_olt_g_parse_set(struct omci_mib_object *object, u16 mask,
+@@ -270,6 +270,7 @@ static int omci_olt_g_parse_set(struct o
  			return -EINVAL;
  		omci_olt_g_copy_string(olt->vendor_id, sizeof(olt->vendor_id),
  				       value, OMCI_OLT_VENDOR_ID_LEN);
@@ -34,7 +33,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  		olt->vendor_id_valid = true;
  	}
  	if (mask & OMCI_OLT_G_EQUIPMENT_ID_MASK) {
-@@ -280,6 +281,8 @@ static int omci_olt_g_parse_set(struct omci_mib_object *object, u16 mask,
+@@ -280,6 +281,8 @@ static int omci_olt_g_parse_set(struct o
  		omci_olt_g_copy_string(olt->equipment_id,
  				       sizeof(olt->equipment_id), value,
  				       OMCI_OLT_EQUIPMENT_ID_LEN);
@@ -43,7 +42,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  		olt->equipment_id_valid = true;
  	}
  	if (mask & OMCI_OLT_G_VERSION_MASK) {
-@@ -1330,7 +1333,13 @@ static int omci_agent_seed_nokia_locked(struct omci_device *odev, u8 profile)
+@@ -1330,7 +1333,13 @@ static int omci_agent_seed_nokia_locked(
  		if (ret)
  			return ret;
  
@@ -58,7 +57,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  		memset(data, 0, sizeof(data));
  		memcpy(data, "ALCL", 4);
  		memcpy(data + 4, "ISAM                ", 20);
-@@ -1865,6 +1874,20 @@ static int omci_agent_populate_defaults(struct omci_device *odev)
+@@ -1865,6 +1874,20 @@ static int omci_agent_populate_defaults(
  		}
  	}
  
@@ -79,7 +78,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  	omci_agent_refresh_identity_locked(agent);
  	return 0;
  }
-@@ -2624,10 +2647,21 @@ static int omci_agent_mib_reset_locked(struct omci_device *odev, bool all,
+@@ -2624,10 +2647,21 @@ static int omci_agent_mib_reset_locked(s
  {
  	struct omci_agent *agent = &odev->agent;
  	struct omci_mib_object *object;
@@ -101,7 +100,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  	omci_agent_reset_table_snapshot_locked(agent);
  	reset_ret = omci_agent_clear_services_locked(odev);
  
-@@ -2646,12 +2680,18 @@ static int omci_agent_mib_reset_locked(struct omci_device *odev, bool all,
+@@ -2646,12 +2680,18 @@ static int omci_agent_mib_reset_locked(s
  	 * expose the same MIB and capability table as a fresh agent.
  	 */
  	ret = omci_agent_populate_defaults(odev);
@@ -122,7 +121,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  
  	omci_agent_set_mib_sync_locked(agent, 0);
  	agent->upload_index = 0;
-@@ -3513,7 +3553,8 @@ static u8 omci_agent_set_locked(struct omci_device *odev, u16 class_id,
+@@ -3513,7 +3553,8 @@ static u8 omci_agent_set_locked(struct o
  		ret = omci_me_decode_set(desc, object, mask, content + 2,
  					 content_len - 2);
  	} else if (class_id == OMCI_CLASS_PRIORITY_QUEUE ||
@@ -132,7 +131,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  		ret = omci_mib_parse_set(object, mask, content + 2,
  					 content_len - 2);
  	} else {
-@@ -3528,9 +3569,6 @@ static u8 omci_agent_set_locked(struct omci_device *odev, u16 class_id,
+@@ -3528,9 +3569,6 @@ static u8 omci_agent_set_locked(struct o
  	     class_id == OMCI_CLASS_EXTENDED_VLAN))
  		ret = omci_mib_parse_set(object, mask, content + 2,
  					 content_len - 2);
@@ -142,4 +141,3 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  	if (ret)
  		goto rollback_parameter;
  
-

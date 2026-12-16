@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.c | 28 +++++++++++++++++-----------
  1 file changed, 17 insertions(+), 11 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -944,8 +944,6 @@ static int econet_init_hw_fwd(struct econet_qdma *qdma)
+@@ -944,8 +944,6 @@ static int econet_init_hw_fwd(struct eco
  #define EN751221_TX_RATE_METER_DIV_MASK	GENMASK(17, 16)
  #define EN751221_TX_RATE_METER_SLICE_MASK GENMASK(15, 0)
  
@@ -20,7 +19,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  #define EN751221_TXQ_DYN_CONGEST_EN	BIT(29)
  #define EN751221_TXQ_CFG_TRIGGER		BIT(18)
  #define EN751221_TXQ_PKT_TRIGGER		BIT(17)
-@@ -1020,15 +1018,23 @@ static void econet_init_en751221_qdma(struct econet_qdma *qdma)
+@@ -1020,15 +1018,23 @@ static void econet_init_en751221_qdma(st
  	 * 1/2 DEI threshold. The four TX-ring blocking bits intentionally stay
  	 * clear, matching the SDK.
  	 */
@@ -53,4 +52,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  }
  
  static int econet_init_final(struct econet_qdma *qdma)
-

@@ -26,7 +26,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_qdma_regs.h | 1181 ++++++++++++++++++++
  10 files changed, 6268 insertions(+), 1 deletion(-)
 
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -1,7 +1,7 @@
@@ -58,10 +57,9 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
  config NET_AIROHA_FLOW_STATS
  	default y
  	bool "Airoha flow stats"
-diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/Makefile
 --- a/drivers/net/ethernet/airoha/Makefile
 +++ b/drivers/net/ethernet/airoha/Makefile
-@@ -11,6 +11,9 @@ airoha-eth-y := airoha_eth.o airoha_ppe.o
+@@ -11,6 +11,9 @@ airoha-eth-y := airoha_eth.o airoha_ppe.
  airoha-eth-$(CONFIG_DEBUG_FS) += airoha_ppe_debugfs.o
  obj-$(CONFIG_NET_AIROHA_NPU) += airoha_npu.o
  
@@ -71,8 +69,6 @@ diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/
  airoha-eth-$(CONFIG_NET_AIROHA_SOC_WED) += airoha_wed.o airoha_wed_debugfs.o
  
  # Airoha/EcoNet shared GPON + EPON MAC complex
-diff --git a/drivers/net/ethernet/airoha/econet_debugfs.c b/drivers/net/ethernet/airoha/econet_debugfs.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/econet_debugfs.c
 @@ -0,0 +1,629 @@
@@ -705,8 +701,6 @@ new file mode 100644
 +	debugfs_remove_recursive(debug->dir);
 +	kfree(debug);
 +}
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
 @@ -0,0 +1,453 @@
@@ -1163,8 +1157,6 @@ new file mode 100644
 +MODULE_LICENSE("GPL");
 +MODULE_AUTHOR("Caleb James DeLisle <cjd@cjdns.fr>");
 +MODULE_DESCRIPTION("Ethernet driver for EcoNet SoC");
-diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/airoha/econet_eth.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/econet_eth.h
 @@ -0,0 +1,234 @@
@@ -1402,8 +1394,6 @@ new file mode 100644
 +		__r.w; \
 +	})
 +#endif
-diff --git a/drivers/net/ethernet/airoha/econet_gdm_regs.h b/drivers/net/ethernet/airoha/econet_gdm_regs.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/econet_gdm_regs.h
 @@ -0,0 +1,1409 @@
@@ -2816,8 +2806,6 @@ new file mode 100644
 +}
 +
 +#endif
-diff --git a/drivers/net/ethernet/airoha/econet_port.c b/drivers/net/ethernet/airoha/econet_port.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/econet_port.c
 @@ -0,0 +1,489 @@
@@ -3310,8 +3298,6 @@ new file mode 100644
 +// 	airoha_metadata_dst_free(port);
 +	return ERR_PTR(err);
 +}
-diff --git a/drivers/net/ethernet/airoha/econet_qdma.c b/drivers/net/ethernet/airoha/econet_qdma.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/econet_qdma.c
 @@ -0,0 +1,1224 @@
@@ -4539,8 +4525,6 @@ new file mode 100644
 +
 +	return qdma;
 +}
-diff --git a/drivers/net/ethernet/airoha/econet_qdma_desc.h b/drivers/net/ethernet/airoha/econet_qdma_desc.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/econet_qdma_desc.h
 @@ -0,0 +1,632 @@
@@ -5176,8 +5160,6 @@ new file mode 100644
 +}
 +
 +#endif /* QDMA_DESC_H */
-diff --git a/drivers/net/ethernet/airoha/econet_qdma_regs.h b/drivers/net/ethernet/airoha/econet_qdma_regs.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/econet_qdma_regs.h
 @@ -0,0 +1,1181 @@
@@ -6362,4 +6344,3 @@ new file mode 100644
 +}
 +
 +#endif
-

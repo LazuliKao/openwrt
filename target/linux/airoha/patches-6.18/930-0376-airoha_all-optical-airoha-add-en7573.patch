@@ -18,8 +18,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/optical_frontend.h                   |   1 +
  11 files changed, 289 insertions(+), 64 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/net/airoha,en7572.yaml b/Documentation/devicetree/bindings/net/airoha,en7572.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/net/airoha,en7572.yaml
 @@ -0,0 +1,86 @@
@@ -109,7 +107,6 @@ new file mode 100644
 +        };
 +    };
 +...
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -19478,6 +19478,7 @@ OPTICAL FRONTEND SUBSYSTEM
@@ -120,7 +117,6 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  F:	Documentation/devicetree/bindings/net/optical-frontend.yaml
  F:	Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
  F:	Documentation/driver-api/optical-frontend.rst
-diff --git a/drivers/net/optical/airoha/Kconfig b/drivers/net/optical/airoha/Kconfig
 --- a/drivers/net/optical/airoha/Kconfig
 +++ b/drivers/net/optical/airoha/Kconfig
 @@ -24,9 +24,11 @@ config EN7571_PHY
@@ -137,7 +133,6 @@ diff --git a/drivers/net/optical/airoha/Kconfig b/drivers/net/optical/airoha/Kco
 +	  transport and diagnostics implementation.
  
  endif
-diff --git a/drivers/net/optical/airoha/airoha_lddla.h b/drivers/net/optical/airoha/airoha_lddla.h
 --- a/drivers/net/optical/airoha/airoha_lddla.h
 +++ b/drivers/net/optical/airoha/airoha_lddla.h
 @@ -2,10 +2,10 @@
@@ -206,10 +201,9 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla.h b/drivers/net/optical/air
   * @bob_chip_id: model/variant byte dynamically extracted from @bob_magic.
   * @bob_profile: PON/profile byte dynamically extracted from @bob_magic.
   * @pon_mode: AIROHA_PON_* operating mode.
-diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optical/airoha/airoha_lddla_core.c
 --- a/drivers/net/optical/airoha/airoha_lddla_core.c
 +++ b/drivers/net/optical/airoha/airoha_lddla_core.c
-@@ -293,6 +293,36 @@ static int lddla_bob_import(struct airoha_lddla *lddla, const u8 *data,
+@@ -293,6 +293,36 @@ static int lddla_bob_import(struct airoh
  	    max_bob > sizeof(lddla->bob))
  		return -EINVAL;
  
@@ -246,7 +240,7 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  	if (len < min_bob) {
  		dev_err(lddla->dev, "%s BOB is too small (%zu < %zu bytes)\n",
  			source, len, min_bob);
-@@ -394,14 +424,14 @@ static int lddla_bob_load_firmware(struct airoha_lddla *lddla)
+@@ -394,14 +424,14 @@ static int lddla_bob_load_firmware(struc
   * lddla_bob_load() - load and normalize an Airoha factory BOB image.
   * @lddla: device
   *
@@ -268,7 +262,7 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
   */
  int lddla_bob_load(struct airoha_lddla *lddla)
  {
-@@ -683,6 +713,9 @@ static ssize_t endian_show(struct device *dev,
+@@ -683,6 +713,9 @@ static ssize_t endian_show(struct device
  	case AIROHA_LDDLA_BOB_ENDIAN_BIG:
  		endian = "big";
  		break;
@@ -278,7 +272,7 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  	case AIROHA_LDDLA_BOB_ENDIAN_UNKNOWN:
  	default:
  		endian = "unknown";
-@@ -709,7 +742,8 @@ static ssize_t magic_show(struct device *dev,
+@@ -709,7 +742,8 @@ static ssize_t magic_show(struct device
  
  	if (!lddla)
  		return -ENODEV;
@@ -288,7 +282,7 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  		return -ENODATA;
  	return sysfs_emit(buf, "0x%08x\n", lddla->bob_magic);
  }
-@@ -722,7 +756,8 @@ static ssize_t chip_id_show(struct device *dev,
+@@ -722,7 +756,8 @@ static ssize_t chip_id_show(struct devic
  
  	if (!lddla)
  		return -ENODEV;
@@ -298,7 +292,7 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  		return -ENODATA;
  	return sysfs_emit(buf, "0x%02x\n", lddla->bob_chip_id);
  }
-@@ -735,7 +770,8 @@ static ssize_t profile_show(struct device *dev,
+@@ -735,7 +770,8 @@ static ssize_t profile_show(struct devic
  
  	if (!lddla)
  		return -ENODEV;
@@ -308,7 +302,7 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  		return -ENODATA;
  	return sysfs_emit(buf, "0x%02x\n", lddla->bob_profile);
  }
-@@ -831,11 +867,12 @@ static int airoha_lddla_diag_show(struct seq_file *s, void *unused)
+@@ -831,11 +867,12 @@ static int airoha_lddla_diag_show(struct
  	seq_printf(s, "ddmi tx_pwr: 0x%04x\n", lddla->ddmi_tx_power);
  	seq_printf(s, "ddmi rx_pwr: 0x%04x\n", lddla->ddmi_rx_power);
  	seq_printf(s, "alarm:       0x%04x\n", lddla->alarm);
@@ -323,7 +317,6 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  	if (lddla->ops->diag_show)
  		lddla->ops->diag_show(lddla, s);
  	mutex_unlock(&lddla->lock);
-diff --git a/drivers/net/optical/airoha/en7572.h b/drivers/net/optical/airoha/en7572.h
 --- a/drivers/net/optical/airoha/en7572.h
 +++ b/drivers/net/optical/airoha/en7572.h
 @@ -1,6 +1,6 @@
@@ -343,7 +336,7 @@ diff --git a/drivers/net/optical/airoha/en7572.h b/drivers/net/optical/airoha/en
   * airoha_lddla object (hwmon / SFP / debugfs) must be the first member.  The
   * A0 (0x50) and A2 (0x51) pages are both reached over the embedded client's
   * I2C adapter using explicit slave addresses.
-@@ -67,7 +67,7 @@ u16 en7572_word_rd(struct en7572_priv *priv, u8 dev, u16 reg);
+@@ -67,7 +67,7 @@ u16 en7572_word_rd(struct en7572_priv *p
  void en7572_byte_wr(struct en7572_priv *priv, u8 dev, u16 reg, u8 val);
  void en7572_word_wr(struct en7572_priv *priv, u8 dev, u16 reg, u16 val);
  u32 en7572_bit_rd(struct en7572_priv *priv, u16 reg, int start, int end);
@@ -352,7 +345,6 @@ diff --git a/drivers/net/optical/airoha/en7572.h b/drivers/net/optical/airoha/en
  
  /* A2-page (mailbox/CSR) convenience wrappers. */
  static inline u8 en7572_a2_byte(struct en7572_priv *priv, u16 reg)
-diff --git a/drivers/net/optical/airoha/en7572_ddmi.c b/drivers/net/optical/airoha/en7572_ddmi.c
 --- a/drivers/net/optical/airoha/en7572_ddmi.c
 +++ b/drivers/net/optical/airoha/en7572_ddmi.c
 @@ -1,6 +1,6 @@
@@ -363,7 +355,6 @@ diff --git a/drivers/net/optical/airoha/en7572_ddmi.c b/drivers/net/optical/airo
   *
   * The MD32 firmware maintains the SFF-8472 diagnostic block on the A2 page
   * (big-endian words at 0x60-0x6B) already in MSA units, so temperature,
-diff --git a/drivers/net/optical/airoha/en7572_loop.c b/drivers/net/optical/airoha/en7572_loop.c
 --- a/drivers/net/optical/airoha/en7572_loop.c
 +++ b/drivers/net/optical/airoha/en7572_loop.c
 @@ -1,6 +1,6 @@
@@ -374,7 +365,6 @@ diff --git a/drivers/net/optical/airoha/en7572_loop.c b/drivers/net/optical/airo
   *
   * The MD32 firmware runs the closed-loop laser control on its own; these are
   * the host-side assists the vendor driver layers on top:
-diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airoha/en7572_main.c
 --- a/drivers/net/optical/airoha/en7572_main.c
 +++ b/drivers/net/optical/airoha/en7572_main.c
 @@ -1,6 +1,6 @@
@@ -385,7 +375,7 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
   * loader, reset / detect, the per-chip ops table and the 1 Hz worker.
   *
   * The device exposes two I2C slaves on the same bus: the A0 page (0x50, used
-@@ -144,18 +144,23 @@ u32 en7572_bit_rd(struct en7572_priv *priv, u16 reg, int start, int end)
+@@ -144,18 +144,23 @@ u32 en7572_bit_rd(struct en7572_priv *pr
   * @start: least-significant bit of the field
   * @end:   most-significant bit of the field
   * @val:   value to place in the field
@@ -411,7 +401,7 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  	cur = b[0] | (b[1] << 8) | (b[2] << 16) | (b[3] << 24);
  	cur = (cur & ~mask) | ((val << start) & mask);
  
-@@ -163,7 +168,7 @@ void en7572_bit_wr(struct en7572_priv *priv, u16 reg, int start, int end, u32 va
+@@ -163,7 +168,7 @@ void en7572_bit_wr(struct en7572_priv *p
  	b[1] = cur >> 8;
  	b[2] = cur >> 16;
  	b[3] = cur >> 24;
@@ -420,7 +410,7 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  }
  
  /* ------------------------------------------------------------------ */
-@@ -171,17 +176,28 @@ void en7572_bit_wr(struct en7572_priv *priv, u16 reg, int start, int end, u32 va
+@@ -171,17 +176,28 @@ void en7572_bit_wr(struct en7572_priv *p
  /* ------------------------------------------------------------------ */
  
  /**
@@ -454,7 +444,7 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  		return -ENODEV;
  	}
  	return 0;
-@@ -192,20 +208,29 @@ int en7572_detect(struct en7572_priv *priv)
+@@ -192,20 +208,29 @@ int en7572_detect(struct en7572_priv *pr
  /* ------------------------------------------------------------------ */
  
  /* Stream one firmware image into MD32 memory, 32 bits at a time. */
@@ -492,7 +482,7 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  {
  	const struct firmware *fw;
  	int ret;
-@@ -215,13 +240,14 @@ static int en7572_request_image(struct en7572_priv *priv, const char *name,
+@@ -215,13 +240,14 @@ static int en7572_request_image(struct e
  		dev_err(priv->lddla.dev, "firmware '%s' not found (%d)\n", name, ret);
  		return ret;
  	}
@@ -511,7 +501,7 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  	release_firmware(fw);
  	return 0;
  }
-@@ -253,19 +279,25 @@ static int en7572_load_firmware(struct en7572_priv *priv)
+@@ -253,19 +279,25 @@ static int en7572_load_firmware(struct e
  	if (ret)
  		goto out;
  
@@ -544,7 +534,7 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  		dev_dbg(priv->lddla.dev, "BOB table loaded\n");
  	} else {
  		dev_warn(priv->lddla.dev,
-@@ -309,13 +341,23 @@ int en7572_init(struct en7572_priv *priv)
+@@ -309,13 +341,23 @@ int en7572_init(struct en7572_priv *priv
  {
  	int ret;
  
@@ -573,7 +563,7 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  
  	ret = en7572_load_firmware(priv);
  	if (ret)
-@@ -329,7 +371,9 @@ int en7572_init(struct en7572_priv *priv)
+@@ -329,7 +371,9 @@ int en7572_init(struct en7572_priv *priv
  	en7572_word_wr(priv, EN7572_DEV_A2, EN7572_A2_ALARM_FLAGS, 0);
  	en7572_word_wr(priv, EN7572_DEV_A2, EN7572_A2_WARN_FLAGS, 0);
  
@@ -584,7 +574,7 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  	priv->mcu_ready = true;
  
  	/* Arm the control loops: first pass after BEN comes up. */
-@@ -416,6 +460,29 @@ static const struct airoha_lddla_ops en7572_ops = {
+@@ -416,6 +460,29 @@ static const struct airoha_lddla_ops en7
  			  BIT(OPTICAL_FRONTEND_PROTO_XGSPON) |
  			  BIT(OPTICAL_FRONTEND_PROTO_NGPON2),
  	.thresholds	= &en7572_thresholds,
@@ -614,7 +604,7 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  	.bob_size_min	= EN7572_BOB_SIZE,
  	.bob_size_max	= EN7572_BOB_SIZE,
  	.temp_refresh	= en7572_temp_refresh,
-@@ -432,12 +499,25 @@ static const struct airoha_lddla_ops en7572_ops = {
+@@ -432,12 +499,25 @@ static const struct airoha_lddla_ops en7
  
  static const struct {
  	const char *pm, *dm, *bob;
@@ -642,7 +632,7 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  	},
  };
  
-@@ -452,7 +532,6 @@ static int en7572_probe(struct i2c_client *client)
+@@ -452,7 +532,6 @@ static int en7572_probe(struct i2c_clien
  
  	priv->lddla.client = client;
  	priv->lddla.dev = &client->dev;
@@ -650,7 +640,7 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  	priv->lddla.pon_mode = AIROHA_PON_GPON;
  	mutex_init(&priv->lddla.lock);
  	i2c_set_clientdata(client, priv);
-@@ -460,6 +539,7 @@ static int en7572_probe(struct i2c_client *client)
+@@ -460,6 +539,7 @@ static int en7572_probe(struct i2c_clien
  	priv->variant = (uintptr_t)i2c_get_match_data(client);
  	if (priv->variant >= ARRAY_SIZE(en7572_fw))
  		priv->variant = EN7572_VARIANT_EN7572;
@@ -658,7 +648,7 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  	priv->fw_pm = en7572_fw[priv->variant].pm;
  	priv->fw_dm = en7572_fw[priv->variant].dm;
  	if (device_property_read_string(&client->dev, "firmware-name",
-@@ -500,6 +580,7 @@ static void en7572_remove(struct i2c_client *client)
+@@ -500,6 +580,7 @@ static void en7572_remove(struct i2c_cli
  static const struct i2c_device_id en7572_id[] = {
  	{ "en7572", EN7572_VARIANT_EN7572 },
  	{ "an8901", EN7572_VARIANT_AN8901 },
@@ -682,7 +672,6 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
 +MODULE_FIRMWARE("airoha/en7573-pm.bin");
 +MODULE_FIRMWARE("airoha/en7573-dm.bin");
 +MODULE_FIRMWARE("airoha/en7573-bob.bin");
-diff --git a/drivers/net/optical/airoha/en7572_regs.h b/drivers/net/optical/airoha/en7572_regs.h
 --- a/drivers/net/optical/airoha/en7572_regs.h
 +++ b/drivers/net/optical/airoha/en7572_regs.h
 @@ -1,6 +1,6 @@
@@ -713,7 +702,6 @@ diff --git a/drivers/net/optical/airoha/en7572_regs.h b/drivers/net/optical/airo
 +#define EN7572_VARIANT_EN7573		2
  
  #endif /* _EN7572_REGS_H */
-diff --git a/include/linux/optical_frontend.h b/include/linux/optical_frontend.h
 --- a/include/linux/optical_frontend.h
 +++ b/include/linux/optical_frontend.h
 @@ -54,6 +54,7 @@ enum optical_frontend_protocol {
@@ -724,4 +712,3 @@ diff --git a/include/linux/optical_frontend.h b/include/linux/optical_frontend.h
  	OPTICAL_FRONTEND_PROTO_GPON,
  	OPTICAL_FRONTEND_PROTO_XGPON,
  	OPTICAL_FRONTEND_PROTO_XGSPON,
-

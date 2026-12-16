@@ -12,8 +12,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  .../bindings/pinctrl/airoha,an7563-pinctrl.yaml    | 348 +++++++++++++++++++++
  1 file changed, 348 insertions(+)
 
-diff --git a/Documentation/devicetree/bindings/pinctrl/airoha,an7563-pinctrl.yaml b/Documentation/devicetree/bindings/pinctrl/airoha,an7563-pinctrl.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/pinctrl/airoha,an7563-pinctrl.yaml
 @@ -0,0 +1,348 @@
@@ -365,4 +363,3 @@ new file mode 100644
 +        };
 +      };
 +    };
-

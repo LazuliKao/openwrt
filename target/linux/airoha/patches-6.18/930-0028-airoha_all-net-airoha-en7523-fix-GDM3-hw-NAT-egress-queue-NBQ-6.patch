@@ -30,10 +30,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_ppe.c | 11 +++++++++++
  1 file changed, 11 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -620,6 +620,17 @@ static int airoha_ppe_foe_entry_prepare(struct airoha_eth *eth,
+@@ -620,6 +620,17 @@ static int airoha_ppe_foe_entry_prepare(
  			if (dsa_port >= 0)
  				val |= FIELD_PREP(AIROHA_FOE_IB2_NBQ,
  						  dsa_port);
@@ -51,4 +50,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  			smac_id = port->id;
  		}
-

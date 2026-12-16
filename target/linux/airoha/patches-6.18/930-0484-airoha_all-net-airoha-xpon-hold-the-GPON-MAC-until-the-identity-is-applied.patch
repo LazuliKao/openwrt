@@ -29,10 +29,9 @@ held. An SFP link-up must not end the hold early.
  drivers/net/ethernet/airoha/airoha_xpon.h |  8 ++++++++
  2 files changed, 40 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1056,6 +1056,7 @@ static int gpon_load_credentials(struct xpon_priv *priv)
+@@ -1056,6 +1056,7 @@ static int gpon_load_credentials(struct
  
  	if (!(identity->valid & OMCI_IDENTITY_F_SERIAL_NUMBER)) {
  		gpon_random_serial_number(airoha_default_vendor_id, identity);
@@ -40,7 +39,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		dev_warn(
  			priv->dev,
  			"GPON serial number missing; generated random development serial %8phN\n",
-@@ -2199,6 +2200,15 @@ void airoha_gpon_omci_hw_config_changed(void *hw_priv, u16 key,
+@@ -2199,6 +2200,15 @@ void airoha_gpon_omci_hw_config_changed(
  		dev_dbg(priv->dev,
  			"OMCI configuration changed (key %u), GPON restart not required\n",
  			key);
@@ -56,7 +55,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		return;
  	}
  
-@@ -2812,6 +2822,23 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2812,6 +2822,23 @@ static int gpon_enable(struct xpon_priv
  	if (!READ_ONCE(priv->started) || !READ_ONCE(priv->optical_active))
  		return -ENETDOWN;
  
@@ -80,7 +79,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	dev_info(priv->dev, "starting GPON MAC from state %s\n",
  		 gpon_state_name(ploam_get_state(priv->ploam)));
  
-@@ -3352,6 +3379,11 @@ static void gpon_restart_work_fn(struct work_struct *work)
+@@ -3352,6 +3379,11 @@ static void gpon_restart_work_fn(struct
  	int ret;
  
  	config_restart = gpon_take_pending_identity(priv, &identity, &key);
@@ -92,10 +91,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	if (!READ_ONCE(priv->started) || !READ_ONCE(priv->optical_active)) {
  		if (config_restart)
  			gpon_apply_runtime_identity(priv, &identity);
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/airoha/airoha_xpon.h
 --- a/drivers/net/ethernet/airoha/airoha_xpon.h
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.h
-@@ -482,6 +482,12 @@ airoha_xgspon_fifo_decode(u8 body[XGSPON_PLOAM_BODY_LEN],
+@@ -482,6 +482,12 @@ airoha_xgspon_fifo_decode(u8 body[XGSPON
  #define GPON_DEACTIVATE_RESTART_MS	500
  /* Coalesce a net/omci apply batch into one complete MAC/PHY restart. */
  #define GPON_CONFIG_RESTART_DEBOUNCE_MS	250
@@ -117,4 +115,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/ai
  	/* True after a switch has detached the old protocol services. */
  	bool mode_switch_detached;
  	/* O7 gated a transmitter that O2 does not gate again */
-

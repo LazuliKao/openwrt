@@ -19,8 +19,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/phy/airoha/gn25l95.c                   | 443 +++++++++++++++++++++
  7 files changed, 578 insertions(+), 24 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml b/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
 @@ -0,0 +1,68 @@
@@ -92,10 +90,9 @@ new file mode 100644
 +            };
 +        };
 +    };
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -106,7 +106,8 @@ static struct device *airoha_xpon_find_lddla(struct device *dev)
+@@ -106,7 +106,8 @@ static struct device *airoha_xpon_find_l
  
  	if (!of_device_is_compatible(lddla_node, "airoha,en7570") &&
  	    !of_device_is_compatible(lddla_node, "airoha,en7571") &&
@@ -105,7 +102,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		of_node_put(lddla_node);
  		return NULL;
  	}
-diff --git a/drivers/net/phy/airoha/Kconfig b/drivers/net/phy/airoha/Kconfig
 --- a/drivers/net/phy/airoha/Kconfig
 +++ b/drivers/net/phy/airoha/Kconfig
 @@ -1,9 +1,9 @@
@@ -135,10 +131,9 @@ diff --git a/drivers/net/phy/airoha/Kconfig b/drivers/net/phy/airoha/Kconfig
 +	  optical frontends.
 +
  endif
-diff --git a/drivers/net/phy/airoha/Makefile b/drivers/net/phy/airoha/Makefile
 --- a/drivers/net/phy/airoha/Makefile
 +++ b/drivers/net/phy/airoha/Makefile
-@@ -2,6 +2,7 @@ obj-$(CONFIG_AIROHA_LDDLA_PHY) += airoha_lddla.o
+@@ -2,6 +2,7 @@ obj-$(CONFIG_AIROHA_LDDLA_PHY) += airoha
  obj-$(CONFIG_EN7570_PHY) += airoha_en7570.o
  obj-$(CONFIG_EN7571_PHY) += airoha_en7571.o
  obj-$(CONFIG_EN7572_PHY) += airoha_en7572.o
@@ -146,13 +141,12 @@ diff --git a/drivers/net/phy/airoha/Makefile b/drivers/net/phy/airoha/Makefile
  airoha_lddla-y += airoha_lddla.o
  
  airoha_en7570-$(CONFIG_EN7570_PHY)	+= en7570_adcloop.o
-@@ -17,3 +18,5 @@ airoha_en7571-$(CONFIG_EN7571_PHY)	+= en7571_txrx.o
+@@ -17,3 +18,5 @@ airoha_en7571-$(CONFIG_EN7571_PHY)	+= en
  airoha_en7572-$(CONFIG_EN7572_PHY)	+= en7572_ddmi.o
  airoha_en7572-$(CONFIG_EN7572_PHY)	+= en7572_loop.o
  airoha_en7572-$(CONFIG_EN7572_PHY)	+= en7572_main.o
 +
 +semtech_gn25l95-$(CONFIG_GN25L95_PHY) += gn25l95.o
-diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airoha_lddla.c
 --- a/drivers/net/phy/airoha/airoha_lddla.c
 +++ b/drivers/net/phy/airoha/airoha_lddla.c
 @@ -1,7 +1,7 @@
@@ -179,7 +173,7 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airo
   * through a 16-bit register pointer that is sent as the first two data bytes of
   * every transaction, most-significant byte first (big-endian on the wire):
   *
-@@ -702,10 +703,17 @@ static void airoha_sfp_build_rom(struct airoha_sfp *sfp)
+@@ -702,10 +703,17 @@ static void airoha_sfp_build_rom(struct
  	r[12] = gpon ? 0x19 : 0x0d;	/* BR nominal: ~2.5G GPON / 1.25G EPON */
  	put_be16(r, 14, 1490);		/* downstream wavelength (nm) */
  
@@ -201,7 +195,7 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airo
  	put_ascii(r, 40, ops->part_number, 16);		/* vendor part number */
  	put_ascii(r, 56, "0001", 4);			/* vendor revision */
  	put_be16(r, 60, 1490);				/* wavelength (nm) */
-@@ -859,7 +867,7 @@ int lddla_sfp_init(struct airoha_lddla *lddla)
+@@ -859,7 +867,7 @@ int lddla_sfp_init(struct airoha_lddla *
  	sfp->adapter.dev.of_node =
  		of_get_child_by_name(lddla->dev->of_node, "i2c-sfp");
  	sfp->adapter.class = 0;
@@ -210,7 +204,7 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airo
  		sizeof(sfp->adapter.name));
  	i2c_set_adapdata(&sfp->adapter, sfp);
  
-@@ -896,6 +904,9 @@ extern struct i2c_driver en7571_i2c_driver;
+@@ -896,6 +904,9 @@ extern struct i2c_driver en7571_i2c_driv
  #if IS_ENABLED(CONFIG_EN7572_PHY)
  extern struct i2c_driver en7572_i2c_driver;
  #endif
@@ -220,16 +214,15 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airo
  
  static int __init airoha_lddla_init(void)
  {
-@@ -915,9 +926,21 @@ static int __init airoha_lddla_init(void)
- 	ret = i2c_add_driver(&en7572_i2c_driver);
+@@ -916,8 +927,20 @@ static int __init airoha_lddla_init(void
  	if (ret)
  		goto err_7572;
-+#endif
+ #endif
 +#if IS_ENABLED(CONFIG_GN25L95_PHY)
 +	ret = i2c_add_driver(&gn25l95_i2c_driver);
 +	if (ret)
 +		goto err_gn25l95;
- #endif
++#endif
  	return ret;
  
 +#if IS_ENABLED(CONFIG_GN25L95_PHY)
@@ -252,7 +245,7 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airo
  #if IS_ENABLED(CONFIG_EN7572_PHY)
  	i2c_del_driver(&en7572_i2c_driver);
  #endif
-@@ -948,6 +974,6 @@ static void __exit airoha_lddla_exit(void)
+@@ -948,6 +974,6 @@ static void __exit airoha_lddla_exit(voi
  }
  module_exit(airoha_lddla_exit);
  
@@ -260,7 +253,6 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airo
 +MODULE_DESCRIPTION("xPON LDDLA controller driver for Airoha EN757x and Semtech GN25L95");
  MODULE_AUTHOR("Benjamin Larsson <benjamin.larsson@genexis.eu>");
  MODULE_LICENSE("GPL");
-diff --git a/drivers/net/phy/airoha/airoha_lddla.h b/drivers/net/phy/airoha/airoha_lddla.h
 --- a/drivers/net/phy/airoha/airoha_lddla.h
 +++ b/drivers/net/phy/airoha/airoha_lddla.h
 @@ -1,16 +1,15 @@
@@ -316,8 +308,6 @@ diff --git a/drivers/net/phy/airoha/airoha_lddla.h b/drivers/net/phy/airoha/airo
   * @dev: device for logging and firmware/sysfs registration.
   * @ops: per-chip operations table.
   * @lock: serialises every I2C transaction so the multi-step shared-ADC
-diff --git a/drivers/net/phy/airoha/gn25l95.c b/drivers/net/phy/airoha/gn25l95.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/gn25l95.c
 @@ -0,0 +1,443 @@
@@ -764,4 +754,3 @@ new file mode 100644
 +
 +MODULE_DESCRIPTION("Semtech GN25L95 xPON optical frontend driver");
 +MODULE_LICENSE("GPL");
-

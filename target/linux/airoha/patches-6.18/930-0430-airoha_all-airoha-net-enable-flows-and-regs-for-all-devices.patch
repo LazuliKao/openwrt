@@ -10,10 +10,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_ppe_debugfs.c | 171 ++++++++++++++++++++---
  3 files changed, 267 insertions(+), 18 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
-@@ -1534,6 +1534,18 @@ void airoha_ppe_v1_read_entry(struct airoha_ppe *ppe, u16 hash,
+@@ -1534,6 +1534,18 @@ void airoha_ppe_v1_read_entry(struct air
  			      struct airoha_foe_entry *entry);
  
  #if IS_ENABLED(CONFIG_NET_AIROHA_PPE_DEBUGFS)
@@ -32,7 +31,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  int airoha_ppe_debugfs_init(struct airoha_ppe_common *ppe);
  #else
  static inline int airoha_ppe_debugfs_init(struct airoha_ppe_common *ppe)
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
 @@ -10,6 +10,8 @@
@@ -44,7 +42,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  #include <net/ipv6.h>
  #include <net/flow_offload.h>
  #include <net/netlink.h>
-@@ -1114,6 +1116,106 @@ struct airoha_foe_entry *airoha_ppe_foe_get_entry(struct airoha_ppe *ppe,
+@@ -1114,6 +1116,106 @@ struct airoha_foe_entry *airoha_ppe_foe_
  	return hwe;
  }
  
@@ -151,7 +149,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  static bool airoha_ppe_foe_compare_entry(struct airoha_flow_table_entry *e,
  					 struct airoha_foe_entry *hwe)
  {
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 @@ -4,6 +4,8 @@
@@ -163,7 +160,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  #include "airoha_eth.h"
  #include "airoha_regs.h"
  
-@@ -496,10 +498,13 @@ static int airoha_ppe_v1_debugfs_foe_bind_show(struct seq_file *m, void *private
+@@ -496,10 +498,13 @@ static int airoha_ppe_v1_debugfs_foe_bin
  }
  DEFINE_SHOW_ATTRIBUTE(airoha_ppe_v1_debugfs_foe_bind);
  
@@ -179,7 +176,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  	u32 i;
  
  	for (i = 0; i < entries; i++) {
-@@ -507,10 +512,13 @@ static int airoha_ppe_v1_debugfs_foe_raw_show(struct seq_file *m, void *private)
+@@ -507,10 +512,13 @@ static int airoha_ppe_v1_debugfs_foe_raw
  		u32 *words = raw.words;
  		bool nonzero = false;
  		size_t j;
@@ -196,7 +193,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  
  		for (j = 0; j < AIROHA_FOE_ENTRY_WORDS; j++) {
  			if (words[j]) {
-@@ -529,7 +537,137 @@ static int airoha_ppe_v1_debugfs_foe_raw_show(struct seq_file *m, void *private)
+@@ -529,7 +537,137 @@ static int airoha_ppe_v1_debugfs_foe_raw
  
  	return 0;
  }
@@ -335,7 +332,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  
  static int airoha_ppe_v1_debugfs_flows_show(struct seq_file *m, void *private)
  {
-@@ -724,27 +862,24 @@ airoha_ppe_debugfs_create_common(struct airoha_ppe_common *common,
+@@ -724,27 +862,24 @@ airoha_ppe_debugfs_create_common(struct
  
  int airoha_ppe_debugfs_init(struct airoha_ppe_common *common)
  {
@@ -372,4 +369,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  
  	return 0;
  }
-

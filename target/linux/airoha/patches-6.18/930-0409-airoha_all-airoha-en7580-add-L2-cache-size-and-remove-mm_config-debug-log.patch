@@ -9,10 +9,9 @@ Subject: [PATCH] airoha: en7580: add L2 cache size and remove mm_config debug
  arch/mips/kernel/cpu-probe.c          |  6 ------
  2 files changed, 13 insertions(+), 6 deletions(-)
 
-diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/en7580.dtsi
 --- a/arch/mips/boot/dts/econet/en7580.dtsi
 +++ b/arch/mips/boot/dts/econet/en7580.dtsi
-@@ -48,24 +48,28 @@ cpu0: cpu@0 {
+@@ -48,24 +48,28 @@
  			device_type = "cpu";
  			compatible = "mips,mips1004Kc";
  			reg = <0>;
@@ -41,7 +40,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  		};
  
  		cpu-map {
-@@ -91,6 +95,15 @@ thread1 {
+@@ -91,6 +95,15 @@
  				};
  			};
  		};
@@ -57,10 +56,9 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  	};
  
  	cpuintc: interrupt-controller {
-diff --git a/arch/mips/kernel/cpu-probe.c b/arch/mips/kernel/cpu-probe.c
 --- a/arch/mips/kernel/cpu-probe.c
 +++ b/arch/mips/kernel/cpu-probe.c
-@@ -1442,13 +1442,7 @@ static inline void cpu_probe_mips(struct cpuinfo_mips *c, unsigned int cpu)
+@@ -1442,13 +1442,7 @@ static inline void cpu_probe_mips(struct
  
  	spram_config();
  
@@ -74,4 +72,3 @@ diff --git a/arch/mips/kernel/cpu-probe.c b/arch/mips/kernel/cpu-probe.c
  
  	switch (__get_cpu_type(c->cputype)) {
  	case CPU_M5150:
-

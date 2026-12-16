@@ -24,10 +24,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 153 +++++++++++++++++++++++++-----
  1 file changed, 130 insertions(+), 23 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -531,6 +531,9 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -531,6 +531,9 @@ static void airoha_xpon_phy_stop(struct
  #define GPON_MAX_GEM_ID		4096
  #define GPON_MAX_TCONT		32
  
@@ -69,7 +68,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	/* BER measurement timer */
  	struct timer_list	ber_timer;
  	u32			ber_interval_ms;
-@@ -654,7 +671,7 @@ static void gpon_dump_activation_regs(struct gpon_priv *priv,
+@@ -654,7 +671,7 @@ static void gpon_dump_activation_regs(st
  						       &phy_tx_frames,
  						       &phy_tx_bursts);
  	dev_info(priv->dev,
@@ -78,7 +77,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		 reason, gpon_state_name(ploam_get_state(priv->ploam)),
  		 gpon_read(priv, GPON_ONU_ID),
  		 gpon_read(priv, GPON_ACTIVATION_ST),
-@@ -671,6 +688,9 @@ static void gpon_dump_activation_regs(struct gpon_priv *priv,
+@@ -671,6 +688,9 @@ static void gpon_dump_activation_regs(st
  		 gpon_read(priv, GPON_INT_STATUS),
  		 gpon_read(priv, GPON_INT_ENABLE),
  		 (u32)atomic_read(&priv->pending_irqs),
@@ -88,7 +87,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		 phy_tx_frames, phy_tx_bursts, phy_ret);
  }
  
-@@ -980,15 +1000,96 @@ static void gpon_hw_send_ploam(struct gpon_priv *priv,
+@@ -980,15 +1000,96 @@ static void gpon_hw_send_ploam(struct gp
  	}
  }
  
@@ -188,7 +187,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		depth = gpon_read(priv, GPON_PLOAMd_FIFO_STS) &
  			PLOAMd_FIFO_USED_MASK;
  		if (depth < PLOAM_WORDS)
-@@ -998,16 +1099,22 @@ static void gpon_drain_ploam_fifo(struct gpon_priv *priv)
+@@ -998,16 +1099,22 @@ static void gpon_drain_ploam_fifo(struct
  		msg.value[1] = gpon_ploam_read_word(priv);
  		msg.value[2] = gpon_ploam_read_word(priv);
  
@@ -219,7 +218,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  /* -----------------------------------------------------------------------
-@@ -1463,6 +1570,7 @@ static int gpon_enable(struct gpon_priv *priv)
+@@ -1463,6 +1570,7 @@ static int gpon_enable(struct gpon_priv
  	 * in hardware is then processed against a fully initialized FSM.
  	 */
  	atomic_set(&priv->pending_irqs, 0);
@@ -227,7 +226,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	ploam_start(priv->ploam);
  	WRITE_ONCE(priv->irq_enabled, true);
  	enable_irq(priv->irq);
-@@ -1502,6 +1610,7 @@ static void gpon_disable(struct gpon_priv *priv)
+@@ -1502,6 +1610,7 @@ static void gpon_disable(struct gpon_pri
  	atomic_set(&priv->pending_irqs, 0);
  	if (current_work() != &priv->irq_work)
  		cancel_work_sync(&priv->irq_work);
@@ -235,7 +234,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	if (current_work() == &priv->to1_work.work)
  		cancel_delayed_work(&priv->to1_work);
-@@ -1635,6 +1744,8 @@ static void gpon_irq_work_fn(struct work_struct *work)
+@@ -1635,6 +1744,8 @@ static void gpon_irq_work_fn(struct work
  		if (!READ_ONCE(priv->irq_enabled))
  			break;
  
@@ -244,7 +243,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		/*
  		 * Keep the serial-number diagnostics compact: one line only when
  		 * the MAC receives a serial grant, sends Serial_Number_ONU, or
-@@ -1669,11 +1780,6 @@ static void gpon_irq_work_fn(struct work_struct *work)
+@@ -1669,11 +1780,6 @@ static void gpon_irq_work_fn(struct work
  			ploam_notify_dying_gasp(priv->ploam);
  		}
  
@@ -256,7 +255,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		if (active & INT_LOS_GEM_DEL) {
  			dev_warn(priv->dev, "GPON LOS/GEM-delete interrupt\n");
  			ploam_notify_los(priv->ploam);
-@@ -1692,6 +1798,9 @@ static void gpon_irq_work_fn(struct work_struct *work)
+@@ -1692,6 +1798,9 @@ static void gpon_irq_work_fn(struct work
  				 gpon_state_name(ploam_get_state(priv->ploam)));
  		}
  	}
@@ -266,7 +265,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static irqreturn_t gpon_isr(int irq, void *data)
-@@ -1709,10 +1818,8 @@ static irqreturn_t gpon_isr(int irq, void *data)
+@@ -1709,10 +1818,8 @@ static irqreturn_t gpon_isr(int irq, voi
  	/* G_INT_STATUS is W1C; acknowledge the complete hardware snapshot. */
  	gpon_write(priv, GPON_INT_STATUS, raw);
  
@@ -279,4 +278,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	if (active) {
  		atomic_or(active, &priv->pending_irqs);
-

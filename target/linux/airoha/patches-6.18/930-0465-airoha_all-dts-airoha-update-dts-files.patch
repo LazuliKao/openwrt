@@ -15,10 +15,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  arch/mips/boot/dts/econet/en7580.dtsi              |   44 +-
  8 files changed, 828 insertions(+), 793 deletions(-)
 
-diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7552.dtsi
 --- a/arch/arm/boot/dts/airoha/an7552.dtsi
 +++ b/arch/arm/boot/dts/airoha/an7552.dtsi
-@@ -262,17 +262,20 @@ crypto@1e004000 {
+@@ -262,17 +262,20 @@
  	};
  
  	uart1: serial@1fbf0000 {
@@ -41,7 +40,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  		interrupts = <GIC_SPI 32 IRQ_TYPE_LEVEL_HIGH>;
  
  		pinctrl-names = "default";
-@@ -411,6 +414,13 @@ pcie_intc0: interrupt-controller {
+@@ -411,6 +414,13 @@
  			#address-cells = <0>;
  			#interrupt-cells = <1>;
  		};
@@ -55,7 +54,7 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  	};
  
  	pcie1: pcie@1fa92000 {
-@@ -448,6 +458,13 @@ pcie_intc1: interrupt-controller {
+@@ -448,6 +458,13 @@
  			#address-cells = <0>;
  			#interrupt-cells = <1>;
  		};
@@ -69,10 +68,9 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  	};
  
  	thermal: thermal-sensor@1efbd800 {
-diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7523.dtsi
 --- a/arch/arm/boot/dts/airoha/en7523.dtsi
 +++ b/arch/arm/boot/dts/airoha/en7523.dtsi
-@@ -555,17 +555,20 @@ isi0: spi@1fbd1000 {
+@@ -555,17 +555,20 @@
  	};
  
  	uart1: serial@1fbf0000 {
@@ -95,7 +93,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  		interrupts = <GIC_SPI 32 IRQ_TYPE_LEVEL_HIGH>;
  
  		pinctrl-names = "default";
-@@ -668,12 +671,16 @@ pcie0: pcie@1fa91000 {
+@@ -668,12 +671,16 @@
  		reg = <0x1fa91000 0x1000>;
  		reg-names = "port0";
  		linux,pci-domain = <0>;
@@ -112,7 +110,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  		bus-range = <0x00 0xff>;
  		ranges = <0x82000000 0 0x20000000 0x20000000 0 0x2000000>;
  		status = "disabled";
-@@ -692,11 +699,19 @@ pcie0: pcie@1fa91000 {
+@@ -692,11 +699,19 @@
  				<0 0 0 2 &pcie_intc0 1>,
  				<0 0 0 3 &pcie_intc0 2>,
  				<0 0 0 4 &pcie_intc0 3>;
@@ -132,7 +130,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  	};
  
  	pcie1: pcie@1fa92000 {
-@@ -705,12 +720,16 @@ pcie1: pcie@1fa92000 {
+@@ -705,12 +720,16 @@
  		reg = <0x1fa92000 0x1000>;
  		reg-names = "port1";
  		linux,pci-domain = <1>;
@@ -149,7 +147,7 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  		bus-range = <0x00 0xff>;
  		ranges = <0x82000000 0 0x22000000 0x22000000 0 0x2000000>;
  		status = "disabled";
-@@ -729,11 +748,19 @@ pcie1: pcie@1fa92000 {
+@@ -729,11 +748,19 @@
  				<0 0 0 2 &pcie_intc1 1>,
  				<0 0 0 3 &pcie_intc1 2>,
  				<0 0 0 4 &pcie_intc1 3>;
@@ -169,7 +167,6 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  	};
  
  	spi0: spi@1fa10000 {
-diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet/en751221.dtsi
 --- a/arch/mips/boot/dts/econet/en751221.dtsi
 +++ b/arch/mips/boot/dts/econet/en751221.dtsi
 @@ -11,8 +11,6 @@
@@ -181,7 +178,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  / {
  	compatible = "econet,en751221";
  	#address-cells = <1>;
-@@ -32,6 +30,14 @@ hpt_clock: clock {
+@@ -32,6 +30,14 @@
  		clock-frequency = <200000000>;  /* 200 MHz */
  	};
  
@@ -196,7 +193,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  	cpus: cpus {
  		#address-cells = <1>;
  		#size-cells = <0>;
-@@ -82,932 +88,906 @@ cpuintc: interrupt-controller {
+@@ -82,932 +88,906 @@
  		#interrupt-cells = <1>;
  	};
  
@@ -386,21 +383,24 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -		// compatible = "airoha,en7523-i2c";
 -		compatible = "mediatek,mt7621-i2c";
 -		reg = <0x1fbf8000 0x100>;
-+			status = "disabled";
-+		};
- 
+-
 -		clocks = <&i2cclock>;
 -		pinctrl-names = "default";
 -		pinctrl-0 = <&i2c_pins>;
-+		pciecfg: pciecfg@1fb80000 {
-+			compatible = "mediatek,generic-pciecfg", "syscon";
-+			reg = <0x1fb80000 0x1000>;
++			status = "disabled";
 +		};
  
 -		/* 100 kHz */
 -		clock-frequency = <100000>;
 -		#address-cells = <1>;
 -		#size-cells = <0>;
++		pciecfg: pciecfg@1fb80000 {
++			compatible = "mediatek,generic-pciecfg", "syscon";
++			reg = <0x1fb80000 0x1000>;
++		};
+ 
+-		status = "disabled";
+-	};
 +		pcie0: pcie@1fb81000 {
 +			compatible = "econet,en7528-pcie";
 +			device_type = "pci";
@@ -408,17 +408,12 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +			reg-names = "port0";
 +			linux,pci-domain = <0>;
  
--		status = "disabled";
--	};
-+			#address-cells = <3>;
-+			#size-cells = <2>;
- 
 -	pciecfg: pciecfg@1fb80000 {
 -		compatible = "mediatek,generic-pciecfg", "syscon";
 -		reg = <0x1fb80000 0x1000>;
 -	};
-+			interrupts = <23>;
-+			interrupt-names = "pcie_irq";
++			#address-cells = <3>;
++			#size-cells = <2>;
  
 -	pcie0: pcie@1fb81000 {
 -		compatible = "econet,en7528-pcie";
@@ -439,8 +434,8 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -		ranges = <0x01000000 0 0x00000000 0x1f600000 0 0x00008000>,
 -			 <0x82000000 0 0x20000000 0x20000000 0 0x08000000>;
 -		status = "disabled";
-+			clocks = <&scuclk EN7523_CLK_PCIE>;
-+			clock-names = "sys_ck0";
++			interrupts = <23>;
++			interrupt-names = "pcie_irq";
  
 -		#interrupt-cells = <1>;
 -		interrupt-map-mask = <0 0 0 7>;
@@ -448,6 +443,9 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -				<0 0 0 2 &pcie_intc0 1>,
 -				<0 0 0 3 &pcie_intc0 2>,
 -				<0 0 0 4 &pcie_intc0 3>;
++			clocks = <&scuclk EN7523_CLK_PCIE>;
++			clock-names = "sys_ck0";
++
 +			phys = <&pcie_phy0>;
 +			phy-names = "pcie-phy0";
 +
@@ -577,12 +575,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +				#address-cells = <0>;
 +				#interrupt-cells = <1>;
 +			};
- 
--	usb: usb@1fb90000 {
--		compatible = "mediatek,mt8173-xhci", "mediatek,mtk-xhci";
--		reg = <0x1fb90000 0x4000>,
--		      <0x1fa80700 0x100>;
--		reg-names = "mac", "ippc";
++
 +			pcie1_slot1: pcie@1,0 {
 +				reg = <0x0800 0 0 0 0>;
 +				#address-cells = <3>;
@@ -591,20 +584,29 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +			};
 +		};
  
--		#address-cells = <1>;
--		#size-cells = <0>;
+-	usb: usb@1fb90000 {
+-		compatible = "mediatek,mt8173-xhci", "mediatek,mtk-xhci";
+-		reg = <0x1fb90000 0x4000>,
+-		      <0x1fa80700 0x100>;
+-		reg-names = "mac", "ippc";
 +		usb0: usb@1fb90000 {
 +			compatible = "mediatek,mt8173-xhci", "mediatek,mtk-xhci";
 +			reg = <0x1fb90000 0x4000>,
 +			      <0x1fa80700 0x100>;
 +			reg-names = "mac", "ippc";
  
+-		#address-cells = <1>;
+-		#size-cells = <0>;
++			#address-cells = <1>;
++			#size-cells = <0>;
+ 
 -		interrupt-parent = <&intc>;
 -		interrupts = <17>;
 -		usb3-lpm-capable;
 -	};
-+			#address-cells = <1>;
-+			#size-cells = <0>;
++			interrupts = <17>;
++			usb3-lpm-capable;
++		};
  
 -	uart1: serial@1fbf0000 {
 -		compatible = "ns16550";
@@ -620,14 +622,6 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -		 */
 -		clock-frequency = <1843200>;
 -	};
-+			interrupts = <17>;
-+			usb3-lpm-capable;
-+		};
- 
--	gpio_syscon: system-controller@1fbf0200 {
--		compatible = "econet,en751221-gpio-sysctl", "syscon",
--			     "simple-mfd";
--		reg = <0x1fbf0200 0xc0>;
 +		uart1: serial@1fbf0000 {
 +			compatible = "airoha,en7523-uart";
 +			reg = <0x1fbf0000 0x30>;
@@ -639,37 +633,41 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +			interrupts = <0>;
 +		};
  
--		pinctrl: pinctrl {
--			compatible = "econet,en751221-pinctrl";
--			airoha,chip-scu = <&chip_scu>;
+-	gpio_syscon: system-controller@1fbf0200 {
+-		compatible = "econet,en751221-gpio-sysctl", "syscon",
+-			     "simple-mfd";
+-		reg = <0x1fbf0200 0xc0>;
 +		system-controller@1fbf0200 {
 +			compatible = "syscon", "simple-mfd";
 +			reg = <0x1fbf0200 0xc0>;
  
--			interrupt-parent = <&intc>;
--			interrupts = <10>;
+-		pinctrl: pinctrl {
+-			compatible = "econet,en751221-pinctrl";
+-			airoha,chip-scu = <&chip_scu>;
 +			pinctrl: pinctrl {
 +				compatible = "econet,en751221-pinctrl";
 +				airoha,chip-scu = <&chip_scu>;
  
+-			interrupt-parent = <&intc>;
+-			interrupts = <10>;
++				interrupts = <10>;
+ 
 -			gpio-controller;
 -			#gpio-cells = <2>;
 -			gpio-ranges = <&pinctrl 0 13 31>;
-+				interrupts = <10>;
- 
--			interrupt-controller;
--			#interrupt-cells = <2>;
 +				gpio-controller;
 +				#gpio-cells = <2>;
 +				gpio-ranges = <&pinctrl 0 13 31>;
+ 
+-			interrupt-controller;
+-			#interrupt-cells = <2>;
++				interrupt-controller;
++				#interrupt-cells = <2>;
  
 -			i2c_pins: i2c-pins {
 -				mux {
 -					function = "pon_i2c";
 -					groups = "pon_i2c";
-+				interrupt-controller;
-+				#interrupt-cells = <2>;
-+
 +				i2c_pins: i2c-pins {
 +					mux {
 +						function = "pon_i2c";
@@ -780,9 +778,6 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -		airoha,rx-slot-config = <0x10301020 0x10501040
 -					 0x10701060 0x10901080>;
 -		airoha,dma-channel-mask = <0xff>;
--
--		status = "disabled";
--	};
 +			/*
 +			 * 16-bit slots at bit offsets 32, 48, 64, 80, 96, 112,
 +			 * 128, 144. Two slots per register; low half is the even
@@ -794,6 +789,9 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +						 0x10701060 0x10901080>;
 +			airoha,dma-channel-mask = <0xff>;
  
+-		status = "disabled";
+-	};
+-
 -	/* Second PCM instance. Present in silicon; rarely wired up. */
 -	pcm1: pcm@1fbd2000 {
 -		compatible = "econet,en751221-pcm";
@@ -809,9 +807,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -		airoha,pcm-interface-control = <0xf5071306>;
 -		status = "disabled";
 -	};
-+			status = "disabled";
-+		};
- 
+-
 -	/*
 -	 * ZSI: the SLIC control channel multiplexed over the PCM bus.
 -	 * It rides the pcm2 pins, so a board that enables this cannot
@@ -826,6 +822,21 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -		airoha,chip-scu = <&chip_scu>;
 -		resets = <&scuclk EN751221_PCM1_ZSI_ISI_RST>;
 -		reset-names = "zsi";
+-
+-		/*
+-		 * Temporary compatibility path: the current MIPS clock provider
+-		 * has no SLIC clock. These raw offsets are verified on EN751221
+-		 * only and the driver rejects this property on other SoCs.
+-		 */
+-		airoha,legacy-scu-programming;
+-
+-		pinctrl-names = "default";
+-		pinctrl-0 = <&pcm_spi_pins>;
++			status = "disabled";
++		};
+ 
+-		#address-cells = <1>;
+-		#size-cells = <0>;
 +		/* Second PCM instance. Present in silicon; rarely wired up. */
 +		pcm1: pcm@1fbd2000 {
 +			compatible = "econet,en751221-pcm";
@@ -842,39 +853,34 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +		};
  
  		/*
--		 * Temporary compatibility path: the current MIPS clock provider
--		 * has no SLIC clock. These raw offsets are verified on EN751221
--		 * only and the driver rejects this property on other SoCs.
+-		 * Inter-byte gap. The wrapper acknowledges a byte as soon
+-		 * as it has sent it, but the SLIC still has to clock it
+-		 * over the 8 kHz bus. Below about 2000 us the SLIC
+-		 * mis-parses profile streams.
 +		 * ZSI: the SLIC control channel multiplexed over the PCM bus.
 +		 * It rides the pcm2 pins, so a board that enables this cannot
 +		 * also mux pcm2 on pcm1 above.
  		 */
--		airoha,legacy-scu-programming;
+-		airoha,zsi-gap-us = <5000>;
 -
--		pinctrl-names = "default";
--		pinctrl-0 = <&pcm_spi_pins>;
+-		status = "disabled";
+-	};
 +		zsi0: zsi@1fbd1000 {
 +			compatible = "econet,en751221-zsi";
 +			reg = <0x1fbd1000 0x1000>;
 +			reg-names = "zsi";
  
--		#address-cells = <1>;
--		#size-cells = <0>;
--
--		/*
--		 * Inter-byte gap. The wrapper acknowledges a byte as soon
--		 * as it has sent it, but the SLIC still has to clock it
--		 * over the 8 kHz bus. Below about 2000 us the SLIC
--		 * mis-parses profile streams.
--		 */
--		airoha,zsi-gap-us = <5000>;
+-	xpon_phy: phy@1faf0000 {
+-		compatible = "econet,en751221-xpon-phy";
+-		// reg = <0x1faf0000 0x5000>;
+-		reg = <0x1faf0000 0x600>;
 +			airoha,scu = <&scuclk>;
 +			airoha,chip-scu = <&chip_scu>;
 +			resets = <&scuclk EN751221_PCM1_ZSI_ISI_RST>;
 +			reset-names = "zsi";
  
--		status = "disabled";
--	};
+-		pinctrl-names = "default";
+-		pinctrl-0 = <&pon_pinctrl>;
 +			/*
 +			 * Temporary compatibility path: the current MIPS clock provider
 +			 * has no SLIC clock. These raw offsets are verified on EN751221
@@ -882,20 +888,17 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +			 */
 +			airoha,legacy-scu-programming;
  
--	xpon_phy: phy@1faf0000 {
--		compatible = "econet,en751221-xpon-phy";
--		// reg = <0x1faf0000 0x5000>;
--		reg = <0x1faf0000 0x600>;
+-		resets = <&scuclk EN751221_XPON_PHY_RST>;
+-		reset-names = "phy";
 +			pinctrl-names = "default";
 +			pinctrl-0 = <&pcm_spi_pins>;
  
--		pinctrl-names = "default";
--		pinctrl-0 = <&pon_pinctrl>;
+-		airoha,scu = <&scuclk>;
+-		airoha,chip-scu = <&chip_scu>;
 +			#address-cells = <1>;
 +			#size-cells = <0>;
  
--		resets = <&scuclk EN751221_XPON_PHY_RST>;
--		reset-names = "phy";
+-		tx-disable-gpios = <&pinctrl 16 GPIO_ACTIVE_HIGH>;
 +			/*
 +			 * Inter-byte gap. The wrapper acknowledges a byte as soon
 +			 * as it has sent it, but the SLIC still has to clock it
@@ -904,94 +907,82 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +			 */
 +			airoha,zsi-gap-us = <5000>;
  
--		airoha,scu = <&scuclk>;
--		airoha,chip-scu = <&chip_scu>;
+-		#phy-cells = <0>;
 +			status = "disabled";
 +		};
  
--		tx-disable-gpios = <&pinctrl 16 GPIO_ACTIVE_HIGH>;
+-		status = "disabled";
+-	};
 +		xpon_phy: phy@1faf0000 {
 +			compatible = "econet,en751221-xpon-phy";
 +			// reg = <0x1faf0000 0x5000>;
 +			reg = <0x1faf0000 0x600>;
  
--		#phy-cells = <0>;
-+			pinctrl-names = "default";
-+			pinctrl-0 = <&pon_pinctrl>;
- 
--		status = "disabled";
--	};
-+			resets = <&scuclk EN751221_XPON_PHY_RST>;
-+			reset-names = "phy";
- 
 -	xpon: xmac@1fb60000 {
 -		compatible = "econet,en751221-xpon";
-+			airoha,scu = <&scuclk>;
-+			airoha,chip-scu = <&chip_scu>;
++			pinctrl-names = "default";
++			pinctrl-0 = <&pon_pinctrl>;
  
 -		reg = <0x1fb60000 0x10000>,
 -		      <0x1fa2ff24 0x4>;
 -		reg-names = "mac", "tx-off";
-+			tx-disable-gpios = <&pinctrl 16 GPIO_ACTIVE_HIGH>;
++			resets = <&scuclk EN751221_XPON_PHY_RST>;
++			reset-names = "phy";
  
 -		interrupt-parent = <&intc>;
 -		interrupts = <18>;
 -		interrupt-names = "dying-gasp";
-+			#phy-cells = <0>;
++			airoha,scu = <&scuclk>;
++			airoha,chip-scu = <&chip_scu>;
  
 -		resets = <&scuclk EN751221_XPON_MAC_RST>;
 -		reset-names = "mac";
-+			status = "disabled";
-+		};
++			tx-disable-gpios = <&pinctrl 16 GPIO_ACTIVE_HIGH>;
  
 -		phys = <&xpon_phy>;
 -		phy-names = "xpon";
-+		xpon: xmac@1fb60000 {
-+			compatible = "econet,en751221-xpon";
++			#phy-cells = <0>;
  
 -		ethernet = <&gdm2>;
 -		airoha,scu = <&scuclk>;
-+			reg = <0x1fb60000 0x10000>,
-+			      <0x1fa2ff24 0x4>;
-+			reg-names = "mac", "tx-off";
++			status = "disabled";
++		};
  
 -		status = "disabled";
 -	};
-+			interrupts = <18>;
-+			interrupt-names = "dying-gasp";
++		xpon: xmac@1fb60000 {
++			compatible = "econet,en751221-xpon";
  
 -	xdsl: dsl@1f900000 {
 -		compatible = "econet,en751221-xdsl";
 -		reg = <0x1f900000 0x10000>,
 -		      <0x1fb62000 0x200>;
 -		reg-names = "dmt", "ptm";
-+			resets = <&scuclk EN751221_XPON_MAC_RST>;
-+			reset-names = "mac";
++			reg = <0x1fb60000 0x10000>,
++			      <0x1fa2ff24 0x4>;
++			reg-names = "mac", "tx-off";
  
 -		interrupt-parent = <&intc>;
 -		interrupts = <19>;
 -		interrupt-names = "dmt";
-+			phys = <&xpon_phy>;
-+			phy-names = "xpon";
++			interrupts = <18>;
++			interrupt-names = "dying-gasp";
  
 -		resets = <&scuclk EN751221_DMT_RST>,
 -		         <&scuclk EN751221_PTM_MAC_RST>;
 -		reset-names = "dmt", "ptm";
-+			ethernet = <&gdm2>;
-+			airoha,scu = <&scuclk>;
++			resets = <&scuclk EN751221_XPON_MAC_RST>;
++			reset-names = "mac";
  
 -		ethernet = <&gdm2>;
 -		airoha,scu = <&scuclk>;
-+			status = "disabled";
-+		};
++			phys = <&xpon_phy>;
++			phy-names = "xpon";
  
 -		status = "disabled";
 -	};
-+		xdsl: dsl@1f900000 {
-+			compatible = "econet,en751221-xdsl";
-+			reg = <0x1f900000 0x10000>,
-+			      <0x1fb62000 0x200>;
-+			reg-names = "dmt", "ptm";
++			ethernet = <&gdm2>;
++			airoha,scu = <&scuclk>;
  
 -	eth: ethernet@1fb50000 {
 -		compatible = "econet,en751221-eth";
@@ -1001,8 +992,8 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -		      <0x1fb55000 0x1000>,
 -		      <0x1fbf9000 0x1000>;
 -		reg-names = "fe", "qdma0", "qdma1", "gdmp";
-+			interrupts = <19>;
-+			interrupt-names = "dmt";
++			status = "disabled";
++		};
  
 -		interrupt-parent = <&intc>;
 -		interrupts = <21>, <22>;
@@ -1017,6 +1008,15 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -		         <&scuclk EN751221_GDMP_RST>;
 -		reset-names = "fe", "pdma", "qdma", /* rename to pdma, qdma */
 -		              "gdma", "fe-unzip", "gdmp";
++		xdsl: dsl@1f900000 {
++			compatible = "econet,en751221-xdsl";
++			reg = <0x1f900000 0x10000>,
++			      <0x1fb62000 0x200>;
++			reg-names = "dmt", "ptm";
++
++			interrupts = <19>;
++			interrupt-names = "dmt";
++
 +			resets = <&scuclk EN751221_DMT_RST>,
 +			         <&scuclk EN751221_PTM_MAC_RST>;
 +			reset-names = "dmt", "ptm";
@@ -1095,7 +1095,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  				reg = <1>;
  				phy-mode = "internal";
 -				phy-handle = <&fsw_phy1>;
--				status = "disabled";
+ 				status = "disabled";
 -				label = "lan2";
 -			};
 -
@@ -1111,7 +1111,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -				reg = <3>;
 -				phy-mode = "internal";
 -				phy-handle = <&fsw_phy3>;
- 				status = "disabled";
+-				status = "disabled";
 -				label = "lan4";
 -			};
 -
@@ -1153,58 +1153,37 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  		};
  
 -		mdio: mdio {
+-			#address-cells = <1>;
+-			#size-cells = <0>;
 +		switch0: switch@1fb58000 {
 +			compatible = "econet,en751221-switch";
 +			reg = <0x1fb58000 0x8000>;
 +			resets = <&scuclk EN751221_GSW_RST>;
-+
-+			status = "disabled";
-+
- 			#address-cells = <1>;
- 			#size-cells = <0>;
-+			dsa,member = <0 0>;
  
 -			fsw_phy0: ethernet-phy@8 {
 -				compatible = "ethernet-phy-ieee802.3-c22";
 -				reg = <8>;
 -				phy-mode = "internal";
 -				status = "disabled";
-+			ports {
-+				#address-cells = <1>;
-+				#size-cells = <0>;
- 
+-
 -				airoha,scu = <&scuclk>;
-+				fsw_port0: port@0 {
-+					reg = <0>;
-+					phy-mode = "internal";
-+					phy-handle = <&fsw_phy0>;
-+					status = "disabled";
-+					label = "lan1";
-+				};
++			status = "disabled";
  
 -				leds {
 -					#address-cells = <1>;
 -					#size-cells = <0>;
-+				fsw_port1: port@1 {
-+					reg = <1>;
-+					phy-mode = "internal";
-+					phy-handle = <&fsw_phy1>;
-+					status = "disabled";
-+					label = "lan2";
-+				};
++			#address-cells = <1>;
++			#size-cells = <0>;
++			dsa,member = <0 0>;
  
 -					fsw_phy0_led0: led@0 {
 -						reg = <0>;
 -						function = LED_FUNCTION_LAN;
 -						active-low;
 -					};
-+				fsw_port2: port@2 {
-+					reg = <2>;
-+					phy-mode = "internal";
-+					phy-handle = <&fsw_phy2>;
-+					status = "disabled";
-+					label = "lan3";
-+				};
++			ports {
++				#address-cells = <1>;
++				#size-cells = <0>;
  
 -					fsw_phy0_led1: led@1 {
 -						reg = <1>;
@@ -1212,33 +1191,22 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -						status = "disabled";
 -						active-low;
 -					};
-+				fsw_port3: port@3 {
-+					reg = <3>;
++				fsw_port0: port@0 {
++					reg = <0>;
 +					phy-mode = "internal";
-+					phy-handle = <&fsw_phy3>;
++					phy-handle = <&fsw_phy0>;
 +					status = "disabled";
-+					label = "lan4";
++					label = "lan1";
  				};
 -			};
- 
+-
 -			fsw_phy1: ethernet-phy@9 {
 -				compatible = "ethernet-phy-ieee802.3-c22";
 -				reg = <9>;
 -				phy-mode = "internal";
 -				status = "disabled";
-+				fsw_port4: port@4 {
-+					reg = <4>;
-+					phy-mode = "internal";
-+					phy-handle = <&fsw_phy4>;
-+					status = "disabled";
-+					label = "lan5";
-+				};
- 
+-
 -				airoha,scu = <&scuclk>;
-+				gport5: port@5 {
-+					reg = <5>;
-+					phy-mode = "trgmii";
-+					link = <&mcm_port6>;
  
 -				leds {
 -					#address-cells = <1>;
@@ -1248,19 +1216,128 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -						reg = <0>;
 -						function = LED_FUNCTION_LAN;
 -						active-low;
+-					};
+-
+-					fsw_phy1_led1: led@1 {
+-						reg = <1>;
+-						function = LED_FUNCTION_ACTIVITY;
+-						status = "disabled";
+-						active-low;
+-					};
++				fsw_port1: port@1 {
++					reg = <1>;
++					phy-mode = "internal";
++					phy-handle = <&fsw_phy1>;
++					status = "disabled";
++					label = "lan2";
+ 				};
+-			};
+-
+-			fsw_phy2: ethernet-phy@10 {
+-				compatible = "ethernet-phy-ieee802.3-c22";
+-				reg = <10>;
+-				phy-mode = "internal";
+-				status = "disabled";
+-
+-				airoha,scu = <&scuclk>;
+ 
+-				leds {
+-					#address-cells = <1>;
+-					#size-cells = <0>;
+-
+-					fsw_phy2_led0: led@0 {
+-						reg = <0>;
+-						function = LED_FUNCTION_LAN;
+-						active-low;
+-					};
+-
+-					fsw_phy2_led1: led@1 {
+-						reg = <1>;
+-						function = LED_FUNCTION_ACTIVITY;
+-						status = "disabled";
+-						active-low;
+-					};
++				fsw_port2: port@2 {
++					reg = <2>;
++					phy-mode = "internal";
++					phy-handle = <&fsw_phy2>;
++					status = "disabled";
++					label = "lan3";
+ 				};
+-			};
+ 
+-			fsw_phy3: ethernet-phy@11 {
+-				compatible = "ethernet-phy-ieee802.3-c22";
+-				reg = <11>;
+-				phy-mode = "internal";
+-				status = "disabled";
++				fsw_port3: port@3 {
++					reg = <3>;
++					phy-mode = "internal";
++					phy-handle = <&fsw_phy3>;
++					status = "disabled";
++					label = "lan4";
++				};
+ 
+-				airoha,scu = <&scuclk>;
++				fsw_port4: port@4 {
++					reg = <4>;
++					phy-mode = "internal";
++					phy-handle = <&fsw_phy4>;
++					status = "disabled";
++					label = "lan5";
++				};
+ 
+-				leds {
+-					#address-cells = <1>;
+-					#size-cells = <0>;
++				gport5: port@5 {
++					reg = <5>;
++					phy-mode = "trgmii";
++					link = <&mcm_port6>;
+ 
+-					fsw_phy3_led0: led@0 {
+-						reg = <0>;
+-						function = LED_FUNCTION_LAN;
+-						active-low;
+-					};
+-
+-					fsw_phy3_led1: led@1 {
+-						reg = <1>;
+-						function = LED_FUNCTION_ACTIVITY;
+-						status = "disabled";
+-						active-low;
 +					fixed-link {
 +						speed = <1000>;
 +						full-duplex;
  					};
-+				};
-+
+ 				};
+-			};
+ 
+-			fsw_phy4: ethernet-phy@12 {
+-				compatible = "ethernet-phy-ieee802.3-c22";
+-				reg = <12>;
+-				phy-mode = "internal";
+-				status = "disabled";
 +				port@6 {
 +					reg = <6>;
 +					label = "cpu";
 +					ethernet = <&gdm1>;
 +					phy-mode = "internal";
  
--					fsw_phy1_led1: led@1 {
+-				airoha,scu = <&scuclk>;
+-
+-				leds {
+-					#address-cells = <1>;
+-					#size-cells = <0>;
+-
+-					fsw_phy4_led0: led@0 {
+-						reg = <0>;
+-						function = LED_FUNCTION_LAN;
+-						active-low;
+-					};
+-
+-					fsw_phy4_led1: led@1 {
 -						reg = <1>;
 -						function = LED_FUNCTION_ACTIVITY;
 -						status = "disabled";
@@ -1272,32 +1349,28 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  				};
  			};
  
--			fsw_phy2: ethernet-phy@10 {
--				compatible = "ethernet-phy-ieee802.3-c22";
--				reg = <10>;
--				phy-mode = "internal";
+-			switch1: switch@1f {
+-				compatible = "econet,en751221-switch";
+-				reg = <0x1f>;
+-				mediatek,mcm;
+-				dsa,member = <0 1>;
 -				status = "disabled";
+-
 +			mdio: mdio {
-+				#address-cells = <1>;
-+				#size-cells = <0>;
+ 				#address-cells = <1>;
+ 				#size-cells = <0>;
  
--				airoha,scu = <&scuclk>;
+-				ports {
+-					#address-cells = <1>;
+-					#size-cells = <0>;
 +				fsw_phy0: ethernet-phy@8 {
 +					compatible = "ethernet-phy-ieee802.3-c22";
 +					reg = <8>;
 +					phy-mode = "internal";
 +					status = "disabled";
- 
--				leds {
--					#address-cells = <1>;
--					#size-cells = <0>;
++
 +					airoha,scu = <&scuclk>;
- 
--					fsw_phy2_led0: led@0 {
--						reg = <0>;
--						function = LED_FUNCTION_LAN;
--						active-low;
--					};
++
 +					leds {
 +						#address-cells = <1>;
 +						#size-cells = <0>;
@@ -1308,11 +1381,12 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +							active-low;
 +						};
  
--					fsw_phy2_led1: led@1 {
--						reg = <1>;
--						function = LED_FUNCTION_ACTIVITY;
+-					gsw_port0: port@0 {
+-						reg = <0>;
+-						phy-mode = "gmii";
+-						phy-handle = <&gsw_phy0>;
 -						status = "disabled";
--						active-low;
+-						label = "lan1";
 +						fsw_phy0_led1: led@1 {
 +							reg = <1>;
 +							function = LED_FUNCTION_ACTIVITY;
@@ -1320,138 +1394,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +							active-low;
 +						};
  					};
- 				};
--			};
- 
--			fsw_phy3: ethernet-phy@11 {
--				compatible = "ethernet-phy-ieee802.3-c22";
--				reg = <11>;
--				phy-mode = "internal";
--				status = "disabled";
-+				fsw_phy1: ethernet-phy@9 {
-+					compatible = "ethernet-phy-ieee802.3-c22";
-+					reg = <9>;
-+					phy-mode = "internal";
-+					status = "disabled";
- 
--				airoha,scu = <&scuclk>;
-+					airoha,scu = <&scuclk>;
- 
--				leds {
--					#address-cells = <1>;
--					#size-cells = <0>;
-+					leds {
-+						#address-cells = <1>;
-+						#size-cells = <0>;
- 
--					fsw_phy3_led0: led@0 {
--						reg = <0>;
--						function = LED_FUNCTION_LAN;
--						active-low;
--					};
-+						fsw_phy1_led0: led@0 {
-+							reg = <0>;
-+							function = LED_FUNCTION_LAN;
-+							active-low;
-+						};
- 
--					fsw_phy3_led1: led@1 {
--						reg = <1>;
--						function = LED_FUNCTION_ACTIVITY;
--						status = "disabled";
--						active-low;
-+						fsw_phy1_led1: led@1 {
-+							reg = <1>;
-+							function = LED_FUNCTION_ACTIVITY;
-+							status = "disabled";
-+							active-low;
-+						};
- 					};
- 				};
--			};
- 
--			fsw_phy4: ethernet-phy@12 {
--				compatible = "ethernet-phy-ieee802.3-c22";
--				reg = <12>;
--				phy-mode = "internal";
--				status = "disabled";
-+				fsw_phy2: ethernet-phy@10 {
-+					compatible = "ethernet-phy-ieee802.3-c22";
-+					reg = <10>;
-+					phy-mode = "internal";
-+					status = "disabled";
- 
--				airoha,scu = <&scuclk>;
-+					airoha,scu = <&scuclk>;
- 
--				leds {
--					#address-cells = <1>;
--					#size-cells = <0>;
-+					leds {
-+						#address-cells = <1>;
-+						#size-cells = <0>;
- 
--					fsw_phy4_led0: led@0 {
--						reg = <0>;
--						function = LED_FUNCTION_LAN;
--						active-low;
--					};
-+						fsw_phy2_led0: led@0 {
-+							reg = <0>;
-+							function = LED_FUNCTION_LAN;
-+							active-low;
-+						};
- 
--					fsw_phy4_led1: led@1 {
--						reg = <1>;
--						function = LED_FUNCTION_ACTIVITY;
--						status = "disabled";
--						active-low;
-+						fsw_phy2_led1: led@1 {
-+							reg = <1>;
-+							function = LED_FUNCTION_ACTIVITY;
-+							status = "disabled";
-+							active-low;
-+						};
- 					};
- 				};
--			};
- 
--			switch1: switch@1f {
--				compatible = "econet,en751221-switch";
--				reg = <0x1f>;
--				mediatek,mcm;
--				dsa,member = <0 1>;
--				status = "disabled";
-+				fsw_phy3: ethernet-phy@11 {
-+					compatible = "ethernet-phy-ieee802.3-c22";
-+					reg = <11>;
-+					phy-mode = "internal";
-+					status = "disabled";
- 
--				#address-cells = <1>;
--				#size-cells = <0>;
-+					airoha,scu = <&scuclk>;
- 
--				ports {
--					#address-cells = <1>;
--					#size-cells = <0>;
-+					leds {
-+						#address-cells = <1>;
-+						#size-cells = <0>;
- 
--					gsw_port0: port@0 {
--						reg = <0>;
--						phy-mode = "gmii";
--						phy-handle = <&gsw_phy0>;
--						status = "disabled";
--						label = "lan1";
--					};
-+						fsw_phy3_led0: led@0 {
-+							reg = <0>;
-+							function = LED_FUNCTION_LAN;
-+							active-low;
-+						};
++				};
  
 -					gsw_port1: port@1 {
 -						reg = <1>;
@@ -1459,6 +1402,97 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -						phy-handle = <&gsw_phy1>;
 -						status = "disabled";
 -						label = "lan2";
+-					};
++				fsw_phy1: ethernet-phy@9 {
++					compatible = "ethernet-phy-ieee802.3-c22";
++					reg = <9>;
++					phy-mode = "internal";
++					status = "disabled";
++
++					airoha,scu = <&scuclk>;
++
++					leds {
++						#address-cells = <1>;
++						#size-cells = <0>;
++
++						fsw_phy1_led0: led@0 {
++							reg = <0>;
++							function = LED_FUNCTION_LAN;
++							active-low;
++						};
+ 
+-					gsw_port2: port@2 {
+-						reg = <2>;
+-						phy-mode = "gmii";
+-						phy-handle = <&gsw_phy2>;
+-						status = "disabled";
+-						label = "lan3";
++						fsw_phy1_led1: led@1 {
++							reg = <1>;
++							function = LED_FUNCTION_ACTIVITY;
++							status = "disabled";
++							active-low;
++						};
+ 					};
++				};
+ 
+-					gsw_port3: port@3 {
+-						reg = <3>;
+-						phy-mode = "gmii";
+-						phy-handle = <&gsw_phy3>;
+-						status = "disabled";
+-						label = "lan4";
++				fsw_phy2: ethernet-phy@10 {
++					compatible = "ethernet-phy-ieee802.3-c22";
++					reg = <10>;
++					phy-mode = "internal";
++					status = "disabled";
++
++					airoha,scu = <&scuclk>;
++
++					leds {
++						#address-cells = <1>;
++						#size-cells = <0>;
++
++						fsw_phy2_led0: led@0 {
++							reg = <0>;
++							function = LED_FUNCTION_LAN;
++							active-low;
++						};
++
++						fsw_phy2_led1: led@1 {
++							reg = <1>;
++							function = LED_FUNCTION_ACTIVITY;
++							status = "disabled";
++							active-low;
++						};
+ 					};
++				};
+ 
+-					gsw_port4: port@4 {
+-						reg = <4>;
+-						phy-mode = "gmii";
+-						phy-handle = <&gsw_phy4>;
+-						status = "disabled";
+-						label = "lan5";
++				fsw_phy3: ethernet-phy@11 {
++					compatible = "ethernet-phy-ieee802.3-c22";
++					reg = <11>;
++					phy-mode = "internal";
++					status = "disabled";
++
++					airoha,scu = <&scuclk>;
++
++					leds {
++						#address-cells = <1>;
++						#size-cells = <0>;
++
++						fsw_phy3_led0: led@0 {
++							reg = <0>;
++							function = LED_FUNCTION_LAN;
++							active-low;
++						};
++
 +						fsw_phy3_led1: led@1 {
 +							reg = <1>;
 +							function = LED_FUNCTION_ACTIVITY;
@@ -1468,43 +1502,22 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  					};
 +				};
  
--					gsw_port2: port@2 {
--						reg = <2>;
--						phy-mode = "gmii";
--						phy-handle = <&gsw_phy2>;
--						status = "disabled";
--						label = "lan3";
--					};
+-					mcm_port6: port@6 {
+-						reg = <6>;
+-						phy-mode = "trgmii";
+-						link = <&gport5>;
 +				fsw_phy4: ethernet-phy@12 {
 +					compatible = "ethernet-phy-ieee802.3-c22";
 +					reg = <12>;
 +					phy-mode = "internal";
 +					status = "disabled";
- 
--					gsw_port3: port@3 {
--						reg = <3>;
--						phy-mode = "gmii";
--						phy-handle = <&gsw_phy3>;
--						status = "disabled";
--						label = "lan4";
--					};
++
 +					airoha,scu = <&scuclk>;
- 
--					gsw_port4: port@4 {
--						reg = <4>;
--						phy-mode = "gmii";
--						phy-handle = <&gsw_phy4>;
--						status = "disabled";
--						label = "lan5";
--					};
++
 +					leds {
 +						#address-cells = <1>;
 +						#size-cells = <0>;
- 
--					mcm_port6: port@6 {
--						reg = <6>;
--						phy-mode = "trgmii";
--						link = <&gport5>;
++
 +						fsw_phy4_led0: led@0 {
 +							reg = <0>;
 +							function = LED_FUNCTION_LAN;
@@ -1537,10 +1550,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -					gsw_phy0: ethernet-phy@0 {
 -						compatible = "ethernet-phy-ieee802.3-c22";
 -						reg = <0>;
-+					ports {
-+						#address-cells = <1>;
-+						#size-cells = <0>;
- 
+-
 -						airoha,scu = <&scuclk>;
 -
 -						leds {
@@ -1553,6 +1563,10 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -								status = "disabled";
 -								active-low;
 -							};
++					ports {
++						#address-cells = <1>;
++						#size-cells = <0>;
++
 +						gsw_port0: port@0 {
 +							reg = <0>;
 +							phy-mode = "gmii";
@@ -1579,6 +1593,19 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -					gsw_phy1: ethernet-phy@1 {
 -						compatible = "ethernet-phy-ieee802.3-c22";
 -						reg = <1>;
+-
+-						airoha,scu = <&scuclk>;
+-
+-						leds {
+-							#address-cells = <1>;
+-							#size-cells = <0>;
+-
+-							gsw_phy1_led0: led@0 {
+-								reg = <0>;
+-								function = LED_FUNCTION_LAN;
+-								status = "disabled";
+-								active-low;
+-							};
 +						gsw_port2: port@2 {
 +							reg = <2>;
 +							phy-mode = "gmii";
@@ -1587,48 +1614,20 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +							label = "lan3";
 +						};
  
--						airoha,scu = <&scuclk>;
+-							gsw_phy1_led1: led@1 {
+-								reg = <1>;
+-								function = LED_FUNCTION_ACTIVITY;
+-								status = "disabled";
+-								active-low;
+-							};
 +						gsw_port3: port@3 {
 +							reg = <3>;
 +							phy-mode = "gmii";
 +							phy-handle = <&gsw_phy3>;
 +							status = "disabled";
 +							label = "lan4";
-+						};
- 
--						leds {
--							#address-cells = <1>;
--							#size-cells = <0>;
-+						gsw_port4: port@4 {
-+							reg = <4>;
-+							phy-mode = "gmii";
-+							phy-handle = <&gsw_phy4>;
-+							status = "disabled";
-+							label = "lan5";
-+						};
- 
--							gsw_phy1_led0: led@0 {
--								reg = <0>;
--								function = LED_FUNCTION_LAN;
--								status = "disabled";
--								active-low;
--							};
-+						mcm_port6: port@6 {
-+							reg = <6>;
-+							phy-mode = "trgmii";
-+							link = <&gport5>;
- 
--							gsw_phy1_led1: led@1 {
--								reg = <1>;
--								function = LED_FUNCTION_ACTIVITY;
--								status = "disabled";
--								active-low;
-+							fixed-link {
-+								speed = <1000>;
-+								full-duplex;
- 							};
  						};
- 					};
+-					};
  
 -					gsw_phy2: ethernet-phy@2 {
 -						compatible = "ethernet-phy-ieee802.3-c22";
@@ -1646,10 +1645,44 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 -								status = "disabled";
 -								active-low;
 -							};
--
++						gsw_port4: port@4 {
++							reg = <4>;
++							phy-mode = "gmii";
++							phy-handle = <&gsw_phy4>;
++							status = "disabled";
++							label = "lan5";
++						};
+ 
 -							gsw_phy2_led1: led@1 {
 -								reg = <1>;
 -								function = LED_FUNCTION_ACTIVITY;
+-								status = "disabled";
+-								active-low;
++						mcm_port6: port@6 {
++							reg = <6>;
++							phy-mode = "trgmii";
++							link = <&gport5>;
++
++							fixed-link {
++								speed = <1000>;
++								full-duplex;
+ 							};
+ 						};
+ 					};
+ 
+-					gsw_phy3: ethernet-phy@3 {
+-						compatible = "ethernet-phy-ieee802.3-c22";
+-						reg = <3>;
+-
+-						airoha,scu = <&scuclk>;
+-
+-						leds {
+-							#address-cells = <1>;
+-							#size-cells = <0>;
+-
+-							gsw_phy3_led0: led@0 {
+-								reg = <0>;
+-								function = LED_FUNCTION_LAN;
 -								status = "disabled";
 -								active-low;
 +					mdio {
@@ -1680,22 +1713,11 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +									active-low;
 +								};
  							};
- 						};
--					};
--
--					gsw_phy3: ethernet-phy@3 {
--						compatible = "ethernet-phy-ieee802.3-c22";
--						reg = <3>;
++						};
  
--						airoha,scu = <&scuclk>;
--
--						leds {
--							#address-cells = <1>;
--							#size-cells = <0>;
--
--							gsw_phy3_led0: led@0 {
--								reg = <0>;
--								function = LED_FUNCTION_LAN;
+-							gsw_phy3_led1: led@1 {
+-								reg = <1>;
+-								function = LED_FUNCTION_ACTIVITY;
 -								status = "disabled";
 -								active-low;
 +						gsw_phy1: ethernet-phy@1 {
@@ -1722,11 +1744,22 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +									active-low;
 +								};
  							};
-+						};
+ 						};
+-					};
  
--							gsw_phy3_led1: led@1 {
--								reg = <1>;
--								function = LED_FUNCTION_ACTIVITY;
+-					gsw_phy4: ethernet-phy@4 {
+-						compatible = "ethernet-phy-ieee802.3-c22";
+-						reg = <4>;
+-
+-						airoha,scu = <&scuclk>;
+-
+-						leds {
+-							#address-cells = <1>;
+-							#size-cells = <0>;
+-
+-							gsw_phy4_led0: led@0 {
+-								reg = <0>;
+-								function = LED_FUNCTION_LAN;
 -								status = "disabled";
 -								active-low;
 +						gsw_phy2: ethernet-phy@2 {
@@ -1753,24 +1786,8 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +									active-low;
 +								};
  							};
- 						};
--					};
- 
--					gsw_phy4: ethernet-phy@4 {
--						compatible = "ethernet-phy-ieee802.3-c22";
--						reg = <4>;
--
--						airoha,scu = <&scuclk>;
--
--						leds {
--							#address-cells = <1>;
--							#size-cells = <0>;
--
--							gsw_phy4_led0: led@0 {
--								reg = <0>;
--								function = LED_FUNCTION_LAN;
--								status = "disabled";
--								active-low;
++						};
++
 +						gsw_phy3: ethernet-phy@3 {
 +							compatible = "ethernet-phy-ieee802.3-c22";
 +							reg = <3>;
@@ -1794,7 +1811,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
 +									status = "disabled";
 +									active-low;
 +								};
- 							};
++							};
 +						};
  
 -							gsw_phy4_led1: led@1 {
@@ -1828,10 +1845,9 @@ diff --git a/arch/mips/boot/dts/econet/en751221.dtsi b/arch/mips/boot/dts/econet
  							};
  						};
  					};
-diff --git a/arch/mips/boot/dts/econet/en751221_smartfiber_xp8421-b.dts b/arch/mips/boot/dts/econet/en751221_smartfiber_xp8421-b.dts
 --- a/arch/mips/boot/dts/econet/en751221_smartfiber_xp8421-b.dts
 +++ b/arch/mips/boot/dts/econet/en751221_smartfiber_xp8421-b.dts
-@@ -13,7 +13,7 @@ memory@0 {
+@@ -13,7 +13,7 @@
  	};
  
  	chosen {
@@ -1840,7 +1856,7 @@ diff --git a/arch/mips/boot/dts/econet/en751221_smartfiber_xp8421-b.dts b/arch/m
  		linux,usable-memory-range = <0x00020000 0x1bfe0000>;
  	};
  };
-@@ -21,17 +21,20 @@ chosen {
+@@ -21,17 +21,20 @@
  &pcie0 {
  	status = "okay";
  };
@@ -1863,10 +1879,9 @@ diff --git a/arch/mips/boot/dts/econet/en751221_smartfiber_xp8421-b.dts b/arch/m
  	wifi@0,0 {
  		/* MT7592 */
  		compatible = "mediatek,mt76";
-diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet/en751627.dtsi
 --- a/arch/mips/boot/dts/econet/en751627.dtsi
 +++ b/arch/mips/boot/dts/econet/en751627.dtsi
-@@ -124,7 +124,6 @@ pinctrl: pinctrl {
+@@ -124,7 +124,6 @@
  				compatible = "econet,en751627-pinctrl";
  				airoha,chip-scu = <&chip_scu>;
  
@@ -1874,7 +1889,7 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  				interrupts = <GIC_SHARED 10 IRQ_TYPE_LEVEL_HIGH>;
  
  				gpio-controller;
-@@ -136,16 +135,16 @@ pinctrl: pinctrl {
+@@ -136,16 +135,16 @@
  				gpio-ranges = <&pinctrl 0 0 42>;
  
  				pcie0_rst_pins: pcie0-rst-pins {
@@ -1897,7 +1912,7 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  					};
  				};
  
-@@ -292,7 +291,7 @@ usb_phy: usb-phy@1fa80000 {
+@@ -292,7 +291,7 @@
  			#phy-cells = <1>;
  		};
  
@@ -1906,7 +1921,7 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  			compatible = "econet,en751627-xhci";
  			reg = <0x1fb90000 0x3e00>,
  			      <0x1fb93e00 0x100>;
-@@ -308,20 +307,19 @@ uart1: serial@1fbf0000 {
+@@ -308,20 +307,19 @@
  			reg = <0x1fbf0000 0x30>;
  			reg-io-width = <4>;
  			reg-shift = <2>;
@@ -1933,7 +1948,7 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  			interrupts = <GIC_SHARED 16 IRQ_TYPE_LEVEL_HIGH>;
  
  			pinctrl-names = "default";
-@@ -333,6 +331,10 @@ uart2: serial@1fbf0300 {
+@@ -333,6 +331,10 @@
  		uart3: serial@1fbe1000 {
  			compatible = "airoha,en7523-uart";
  			reg = <0x1fbe1000 0x30>;
@@ -1944,7 +1959,7 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  			interrupts = <GIC_SHARED 38 IRQ_TYPE_LEVEL_HIGH>;
  
  			pinctrl-names = "default";
-@@ -352,17 +354,26 @@ pcie0: pcie@1fb81000 {
+@@ -352,17 +354,26 @@
  			reg = <0x1fb81000 0x1000>;
  			reg-names = "port0";
  			linux,pci-domain = <0>;
@@ -1971,7 +1986,7 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  			status = "disabled";
  
  			#interrupt-cells = <1>;
-@@ -378,7 +389,7 @@ pcie_intc0: interrupt-controller {
+@@ -378,7 +389,7 @@
  				#interrupt-cells = <1>;
  			};
  
@@ -1980,7 +1995,7 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  				reg = <0x0000 0 0 0 0>;
  				#address-cells = <3>;
  				#size-cells = <2>;
-@@ -392,17 +403,26 @@ pcie1: pcie@1fb83000 {
+@@ -392,17 +403,26 @@
  			reg = <0x1fb83000 0x1000>;
  			reg-names = "port1";
  			linux,pci-domain = <1>;
@@ -2007,7 +2022,7 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  			status = "disabled";
  
  			#interrupt-cells = <1>;
-@@ -418,7 +438,7 @@ pcie_intc1: interrupt-controller {
+@@ -418,7 +438,7 @@
  				#interrupt-cells = <1>;
  			};
  
@@ -2016,10 +2031,9 @@ diff --git a/arch/mips/boot/dts/econet/en751627.dtsi b/arch/mips/boot/dts/econet
  				reg = <0x0800 0 0 0 0>;
  				#address-cells = <3>;
  				#size-cells = <2>;
-diff --git a/arch/mips/boot/dts/econet/en7526f.dtsi b/arch/mips/boot/dts/econet/en7526f.dtsi
 --- a/arch/mips/boot/dts/econet/en7526f.dtsi
 +++ b/arch/mips/boot/dts/econet/en7526f.dtsi
-@@ -17,7 +17,7 @@ / {
+@@ -17,7 +17,7 @@
  // 	status = "disabled";
  // };
  
@@ -2028,10 +2042,9 @@ diff --git a/arch/mips/boot/dts/econet/en7526f.dtsi b/arch/mips/boot/dts/econet/
  	mediatek,u3p-dis-msk = <0x1>;
  	mediatek,u2p-dis-msk = <0x2>;
  	// phys = <&u2port0>;
-diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/en7528.dtsi
 --- a/arch/mips/boot/dts/econet/en7528.dtsi
 +++ b/arch/mips/boot/dts/econet/en7528.dtsi
-@@ -215,7 +215,6 @@ pinctrl: pinctrl {
+@@ -215,7 +215,6 @@
  				compatible = "econet,en7528-pinctrl";
  				airoha,chip-scu = <&chip_scu>;
  
@@ -2039,7 +2052,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  				interrupts = <GIC_SHARED 10 IRQ_TYPE_LEVEL_HIGH>;
  
  				gpio-controller;
-@@ -471,7 +470,7 @@ timer_hpt: timer@1fbf0400 {
+@@ -471,7 +470,7 @@
  			clocks = <&hpt_clock>;
  		};
  
@@ -2048,7 +2061,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			compatible = "airoha,en7523-spi";
  			reg = <0x1fa10000 0x140>,
  			      <0x1fa11000 0x160>;
-@@ -522,7 +521,7 @@ usb_phy: usb-phy@1fa80000 {
+@@ -522,7 +521,7 @@
  			#phy-cells = <1>;
  		};
  
@@ -2057,7 +2070,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			compatible = "econet,en7528-xhci";
  			reg = <0x1fb90000 0x3e00>,
  			      <0x1fb93e00 0x100>;
-@@ -538,20 +537,19 @@ uart1: serial@1fbf0000 {
+@@ -538,20 +537,19 @@
  			reg = <0x1fbf0000 0x30>;
  			reg-io-width = <4>;
  			reg-shift = <2>;
@@ -2084,7 +2097,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			interrupts = <GIC_SHARED 16 IRQ_TYPE_LEVEL_HIGH>;
  
  			pinctrl-names = "default";
-@@ -563,6 +561,10 @@ uart2: serial@1fbf0300 {
+@@ -563,6 +561,10 @@
  		uart3: serial@1fbe1000 {
  			compatible = "airoha,en7523-uart";
  			reg = <0x1fbe1000 0x30>;
@@ -2095,7 +2108,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  			interrupts = <GIC_SHARED 38 IRQ_TYPE_LEVEL_HIGH>;
  
  			pinctrl-names = "default";
-@@ -610,7 +612,7 @@ pcie_intc0: interrupt-controller {
+@@ -610,7 +612,7 @@
  				#interrupt-cells = <1>;
  			};
  
@@ -2104,7 +2117,7 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  				reg = <0x0000 0 0 0 0>;
  				#address-cells = <3>;
  				#size-cells = <2>;
-@@ -652,7 +654,7 @@ pcie_intc1: interrupt-controller {
+@@ -652,7 +654,7 @@
  				#interrupt-cells = <1>;
  			};
  
@@ -2113,7 +2126,6 @@ diff --git a/arch/mips/boot/dts/econet/en7528.dtsi b/arch/mips/boot/dts/econet/e
  				reg = <0x0800 0 0 0 0>;
  				#address-cells = <3>;
  				#size-cells = <2>;
-diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/en7580.dtsi
 --- a/arch/mips/boot/dts/econet/en7580.dtsi
 +++ b/arch/mips/boot/dts/econet/en7580.dtsi
 @@ -1,9 +1,9 @@
@@ -2128,7 +2140,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  #include <dt-bindings/phy/phy.h>
  #include <dt-bindings/reset/econet,en7580-scu.h>
  #include <dt-bindings/leds/common.h>
-@@ -607,7 +607,7 @@ usb_phy1: usb-phy@1fa90000 {
+@@ -607,7 +607,7 @@
  			nvmem-cell-names = "u2-intr", "u3-intr", "tx-imp", "rx-imp";
  		};
  
@@ -2137,7 +2149,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			compatible = "econet,en7580-xhci";
  			reg = <0x1fb90000 0x4000>,
  			      <0x1fa84700 0x100>;
-@@ -638,15 +638,10 @@ uart1: serial@1fbf0000 {
+@@ -638,15 +638,10 @@
  			reg = <0x1fbf0000 0x30>;
  			reg-io-width = <4>;
  			reg-shift = <2>;
@@ -2155,7 +2167,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  		};
  
  		uart2: serial@1fbf0300 {
-@@ -654,14 +649,11 @@ uart2: serial@1fbf0300 {
+@@ -654,14 +649,11 @@
  			reg = <0x1fbf0300 0x30>;
  			reg-io-width = <4>;
  			reg-shift = <2>;
@@ -2172,7 +2184,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  
  			pinctrl-names = "default";
  			pinctrl-0 = <&uart2_pins>;
-@@ -674,13 +666,11 @@ uart3: serial@1fbe1000 {
+@@ -674,13 +666,11 @@
  			reg = <0x1fbe1000 0x30>;
  			reg-io-width = <4>;
  			reg-shift = <2>;
@@ -2188,7 +2200,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  
  			pinctrl-names = "default";
  			pinctrl-0 = <&uart3_pins>;
-@@ -693,13 +683,11 @@ uart4: serial@1fbf0600 {
+@@ -693,13 +683,11 @@
  			reg = <0x1fbf0600 0x30>;
  			reg-io-width = <4>;
  			reg-shift = <2>;
@@ -2204,7 +2216,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  
  			pinctrl-names = "default";
  			pinctrl-0 = <&uart4_pins>;
-@@ -712,13 +700,11 @@ uart5: serial@1fbf0700 {
+@@ -712,13 +700,11 @@
  			reg = <0x1fbf0700 0x30>;
  			reg-io-width = <4>;
  			reg-shift = <2>;
@@ -2220,7 +2232,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  
  			pinctrl-names = "default";
  			pinctrl-0 = <&uart5_pins>;
-@@ -763,7 +749,7 @@ pcie_intc0: interrupt-controller {
+@@ -763,7 +749,7 @@
  				#interrupt-cells = <1>;
  			};
  
@@ -2229,7 +2241,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  				reg = <0x0000 0 0 0 0>;
  				#address-cells = <3>;
  				#size-cells = <2>;
-@@ -803,7 +789,7 @@ pcie_intc1: interrupt-controller {
+@@ -803,7 +789,7 @@
  				#interrupt-cells = <1>;
  			};
  
@@ -2238,4 +2250,3 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  				reg = <0x0800 0 0 0 0>;
  				#address-cells = <3>;
  				#size-cells = <2>;
-

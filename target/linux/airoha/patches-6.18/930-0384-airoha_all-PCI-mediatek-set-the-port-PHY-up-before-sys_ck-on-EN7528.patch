@@ -51,7 +51,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/pci/controller/pcie-mediatek.c | 63 +++++++++++++++++++++++++++-------
  1 file changed, 50 insertions(+), 13 deletions(-)
 
-diff --git a/drivers/pci/controller/pcie-mediatek.c b/drivers/pci/controller/pcie-mediatek.c
 --- a/drivers/pci/controller/pcie-mediatek.c
 +++ b/drivers/pci/controller/pcie-mediatek.c
 @@ -157,6 +157,7 @@ struct mtk_pcie_port;
@@ -70,7 +69,7 @@ diff --git a/drivers/pci/controller/pcie-mediatek.c b/drivers/pci/controller/pci
  };
  
  /**
-@@ -1011,16 +1013,52 @@ static int mtk_pcie_startup_port_an7583(struct mtk_pcie_port *port)
+@@ -1011,16 +1013,52 @@ static int mtk_pcie_startup_port_an7583(
  	return mtk_pcie_startup_port_v2(port);
  }
  
@@ -124,7 +123,7 @@ diff --git a/drivers/pci/controller/pcie-mediatek.c b/drivers/pci/controller/pci
  	}
  
  	err = clk_prepare_enable(port->ahb_ck);
-@@ -1056,16 +1094,10 @@ static int mtk_pcie_enable_port(struct mtk_pcie_port *port)
+@@ -1056,16 +1094,10 @@ static int mtk_pcie_enable_port(struct m
  	reset_control_assert(port->reset);
  	reset_control_deassert(port->reset);
  
@@ -145,7 +144,7 @@ diff --git a/drivers/pci/controller/pcie-mediatek.c b/drivers/pci/controller/pci
  	}
  
  	err = pcie->soc->startup(port);
-@@ -1078,8 +1110,8 @@ static int mtk_pcie_enable_port(struct mtk_pcie_port *port)
+@@ -1078,8 +1110,8 @@ static int mtk_pcie_enable_port(struct m
  
  err_soc_startup:
  	phy_power_off(port->phy);
@@ -155,7 +154,7 @@ diff --git a/drivers/pci/controller/pcie-mediatek.c b/drivers/pci/controller/pci
  err_phy_init:
  	clk_disable_unprepare(port->pipe_ck);
  err_pipe_clk:
-@@ -1092,6 +1124,11 @@ static int mtk_pcie_enable_port(struct mtk_pcie_port *port)
+@@ -1092,6 +1124,11 @@ err_aux_clk:
  	clk_disable_unprepare(port->ahb_ck);
  err_ahb_clk:
  	clk_disable_unprepare(port->sys_ck);
@@ -167,7 +166,7 @@ diff --git a/drivers/pci/controller/pcie-mediatek.c b/drivers/pci/controller/pci
  
  	return err;
  }
-@@ -1444,7 +1481,7 @@ static const struct mtk_pcie_soc mtk_pcie_soc_en7528 = {
+@@ -1444,7 +1481,7 @@ static const struct mtk_pcie_soc mtk_pci
  	.ops = &mtk_pcie_ops_v2,
  	.startup = mtk_pcie_startup_port_en7528,
  	.setup_irq = mtk_pcie_setup_irq,
@@ -176,4 +175,3 @@ diff --git a/drivers/pci/controller/pcie-mediatek.c b/drivers/pci/controller/pci
  };
  
  #define PCI_DEVICE_ID_MEDIATEK_EN7523_PCIE0	0x0810
-

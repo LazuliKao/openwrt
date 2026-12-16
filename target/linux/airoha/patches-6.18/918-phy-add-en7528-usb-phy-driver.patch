@@ -11,7 +11,7 @@ Signed-off-by: Ahmed Naseef <naseefkm@gmail.com>
 
 --- a/drivers/phy/Kconfig
 +++ b/drivers/phy/Kconfig
-@@ -126,6 +126,17 @@
+@@ -126,6 +126,17 @@ config PHY_ECONET_PCIE
  	  EcoNet SoCs including EN751221 and EN7528.
  
  
@@ -31,7 +31,7 @@ Signed-off-by: Ahmed Naseef <naseefkm@gmail.com>
  source "drivers/phy/amlogic/Kconfig"
 --- a/drivers/phy/Makefile
 +++ b/drivers/phy/Makefile
-@@ -8,6 +8,7 @@
+@@ -8,6 +8,7 @@ obj-$(CONFIG_PHY_COMMON_PROPS)		+= phy-c
  obj-$(CONFIG_PHY_COMMON_PROPS_TEST)	+= phy-common-props-test.o
  obj-$(CONFIG_GENERIC_PHY)		+= phy-core.o
  obj-$(CONFIG_GENERIC_PHY_MIPI_DPHY)	+= phy-core-mipi-dphy.o

@@ -18,10 +18,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_ppe.c | 18 ++++++++++--------
  1 file changed, 10 insertions(+), 8 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -2675,12 +2675,6 @@ static void en75_foe_entry_set_pse_port(struct en75_foe_entry *entry, u8 port)
+@@ -2675,12 +2675,6 @@ static void en75_foe_entry_set_pse_port(
  		entry->ipv4.ib2 |= EN75_FOE_IB2_PSE_QOS;
  }
  
@@ -34,7 +33,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  static void en75_foe_entry_set_dsa(struct en75_foe_entry *entry, int port,
  				   bool passthrough)
  {
-@@ -3042,9 +3036,17 @@ static int en75_flow_set_output(struct en75_foe_entry *entry,
+@@ -3042,9 +3036,17 @@ static int en75_flow_set_output(struct e
  	if (!gdm || gdm->family != AIROHA_ETH_FAMILY_ECONET)
  		return -EOPNOTSUPP;
  
@@ -54,4 +53,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	return 0;
  }
-

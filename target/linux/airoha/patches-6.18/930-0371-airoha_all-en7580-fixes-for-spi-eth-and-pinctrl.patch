@@ -11,10 +11,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/spi/spi-airoha-snfi.c            |  13 +-
  4 files changed, 325 insertions(+), 509 deletions(-)
 
-diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/en7580.dtsi
 --- a/arch/mips/boot/dts/econet/en7580.dtsi
 +++ b/arch/mips/boot/dts/econet/en7580.dtsi
-@@ -131,7 +131,7 @@ pcie_phy1: pcie-phy@1fac0000 {
+@@ -131,7 +131,7 @@
  		};
  
  		chip_scu: syscon@1fa20000 {
@@ -23,7 +22,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			reg = <0x1fa20000 0x400>;
  		};
  
-@@ -212,60 +212,44 @@ mux {
+@@ -212,60 +212,44 @@
  					};
  				};
  
@@ -108,7 +107,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  				};
  			};
  
-@@ -563,18 +547,18 @@ xpon_phy: phy@1faf0000 {
+@@ -563,18 +547,18 @@
  
  			interrupts = <GIC_SHARED 27 IRQ_TYPE_LEVEL_HIGH>;
  			interrupt-names = "phy";
@@ -131,7 +130,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  
  			interrupts = <GIC_SHARED 26 IRQ_TYPE_LEVEL_HIGH>,
  			             <GIC_SHARED 18 IRQ_TYPE_LEVEL_HIGH>;
-@@ -582,9 +566,12 @@ xpon: xmac@1fb60000 {
+@@ -582,9 +566,12 @@
  
  			resets = <&scuclk EN7580_XPON_MAC_RST>;
  			reset-names = "mac";
@@ -144,7 +143,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			airoha,scu = <&scuclk>;
  
  			status = "disabled";
-@@ -631,7 +618,6 @@ eth: ethernet@1fb50000 {
+@@ -631,7 +618,6 @@
  				 <&scuclk EN7580_GDMP_RST>;
  			reset-names = "fe", "pdma", "qdma", "gdmp";
  
@@ -152,7 +151,7 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  			interrupts = <GIC_SHARED 21 IRQ_TYPE_LEVEL_HIGH>, /* QDMA LAN0 */
  			             <GIC_SHARED 22 IRQ_TYPE_LEVEL_HIGH>, /* QDMA WAN0 */
  			             <GIC_SHARED 39 IRQ_TYPE_LEVEL_HIGH>, /* QDMA LAN1 */
-@@ -673,6 +659,8 @@ gdm3: ethernet@3 {
+@@ -673,6 +659,8 @@
  				compatible = "econet,eth-mac";
  				reg = <3>;
  
@@ -161,10 +160,9 @@ diff --git a/arch/mips/boot/dts/econet/en7580.dtsi b/arch/mips/boot/dts/econet/e
  				status = "disabled";
  			};
  		};
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -2090,6 +2090,21 @@ static int econet_qdma_init_tx(struct airoha_qdma_mips *qdma)
+@@ -2090,6 +2090,21 @@ static int econet_qdma_init_tx(struct ai
  }
  
  /* Airoha QDMA backend. */
@@ -186,7 +184,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static void airoha_qdma_set_irqmask(struct airoha_irq_bank *irq_bank,
  				    int index, u32 clear, u32 set)
  {
-@@ -2097,7 +2112,7 @@ static void airoha_qdma_set_irqmask(struct airoha_irq_bank *irq_bank,
+@@ -2097,7 +2112,7 @@ static void airoha_qdma_set_irqmask(stru
  	int bank = irq_bank - &qdma->irq_banks[0];
  	unsigned long flags;
  
@@ -195,7 +193,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		return;
  
  	spin_lock_irqsave(&irq_bank->irq_lock, flags);
-@@ -2699,7 +2714,7 @@ static int airoha_qdma_rx_napi_poll(struct napi_struct *napi, int budget)
+@@ -2699,7 +2714,7 @@ static int airoha_qdma_rx_napi_poll(stru
  							 : QDMA_INT_REG_IDX2;
  
  		for (i = 0; i < qdma->eth->soc->irq_banks; i++) {
@@ -204,7 +202,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  				continue;
  
  			airoha_qdma_irq_enable(&qdma->irq_banks[i], intr_reg,
-@@ -3350,16 +3365,26 @@ static void airoha_qdma_init_qos_stats(struct airoha_qdma *qdma)
+@@ -3350,16 +3365,26 @@ static void airoha_qdma_init_qos_stats(s
  
  static int airoha_qdma_modern_hw_init(struct airoha_qdma *qdma)
  {
@@ -234,7 +232,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		airoha_qdma_irq_enable(&qdma->irq_banks[i], QDMA_INT_REG_IDX2,
  				       INT_RX2_MASK(RX_IRQ_BANK_PIN_MASK(i)));
  		airoha_qdma_irq_enable(&qdma->irq_banks[i], QDMA_INT_REG_IDX3,
-@@ -3368,8 +3393,9 @@ static int airoha_qdma_modern_hw_init(struct airoha_qdma *qdma)
+@@ -3368,8 +3393,9 @@ static int airoha_qdma_modern_hw_init(st
  	/* setup tx irqs */
  	airoha_qdma_irq_enable(&qdma->irq_banks[0], QDMA_INT_REG_IDX0,
  			       TX_COHERENT_LOW_INT_MASK | INT_TX_MASK);
@@ -246,7 +244,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	if (airoha_is(qdma->eth, airoha_en7523)) {
  		airoha_qdma_wr(qdma, 0x30, 0x7C000000);
-@@ -3435,18 +3461,24 @@ static irqreturn_t airoha_irq_handler(int irq, void *dev_instance)
+@@ -3435,18 +3461,24 @@ static irqreturn_t airoha_irq_handler(in
  	struct airoha_irq_bank *irq_bank = dev_instance;
  	struct airoha_qdma *qdma = irq_bank->qdma;
  	u32 rx_intr_mask = 0, rx_intr1, rx_intr2;
@@ -274,7 +272,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	rx_intr1 = intr[1] & RX_DONE_LOW_INT_MASK;
  	if (rx_intr1) {
  		airoha_qdma_irq_disable(irq_bank, QDMA_INT_REG_IDX1, rx_intr1);
-@@ -3499,7 +3531,19 @@ static int airoha_qdma_modern_init_irqs(struct platform_device *pdev,
+@@ -3499,7 +3531,19 @@ static int airoha_qdma_modern_init_irqs(
  		spin_lock_init(&irq_bank->irq_lock);
  		irq_bank->qdma = qdma;
  
@@ -295,7 +293,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		if (irq_bank->irq < 0)
  			return irq_bank->irq;
  
-@@ -3555,6 +3599,8 @@ static int airoha_qdma_prepare(struct platform_device *pdev,
+@@ -3555,6 +3599,8 @@ static int airoha_qdma_prepare(struct pl
  		return -ENOMEM;
  
  	airoha_qdma_setup(qdma, eth, qdma->regs, id, AIROHA_NUM_QOS_CHANNELS);
@@ -304,7 +302,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	return 0;
  }
-@@ -3648,6 +3694,24 @@ void airoha_qdma_cleanup(struct airoha_qdma *qdma)
+@@ -3648,6 +3694,24 @@ void airoha_qdma_cleanup(struct airoha_q
  		return;
  	}
  
@@ -329,7 +327,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	for (i = 0; i < qdma->eth->soc->rx_ring; i++) {
  		if (!qdma->q_rx[i].ndesc)
  			continue;
-@@ -9764,7 +9828,7 @@ const struct airoha_eth_soc_data econet_en7580_soc_data = {
+@@ -9764,7 +9828,7 @@ const struct airoha_eth_soc_data econet_
  	.tx_ring = 8,
  	.rx_ring = 16,
  	.irq_banks = 4,
@@ -338,7 +336,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	.ppe_stats_entries = 0,
  	.ppe_sram_entries = 16 * 1024,
  	.ppe_dram_entries = 16 * 1024,
-@@ -9773,6 +9837,10 @@ const struct airoha_eth_soc_data econet_en7580_soc_data = {
+@@ -9773,6 +9837,10 @@ const struct airoha_eth_soc_data econet_
  	.ops = {
  		.get_sport = airoha_en7580_get_sport,
  		.get_dev_from_sport = airoha_en7580_get_dev_from_sport,
@@ -349,7 +347,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	},
  };
  
-diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pinctrl-en7580.c
 --- a/drivers/pinctrl/airoha/pinctrl-en7580.c
 +++ b/drivers/pinctrl/airoha/pinctrl-en7580.c
 @@ -25,10 +25,6 @@
@@ -484,7 +481,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  	PINCTRL_PIN(0, "gpio0"),
  	PINCTRL_PIN(1, "gpio1"),
  	PINCTRL_PIN(2, "gpio2"),
-@@ -295,200 +243,113 @@ static const struct pinctrl_pin_desc en7580_pinctrl_pins[] = {
+@@ -295,200 +243,113 @@ static const struct pinctrl_pin_desc en7
  	PINCTRL_PIN(57, "spi_miso"),
  };
  
@@ -740,26 +737,15 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
 -	PINCTRL_PIN_GROUP("uart3_cts_rts", en7580_uart3_cts_rts),
 -	PINCTRL_PIN_GROUP("uart4", en7580_uart4),
 -	PINCTRL_PIN_GROUP("uart5", en7580_uart5),
-+	PINCTRL_PIN_GROUP("uart2", uart2),
-+	PINCTRL_PIN_GROUP("uart2_cts_rts", uart2_cts_rts),
-+	PINCTRL_PIN_GROUP("uart3", uart3),
-+	PINCTRL_PIN_GROUP("uart3_cts_rts", uart3_cts_rts),
-+	PINCTRL_PIN_GROUP("uart4", uart4),
-+	PINCTRL_PIN_GROUP("uart5", uart5),
- 
+-
 -	PINCTRL_PIN_GROUP("i2c1", en7580_i2c1),
-+	PINCTRL_PIN_GROUP("i2c1", i2c1),
- 
+-
 -	PINCTRL_PIN_GROUP("pcm1", en7580_pcm1),
 -	PINCTRL_PIN_GROUP("pcm2", en7580_pcm2),
-+	PINCTRL_PIN_GROUP("pcm1", pcm1),
-+	PINCTRL_PIN_GROUP("pcm2", pcm2),
- 
+-
 -	PINCTRL_PIN_GROUP("spi_quad", en7580_spi_quad),
 -	PINCTRL_PIN_GROUP("spi_cs1", en7580_spi_cs1),
-+	PINCTRL_PIN_GROUP("spi_quad", spi_quad),
-+	PINCTRL_PIN_GROUP("spi_cs1", spi_cs1),
- 
+-
 -	PINCTRL_PIN_GROUP("pcm_spi", en7580_pcm_spi),
 -	PINCTRL_PIN_GROUP("pcm_spi_int", en7580_pcm_spi_int),
 -	PINCTRL_PIN_GROUP("pcm_spi_rst", en7580_pcm_spi_rst),
@@ -770,6 +756,21 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
 -	PINCTRL_PIN_GROUP("pcm_spi_cs5", en7580_pcm_spi_cs5),
 -	PINCTRL_PIN_GROUP("pcm_spi_cs6", en7580_pcm_spi_cs6),
 -	PINCTRL_PIN_GROUP("pcm_spi_cs7", en7580_pcm_spi_cs7),
++	PINCTRL_PIN_GROUP("uart2", uart2),
++	PINCTRL_PIN_GROUP("uart2_cts_rts", uart2_cts_rts),
++	PINCTRL_PIN_GROUP("uart3", uart3),
++	PINCTRL_PIN_GROUP("uart3_cts_rts", uart3_cts_rts),
++	PINCTRL_PIN_GROUP("uart4", uart4),
++	PINCTRL_PIN_GROUP("uart5", uart5),
++
++	PINCTRL_PIN_GROUP("i2c1", i2c1),
++
++	PINCTRL_PIN_GROUP("pcm1", pcm1),
++	PINCTRL_PIN_GROUP("pcm2", pcm2),
++
++	PINCTRL_PIN_GROUP("spi_quad", spi_quad),
++	PINCTRL_PIN_GROUP("spi_cs1", spi_cs1),
++
 +	PINCTRL_PIN_GROUP("pcm_spi", pcm_spi),
 +	PINCTRL_PIN_GROUP("pcm_spi_int", pcm_spi_int),
 +	PINCTRL_PIN_GROUP("pcm_spi_rst", pcm_spi_rst),
@@ -783,7 +784,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  
  	EN7580_GPIO_GROUP(0),
  	EN7580_GPIO_GROUP(1),
-@@ -537,26 +398,20 @@ static const struct pingroup en7580_pinctrl_groups[] = {
+@@ -537,26 +398,20 @@ static const struct pingroup en7580_pinc
  	EN7580_GPIO_GROUP(44),
  	EN7580_GPIO_GROUP(45),
  
@@ -815,7 +816,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  	"uart2",
  	"uart2_cts_rts",
  	"uart3",
-@@ -565,21 +420,21 @@ static const char *const en7580_uart_groups[] = {
+@@ -565,21 +420,21 @@ static const char *const en7580_uart_gro
  	"uart5"
  };
  
@@ -841,7 +842,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  	"pcm_spi",
  	"pcm_spi_int",
  	"pcm_spi_rst",
-@@ -592,17 +447,17 @@ static const char *const en7580_pcm_spi_groups[] = {
+@@ -592,17 +447,17 @@ static const char *const en7580_pcm_spi_
  	"pcm_spi_cs7"
  };
  
@@ -862,7 +863,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  	"gpio0", "gpio1", "gpio2", "gpio3",
  	"gpio4", "gpio5", "gpio6", "gpio7",
  	"gpio8", "gpio9", "gpio10", "gpio11",
-@@ -617,48 +472,38 @@ static const char *const en7580_pwm_groups[] = {
+@@ -617,48 +472,38 @@ static const char *const en7580_pwm_grou
  	"gpio45"
  };
  
@@ -926,7 +927,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  #define EN7580_FUNC_GROUP(_name, _reg, _mask, _val)	\
  	{						\
  		.name = (_name),				\
-@@ -671,14 +516,14 @@ static const char *const en7580_phy4_led1_groups[] = {
+@@ -671,14 +516,14 @@ static const char *const en7580_phy4_led
  		.regmap_size = 1,			\
  	}
  
@@ -943,7 +944,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  	EN7580_FUNC_GROUP("sipo",
  			  EN7580_REG_GPIO_PON_MODE,
  			  GPIO_SIPO_MODE_MASK | SIPO_RCLK_MODE_MASK,
-@@ -690,7 +535,7 @@ static const struct airoha_pinctrl_func_group en7580_sipo_func_group[] = {
+@@ -690,7 +535,7 @@ static const struct airoha_pinctrl_func_
  			  GPIO_SIPO_MODE_MASK | SIPO_RCLK_MODE_MASK),
  };
  
@@ -952,7 +953,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  	EN7580_FUNC_GROUP("uart2",
  			  EN7580_REG_GPIO_PON_MODE,
  			  GPIO_UART2_MODE_MASK,
-@@ -727,14 +572,14 @@ static const struct airoha_pinctrl_func_group en7580_uart_func_group[] = {
+@@ -727,14 +572,14 @@ static const struct airoha_pinctrl_func_
  			  GPIO_UART5_MODE_MASK),
  };
  
@@ -969,7 +970,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  	EN7580_FUNC_GROUP("pcm1",
  			  EN7580_REG_GPIO_SPI_CS1_MODE,
  			  GPIO_PCM1_MODE_MASK,
-@@ -746,7 +591,7 @@ static const struct airoha_pinctrl_func_group en7580_pcm_func_group[] = {
+@@ -746,7 +591,7 @@ static const struct airoha_pinctrl_func_
  			  GPIO_PCM2_MODE_MASK),
  };
  
@@ -978,7 +979,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  	EN7580_FUNC_GROUP("spi_quad",
  			  EN7580_REG_GPIO_SPI_CS1_MODE,
  			  GPIO_SPI_QUAD_MODE_MASK,
-@@ -758,7 +603,7 @@ static const struct airoha_pinctrl_func_group en7580_spi_func_group[] = {
+@@ -758,7 +603,7 @@ static const struct airoha_pinctrl_func_
  			  GPIO_SPI_CS1_MODE_MASK),
  };
  
@@ -987,7 +988,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  	EN7580_FUNC_GROUP("pcm_spi",
  			  EN7580_REG_GPIO_SPI_CS1_MODE,
  			  GPIO_PCM_SPI_MODE_MASK,
-@@ -810,8 +655,7 @@ static const struct airoha_pinctrl_func_group en7580_pcm_spi_func_group[] = {
+@@ -810,8 +655,7 @@ static const struct airoha_pinctrl_func_
  			  EN7580_GPIO_PCM_SPI_CS7_MODE_MASK),
  };
  
@@ -1006,7 +1007,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  	EN7580_FUNC_GROUP("gpio44",
  			  EN7580_REG_GPIO_PON_MODE,
  			  GPIO_PCIE_RESET0_MASK,
-@@ -835,12 +679,6 @@ static const struct airoha_pinctrl_func_group en7580_gpio_func_group[] = {
+@@ -835,12 +679,6 @@ static const struct airoha_pinctrl_func_
  			  GPIO_PCIE_RESET1_MASK),
  };
  
@@ -1019,7 +1020,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  #define EN7580_PINCTRL_PWM(_gpio, _mask)			\
  	{							\
  		.name = (_gpio),					\
-@@ -883,7 +721,7 @@ static const struct airoha_pinctrl_func_group en7580_gpio_func_group[] = {
+@@ -883,7 +721,7 @@ static const struct airoha_pinctrl_func_
  		.regmap_size = 2,				\
  	}
  
@@ -1028,7 +1029,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  	EN7580_PINCTRL_PWM("gpio0", GPIO0_FLASH_MODE_CFG),
  	EN7580_PINCTRL_PWM("gpio1", GPIO1_FLASH_MODE_CFG),
  	EN7580_PINCTRL_PWM("gpio2", GPIO2_FLASH_MODE_CFG),
-@@ -937,10 +775,6 @@ static const struct airoha_pinctrl_func_group en7580_pwm_func_group[] = {
+@@ -937,10 +775,6 @@ static const struct airoha_pinctrl_func_
  				   GPIO_PCIE_RESET1_MASK),
  };
  
@@ -1039,7 +1040,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  #define EN7580_PINCTRL_PHY_LED(_gpio, _mode, _reg, _map_mask, _map_val) \
  	{								\
  		.name = (_gpio),						\
-@@ -995,80 +829,60 @@ static const struct airoha_pinctrl_func_group en7580_pwm_func_group[] = {
+@@ -995,80 +829,60 @@ static const struct airoha_pinctrl_func_
  		EN7580_REG_LAN_LED1_MAPPING,				\
  		LAN3_LED_MAPPING_MASK, LAN3_PHY_LED_MAP(_phy))
  
@@ -1121,6 +1122,10 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
 -	PINCTRL_FUNC_DESC("phy3_led1", en7580_phy3_led1),
 -	PINCTRL_FUNC_DESC("phy4_led1", en7580_phy4_led1),
 -};
+-
+-/* -------------------------------------------------------------------------- */
+-/* GPIO request mux cleanup                                                   */
+-/* -------------------------------------------------------------------------- */
 +static const struct airoha_pinctrl_func pinctrl_funcs[] = {
 +	PINCTRL_FUNC_DESC("pon", pon),
 +	PINCTRL_FUNC_DESC("sipo", sipo),
@@ -1132,10 +1137,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
 +	PINCTRL_FUNC_DESC("pcie_reset", pcie_reset),
 +	PINCTRL_FUNC_DESC("gpio", gpio),
 +	PINCTRL_FUNC_DESC("pwm", pwm),
- 
--/* -------------------------------------------------------------------------- */
--/* GPIO request mux cleanup                                                   */
--/* -------------------------------------------------------------------------- */
++
 +	PINCTRL_FUNC_DESC("phy1_led0", phy1_led0),
 +	PINCTRL_FUNC_DESC("phy2_led0", phy2_led0),
 +	PINCTRL_FUNC_DESC("phy3_led0", phy3_led0),
@@ -1149,7 +1151,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  
  #define EN7580_GPIO_MUX(_pin, _type, _reg, _mask)	\
  	{						\
-@@ -1083,15 +897,7 @@ static const struct airoha_pinctrl_func en7580_pinctrl_funcs[] = {
+@@ -1083,15 +897,7 @@ static const struct airoha_pinctrl_func
  #define EN7580_PWM_GPIO_MUX(_pin, _reg, _mask, _type)	\
  	EN7580_GPIO_MUX(_pin, _type, _reg, _mask)
  
@@ -1166,7 +1168,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  	/* PHY LEDs */
  	EN7580_GPIO_MUX(8, AIROHA_FUNC_MUX,
  			EN7580_REG_GPIO_2ND_I2C_MODE,
-@@ -1369,13 +1175,6 @@ static const struct airoha_pinctrl_gpio_mux en7580_gpio_muxes[] = {
+@@ -1369,13 +1175,6 @@ static const struct airoha_pinctrl_gpio_
  			    GPIO45_FLASH_MODE_CFG, AIROHA_FUNC_PWM_EXT_MUX),
  };
  
@@ -1180,7 +1182,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  #define EN7580_PINCTRL_GPIO_CONFS(_reg_l, _reg_h, _reg_sa)		\
  	PINCTRL_CONF_DESC(0, _reg_l, BIT(0)),				\
  	PINCTRL_CONF_DESC(1, _reg_l, BIT(1)),				\
-@@ -1436,137 +1235,89 @@ static const struct airoha_pinctrl_gpio_mux en7580_gpio_muxes[] = {
+@@ -1436,137 +1235,89 @@ static const struct airoha_pinctrl_gpio_
  	PINCTRL_CONF_DESC(56, _reg_sa, EN7580_SPI_MOSI_CONF_MASK),		\
  	PINCTRL_CONF_DESC(57, _reg_sa, EN7580_SPI_MISO_CONF_MASK)
  
@@ -1347,10 +1349,9 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-en7580.c b/drivers/pinctrl/airoha/pi
  
  MODULE_LICENSE("GPL");
  MODULE_AUTHOR("Benjamin Larsson <benjamin.larsson@genexis.eu>");
-diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 --- a/drivers/spi/spi-airoha-snfi.c
 +++ b/drivers/spi/spi-airoha-snfi.c
-@@ -285,7 +285,7 @@ static enum airoha_spi_type airoha_spi_type(struct airoha_spi_ctrl *as_ctrl)
+@@ -285,7 +285,7 @@ static enum airoha_spi_type airoha_spi_t
  			return SPI_CTRL_EMMC;
  	}
  
@@ -1359,7 +1360,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  		val = NFI_READ(as_ctrl, REG_SPI_NFI_SNF_NFI_CNFG);
  		if (!(val & BIT(2)))
  			return SPI_CTRL_PARALLEL_NAND;
-@@ -1017,7 +1017,8 @@ static int airoha_spi_probe(struct platform_device *pdev)
+@@ -1017,7 +1017,8 @@ static int airoha_spi_probe(struct platf
  	 * FIFO and the flash on-die ECC, so it is initialized like the SFC
  	 * NOR path rather than trying to access a non-existent NFI resource.
  	 */
@@ -1369,7 +1370,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  		err = airoha_spi_nfi_init(as_ctrl);
  	else
  		err = airoha_spi_nor_init(as_ctrl);
-@@ -1028,6 +1029,9 @@ static int airoha_spi_probe(struct platform_device *pdev)
+@@ -1028,6 +1029,9 @@ static int airoha_spi_probe(struct platf
  }
  
  static const struct airoha_spi_soc_data en751221_spi_data = {
@@ -1379,7 +1380,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	.double_cs = true,
  	.manual_dummy = 1,
  };
-@@ -1036,11 +1040,16 @@ static const struct airoha_spi_soc_data en7523_spi_data = {
+@@ -1036,11 +1040,16 @@ static const struct airoha_spi_soc_data
  	.has_nfi = true,
  	.has_nfi2spi = true,
  	.has_boot_trp = true,
@@ -1396,4 +1397,3 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  };
  
  static const struct of_device_id airoha_spi_ids[] = {
-

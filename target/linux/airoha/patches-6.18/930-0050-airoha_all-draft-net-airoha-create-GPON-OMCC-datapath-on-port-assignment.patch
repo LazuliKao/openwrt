@@ -22,10 +22,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 108 ++++++++++++++++++++++--------
  1 file changed, 81 insertions(+), 27 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -972,6 +972,28 @@ static int gpon_set_tcont_hw(struct gpon_priv *priv, unsigned int index,
+@@ -972,6 +972,28 @@ static int gpon_set_tcont_hw(struct gpon
  	return -EINVAL;
  }
  
@@ -54,7 +53,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static void gpon_set_alloc_id_hw(struct gpon_priv *priv, u16 alloc_id,
  				  bool allocate)
  {
-@@ -1382,34 +1404,71 @@ static void gpon_cb_set_ber_interval(void *hw_priv, u32 interval_ms)
+@@ -1382,34 +1404,71 @@ static void gpon_cb_set_ber_interval(voi
  static void gpon_cb_set_omci_gem(void *hw_priv, u16 gem_port_id, bool valid)
  {
  	struct gpon_priv *priv = hw_priv;
@@ -78,7 +77,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +			 gem_port_id);
 +		return;
 +	}
-+
+ 
+-	dev_info(priv->dev, "GPON OMCI GEM %s: port=%u reg=%#08x\n",
+-		 valid ? "enabled" : "disabled", gem_port_id, reg_val);
 +	if (onu_id == PLOAM_ONU_UNASSIGNED) {
 +		dev_err(priv->dev,
 +			"cannot enable GPON OMCC GEM %u without an ONU-ID\n",
@@ -101,9 +102,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +		gpon_set_tcont_hw(priv, 0, 0, false);
 +		return;
 +	}
- 
--	dev_info(priv->dev, "GPON OMCI GEM %s: port=%u reg=%#08x\n",
--		 valid ? "enabled" : "disabled", gem_port_id, reg_val);
++
 +	reg_val = OMCI_PORT_VLD | (gem_port_id & OMCI_GPID_MASK);
  	gpon_write(priv, GPON_OMCI_ID, reg_val);
 -	airoha_gpon_omci_set_channel(&priv->omci, gem_port_id, valid);
@@ -144,7 +143,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static void gpon_cb_set_alloc_id(void *hw_priv, u16 alloc_id, bool allocate)
-@@ -1445,16 +1504,11 @@ int airoha_gpon_omci_hw_set_gem_port(void *hw_priv, u16 entity_id,
+@@ -1445,16 +1504,11 @@ int airoha_gpon_omci_hw_set_gem_port(voi
  				     bool encrypted)
  {
  	struct gpon_priv *priv = hw_priv;
@@ -165,4 +164,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	dev_info(priv->dev, "OMCI GEM port %u %s (ME %#x)\n",
  		 gem_port_id, valid ? "enabled" : "disabled", entity_id);
-

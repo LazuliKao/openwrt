@@ -15,7 +15,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/phy/mediatek/airoha-ge-soc.c | 519 ++++++++++++++++++++++++++++++-
  1 file changed, 516 insertions(+), 3 deletions(-)
 
-diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek/airoha-ge-soc.c
 --- a/drivers/net/phy/mediatek/airoha-ge-soc.c
 +++ b/drivers/net/phy/mediatek/airoha-ge-soc.c
 @@ -1,6 +1,8 @@
@@ -27,7 +26,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  #include <linux/pinctrl/consumer.h>
  #include <linux/phy.h>
  
-@@ -1720,6 +1722,517 @@ static void airoha_phy_write_tr_regs(struct phy_device *phydev,
+@@ -1720,6 +1722,517 @@ static void airoha_phy_write_tr_regs(str
  	phy_restore_page(phydev, MTK_PHY_PAGE_STANDARD, 0);
  }
  
@@ -545,7 +544,7 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  static void en7523_phy_apply_rx_setting(struct phy_device *phydev)
  {
  	struct airoha_socphy_shared *shared = phy_package_get_priv(phydev);
-@@ -2249,11 +2762,11 @@ static int an7583_phy_config_init(struct phy_device *phydev)
+@@ -2249,11 +2762,11 @@ static int an7583_phy_config_init(struct
  static struct phy_driver mtk_socphy_driver[] = {
  	{
  		PHY_ID_MATCH_EXACT(AIROHA_GPHY_ID_EN7512),
@@ -560,4 +559,3 @@ diff --git a/drivers/net/phy/mediatek/airoha-ge-soc.c b/drivers/net/phy/mediatek
  		.led_blink_set	= mt798x_phy_led_blink_set,
  		.led_brightness_set = mt798x_phy_led_brightness_set,
  		.led_hw_is_supported = mt798x_phy_led_hw_is_supported,
-

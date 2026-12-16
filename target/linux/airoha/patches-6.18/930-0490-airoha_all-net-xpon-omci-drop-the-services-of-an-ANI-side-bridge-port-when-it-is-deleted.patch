@@ -31,10 +31,9 @@ Signed-off-by: Cristian Papa <pcristian292@gmail.com>
  net/xpon/omci/services_test.c | 73 +++++++++++++++++++++++++++++++++++++++++++
  3 files changed, 80 insertions(+), 2 deletions(-)
 
-diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
 --- a/net/xpon/omci/agent.c
 +++ b/net/xpon/omci/agent.c
-@@ -759,7 +759,6 @@ omci_agent_profile_state_locked(struct omci_agent *agent,
+@@ -759,7 +759,6 @@ omci_agent_profile_state_locked(struct o
  static int omci_agent_profile_reconcile_locked(struct omci_device *odev,
  					       u8 old_profile, u8 new_profile);
  static int omci_agent_clear_services_locked(struct omci_device *odev);
@@ -42,7 +41,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  static void omci_agent_reset_duplicate_locked(struct omci_agent *agent);
  
  static void omci_agent_free_object_array(struct xarray *objects)
-@@ -3210,9 +3209,14 @@ static int omci_agent_resolve_bridge_locked(
+@@ -3210,9 +3209,14 @@ static int omci_agent_resolve_bridge_loc
  		u8 wan_type;
  		unsigned int pcp;
  
@@ -57,7 +56,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  		    get_unaligned_be16(wan_port->data) != bridge_id)
  			continue;
  		wan_type = wan_port->data[3];
-@@ -3350,7 +3354,7 @@ static int omci_agent_stage_tagging_op_locked(struct omci_device *odev,
+@@ -3350,7 +3354,7 @@ static int omci_agent_stage_tagging_op_l
  	return 0;
  }
  
@@ -66,7 +65,6 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  {
  	struct omci_agent *agent = &odev->agent;
  	struct omci_mib_object *object;
-diff --git a/net/xpon/omci/internal.h b/net/xpon/omci/internal.h
 --- a/net/xpon/omci/internal.h
 +++ b/net/xpon/omci/internal.h
 @@ -53,6 +53,7 @@ struct omci_service_state {
@@ -77,10 +75,9 @@ diff --git a/net/xpon/omci/internal.h b/net/xpon/omci/internal.h
  int omci_service_delete(struct omci_device *odev,
  			const struct omci_service_config *config);
  void omci_ext_vlan_parse_rule(struct omci_extended_vlan_rule *rule,
-diff --git a/net/xpon/omci/services_test.c b/net/xpon/omci/services_test.c
 --- a/net/xpon/omci/services_test.c
 +++ b/net/xpon/omci/services_test.c
-@@ -838,6 +838,78 @@ static void omci_provider_rollback_test(struct kunit *test)
+@@ -838,6 +838,78 @@ static void omci_provider_rollback_test(
  		KUNIT_EXPECT_FALSE(test, ctx->vlan_used[i]);
  }
  
@@ -159,7 +156,7 @@ diff --git a/net/xpon/omci/services_test.c b/net/xpon/omci/services_test.c
  static struct kunit_case omci_services_test_cases[] = {
  	KUNIT_CASE(omci_services_full_reprovision_test),
  	KUNIT_CASE(omci_services_changed_cookie_test),
-@@ -862,6 +934,7 @@ static struct kunit_case omci_services_test_cases[] = {
+@@ -862,6 +934,7 @@ static struct kunit_case omci_services_t
  	KUNIT_CASE(omci_services_vlan_delete_failure_test),
  	KUNIT_CASE(omci_services_vlan_restart_test),
  	KUNIT_CASE(omci_services_vlan_no_provider_test),
@@ -167,4 +164,3 @@ diff --git a/net/xpon/omci/services_test.c b/net/xpon/omci/services_test.c
  	{}
  };
  
-

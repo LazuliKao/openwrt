@@ -53,10 +53,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/xpon/omci/agent.c                     | 26 ++++++++++++++
  2 files changed, 57 insertions(+), 26 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1995,34 +1995,39 @@ int airoha_gpon_omci_hw_replace_service(void *hw_priv,
+@@ -1995,34 +1995,39 @@ int airoha_gpon_omci_hw_replace_service(
  		.pcp_valid = service->pcp_valid,
  		.default_service = service->default_service,
  	};
@@ -78,7 +77,8 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +	 */
 +	if (service->alloc_id && service->alloc_id != 0xffff) {
  		unsigned int channel;
--
++		int idx;
+ 
 -		/*
 -		 * A GPON restart clears the entity->index map in
 -		 * gpon_dev_init(), but the OLT does not re-run OMCI when the
@@ -101,8 +101,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 -				 "rebuilt T-CONT %#x (alloc-id %u) as channel %u after restart\n",
 -				 service->tcont_entity_id, service->alloc_id,
 -				 channel);
-+		int idx;
-+
 +		mutex_lock(&priv->tcont_lock);
 +		idx = gpon_find_tcont_alloc_locked(priv, service->alloc_id);
 +		mutex_unlock(&priv->tcont_lock);
@@ -122,10 +120,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	}
  	if (ret)
  		return ret;
-diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
 --- a/net/xpon/omci/agent.c
 +++ b/net/xpon/omci/agent.c
-@@ -2869,6 +2869,19 @@ static bool omci_agent_service_vlan_valid(u16 vid)
+@@ -2869,6 +2869,19 @@ static bool omci_agent_service_vlan_vali
  	return vid > 0 && vid < VLAN_VID_MASK;
  }
  
@@ -145,7 +142,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  static int
  omci_agent_stage_service_rule_locked(struct omci_device *odev,
  				     struct xarray *services,
-@@ -2907,6 +2920,19 @@ omci_agent_stage_service_rule_locked(struct omci_device *odev,
+@@ -2907,6 +2920,19 @@ omci_agent_stage_service_rule_locked(str
  		return -ENOENT;
  	if (gem->data[4] == OMCI_GEM_PORT_DIRECTION_ANI_TO_UNI)
  		return 0;
@@ -165,4 +162,3 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  
  	service.uni_entity_id = omci_profile_normalize_uni_entity(
  		agent->profile_effective, uni_entity);
-

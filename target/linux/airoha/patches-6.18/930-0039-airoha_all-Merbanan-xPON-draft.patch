@@ -37,7 +37,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/phy/airoha/en7572_regs.h       |  119 +++
  30 files changed, 10007 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -44,4 +44,26 @@ config NET_AIROHA_SOC_WED
@@ -67,10 +66,9 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
 +	  SFP socket specified in the device tree.
 +
  endif #NET_VENDOR_AIROHA
-diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/Makefile
 --- a/drivers/net/ethernet/airoha/Makefile
 +++ b/drivers/net/ethernet/airoha/Makefile
-@@ -9,3 +9,8 @@ airoha-eth-$(CONFIG_DEBUG_FS) += airoha_ppe_debugfs.o
+@@ -9,3 +9,8 @@ airoha-eth-$(CONFIG_DEBUG_FS) += airoha_
  obj-$(CONFIG_NET_AIROHA_NPU) += airoha_npu.o
  
  airoha-eth-$(CONFIG_NET_AIROHA_SOC_WED) += airoha_wed.o airoha_wed_debugfs.o
@@ -80,8 +78,6 @@ diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/
 +obj-$(CONFIG_AIROHA_GPON) += airoha-gpon.o
 +airoha-gpon-y := airoha_gpon.o airoha_ploam.o
 \ No newline at end of file
-diff --git a/drivers/net/ethernet/airoha/airoha_epon.c b/drivers/net/ethernet/airoha/airoha_epon.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_epon.c
 @@ -0,0 +1,798 @@
@@ -883,8 +879,6 @@ new file mode 100644
 +MODULE_DESCRIPTION("EcoNet EN7521/EN7526 EPON MAC driver");
 +MODULE_AUTHOR("Benjamin Larsson <benjamin.larsson@genexis.eu>");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon.c b/drivers/net/ethernet/airoha/airoha_gpon.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_gpon.c
 @@ -0,0 +1,1295 @@
@@ -2183,8 +2177,6 @@ new file mode 100644
 +MODULE_DESCRIPTION("EcoNet EN7521/EN7526 GPON MAC driver");
 +MODULE_AUTHOR("Benjamin Larsson <benjamin.larsson@genexis.eu>");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon.h b/drivers/net/ethernet/airoha/airoha_gpon.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_gpon.h
 @@ -0,0 +1,23 @@
@@ -2211,8 +2203,6 @@ new file mode 100644
 +void gpon_omci_rx_frame(struct net_device *gpon_dev, struct sk_buff *skb);
 +
 +#endif /* _ECONET_GPON_H */
-diff --git a/drivers/net/ethernet/airoha/airoha_ploam.c b/drivers/net/ethernet/airoha/airoha_ploam.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_ploam.c
 @@ -0,0 +1,741 @@
@@ -2957,8 +2947,6 @@ new file mode 100644
 +	memcpy(pp->aes_key, key, 16);
 +	pp->key_exchange_pending = false;
 +}
-diff --git a/drivers/net/ethernet/airoha/airoha_ploam.h b/drivers/net/ethernet/airoha/airoha_ploam.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_ploam.h
 @@ -0,0 +1,161 @@
@@ -3123,7 +3111,6 @@ new file mode 100644
 +void ploam_set_aes_key(struct ploam_priv *pp, const u8 key[16]);
 +
 +#endif /* _ECONET_PLOAM_H */
-diff --git a/drivers/net/phy/Kconfig b/drivers/net/phy/Kconfig
 --- a/drivers/net/phy/Kconfig
 +++ b/drivers/net/phy/Kconfig
 @@ -170,6 +170,8 @@ config AS21XXX_PHY
@@ -3135,7 +3122,6 @@ diff --git a/drivers/net/phy/Kconfig b/drivers/net/phy/Kconfig
  config AIROHA_EN8801S_PHY
  	tristate "Drivers for Airoha EN8801S Gigabit PHYs"
  	help
-diff --git a/drivers/net/phy/Makefile b/drivers/net/phy/Makefile
 --- a/drivers/net/phy/Makefile
 +++ b/drivers/net/phy/Makefile
 @@ -46,6 +46,7 @@ obj-$(CONFIG_ADIN_PHY)		+= adin.o
@@ -3146,8 +3132,6 @@ diff --git a/drivers/net/phy/Makefile b/drivers/net/phy/Makefile
  obj-$(CONFIG_AMD_PHY)		+= amd.o
  obj-$(CONFIG_AMCC_QT2025_PHY)	+= qt2025.o
  obj-$(CONFIG_AQUANTIA_PHY)	+= aquantia/
-diff --git a/drivers/net/phy/airoha/Kconfig b/drivers/net/phy/airoha/Kconfig
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/Kconfig
 @@ -0,0 +1,28 @@
@@ -3179,8 +3163,6 @@ new file mode 100644
 +	 en7572
 +
 +endif
-diff --git a/drivers/net/phy/airoha/Makefile b/drivers/net/phy/airoha/Makefile
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/Makefile
 @@ -0,0 +1,19 @@
@@ -3203,8 +3185,6 @@ new file mode 100644
 +airoha_en7572-$(CONFIG_EN7572_PHY)	+= en7572_ddmi.o
 +airoha_en7572-$(CONFIG_EN7572_PHY)	+= en7572_loop.o
 +airoha_en7572-$(CONFIG_EN7572_PHY)	+= en7572_main.o
-diff --git a/drivers/net/phy/airoha/airoha_lddla.c b/drivers/net/phy/airoha/airoha_lddla.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/airoha_lddla.c
 @@ -0,0 +1,826 @@
@@ -4034,8 +4014,6 @@ new file mode 100644
 +MODULE_DESCRIPTION("Airoha EN7570/EN7571/EN7572 xPON LDDLA controller driver");
 +MODULE_AUTHOR("Benjamin Larsson <benjamin.larsson@genexis.eu>");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/net/phy/airoha/airoha_lddla.h b/drivers/net/phy/airoha/airoha_lddla.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/airoha_lddla.h
 @@ -0,0 +1,164 @@
@@ -4203,8 +4181,6 @@ new file mode 100644
 +void lddla_sfp_remove(struct airoha_lddla *lddla);
 +
 +#endif /* _AIROHA_LDDLA_H */
-diff --git a/drivers/net/phy/airoha/en7570.h b/drivers/net/phy/airoha/en7570.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7570.h
 @@ -0,0 +1,182 @@
@@ -4390,8 +4366,6 @@ new file mode 100644
 +void en7570_tec(struct en7570_priv *priv);
 +
 +#endif /* _EN7570_H */
-diff --git a/drivers/net/phy/airoha/en7570_adcloop.c b/drivers/net/phy/airoha/en7570_adcloop.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7570_adcloop.c
 @@ -0,0 +1,492 @@
@@ -4887,8 +4861,6 @@ new file mode 100644
 +	en7570_erc_restart_p0(priv);
 +	priv->tec_cnt++;
 +}
-diff --git a/drivers/net/phy/airoha/en7570_ddmi.c b/drivers/net/phy/airoha/en7570_ddmi.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7570_ddmi.c
 @@ -0,0 +1,146 @@
@@ -5038,8 +5010,6 @@ new file mode 100644
 +	priv->lddla.ddmi_rx_power = rx_power;
 +	return priv->lddla.ddmi_rx_power;
 +}
-diff --git a/drivers/net/phy/airoha/en7570_main.c b/drivers/net/phy/airoha/en7570_main.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7570_main.c
 @@ -0,0 +1,481 @@
@@ -5524,8 +5494,6 @@ new file mode 100644
 +};
 +
 +MODULE_FIRMWARE(EN7570_DEFAULT_FW);
-diff --git a/drivers/net/phy/airoha/en7570_regs.h b/drivers/net/phy/airoha/en7570_regs.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7570_regs.h
 @@ -0,0 +1,284 @@
@@ -5813,8 +5781,6 @@ new file mode 100644
 +#define EN7570_TEMP_HIGH_THLD		0x5500	/* +85 degC */
 +
 +#endif /* _EN7570_REGS_H */
-diff --git a/drivers/net/phy/airoha/en7570_txrx.c b/drivers/net/phy/airoha/en7570_txrx.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7570_txrx.c
 @@ -0,0 +1,633 @@
@@ -6451,8 +6417,6 @@ new file mode 100644
 +	en7570_alarm_set(priv, AIROHA_ALARM_RX_LOW_POWER, p < EN7570_RX_PWR_LOW_THLD);
 +	en7570_alarm_set(priv, AIROHA_ALARM_RX_HIGH_POWER, p > EN7570_RX_PWR_HIGH_THLD);
 +}
-diff --git a/drivers/net/phy/airoha/en7571.h b/drivers/net/phy/airoha/en7571.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7571.h
 @@ -0,0 +1,167 @@
@@ -6623,8 +6587,6 @@ new file mode 100644
 +void en7571_change_mpdh(struct en7571_priv *priv, u32 v);
 +
 +#endif /* _EN7571_H */
-diff --git a/drivers/net/phy/airoha/en7571_adcloop.c b/drivers/net/phy/airoha/en7571_adcloop.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7571_adcloop.c
 @@ -0,0 +1,526 @@
@@ -7154,8 +7116,6 @@ new file mode 100644
 +	en7571_change_ibias(priv, priv->lut[idx][0]);
 +	en7571_change_imod(priv, priv->lut[idx][1]);
 +}
-diff --git a/drivers/net/phy/airoha/en7571_ddmi.c b/drivers/net/phy/airoha/en7571_ddmi.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7571_ddmi.c
 @@ -0,0 +1,140 @@
@@ -7299,8 +7259,6 @@ new file mode 100644
 +	priv->lddla.ddmi_rx_power = y;
 +	return priv->lddla.ddmi_rx_power;
 +}
-diff --git a/drivers/net/phy/airoha/en7571_main.c b/drivers/net/phy/airoha/en7571_main.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7571_main.c
 @@ -0,0 +1,542 @@
@@ -7846,8 +7804,6 @@ new file mode 100644
 +};
 +
 +MODULE_FIRMWARE(EN7571_DEFAULT_FW);
-diff --git a/drivers/net/phy/airoha/en7571_regs.h b/drivers/net/phy/airoha/en7571_regs.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7571_regs.h
 @@ -0,0 +1,388 @@
@@ -8239,8 +8195,6 @@ new file mode 100644
 +#define EN7571_TEMP_HIGH_THLD		0x5500	/* +85 degC */
 +
 +#endif /* _EN7571_REGS_H */
-diff --git a/drivers/net/phy/airoha/en7571_txrx.c b/drivers/net/phy/airoha/en7571_txrx.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7571_txrx.c
 @@ -0,0 +1,739 @@
@@ -8983,8 +8937,6 @@ new file mode 100644
 +	en7571_alarm_set(priv, AIROHA_ALARM_RX_LOW_POWER, p < EN7571_RX_PWR_LOW_THLD);
 +	en7571_alarm_set(priv, AIROHA_ALARM_RX_HIGH_POWER, p > EN7571_RX_PWR_HIGH_THLD);
 +}
-diff --git a/drivers/net/phy/airoha/en7572.h b/drivers/net/phy/airoha/en7572.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7572.h
 @@ -0,0 +1,107 @@
@@ -9095,8 +9047,6 @@ new file mode 100644
 +void en7572_adaptive_pav(struct en7572_priv *priv);
 +
 +#endif /* _EN7572_H */
-diff --git a/drivers/net/phy/airoha/en7572_ddmi.c b/drivers/net/phy/airoha/en7572_ddmi.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7572_ddmi.c
 @@ -0,0 +1,208 @@
@@ -9308,8 +9258,6 @@ new file mode 100644
 +	seq_printf(s, "tx power:    %d.%02d dBm\n", tx / 100, abs(tx % 100));
 +	seq_printf(s, "rx power:    %d.%02d dBm\n", rx / 100, abs(rx % 100));
 +}
-diff --git a/drivers/net/phy/airoha/en7572_loop.c b/drivers/net/phy/airoha/en7572_loop.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7572_loop.c
 @@ -0,0 +1,270 @@
@@ -9583,8 +9531,6 @@ new file mode 100644
 +
 +	priv->ap_wait_s = en7572_a2_byte(priv, EN7572_A2_SLOPE_TIME);
 +}
-diff --git a/drivers/net/phy/airoha/en7572_main.c b/drivers/net/phy/airoha/en7572_main.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7572_main.c
 @@ -0,0 +1,498 @@
@@ -10086,8 +10032,6 @@ new file mode 100644
 +	.remove = en7572_remove,
 +	.id_table = en7572_id,
 +};
-diff --git a/drivers/net/phy/airoha/en7572_regs.h b/drivers/net/phy/airoha/en7572_regs.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en7572_regs.h
 @@ -0,0 +1,119 @@
@@ -10210,4 +10154,3 @@ new file mode 100644
 +#define EN7572_VARIANT_AN8901		1
 +
 +#endif /* _EN7572_REGS_H */
-

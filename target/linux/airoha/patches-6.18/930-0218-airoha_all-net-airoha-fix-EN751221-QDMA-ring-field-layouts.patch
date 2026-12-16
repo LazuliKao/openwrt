@@ -9,10 +9,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.h | 32 ++++++++++++++++----------------
  2 files changed, 18 insertions(+), 18 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -450,8 +450,8 @@ static irqreturn_t econet_irq_handler(int irq_num, void *dev_instance)
+@@ -450,8 +450,8 @@ static irqreturn_t econet_irq_handler(in
  	return IRQ_HANDLED;
  }
  
@@ -23,10 +22,9 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  static int econet_poll_tx_complete(struct napi_struct *napi, int budget)
  {
-diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/airoha/econet_eth.h
 --- a/drivers/net/ethernet/airoha/econet_eth.h
 +++ b/drivers/net/ethernet/airoha/econet_eth.h
-@@ -1716,11 +1716,11 @@ static inline void set_qregs_debug_mem_ctl_elem(struct mem_ctl *x, u16 v)
+@@ -1716,11 +1716,11 @@ static inline void set_qregs_debug_mem_c
  /**
   * Bitfield accessors for: qregs_doneq_cfg
   * Register layout (32-bit word):
@@ -42,7 +40,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
  
  static inline u16 get_qregs_doneq_cfg_int_threshold(struct qregs_doneq_cfg *x)
  {
-@@ -1742,11 +1742,11 @@ static inline void set_qregs_doneq_cfg_size(struct qregs_doneq_cfg *x, u16 v)
+@@ -1742,11 +1742,11 @@ static inline void set_qregs_doneq_cfg_s
  /**
   * Bitfield accessors for: qregs_doneq_state
   * Register layout (32-bit word):
@@ -58,7 +56,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
  
  static inline u16 get_qregs_doneq_state_length(struct qregs_doneq_state *x)
  {
-@@ -1760,11 +1760,11 @@ static inline u16 get_qregs_doneq_state_head_index(struct qregs_doneq_state *x)
+@@ -1760,11 +1760,11 @@ static inline u16 get_qregs_doneq_state_
  /**
   * Bitfield accessors for: qregs_rxring_size
   * Register layout (32-bit word):
@@ -74,7 +72,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
  
  static inline u16 get_qregs_rxring_size_ring0(struct qregs_rxring_size *x)
  {
-@@ -1786,11 +1786,11 @@ static inline void set_qregs_rxring_size_ring1(struct qregs_rxring_size *x, u16
+@@ -1786,11 +1786,11 @@ static inline void set_qregs_rxring_size
  /**
   * Bitfield accessors for: qregs_rxring_low
   * Register layout (32-bit word):
@@ -90,4 +88,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/air
  
  static inline u16 get_qregs_rxring_low_ring0(struct qregs_rxring_low *x)
  {
-

@@ -20,7 +20,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/phy/airoha/en8811h.c | 1250 ++++++++++++++++++++++++++
  8 files changed, 3101 insertions(+), 3094 deletions(-)
 
-diff --git a/drivers/net/phy/Kconfig b/drivers/net/phy/Kconfig
 --- a/drivers/net/phy/Kconfig
 +++ b/drivers/net/phy/Kconfig
 @@ -170,16 +170,7 @@ config AS21XXX_PHY
@@ -41,7 +40,6 @@ diff --git a/drivers/net/phy/Kconfig b/drivers/net/phy/Kconfig
  
  config AMD_PHY
  	tristate "AMD and Altima PHYs"
-diff --git a/drivers/net/phy/Makefile b/drivers/net/phy/Makefile
 --- a/drivers/net/phy/Makefile
 +++ b/drivers/net/phy/Makefile
 @@ -44,8 +44,7 @@ obj-y				+= $(sfp-obj-y) $(sfp-obj-m)
@@ -54,8 +52,6 @@ diff --git a/drivers/net/phy/Makefile b/drivers/net/phy/Makefile
  obj-$(CONFIG_AMD_PHY)		+= amd.o
  obj-$(CONFIG_AMCC_QT2025_PHY)	+= qt2025.o
  obj-$(CONFIG_AQUANTIA_PHY)	+= aquantia/
-diff --git a/drivers/net/phy/air_en8801s.c b/drivers/net/phy/air_en8801s.c
-deleted file mode 100644
 --- a/drivers/net/phy/air_en8801s.c
 +++ /dev/null
 @@ -1,1832 +0,0 @@
@@ -1892,8 +1888,6 @@ deleted file mode 100644
 -MODULE_AUTHOR("Airoha");
 -MODULE_LICENSE("GPL");
 \ No newline at end of file
-diff --git a/drivers/net/phy/air_en8811h.c b/drivers/net/phy/air_en8811h.c
-deleted file mode 100644
 --- a/drivers/net/phy/air_en8811h.c
 +++ /dev/null
 @@ -1,1250 +0,0 @@
@@ -3147,8 +3141,6 @@ deleted file mode 100644
 -MODULE_AUTHOR("Airoha");
 -MODULE_AUTHOR("Eric Woudstra <ericwouds@gmail.com>");
 -MODULE_LICENSE("GPL");
-diff --git a/drivers/net/phy/airoha/Kconfig b/drivers/net/phy/airoha/Kconfig
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/Kconfig
 @@ -0,0 +1,10 @@
@@ -3162,15 +3154,11 @@ new file mode 100644
 +	select PHY_COMMON_PROPS
 +	help
 +	  Currently supports the Airoha EN8811H PHY.
-diff --git a/drivers/net/phy/airoha/Makefile b/drivers/net/phy/airoha/Makefile
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/Makefile
 @@ -0,0 +1,2 @@
 +obj-$(CONFIG_AIROHA_EN8801S_PHY)	+= en8801s.o
 +obj-$(CONFIG_AIROHA_EN8811H_PHY)	+= en8811h.o
-diff --git a/drivers/net/phy/airoha/en8801s.c b/drivers/net/phy/airoha/en8801s.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en8801s.c
 @@ -0,0 +1,1837 @@
@@ -5011,8 +4999,6 @@ new file mode 100644
 +MODULE_AUTHOR("Airoha");
 +MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
 +MODULE_LICENSE("GPL");
-diff --git a/drivers/net/phy/airoha/en8811h.c b/drivers/net/phy/airoha/en8811h.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/phy/airoha/en8811h.c
 @@ -0,0 +1,1250 @@
@@ -6266,4 +6252,3 @@ new file mode 100644
 +MODULE_AUTHOR("Airoha");
 +MODULE_AUTHOR("Eric Woudstra <ericwouds@gmail.com>");
 +MODULE_LICENSE("GPL");
-

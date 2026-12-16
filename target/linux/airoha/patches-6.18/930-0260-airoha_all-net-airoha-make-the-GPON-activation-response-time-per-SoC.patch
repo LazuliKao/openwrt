@@ -23,7 +23,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 29 +++++++++++++++++++++++------
  1 file changed, 23 insertions(+), 6 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
 @@ -76,6 +76,7 @@ struct airoha_xpon_match_data {
@@ -34,7 +33,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	bool en7523_gpon_defaults;
  	bool mac_irq_via_eth;
  	bool prepare_before_mmio;
-@@ -571,11 +572,19 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -571,11 +572,19 @@ static void airoha_xpon_phy_stop(struct
  #define DBG_TX_SYNC_OFFSET_MASK	GENMASK(1, 0)
  
  /*
@@ -57,7 +56,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  #define GPON_IDLE_GEM_THLD_DEFAULT	0x001A
  
  /* TO1 timer: 10 seconds in O3/O4 without Ranging_Time → return to O2 */
-@@ -2259,10 +2268,12 @@ static void gpon_cb_state_changed(void *hw_priv, enum gpon_state state)
+@@ -2259,10 +2268,12 @@ static void gpon_cb_state_changed(void *
  	switch (state) {
  	case GPON_O2_STANDBY:
  		/*
@@ -73,7 +72,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		dev_info(priv->dev,
  			 "GPON O2 activation response time=%#06x\n",
  			 gpon_read(priv, GPON_RSP_TIME));
-@@ -3907,6 +3918,7 @@ static const struct airoha_xpon_match_data en7523_xpon_data = {
+@@ -3907,6 +3918,7 @@ static const struct airoha_xpon_match_da
  	.mode_from_dt = true,
  	.wan_mode_mask = EN7523_SCU_WAN_MODE_MASK,
  	.gpon_fine_delay = DBG_DLY_FINE_INT_DEFAULT,
@@ -81,7 +80,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.en7523_gpon_defaults = true,
  	.gpon_reset_on_start = true,
  };
-@@ -3915,6 +3927,7 @@ static const struct airoha_xpon_match_data en7523_gpon_data = {
+@@ -3915,6 +3927,7 @@ static const struct airoha_xpon_match_da
  	.mode = AIROHA_XPON_MODE_GPON,
  	.wan_mode_mask = EN7523_SCU_WAN_MODE_MASK,
  	.gpon_fine_delay = DBG_DLY_FINE_INT_DEFAULT,
@@ -89,7 +88,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.en7523_gpon_defaults = true,
  	.gpon_reset_on_start = true,
  };
-@@ -3923,6 +3936,7 @@ static const struct airoha_xpon_match_data en7523_epon_data = {
+@@ -3923,6 +3936,7 @@ static const struct airoha_xpon_match_da
  	.mode = AIROHA_XPON_MODE_EPON,
  	.wan_mode_mask = EN7523_SCU_WAN_MODE_MASK,
  	.gpon_fine_delay = DBG_DLY_FINE_INT_DEFAULT,
@@ -97,7 +96,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.en7523_gpon_defaults = true,
  };
  
-@@ -3931,6 +3945,7 @@ static const struct airoha_xpon_match_data en751221_xpon_data = {
+@@ -3931,6 +3945,7 @@ static const struct airoha_xpon_match_da
  	.mode_from_dt = true,
  	.wan_mode_mask = EN751221_SCU_WAN_MODE_MASK,
  	.gpon_fine_delay = 0x1c,
@@ -105,7 +104,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.mac_irq_via_eth = true,
  	.prepare_before_mmio = true,
  };
-@@ -3939,6 +3954,7 @@ static const struct airoha_xpon_match_data en751221_gpon_data = {
+@@ -3939,6 +3954,7 @@ static const struct airoha_xpon_match_da
  	.mode = AIROHA_XPON_MODE_GPON,
  	.wan_mode_mask = EN751221_SCU_WAN_MODE_MASK,
  	.gpon_fine_delay = 0x1c,
@@ -113,7 +112,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.mac_irq_via_eth = true,
  	.prepare_before_mmio = true,
  };
-@@ -3947,6 +3963,7 @@ static const struct airoha_xpon_match_data en751221_epon_data = {
+@@ -3947,6 +3963,7 @@ static const struct airoha_xpon_match_da
  	.mode = AIROHA_XPON_MODE_EPON,
  	.wan_mode_mask = EN751221_SCU_WAN_MODE_MASK,
  	.gpon_fine_delay = 0x1c,
@@ -121,4 +120,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.mac_irq_via_eth = true,
  	.prepare_before_mmio = true,
  };
-

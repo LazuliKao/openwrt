@@ -8,7 +8,6 @@ Subject: [PATCH] bob: semtech: add support for nvmem calibration
  drivers/net/optical/semtech/gn25l95.c              | 315 +++++++++++++++++++--
  2 files changed, 325 insertions(+), 25 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml b/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
 --- a/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
 +++ b/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml
 @@ -32,6 +32,19 @@ properties:
@@ -66,7 +65,6 @@ diff --git a/Documentation/devicetree/bindings/net/semtech,gn25l95.yaml b/Docume
  additionalProperties: false
  
  examples:
-diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech/gn25l95.c
 --- a/drivers/net/optical/semtech/gn25l95.c
 +++ b/drivers/net/optical/semtech/gn25l95.c
 @@ -17,17 +17,21 @@
@@ -107,7 +105,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  	u32 alarm;
  	u16 ddmi_temperature;
  	u16 ddmi_voltage;
-@@ -442,7 +448,7 @@ static int gn25l95_program_hwconfig(struct gn25l95_priv *priv,
+@@ -442,7 +448,7 @@ static int gn25l95_program_hwconfig(stru
  	struct device *dev = priv->dev;
  	int ret;
  
@@ -116,7 +114,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  		return -EINVAL;
  
  	/*
-@@ -624,7 +630,7 @@ static int gn25l98_program_hwconfig(struct gn25l95_priv *priv,
+@@ -624,7 +630,7 @@ static int gn25l98_program_hwconfig(stru
  	struct device *dev = priv->dev;
  	int ret;
  
@@ -125,7 +123,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  		return -EINVAL;
  
  	/*
-@@ -859,42 +865,310 @@ static int gn25l98_verify_hwconfig(struct gn25l95_priv *priv, const u8 *data)
+@@ -859,42 +865,310 @@ static int gn25l98_verify_hwconfig(struc
  	return 0;
  }
  
@@ -318,8 +316,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  		return dev_err_probe(priv->dev, ret,
 -				     "calibration '%s' not found\n", priv->fw_name);
 +				     "GN25L98 base firmware '%s' not found\n", fw_name);
- 
--	if (fw->size != expected_size) {
++
 +	ret = gn25l98_validate_base_hwconfig(fw->data, fw->size);
 +	if (ret) {
 +		dev_err(priv->dev, "invalid GN25L98 base firmware '%s'\n",
@@ -404,7 +401,8 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
 +		ret = -EINVAL;
 +		goto out_release;
 +	}
-+
+ 
+-	if (fw->size != expected_size) {
 +	if (get_unaligned_be16(data) == 0x55aa) {
  		dev_err(priv->dev,
 -			"calibration '%s' has invalid size %zu (expected %zu)\n",
@@ -451,7 +449,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  	return ret;
  }
  
-@@ -1632,9 +1906,8 @@ static int gn25l95_diag_show(struct seq_file *s, void *unused)
+@@ -1632,9 +1906,8 @@ static int gn25l95_diag_show(struct seq_
  		   priv->data->variant == GN28L9X_VARIANT_98 ? "unknown" :
  		   priv->eeprom_present ? "yes" : "no");
  	seq_printf(s, "calibrated:  %s\n", priv->calibrated ? "yes" : "no");
@@ -463,7 +461,7 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  	if (priv->data->variant == GN28L9X_VARIANT_98)
  		seq_puts(s, "support:     experimental, preconfigured SFF diagnostics only\n");
  	if (priv->native_a0)
-@@ -1822,8 +2095,6 @@ static int gn25l95_probe(struct i2c_client *client)
+@@ -1822,8 +2095,6 @@ static int gn25l95_probe(struct i2c_clie
  	load_hwconfig = !priv->eeprom_present ||
  		priv->data->variant == GN25L9X_VARIANT_98;
  	if (load_hwconfig) {
@@ -472,4 +470,3 @@ diff --git a/drivers/net/optical/semtech/gn25l95.c b/drivers/net/optical/semtech
  		ret = gn25l95_load_hwconfig(priv);
  		if (ret)
  			return dev_err_probe(dev, ret, "error on loading hwconfig error code %d",
-

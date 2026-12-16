@@ -8,7 +8,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/thermal/airoha_thermal.c | 147 +++++++++++++++++++++++++++++++++++++--
  1 file changed, 141 insertions(+), 6 deletions(-)
 
-diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
 --- a/drivers/thermal/airoha_thermal.c
 +++ b/drivers/thermal/airoha_thermal.c
 @@ -25,6 +25,16 @@
@@ -53,7 +52,7 @@ diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
  	u32 pllrg_protect;
  
  	/* Mux value per zone; NULL if the chip has no sensor mux */
-@@ -299,6 +313,29 @@ static const unsigned int an7583_thermal_offset[AN7583_ADC_MUX_MAX] = {
+@@ -299,6 +313,29 @@ static const unsigned int an7583_thermal
  	[AN7583_CPU_TEMP_SENSOR] = 344,
  };
  
@@ -83,7 +82,7 @@ diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
  static int airoha_get_thermal_ADC(struct airoha_thermal_priv *priv)
  {
  	u32 val;
-@@ -315,11 +352,11 @@ static void airoha_set_thermal_mux(struct airoha_thermal_priv *priv,
+@@ -315,11 +352,11 @@ static void airoha_set_thermal_mux(struc
  	u32 pllrg;
  
  	/* Save PLLRG current value */
@@ -98,7 +97,7 @@ diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
  
  	/*
  	 * On AN7583 MUX_SENSOR selects the diode and MUX_TADC the sensor.
-@@ -343,7 +380,7 @@ static void airoha_set_thermal_mux(struct airoha_thermal_priv *priv,
+@@ -343,7 +380,7 @@ static void airoha_set_thermal_mux(struc
  	usleep_range(10 * USEC_PER_MSEC, 11 * USEC_PER_MSEC);
  
  	/* Restore PLLRG value on exit */
@@ -107,7 +106,7 @@ diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
  }
  
  /*
-@@ -735,6 +772,93 @@ static int an7583_thermal_probe(struct platform_device *pdev,
+@@ -735,6 +772,93 @@ static int an7583_thermal_probe(struct p
  	return 0;
  }
  
@@ -201,7 +200,7 @@ diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
  static int airoha_thermal_probe(struct platform_device *pdev)
  {
  	const struct airoha_thermal_soc_data *soc_data;
-@@ -748,6 +872,7 @@ static int airoha_thermal_probe(struct platform_device *pdev)
+@@ -748,6 +872,7 @@ static int airoha_thermal_probe(struct p
  	if (!priv)
  		return -ENOMEM;
  
@@ -209,7 +208,7 @@ diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
  	priv->pllrg_protect = soc_data->pllrg_protect;
  	mutex_init(&priv->lock);
  
-@@ -800,7 +925,8 @@ static const int an7583_zone_sensors[AN7583_NUM_SENSOR] = {
+@@ -800,7 +925,8 @@ static const int an7583_zone_sensors[AN7
  
  static const struct airoha_thermal_soc_data en7581_data = {
  	.num_sensors = 1,
@@ -219,7 +218,7 @@ diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
  	.thdev_ops = &en7581_thdev_ops,
  	.probe = &en7581_thermal_probe,
  	.post_probe = &en7581_thermal_post_probe,
-@@ -809,14 +935,23 @@ static const struct airoha_thermal_soc_data en7581_data = {
+@@ -809,14 +935,23 @@ static const struct airoha_thermal_soc_d
  static const struct airoha_thermal_soc_data an7583_data = {
  	.sensors = an7583_zone_sensors,
  	.num_sensors = AN7583_NUM_SENSOR,
@@ -244,4 +243,3 @@ diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
  	{},
  };
  MODULE_DEVICE_TABLE(of, airoha_thermal_match);
-

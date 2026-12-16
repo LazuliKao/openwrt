@@ -9,10 +9,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/thermal/airoha_thermal.c | 4 +++-
  1 file changed, 3 insertions(+), 1 deletion(-)
 
-diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
 --- a/drivers/thermal/airoha_thermal.c
 +++ b/drivers/thermal/airoha_thermal.c
-@@ -847,7 +847,8 @@ static int en7523_thermal_probe(struct platform_device *pdev,
+@@ -847,7 +847,8 @@ static int en7523_thermal_probe(struct p
  
  static int en7523_thermal_get_temp(struct thermal_zone_device *tz, int *temp)
  {
@@ -22,7 +21,7 @@ diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
  	int adc_val, temp_x10;
  	adc_val = airoha_get_thermal_ADC(priv);
  	temp_x10 = 1000 * (adc_val - priv->default_offset) / priv->default_slope + 300;
-@@ -942,6 +943,7 @@ static const struct airoha_thermal_soc_data an7583_data = {
+@@ -942,6 +943,7 @@ static const struct airoha_thermal_soc_d
  };
  
  static const struct airoha_thermal_soc_data en7523_data = {
@@ -30,4 +29,3 @@ diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
  	.pllrg_protect_key = AN7583_SCU_THERMAL_PROTECT_KEY,
  	.pllrg_protect = EN7523_PLLRG_PROTECT,
  	.thdev_ops = &en7523_thdev_ops,
-

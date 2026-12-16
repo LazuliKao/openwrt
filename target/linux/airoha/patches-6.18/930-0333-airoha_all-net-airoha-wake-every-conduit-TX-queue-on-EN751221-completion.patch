@@ -34,10 +34,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 23 +++++++++++++++++++++--
  1 file changed, 21 insertions(+), 2 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -890,6 +890,7 @@ static int econet_poll_tx_complete(struct napi_struct *napi, int budget)
+@@ -890,6 +890,7 @@ static int econet_poll_tx_complete(struc
  {
  	struct qregs_doneq_state state;
  	struct econet_tx_doneq *done_q;
@@ -45,7 +44,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	struct airoha_qdma_mips *qdma;
  	int irq_queued;
  	u32 done = 0, head;
-@@ -959,12 +960,30 @@ static int econet_poll_tx_complete(struct napi_struct *napi, int budget)
+@@ -959,12 +960,30 @@ static int econet_poll_tx_complete(struc
  		txq = netdev_get_tx_queue(skb->dev,
  					  skb_get_queue_mapping(skb));
  		netdev_tx_completed_queue(txq, 1, skb->len);
@@ -78,4 +77,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	if (done) {
  		int i, len = done >> 7;
  
-

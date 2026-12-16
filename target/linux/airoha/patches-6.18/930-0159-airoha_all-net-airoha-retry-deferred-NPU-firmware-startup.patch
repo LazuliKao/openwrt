@@ -24,10 +24,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_npu.c | 50 +++++++++++++++++++++++++-------
  2 files changed, 42 insertions(+), 13 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -5514,9 +5514,8 @@ static int airoha_probe(struct platform_device *pdev)
+@@ -5514,9 +5514,8 @@ static int airoha_probe(struct platform_
  	 * the NPU faulting and rebooting its cores indefinitely.
  	 */
  	err = airoha_npu_start(eth->dev);
@@ -39,7 +38,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		dev_warn(eth->dev, "failed to start NPU: %d\n", err);
  
  	return 0;
-diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/airoha/airoha_npu.c
 --- a/drivers/net/ethernet/airoha/airoha_npu.c
 +++ b/drivers/net/ethernet/airoha/airoha_npu.c
 @@ -30,6 +30,7 @@
@@ -61,7 +59,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  	bool started;
  };
  
-@@ -376,28 +379,23 @@ airoha_npu_load_firmware_from_dts(struct device *dev, void __iomem *addr,
+@@ -376,28 +379,23 @@ airoha_npu_load_firmware_from_dts(struct
  }
  
  static int airoha_npu_run_firmware(struct device *dev, void __iomem *base,
@@ -93,7 +91,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  				       soc->fw_rv32.max_size);
  	if (ret)
  		return ret;
-@@ -1739,9 +1737,10 @@ static int airoha_npu_probe_cpu_cores(struct airoha_npu *npu)
+@@ -1739,9 +1737,10 @@ static int airoha_npu_probe_cpu_cores(st
  		goto out_unlock;
  	}
  
@@ -106,7 +104,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  		goto out_unlock;
  	}
  
-@@ -1787,6 +1786,24 @@ static int airoha_npu_probe_cpu_cores(struct airoha_npu *npu)
+@@ -1787,6 +1786,24 @@ out_unlock:
  	return err;
  }
  
@@ -146,7 +144,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  
  out_unlock_device:
  	device_unlock(&pdev->dev);
-@@ -1846,6 +1871,7 @@ static int airoha_npu_probe(struct platform_device *pdev)
+@@ -1846,6 +1871,7 @@ static int airoha_npu_probe(struct platf
  	npu = &priv->npu;
  	priv->base = base;
  	mutex_init(&priv->start_lock);
@@ -154,7 +152,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  
  	npu->soc_data = of_device_get_match_data(dev);
  	if (!npu->soc_data)
-@@ -1879,6 +1905,10 @@ static int airoha_npu_probe(struct platform_device *pdev)
+@@ -1879,6 +1905,10 @@ static int airoha_npu_probe(struct platf
  	if (!rmem)
  		return -ENODEV;
  	priv->rmem = rmem;
@@ -165,4 +163,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_npu.c b/drivers/net/ethernet/air
  
  	np = of_parse_phandle(dev->of_node, "airoha,scu", 0);
  	if (!np)
-

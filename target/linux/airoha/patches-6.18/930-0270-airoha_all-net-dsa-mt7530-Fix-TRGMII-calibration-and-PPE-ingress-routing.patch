@@ -19,10 +19,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_regs.h        |  5 ++++
  4 files changed, 41 insertions(+), 10 deletions(-)
 
-diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
 --- a/drivers/net/dsa/mt7530.c
 +++ b/drivers/net/dsa/mt7530.c
-@@ -566,9 +566,12 @@ en751221_trgmii_calibrate_direction(struct mt7530_priv *tx,
+@@ -566,9 +566,12 @@ en751221_trgmii_calibrate_direction(stru
  	for (channel = 0; channel < NUM_TRGMII_CTRL; channel++) {
  		u32 rx_reg = MT7530_TRGMII_RD(channel);
  		u32 tx_reg = EN751221_TRGMII_TD(channel);
@@ -35,7 +34,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  		for (dac = 1; dac <= 127; dac++) {
  			mt7530_rmw(tx, tx_reg, GENMASK(7, 0), 0x55);
  			mt7530_rmw(rx, rx_reg, RD_TAP_MASK, RD_TAP(dac));
-@@ -585,7 +588,7 @@ en751221_trgmii_calibrate_direction(struct mt7530_priv *tx,
+@@ -585,7 +588,7 @@ en751221_trgmii_calibrate_direction(stru
  		if (first >= 0 && last > first)
  			tap = (first + last) / 2;
  		else
@@ -44,7 +43,7 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  
  		mt7530_rmw(rx, rx_reg, RD_TAP_MASK, RD_TAP(tap));
  
-@@ -595,8 +598,8 @@ en751221_trgmii_calibrate_direction(struct mt7530_priv *tx,
+@@ -595,8 +598,8 @@ en751221_trgmii_calibrate_direction(stru
  				 name, channel, first, last, tap);
  		else
  			dev_warn(rx->dev,
@@ -55,10 +54,9 @@ diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
  	}
  
  	mt7530_clear(tx, MT7530_TRGMII_TXCTRL, TRAIN_TXEN);
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -2914,6 +2914,23 @@ static int econet_ppe_engine_set(struct econet_ppe *ppe, bool enable)
+@@ -2914,6 +2914,23 @@ static int econet_ppe_engine_set(struct
  	return 0;
  }
  
@@ -82,7 +80,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  static int econet_ppe_engine_arm(struct econet_ppe *ppe)
  {
  	int err;
-@@ -2951,14 +2968,16 @@ static int econet_ppe_engine_arm(struct econet_ppe *ppe)
+@@ -2951,14 +2968,16 @@ static int econet_ppe_engine_arm(struct
  	airoha_fe_wr(ppe->common.eth, REG_CDM_VLAN_CTRL(1),
  		     FIELD_PREP(CDM_VLAN_MASK, ETH_P_8021Q) | STAG_EN);
  	/*
@@ -105,7 +103,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	WRITE_ONCE(ppe->armed, true);
  	return 0;
  }
-@@ -2968,7 +2987,9 @@ static void econet_ppe_engine_disarm(struct econet_ppe *ppe)
+@@ -2968,7 +2987,9 @@ static void econet_ppe_engine_disarm(str
  	if (!ppe || !READ_ONCE(ppe->armed))
  		return;
  
@@ -116,10 +114,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	WRITE_ONCE(ppe->armed, false);
  	econet_ppe_flush(ppe);
  	econet_ppe_engine_set(ppe, false);
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
-@@ -581,6 +581,8 @@ static int econet_ppe_debugfs_regs_show(struct seq_file *m, void *private)
+@@ -581,6 +581,8 @@ static int econet_ppe_debugfs_regs_show(
  	seq_printf(m, "BND_AGE1=%08x\n", airoha_fe_rr(eth, REG_PPE_BND_AGE1(0)));
  	seq_printf(m, "HASH_SEED=%08x\n", airoha_fe_rr(eth, REG_PPE_HASH_SEED(0)));
  	seq_printf(m, "DFT_CPORT=%08x\n", airoha_fe_rr(eth, REG_PPE_DFT_CPORT_BASE(0)));
@@ -128,7 +125,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  	seq_printf(m, "VPM_TPID=%08x\n", airoha_fe_rr(eth, REG_PPE_VPM_TPID(0)));
  	seq_printf(m, "CACHE_CTL=%08x\n", airoha_fe_rr(eth, REG_EN751221_PPE_CACHE_CTL));
  	seq_printf(m, "CACHE_GATE=%08x\n", airoha_fe_rr(eth, REG_EN751221_PPE_CAH_GATE));
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -66,6 +66,11 @@
@@ -143,4 +139,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  #define EN751221_DPORT_QDMA_HW		6
  
  /* Legacy PPE cache control retained by the generation-1 engine. */
-

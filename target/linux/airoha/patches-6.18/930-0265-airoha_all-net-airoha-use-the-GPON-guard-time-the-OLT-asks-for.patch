@@ -25,10 +25,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 22 ++++++++++++++--------
  1 file changed, 14 insertions(+), 8 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -612,9 +612,10 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -612,9 +612,10 @@ static void airoha_xpon_phy_stop(struct
  #define GPON_PLOAM_TX_TIMEOUT_US	1000
  
  /*
@@ -42,7 +41,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
   */
  #define GPON_PHY_GUARD_BIT_NUM	20
  
-@@ -1692,25 +1693,30 @@ static void gpon_cb_set_overhead(void *hw_priv,
+@@ -1692,25 +1693,30 @@ static void gpon_cb_set_overhead(void *h
  	int ret;
  
  	dev_info(priv->dev,
@@ -78,4 +77,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	/* G_PLOu_PRMBL_TYPE1_2: t1 in upper 16 bits, t2 in lower 16 bits */
  	prmbl = ((u32)t1_pbits << 16) | t2_pbits;
-

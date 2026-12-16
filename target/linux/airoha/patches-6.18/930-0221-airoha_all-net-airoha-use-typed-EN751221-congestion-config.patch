@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.c | 30 ++++++++++++++----------------
  1 file changed, 14 insertions(+), 16 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -944,17 +944,12 @@ static int econet_init_hw_fwd(struct econet_qdma *qdma)
+@@ -944,17 +944,12 @@ static int econet_init_hw_fwd(struct eco
  #define EN751221_TX_RATE_METER_DIV_MASK	GENMASK(17, 16)
  #define EN751221_TX_RATE_METER_SLICE_MASK GENMASK(15, 0)
  
@@ -30,7 +29,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	struct wrr_mode wrr = { 0 };
  	u32 total_min, channel_min, queue_min;
  	u32 total_max, channel_max, queue_max;
-@@ -1025,16 +1020,19 @@ static void econet_init_en751221_qdma(struct econet_qdma *qdma)
+@@ -1025,16 +1020,19 @@ static void econet_init_en751221_qdma(st
  	 * dynamic thresholds.  In particular this preserves the hardware reset
  	 * policy used by the vendor LAN driver.
  	 */
@@ -60,4 +59,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  }
  
  static int econet_init_final(struct econet_qdma *qdma)
-

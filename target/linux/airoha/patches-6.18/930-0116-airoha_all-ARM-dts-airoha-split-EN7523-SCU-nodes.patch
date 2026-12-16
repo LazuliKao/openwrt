@@ -13,10 +13,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  arch/arm/boot/dts/airoha/en7523.dtsi | 15 +++++++++++----
  1 file changed, 11 insertions(+), 4 deletions(-)
 
-diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7523.dtsi
 --- a/arch/arm/boot/dts/airoha/en7523.dtsi
 +++ b/arch/arm/boot/dts/airoha/en7523.dtsi
-@@ -87,10 +87,17 @@ L2_0: l2-cache0 {
+@@ -87,10 +87,17 @@
  		};
  	};
  
@@ -38,4 +37,3 @@ diff --git a/arch/arm/boot/dts/airoha/en7523.dtsi b/arch/arm/boot/dts/airoha/en7
  		#clock-cells = <1>;
  		#reset-cells = <1>;
  	};
-

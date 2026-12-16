@@ -14,7 +14,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  .../bindings/pinctrl/airoha,en7581-pinctrl.yaml    |  4 +--
  2 files changed, 16 insertions(+), 25 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/pinctrl/airoha,an7583-pinctrl.yaml b/Documentation/devicetree/bindings/pinctrl/airoha,an7583-pinctrl.yaml
 --- a/Documentation/devicetree/bindings/pinctrl/airoha,an7583-pinctrl.yaml
 +++ b/Documentation/devicetree/bindings/pinctrl/airoha,an7583-pinctrl.yaml
 @@ -61,7 +61,7 @@ patternProperties:
@@ -83,7 +82,6 @@ diff --git a/Documentation/devicetree/bindings/pinctrl/airoha,an7583-pinctrl.yam
  
            bias-disable: true
  
-diff --git a/Documentation/devicetree/bindings/pinctrl/airoha,en7581-pinctrl.yaml b/Documentation/devicetree/bindings/pinctrl/airoha,en7581-pinctrl.yaml
 --- a/Documentation/devicetree/bindings/pinctrl/airoha,en7581-pinctrl.yaml
 +++ b/Documentation/devicetree/bindings/pinctrl/airoha,en7581-pinctrl.yaml
 @@ -166,7 +166,7 @@ patternProperties:
@@ -104,4 +102,3 @@ diff --git a/Documentation/devicetree/bindings/pinctrl/airoha,en7581-pinctrl.yam
            - if:
                properties:
                  function:
-

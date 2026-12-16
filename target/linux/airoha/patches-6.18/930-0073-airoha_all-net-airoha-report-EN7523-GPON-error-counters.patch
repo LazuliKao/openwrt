@@ -17,10 +17,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 35 ++++++++++++++++++++++++++++---
  1 file changed, 32 insertions(+), 3 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -385,8 +385,19 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -385,8 +385,19 @@ static void airoha_xpon_phy_stop(struct
  #define GPON_DBG_DLY		0x208
  #define GPON_DBG_IDLE_GEM_THLD	0x20C
  #define GPON_DBG_BWM_FILTER_CTRL	0x220
@@ -40,7 +39,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  /* Debug / TX sync (EN7521 EqD adjustment) */
  #define GPON_DBG_TX_SYNC_OFFSET	0x35C
  /* Power management (always-on domain) */
-@@ -2089,6 +2100,25 @@ static void gpon_restart_work_fn(struct work_struct *work)
+@@ -2089,6 +2100,25 @@ static void gpon_restart_work_fn(struct
   * Interrupt handler
   * -------------------------------------------------------------------- */
  
@@ -66,7 +65,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static void gpon_irq_work_fn(struct work_struct *work)
  {
  	struct gpon_priv *priv =
-@@ -2150,9 +2180,8 @@ static void gpon_irq_work_fn(struct work_struct *work)
+@@ -2150,9 +2180,8 @@ static void gpon_irq_work_fn(struct work
  		}
  
  		if (active & GPON_INT_ERROR_MASK)
@@ -78,4 +77,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  		if (active & (INT_RX_ERR | INT_FIFO_ERR))
  			airoha_eth_xpon_dump_oam_rx_state(priv->gdm_dev);
-

@@ -26,10 +26,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 7 +++++++
  1 file changed, 7 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1848,6 +1848,13 @@ void airoha_gpon_omci_hw_set_operational(void *hw_priv, bool operational)
+@@ -1848,6 +1848,13 @@ void airoha_gpon_omci_hw_set_operational
  static bool airoha_gpon_config_requires_restart(u16 key)
  {
  	switch (key) {
@@ -43,4 +42,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	case OMCI_CONFIG_SERIAL_NUMBER:
  	case OMCI_CONFIG_VENDOR_ID:
  	case OMCI_CONFIG_VERSION:
-

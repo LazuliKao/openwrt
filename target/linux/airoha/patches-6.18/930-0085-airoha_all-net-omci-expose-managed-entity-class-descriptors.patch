@@ -19,7 +19,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/internal.h       |   3 +
  6 files changed, 312 insertions(+), 15 deletions(-)
 
-diff --git a/include/net/omci.h b/include/net/omci.h
 --- a/include/net/omci.h
 +++ b/include/net/omci.h
 @@ -9,6 +9,22 @@ struct device;
@@ -45,7 +44,6 @@ diff --git a/include/net/omci.h b/include/net/omci.h
  enum omci_gem_port_direction {
  	OMCI_GEM_PORT_DIRECTION_UNI_TO_ANI = 1,
  	OMCI_GEM_PORT_DIRECTION_ANI_TO_UNI = 2,
-diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
 --- a/include/uapi/linux/omci.h
 +++ b/include/uapi/linux/omci.h
 @@ -3,7 +3,7 @@
@@ -124,7 +122,6 @@ diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
  enum omci_event {
  	OMCI_EVENT_UNSPEC,
  	OMCI_EVENT_CHANNEL_UP,
-diff --git a/net/omci/Kconfig b/net/omci/Kconfig
 --- a/net/omci/Kconfig
 +++ b/net/omci/Kconfig
 @@ -2,7 +2,6 @@
@@ -135,10 +132,9 @@ diff --git a/net/omci/Kconfig b/net/omci/Kconfig
  	help
  	  Provides an in-kernel baseline OMCI agent for GPON devices. The
  	  subsystem parses OMCI requests, maintains the operational managed-
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
-@@ -425,12 +425,12 @@ static int omci_mib_parse_set(struct omci_mib_object *object, u16 mask,
+@@ -425,12 +425,12 @@ static int omci_mib_parse_set(struct omc
  	}
  }
  
@@ -153,7 +149,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	{ 1, "ONT" },
  	{ 2, "ONU data" },
  	{ 3, "PON IF line cardholder" },
-@@ -750,6 +750,175 @@ static const struct omci_class_info omci_classes[] = {
+@@ -750,6 +750,175 @@ static const struct omci_class_info omci
  	{ 452, "TWDM channel OMCI performance monitoring history data" },
  };
  
@@ -329,7 +325,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  const char *omci_agent_class_name(u16 class_id)
  {
  	unsigned int i;
-@@ -777,17 +946,6 @@ static unsigned long omci_mib_key(u16 class_id, u16 entity_id)
+@@ -777,17 +946,6 @@ static unsigned long omci_mib_key(u16 cl
  	return ((unsigned long)class_id << 16) | entity_id;
  }
  
@@ -347,10 +343,9 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  static struct omci_mib_object *
  omci_mib_lookup(struct omci_agent *agent, u16 class_id, u16 entity_id)
  {
-diff --git a/net/omci/core.c b/net/omci/core.c
 --- a/net/omci/core.c
 +++ b/net/omci/core.c
-@@ -51,6 +51,9 @@ static const struct nla_policy omci_policy[OMCI_ATTR_MAX + 1] = {
+@@ -51,6 +51,9 @@ static const struct nla_policy omci_poli
  	},
  	[OMCI_ATTR_VLAN_TAGGING_FILTER] = { .type = NLA_NESTED },
  	[OMCI_ATTR_EXTENDED_VLAN] = { .type = NLA_NESTED },
@@ -360,7 +355,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  };
  
  static struct omci_device *omci_find_locked(u32 id)
-@@ -648,6 +651,68 @@ static int omci_reply_mib(struct genl_info *info, u8 command,
+@@ -648,6 +651,68 @@ cancel:
  	return ret;
  }
  
@@ -429,7 +424,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  static int omci_cmd_agent_set(struct sk_buff *skb, struct genl_info *info)
  {
  	struct omci_device *odev;
-@@ -963,6 +1028,16 @@ static const struct genl_ops omci_genl_ops[] = {
+@@ -963,6 +1028,16 @@ static const struct genl_ops omci_genl_o
  		.policy = omci_policy,
  		.doit = omci_cmd_mib_next,
  	},
@@ -446,10 +441,9 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  };
  
  static struct genl_family omci_genl_family __ro_after_init = {
-diff --git a/net/omci/internal.h b/net/omci/internal.h
 --- a/net/omci/internal.h
 +++ b/net/omci/internal.h
-@@ -139,5 +139,8 @@ int omci_agent_mib_next(struct omci_device *odev, u32 index,
+@@ -139,5 +139,8 @@ int omci_agent_mib_next(struct omci_devi
  			struct omci_mib_object *object, u32 *next_index,
  			const char **name);
  const char *omci_agent_class_name(u16 class_id);
@@ -458,4 +452,3 @@ diff --git a/net/omci/internal.h b/net/omci/internal.h
 +			  u32 *next_index);
  
  #endif /* _NET_OMCI_INTERNAL_H */
-

@@ -21,7 +21,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/agent.c | 360 +++++++++++++++++++++++++++++++++++++++++++++++++++----
  1 file changed, 339 insertions(+), 21 deletions(-)
 
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
 @@ -431,29 +431,347 @@ struct omci_class_info {
@@ -393,4 +392,3 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  static unsigned long omci_mib_key(u16 class_id, u16 entity_id)
  {
  	return ((unsigned long)class_id << 16) | entity_id;
-

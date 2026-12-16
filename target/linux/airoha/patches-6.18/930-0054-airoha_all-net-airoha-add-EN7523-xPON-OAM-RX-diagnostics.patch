@@ -18,10 +18,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.h |  6 ++++
  2 files changed, 50 insertions(+), 5 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -1333,8 +1333,14 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -1333,8 +1333,14 @@ static int airoha_qdma_rx_process(struct
  		 */
  		dev = xpon_oam ? airoha_qdma_get_xpon_dev(eth) :
  				 airoha_qdma_get_gdm_dev(eth, desc);
@@ -37,7 +36,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  		netdev = netdev_from_priv(dev);
  		if (!q->skb) { /* first buffer */
-@@ -1360,11 +1366,19 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -1360,11 +1366,19 @@ static int airoha_qdma_rx_process(struct
  			struct airoha_xpon_oam_handler *handler;
  
  			if (xpon_oam) {
@@ -60,7 +59,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  				if (!(msg0 & EN7523_QDMA_ETH_RXMSG_NO_MIC_MASK))
  					flags |= AIROHA_XPON_OAM_RX_F_MIC_PRESENT;
  				if (!(msg0 & EN7523_QDMA_ETH_RXMSG_CRC_ERR_MASK))
-@@ -1372,6 +1386,10 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -1372,6 +1386,10 @@ static int airoha_qdma_rx_process(struct
  				else
  					flags |= AIROHA_XPON_OAM_RX_F_CRC_ERROR;
  
@@ -71,7 +70,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  				rcu_read_lock();
  				handler = rcu_dereference(dev->xpon_oam);
  				if (handler && handler->rx)
-@@ -1379,10 +1397,31 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -1379,10 +1397,31 @@ static int airoha_qdma_rx_process(struct
  							       q->skb,
  							       gem_port_id,
  							       flags);
@@ -104,7 +103,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  				q->skb = NULL;
  				done++;
  				continue;
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -7,6 +7,7 @@
@@ -127,4 +125,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  	/* Serializes xPON provider registration and netdev lifecycle calls. */
  	struct mutex xpon_lock;
-

@@ -36,7 +36,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_ppe.c | 91 ++++++++++++++++++++++++++++----
  2 files changed, 84 insertions(+), 11 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -796,6 +796,10 @@ struct airoha_flow_table_entry {
@@ -50,10 +49,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  	u16 addr_type;
  	u16 src_port;
  	u16 dest_port;
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -42,7 +42,8 @@ static const struct rhashtable_params airoha_l2_flow_table_params = {
+@@ -42,7 +42,8 @@ static const struct rhashtable_params ai
  };
  
  static int airoha_ppe_v1_flow_offload_replace(struct net_device *dev,
@@ -63,7 +61,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  static int airoha_ppe_v1_flow_offload_destroy(struct net_device *dev,
  					       struct flow_cls_offload *f);
  static int airoha_ppe_v1_flow_offload_stats(struct net_device *dev,
-@@ -2099,7 +2100,8 @@ static int airoha_ppe_flow_offload_stats(struct airoha_eth *eth,
+@@ -2099,7 +2100,8 @@ static int airoha_ppe_flow_offload_stats
  
  static int airoha_ppe_flow_offload_cmd(struct airoha_eth *eth,
  				       struct net_device *dev,
@@ -73,7 +71,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  {
  	bool v1 = eth->soc->foe_format == AIROHA_FOE_FORMAT_V1;
  
-@@ -2108,7 +2110,7 @@ static int airoha_ppe_flow_offload_cmd(struct airoha_eth *eth,
+@@ -2108,7 +2110,7 @@ static int airoha_ppe_flow_offload_cmd(s
  
  	switch (f->command) {
  	case FLOW_CLS_REPLACE:
@@ -82,7 +80,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			    airoha_ppe_flow_offload_replace(eth, f);
  	case FLOW_CLS_DESTROY:
  		return v1 ? airoha_ppe_v1_flow_offload_destroy(dev, f) :
-@@ -2277,7 +2279,7 @@ int airoha_ppe_setup_tc_block_cb(struct airoha_ppe_dev *dev, void *type_data)
+@@ -2277,7 +2279,7 @@ int airoha_ppe_setup_tc_block_cb(struct
  		err = airoha_ppe_offload_setup(eth);
  	}
  	if (!err)
@@ -91,7 +89,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	mutex_unlock(&flow_offload_mutex);
  
-@@ -2885,7 +2887,8 @@ static void airoha_ppe_v1_release_flow_slot(struct airoha_ppe *ppe,
+@@ -2885,7 +2887,8 @@ static void airoha_ppe_v1_release_flow_s
  #if IS_ENABLED(CONFIG_NET_AIROHA_WHNAT)
  /*
   * A WiFi vif went away: stop its bound flows and keep them from being bound
@@ -101,7 +99,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
   */
  void airoha_whnat_invalidate_vif(struct airoha_ppe *ppe, int idx)
  {
-@@ -2900,7 +2903,7 @@ void airoha_whnat_invalidate_vif(struct airoha_ppe *ppe, int idx)
+@@ -2900,7 +2903,7 @@ void airoha_whnat_invalidate_vif(struct
  			continue;
  
  		airoha_ppe_v1_release_flow_slot(ppe, flow, true);
@@ -110,7 +108,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	}
  	airoha_ppe_v1_cache_clean(ppe);
  	spin_unlock_bh(&ppe->v1.lock);
-@@ -3133,7 +3136,8 @@ static void airoha_ppe_v1_rx_check(struct airoha_ppe *ppe, struct sk_buff *skb,
+@@ -3133,7 +3136,8 @@ static void airoha_ppe_v1_rx_check(struc
  
  	spin_lock_bh(&ppe->v1.lock);
  	list_for_each_entry(flow, &ppe->v1.flows, v1_list) {
@@ -120,11 +118,10 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			continue;
  
  		flow->v1_lastused = jiffies;
-@@ -3191,6 +3195,40 @@ static void airoha_ppe_v1_flush(struct airoha_ppe *ppe)
- 	airoha_ppe_v1_cache_clean(ppe);
+@@ -3192,6 +3196,40 @@ static void airoha_ppe_v1_flush(struct a
  }
  
-+/*
+ /*
 + * Free the flows offloaded through one flow block. A flowtable that is
 + * replaced (every fw4 reload: the new one is bound before the old one is
 + * unbound) sends the DESTROY of its flows only after the UNBIND removed this
@@ -158,10 +155,11 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
 +	}
 +}
 +
- /*
++/*
   * EN751221 vendor hw_nat (PPE type 3) programs the otherwise unnamed
   * generation-1 GLO_CFG bits 1 and 8 together with byte-swap/hash-offset
-@@ -3520,7 +3558,8 @@ static int airoha_ppe_v1_flow_set_output(struct airoha_foe_entry *entry,
+  * and flow-drop-update. Bit 10 is not touched by hw_nat itself, but it is set
+@@ -3520,7 +3558,8 @@ static int airoha_ppe_v1_flow_set_output
  }
  
  static int airoha_ppe_v1_flow_offload_replace(struct net_device *dev,
@@ -171,7 +169,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  {
  	struct airoha_ppe *ppe = airoha_ppe_from_netdev(dev);
  	struct flow_rule *rule = flow_cls_offload_flow_rule(cls);
-@@ -3730,6 +3769,7 @@ static int airoha_ppe_v1_flow_offload_replace(struct net_device *dev,
+@@ -3730,6 +3769,7 @@ static int airoha_ppe_v1_flow_offload_re
  	flow->dest_port = ntohs(dest_port);
  	flow->hash = AIROHA_FOE_V1_INVALID_HASH;
  	flow->v1_lastused = jiffies;
@@ -179,7 +177,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	INIT_LIST_HEAD(&flow->v1_list);
  
  	err = rhashtable_insert_fast(&ppe->common.eth->flow_table, &flow->node,
-@@ -3836,16 +3876,32 @@ static int airoha_ppe_v1_flow_offload_stats(struct net_device *dev,
+@@ -3836,16 +3876,32 @@ static int airoha_ppe_v1_flow_offload_st
  	return 0;
  }
  
@@ -214,7 +212,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  }
  
  static int airoha_ppe_setup_tc_block(struct net_device *dev,
-@@ -3853,6 +3909,7 @@ static int airoha_ppe_setup_tc_block(struct net_device *dev,
+@@ -3853,6 +3909,7 @@ static int airoha_ppe_setup_tc_block(str
  {
  	struct airoha_ppe *ppe = airoha_ppe_from_netdev(dev);
  	flow_setup_cb_t *cb = airoha_ppe_tc_block_cb;
@@ -222,7 +220,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	struct flow_block_cb *block_cb;
  	int err;
  
-@@ -3870,8 +3927,16 @@ static int airoha_ppe_setup_tc_block(struct net_device *dev,
+@@ -3870,8 +3927,16 @@ static int airoha_ppe_setup_tc_block(str
  		err = airoha_ppe_v1_engine_arm(ppe);
  		if (err)
  			return err;
@@ -240,7 +238,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			if (list_empty(&ppe->block_cb_list) &&
  			    !ppe->common.eth->soc->ppe_datapath)
  				airoha_ppe_v1_engine_disarm(ppe);
-@@ -3886,6 +3951,10 @@ static int airoha_ppe_setup_tc_block(struct net_device *dev,
+@@ -3886,6 +3951,10 @@ static int airoha_ppe_setup_tc_block(str
  		if (!block_cb)
  			return -ENOENT;
  		if (!flow_block_cb_decref(block_cb)) {
@@ -251,4 +249,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			flow_block_cb_remove(block_cb, offload);
  			list_del(&block_cb->driver_list);
  		}
-

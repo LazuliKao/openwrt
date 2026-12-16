@@ -17,10 +17,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/agent.c | 36 ++++++++++++++++++++----------------
  1 file changed, 20 insertions(+), 16 deletions(-)
 
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
-@@ -478,21 +478,25 @@ static u8 omci_agent_get_locked(struct omci_agent *agent, u16 class_id,
+@@ -478,21 +478,25 @@ static u8 omci_agent_get_locked(struct o
  }
  
  static int omci_agent_upload_next_locked(struct omci_agent *agent,
@@ -58,7 +57,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	return 0;
  }
  
-@@ -521,6 +525,7 @@ static bool omci_agent_build_response_locked(struct omci_device *odev,
+@@ -521,6 +525,7 @@ static bool omci_agent_build_response_lo
  	u8 action = request[2] & 0x1f;
  	u16 class_id = get_unaligned_be16(request + 4);
  	u16 entity_id = get_unaligned_be16(request + 6);
@@ -66,7 +65,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	u8 result = OMCI_RESULT_SUCCESS;
  
  	omci_response_init(response, request, action);
-@@ -562,12 +567,11 @@ static bool omci_agent_build_response_locked(struct omci_device *odev,
+@@ -562,12 +567,11 @@ static bool omci_agent_build_response_lo
  		break;
  	case OMCI_MSG_TYPE_MIB_UPLOAD:
  		agent->upload_index = 0;
@@ -82,4 +81,3 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		break;
  	case OMCI_MSG_TYPE_MIB_RESET:
  		omci_agent_reset_olt_objects_locked(agent);
-

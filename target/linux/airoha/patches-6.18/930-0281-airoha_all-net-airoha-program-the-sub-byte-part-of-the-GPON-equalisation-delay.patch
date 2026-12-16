@@ -36,10 +36,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/phy/phy-airoha-xpon.h       |  1 +
  3 files changed, 57 insertions(+), 1 deletion(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1642,6 +1642,23 @@ static void gpon_cb_set_onu_id(void *hw_priv, u8 onu_id)
+@@ -1642,6 +1642,23 @@ static void gpon_cb_set_onu_id(void *hw_
  	gpon_dump_activation_regs(priv, "ONU-ID assigned");
  }
  
@@ -63,7 +62,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  static void gpon_cb_set_eqd_o4(void *hw_priv, u32 byte_delay, u32 bit_delay)
  {
  	struct xpon_priv *priv = hw_priv;
-@@ -1650,8 +1667,8 @@ static void gpon_cb_set_eqd_o4(void *hw_priv, u32 byte_delay, u32 bit_delay)
+@@ -1650,8 +1667,8 @@ static void gpon_cb_set_eqd_o4(void *hw_
  		 byte_delay, bit_delay);
  	priv->byte_delay = byte_delay;
  	priv->bit_delay  = bit_delay;
@@ -73,7 +72,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	gpon_dump_activation_regs(priv, "O4 EqD programmed");
  }
  
-@@ -1696,6 +1713,7 @@ static void gpon_cb_adjust_eqd_o5(void *hw_priv, u32 new_eqd)
+@@ -1696,6 +1713,7 @@ static void gpon_cb_adjust_eqd_o5(void *
  	}
  
  	gpon_write(priv, GPON_EQD, priv->byte_delay);
@@ -81,7 +80,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	dev_info(priv->dev,
  		 "GPON O5 EqD programmed: byte_delay=%u bit_delay=%u sync=%#08x\n",
  		 priv->byte_delay, priv->bit_delay, sync_raw);
-@@ -2349,6 +2367,13 @@ static void gpon_cb_state_changed(void *hw_priv, enum gpon_state state)
+@@ -2349,6 +2367,13 @@ static void gpon_cb_state_changed(void *
  		dev_info(priv->dev,
  			 "GPON O2 activation response time=%#06x\n",
  			 gpon_read(priv, GPON_RSP_TIME));
@@ -95,7 +94,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		fallthrough;
  	case GPON_O3_SERIAL_NUMBER:
  	case GPON_O4_RANGING:
-diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoha-xpon.c
 --- a/drivers/phy/airoha/phy-airoha-xpon.c
 +++ b/drivers/phy/airoha/phy-airoha-xpon.c
 @@ -71,6 +71,7 @@
@@ -114,7 +112,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  
  #define XPON_GPON_TX_ENABLE_PATTERN	0xaa
  #define XPON_GPON_TX_COUNTER_ENABLE	BIT(3)
-@@ -384,6 +386,34 @@ int airoha_xpon_phy_set_gpon_extended_preamble(struct phy *phy,
+@@ -384,6 +386,34 @@ int airoha_xpon_phy_set_gpon_extended_pr
  }
  EXPORT_SYMBOL_GPL(airoha_xpon_phy_set_gpon_extended_preamble);
  
@@ -149,14 +147,12 @@ diff --git a/drivers/phy/airoha/phy-airoha-xpon.c b/drivers/phy/airoha/phy-airoh
  int airoha_xpon_phy_set_gpon_oper_state(
  	struct phy *phy, enum airoha_xpon_phy_gpon_oper_state state)
  {
-diff --git a/include/linux/phy/phy-airoha-xpon.h b/include/linux/phy/phy-airoha-xpon.h
 --- a/include/linux/phy/phy-airoha-xpon.h
 +++ b/include/linux/phy/phy-airoha-xpon.h
-@@ -39,5 +39,6 @@ int airoha_xpon_phy_set_gpon_extended_preamble(struct phy *phy,
+@@ -39,5 +39,6 @@ int airoha_xpon_phy_set_gpon_extended_pr
  					       u8 o5_preamble);
  int airoha_xpon_phy_set_gpon_oper_state(
  	struct phy *phy, enum airoha_xpon_phy_gpon_oper_state state);
 +int airoha_xpon_phy_set_gpon_bit_delay(struct phy *phy, u8 delay);
  
  #endif /* __LINUX_PHY_AIROHA_XPON_H */
-

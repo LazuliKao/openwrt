@@ -13,7 +13,6 @@ Subject: [PATCH] xpon: omci: process vlan and add callbacks for net drivers
  net/xpon/omci/services_test.c | 564 ++++++++++++++++++++++++++++++++++++++++++
  7 files changed, 1065 insertions(+), 50 deletions(-)
 
-diff --git a/include/net/xpon.h b/include/net/xpon.h
 --- a/include/net/xpon.h
 +++ b/include/net/xpon.h
 @@ -103,6 +103,63 @@ struct xpon_report_config {
@@ -115,7 +114,7 @@ diff --git a/include/net/xpon.h b/include/net/xpon.h
  	/* NETDEV_TX_BUSY leaves the skb with the caller. */
  	netdev_tx_t (*xmit)(struct xpon_device *xpon, struct sk_buff *skb,
  			    const struct xpon_endpoint_config *config);
-@@ -208,6 +279,12 @@ int xpon_device_set_xepon_profile(struct xpon_device *xpon,
+@@ -208,6 +279,12 @@ int xpon_device_set_xepon_profile(struct
  int xpon_device_get_limits(struct xpon_device *xpon,
  			   struct xpon_device_limits *limits);
  int xpon_device_get_hw_mode(struct xpon_device *xpon, enum xpon_mode *mode);
@@ -128,7 +127,6 @@ diff --git a/include/net/xpon.h b/include/net/xpon.h
  /* Borrowed active optical frontend, owned by the xPON core. */
  struct optical_frontend *xpon_device_optical_frontend(struct xpon_device *xpon);
  /* Borrowed candidate frontend; intended for use inside mode callbacks. */
-diff --git a/include/net/xpon/omci.h b/include/net/xpon/omci.h
 --- a/include/net/xpon/omci.h
 +++ b/include/net/xpon/omci.h
 @@ -4,6 +4,7 @@
@@ -157,10 +155,9 @@ diff --git a/include/net/xpon/omci.h b/include/net/xpon/omci.h
  };
  
  struct omci_ani_topology {
-diff --git a/net/xpon/core.c b/net/xpon/core.c
 --- a/net/xpon/core.c
 +++ b/net/xpon/core.c
-@@ -146,6 +146,45 @@ void xpon_device_free(struct xpon_device *xpon)
+@@ -146,6 +146,45 @@ void xpon_device_free(struct xpon_device
  }
  EXPORT_SYMBOL_GPL(xpon_device_free);
  
@@ -206,10 +203,9 @@ diff --git a/net/xpon/core.c b/net/xpon/core.c
  /* Describe the board's optical paths in optical-frontend-names. */
  static unsigned long xpon_optical_named_modes(const char *name,
  					      unsigned long all_modes)
-diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
 --- a/net/xpon/omci/agent.c
 +++ b/net/xpon/omci/agent.c
-@@ -378,36 +378,6 @@ static bool omci_ext_vlan_rule_is_delete(const u8 *raw)
+@@ -378,36 +378,6 @@ static bool omci_ext_vlan_rule_is_delete
  	return true;
  }
  
@@ -246,7 +242,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  static int omci_ext_vlan_update_rule(struct omci_extended_vlan *vlan,
  				     const u8 *raw)
  {
-@@ -2800,8 +2770,7 @@ static int omci_agent_clear_services_locked(struct omci_device *odev)
+@@ -2800,8 +2770,7 @@ static int omci_agent_clear_services_loc
  
  	xa_for_each(&agent->services, index, state) {
  		if (odev->ops->delete_service) {
@@ -256,7 +252,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  			if (ret && ret != -ENOENT && !first_error)
  				first_error = ret;
  		}
-@@ -2883,6 +2852,7 @@ static int omci_agent_stage_service_rule_locked(
+@@ -2883,6 +2852,7 @@ static int omci_agent_stage_service_rule
  	struct omci_device *odev, struct xarray *services, u16 lan_port_entity,
  	u16 uni_entity, u16 gem_iwtp_entity, u8 mapper_pcp,
  	bool mapper_pcp_valid, const struct omci_vlan_filter_entry *filter,
@@ -264,7 +260,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  	const struct omci_extended_vlan_rule *ext_rule, u16 selector,
  	bool *default_installed, bool multicast, u16 ani_entity_id,
  	bool ani_valid)
-@@ -2961,17 +2931,48 @@ static int omci_agent_stage_service_rule_locked(
+@@ -2961,17 +2931,48 @@ static int omci_agent_stage_service_rule
  
  		omci_profile_normalize_vlan_rule(agent->profile_effective,
  						 &rule);
@@ -317,7 +313,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  			service.vlan_id = rule.treat_inner_vid;
  			network_vlan = true;
  		} else if (omci_agent_service_vlan_valid(
-@@ -2998,21 +2999,33 @@ static int omci_agent_stage_service_rule_locked(
+@@ -2998,21 +2999,33 @@ static int omci_agent_stage_service_rule
  			service.pcp_valid = true;
  			service.queue = rule.filter_outer_pbit;
  		}
@@ -353,7 +349,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  
  	/*
  	 * Trace every rule the resolver wants, not only the ones the backend
-@@ -3097,7 +3110,7 @@ omci_agent_wan_vlan_admits(const struct omci_mib_object *wan_filter, u16 vid)
+@@ -3097,7 +3110,7 @@ omci_agent_wan_vlan_admits(const struct
  	return false;
  }
  
@@ -362,7 +358,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  					struct xarray *services,
  					const struct omci_mib_object *lan_port,
  					u16 uni_entity, u16 bridge_port_entity,
-@@ -3110,7 +3123,8 @@ static int omci_agent_stage_path_locked(struct omci_device *odev,
+@@ -3110,7 +3123,8 @@ static int omci_agent_stage_path_locked(
  	const struct omci_mib_object *wan_filter;
  	struct omci_mib_object *object;
  	unsigned long index;
@@ -372,7 +368,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  	bool installed = false;
  	int ret;
  
-@@ -3135,7 +3149,7 @@ static int omci_agent_stage_path_locked(struct omci_device *odev,
+@@ -3135,7 +3149,7 @@ static int omci_agent_stage_path_locked(
  					odev, services, lan_port->entity_id,
  					uni_entity, gem_iwtp_entity, pcp,
  					pcp_valid,
@@ -381,7 +377,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  					selector + i + 1, default_installed,
  					multicast, ani_entity_id, ani_valid);
  				if (ret == -EOPNOTSUPP)
-@@ -3151,10 +3165,12 @@ static int omci_agent_stage_path_locked(struct omci_device *odev,
+@@ -3151,10 +3165,12 @@ static int omci_agent_stage_path_locked(
  					odev, services, lan_port->entity_id,
  					uni_entity, gem_iwtp_entity, pcp,
  					pcp_valid, NULL,
@@ -395,7 +391,7 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  					continue;
  				if (ret)
  					return ret;
-@@ -3168,7 +3184,7 @@ static int omci_agent_stage_path_locked(struct omci_device *odev,
+@@ -3168,7 +3184,7 @@ static int omci_agent_stage_path_locked(
  
  	return omci_agent_stage_service_rule_locked(
  		odev, services, lan_port->entity_id, uni_entity,
@@ -404,7 +400,6 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  		default_installed, multicast, ani_entity_id, ani_valid);
  }
  
-diff --git a/net/xpon/omci/internal.h b/net/xpon/omci/internal.h
 --- a/net/xpon/omci/internal.h
 +++ b/net/xpon/omci/internal.h
 @@ -53,6 +53,22 @@ struct omci_service_state {
@@ -430,7 +425,6 @@ diff --git a/net/xpon/omci/internal.h b/net/xpon/omci/internal.h
  
  struct omci_agent_config {
  	u8 serial_number[8];
-diff --git a/net/xpon/omci/services.c b/net/xpon/omci/services.c
 --- a/net/xpon/omci/services.c
 +++ b/net/xpon/omci/services.c
 @@ -2,11 +2,240 @@
@@ -674,7 +668,7 @@ diff --git a/net/xpon/omci/services.c b/net/xpon/omci/services.c
  static bool omci_service_equal(const struct omci_service_config *a,
  			       const struct omci_service_config *b)
  {
-@@ -25,7 +254,17 @@ static bool omci_service_equal(const struct omci_service_config *a,
+@@ -25,7 +254,17 @@ static bool omci_service_equal(const str
  	       a->vlan_treatment_valid == b->vlan_treatment_valid &&
  	       a->multicast_ani_valid == b->multicast_ani_valid &&
  	       a->multicast == b->multicast &&
@@ -693,7 +687,7 @@ diff --git a/net/xpon/omci/services.c b/net/xpon/omci/services.c
  }
  
  static bool omci_service_unchanged(struct xarray *services,
-@@ -37,6 +276,60 @@ static bool omci_service_unchanged(struct xarray *services,
+@@ -37,6 +276,60 @@ static bool omci_service_unchanged(struc
  	return other && omci_service_equal(&other->config, &state->config);
  }
  
@@ -754,7 +748,7 @@ diff --git a/net/xpon/omci/services.c b/net/xpon/omci/services.c
  static int omci_agent_validate_services(struct omci_device *odev,
  					struct xarray *desired)
  {
-@@ -49,12 +342,14 @@ static int omci_agent_validate_services(struct omci_device *odev,
+@@ -49,12 +342,14 @@ static int omci_agent_validate_services(
  	if (!odev->ops->validate_services)
  		return 0;
  	xa_for_each(desired, index, state)
@@ -771,17 +765,17 @@ diff --git a/net/xpon/omci/services.c b/net/xpon/omci/services.c
  	ret = odev->ops->validate_services(odev, configs, count);
  	kvfree(configs);
  	if (ret)
-@@ -78,6 +373,9 @@ int omci_agent_apply_services_locked(struct omci_device *odev,
- 		return -EOPNOTSUPP;
- 
+@@ -80,6 +375,9 @@ int omci_agent_apply_services_locked(str
  	ret = omci_agent_validate_services(odev, desired);
-+	if (ret)
-+		return ret;
-+	ret = omci_agent_validate_vlans(odev, desired);
  	if (ret)
  		return ret;
++	ret = omci_agent_validate_vlans(odev, desired);
++	if (ret)
++		return ret;
  
-@@ -94,7 +392,7 @@ int omci_agent_apply_services_locked(struct omci_device *odev,
+ 	/* Reserve all new cookies before changing hardware state. */
+ 	xa_for_each(desired, index, state) {
+@@ -94,7 +392,7 @@ int omci_agent_apply_services_locked(str
  	xa_for_each(&agent->services, index, old_state) {
  		if (omci_service_unchanged(desired, old_state))
  			continue;
@@ -790,7 +784,7 @@ diff --git a/net/xpon/omci/services.c b/net/xpon/omci/services.c
  		if (ret && ret != -ENOENT) {
  			dev_warn(odev->parent,
  				 "OMCI delete failed for service %#x: %d; rolling back\n",
-@@ -105,7 +403,7 @@ int omci_agent_apply_services_locked(struct omci_device *odev,
+@@ -105,7 +403,7 @@ int omci_agent_apply_services_locked(str
  
  	/* Reapply unchanged rules too: a GPON restart may have lost them. */
  	xa_for_each(desired, index, state) {
@@ -799,7 +793,7 @@ diff --git a/net/xpon/omci/services.c b/net/xpon/omci/services.c
  		if (ret) {
  			dev_warn(odev->parent,
  				 "OMCI install failed for service %#x (UNI %#x GEM %u T-CONT %#x queue %u): %d; rolling back\n",
-@@ -143,7 +441,7 @@ int omci_agent_apply_services_locked(struct omci_device *odev,
+@@ -143,7 +441,7 @@ rollback_hardware:
  		xa_for_each(desired, index, state) {
  			if (omci_service_unchanged(&agent->services, state))
  				continue;
@@ -808,7 +802,7 @@ diff --git a/net/xpon/omci/services.c b/net/xpon/omci/services.c
  			if (err && err != -ENOENT) {
  				rollback_error = err;
  				dev_err(odev->parent,
-@@ -153,7 +451,7 @@ int omci_agent_apply_services_locked(struct omci_device *odev,
+@@ -153,7 +451,7 @@ rollback_hardware:
  		}
  	if (odev->ops->replace_service)
  		xa_for_each(&agent->services, index, old_state) {
@@ -817,7 +811,6 @@ diff --git a/net/xpon/omci/services.c b/net/xpon/omci/services.c
  			if (err) {
  				rollback_error = err;
  				dev_err(odev->parent,
-diff --git a/net/xpon/omci/services_test.c b/net/xpon/omci/services_test.c
 --- a/net/xpon/omci/services_test.c
 +++ b/net/xpon/omci/services_test.c
 @@ -2,16 +2,27 @@
@@ -848,7 +841,7 @@ diff --git a/net/xpon/omci/services_test.c b/net/xpon/omci/services_test.c
  	u16 fail_gem;
  	u16 fail_restore_gem;
  	u32 fail_delete_cookie;
-@@ -76,6 +87,66 @@ static const struct omci_device_ops omci_services_test_ops = {
+@@ -76,6 +87,66 @@ static const struct omci_device_ops omci
  	.delete_service = omci_services_test_delete,
  };
  
@@ -915,7 +908,7 @@ diff --git a/net/xpon/omci/services_test.c b/net/xpon/omci/services_test.c
  static void omci_services_test_free(struct xarray *array)
  {
  	struct omci_service_state *state;
-@@ -91,6 +162,7 @@ static void omci_services_test_free(struct xarray *array)
+@@ -91,6 +162,7 @@ static void omci_services_test_free(stru
  static int omci_services_test_init(struct kunit *test)
  {
  	struct omci_services_test_context *ctx;
@@ -923,7 +916,7 @@ diff --git a/net/xpon/omci/services_test.c b/net/xpon/omci/services_test.c
  
  	ctx = kunit_kzalloc(test, sizeof(*ctx), GFP_KERNEL);
  	if (!ctx)
-@@ -98,13 +170,36 @@ static int omci_services_test_init(struct kunit *test)
+@@ -98,13 +170,36 @@ static int omci_services_test_init(struc
  	ctx->odev.parent = root_device_register("omci-services-kunit");
  	if (IS_ERR(ctx->odev.parent))
  		return PTR_ERR(ctx->odev.parent);
@@ -960,7 +953,7 @@ diff --git a/net/xpon/omci/services_test.c b/net/xpon/omci/services_test.c
  }
  
  static void omci_services_test_exit(struct kunit *test)
-@@ -113,6 +208,9 @@ static void omci_services_test_exit(struct kunit *test)
+@@ -113,6 +208,9 @@ static void omci_services_test_exit(stru
  
  	omci_services_test_free(&ctx->desired);
  	omci_services_test_free(&ctx->odev.agent.services);
@@ -970,7 +963,7 @@ diff --git a/net/xpon/omci/services_test.c b/net/xpon/omci/services_test.c
  	root_device_unregister(ctx->odev.parent);
  }
  
-@@ -288,6 +386,458 @@ static void omci_services_clear_test(struct kunit *test)
+@@ -288,6 +386,458 @@ static void omci_services_clear_test(str
  	KUNIT_EXPECT_FALSE(test, ctx->used[1]);
  }
  
@@ -1429,7 +1422,7 @@ diff --git a/net/xpon/omci/services_test.c b/net/xpon/omci/services_test.c
  static struct kunit_case omci_services_test_cases[] = {
  	KUNIT_CASE(omci_services_full_reprovision_test),
  	KUNIT_CASE(omci_services_changed_cookie_test),
-@@ -298,6 +848,20 @@ static struct kunit_case omci_services_test_cases[] = {
+@@ -298,6 +848,20 @@ static struct kunit_case omci_services_t
  	KUNIT_CASE(omci_services_changed_rollback_test),
  	KUNIT_CASE(omci_services_delete_failure_test),
  	KUNIT_CASE(omci_services_clear_test),
@@ -1450,4 +1443,3 @@ diff --git a/net/xpon/omci/services_test.c b/net/xpon/omci/services_test.c
  	{}
  };
  
-

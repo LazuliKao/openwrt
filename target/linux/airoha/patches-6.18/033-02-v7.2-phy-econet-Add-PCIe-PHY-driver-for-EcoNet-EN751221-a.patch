@@ -24,7 +24,7 @@ Signed-off-by: Vinod Koul <vkoul@kernel.org>
 
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -8860,6 +8860,7 @@ M:	Caleb James DeLisle <cjd@cjdns.fr>
+@@ -8858,6 +8858,7 @@ M:	Caleb James DeLisle <cjd@cjdns.fr>
  L:	linux-mips@vger.kernel.org
  S:	Maintained
  F:	Documentation/devicetree/bindings/phy/econet,en751221-pcie-phy.yaml

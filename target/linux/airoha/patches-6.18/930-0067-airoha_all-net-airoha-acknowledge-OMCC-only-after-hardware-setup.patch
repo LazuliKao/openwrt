@@ -18,10 +18,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c  | 110 ++++++++++++++++++++++-------
  3 files changed, 92 insertions(+), 30 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_ploam.c b/drivers/net/ethernet/airoha/airoha_ploam.c
 --- a/drivers/net/ethernet/airoha/airoha_ploam.c
 +++ b/drivers/net/ethernet/airoha/airoha_ploam.c
-@@ -473,7 +473,12 @@ static void handle_configure_port_id(struct ploam_priv *pp,
+@@ -473,7 +473,12 @@ static void handle_configure_port_id(str
  	/* c[1]=port_id_m, c[2] BE: bits[7:4]=port_id_l, [3:0]=resv */
  	port_id = ((u16)c[1] << 4) | ((c[2] >> 4) & 0xF);
  
@@ -35,7 +34,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ploam.c b/drivers/net/ethernet/a
  
  send_ack:
  	ploam_make_dm_bytes(dm_bytes, onu_id, type, c);
-diff --git a/drivers/net/ethernet/airoha/airoha_ploam.h b/drivers/net/ethernet/airoha/airoha_ploam.h
 --- a/drivers/net/ethernet/airoha/airoha_ploam.h
 +++ b/drivers/net/ethernet/airoha/airoha_ploam.h
 @@ -105,7 +105,8 @@ struct ploam_msg {
@@ -57,10 +55,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ploam.h b/drivers/net/ethernet/a
  	void (*set_gem_encryption)(void *priv, u16 port_id, u8 encrypt_mode);
  	void (*set_alloc_id)(void *priv, u16 alloc_id, bool allocate);
  	void (*state_changed)(void *priv, enum gpon_state state);
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -998,10 +998,33 @@ static int gpon_set_tcont_hw(struct gpon_priv *priv, unsigned int index,
+@@ -998,10 +998,33 @@ static int gpon_set_tcont_hw(struct gpon
  	return ret;
  }
  
@@ -95,7 +92,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	if (gem_port_id >= GPON_MAX_GEM_ID)
  		return -EINVAL;
-@@ -1012,21 +1035,32 @@ static int gpon_set_gem_port_hw(struct gpon_priv *priv, u16 gem_port_id,
+@@ -1012,21 +1035,32 @@ static int gpon_set_gem_port_hw(struct g
  	if (valid && encrypted)
  		cfg |= GEM_ENCRYPT;
  
@@ -140,7 +137,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static void gpon_set_alloc_id_hw(struct gpon_priv *priv, u16 alloc_id,
-@@ -1436,12 +1470,12 @@ static void gpon_cb_set_ber_interval(void *hw_priv, u32 interval_ms)
+@@ -1436,12 +1470,12 @@ static void gpon_cb_set_ber_interval(voi
  		timer_delete(&priv->ber_timer);
  }
  
@@ -155,7 +152,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	if (!valid) {
  		gpon_write(priv, GPON_OMCI_ID, 0);
-@@ -1450,49 +1484,71 @@ static void gpon_cb_set_omci_gem(void *hw_priv, u16 gem_port_id, bool valid)
+@@ -1450,49 +1484,71 @@ static void gpon_cb_set_omci_gem(void *h
  		ret = gpon_set_gem_port_hw(priv, gem_port_id, false, false);
  		if (ret)
  			dev_err(priv->dev,
@@ -239,4 +236,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static void gpon_cb_set_gem_encryption(void *hw_priv, u16 port_id,
-

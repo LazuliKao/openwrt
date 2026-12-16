@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.c | 49 ++++++++++++++++++++++----------
  1 file changed, 34 insertions(+), 15 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -1013,21 +1013,40 @@ static int econet_init_final(struct econet_qdma *qdma)
+@@ -1013,21 +1013,40 @@ static int econet_init_final(struct econ
  
  				p = en751221_irq_purpose(bit);
  
@@ -67,4 +66,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  				mask |= en << k;
  			}
-

@@ -9,7 +9,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/spi/spi-airoha-snfi.c | 290 +++++++++++++-----------------------------
  1 file changed, 85 insertions(+), 205 deletions(-)
 
-diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 --- a/drivers/spi/spi-airoha-snfi.c
 +++ b/drivers/spi/spi-airoha-snfi.c
 @@ -227,6 +227,11 @@
@@ -34,7 +33,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	struct regmap *scuclk;
  	struct clk *spi_clk;
  	struct gpio_desc *cs_mux;
-@@ -282,13 +286,12 @@ static enum airoha_spi_type airoha_spi_type(struct airoha_spi_ctrl *as_ctrl)
+@@ -282,13 +286,12 @@ static enum airoha_spi_type airoha_spi_t
  	}
  
  	if (as_ctrl->soc->has_nfi) {
@@ -50,7 +49,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  
  	return val & BIT(1) ? SPI_CTRL_NAND : SPI_CTRL_NOR;
  }
-@@ -296,31 +299,26 @@ static enum airoha_spi_type airoha_spi_type(struct airoha_spi_ctrl *as_ctrl)
+@@ -296,31 +299,26 @@ static enum airoha_spi_type airoha_spi_t
  static int airoha_spi_set_fifo_op(struct airoha_spi_ctrl *as_ctrl,
  				    u8 op_cmd, int op_len)
  {
@@ -95,7 +94,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  }
  
  static int airoha_spi_set_cs(struct airoha_spi_ctrl *as_ctrl, u8 cs)
-@@ -353,13 +351,14 @@ static int airoha_spi_select_device(struct airoha_spi_ctrl *as_ctrl,
+@@ -353,13 +351,14 @@ static int airoha_spi_select_device(stru
  	 * keep the controller on native CS0 and route it to the requested
  	 * flash through the mux GPIO.
  	 */
@@ -117,7 +116,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  
  	/* Keep the newly selected native line inactive while switching. */
  	err = airoha_spi_set_cs(as_ctrl, SPI_CHIP_SEL_HIGH);
-@@ -383,68 +382,24 @@ static int airoha_spi_write_data_to_fifo(struct airoha_spi_ctrl *as_ctrl,
+@@ -383,25 +382,22 @@ static int airoha_spi_write_data_to_fifo
  		u32 val;
  
  		/* 1. Wait until dfifo is not full */
@@ -146,13 +145,15 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 +		err = read_poll_timeout_atomic(CTRL_READ, val,
  					       !(val & SPI_CTRL_DFIFO_FULL),
 -					       0, 250 * USEC_PER_MSEC);
--		if (err)
--			return err;
--	}
--
--	return 0;
--}
--
++					       0, 250 * USEC_PER_MSEC, false,
++					       as_ctrl, REG_SPI_CTRL_DFIFO_FULL);
+ 		if (err)
+ 			return err;
+ 	}
+@@ -409,79 +405,29 @@ static int airoha_spi_write_data_to_fifo
+ 	return 0;
+ }
+ 
 -/*
 - * Every SPI-NAND page read on EN751221 goes through the manual FIFO one byte
 - * at a time: three register accesses per byte. Through regmap each of them
@@ -183,18 +184,19 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 -						val,
 -						!(val & SPI_CTRL_DFIFO_EMPTY),
 -						0, 250 * USEC_PER_MSEC);
-+					       0, 250 * USEC_PER_MSEC, false,
-+					       as_ctrl, REG_SPI_CTRL_DFIFO_FULL);
- 		if (err)
- 			return err;
+-		if (err)
+-			return err;
 -
 -		val = readl(base + REG_SPI_CTRL_DFIFO_RDATA);
 -		ptr[i] = FIELD_GET(SPI_CTRL_DFIFO_RDATA, val);
 -		writel(SPI_CTRL_DFIFO_RD, base + REG_SPI_CTRL_DFIFO_RD);
- 	}
- 
- 	return 0;
-@@ -455,33 +410,24 @@ static int airoha_spi_read_data_from_fifo(struct airoha_spi_ctrl *as_ctrl,
+-	}
+-
+-	return 0;
+-}
+-
+ static int airoha_spi_read_data_from_fifo(struct airoha_spi_ctrl *as_ctrl,
+ 					    u8 *ptr, int len)
  {
  	int i;
  
@@ -234,7 +236,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	}
  
  	return 0;
-@@ -490,90 +436,48 @@ static int airoha_spi_read_data_from_fifo(struct airoha_spi_ctrl *as_ctrl,
+@@ -490,90 +436,48 @@ static int airoha_spi_read_data_from_fif
  static int airoha_spi_set_mode(struct airoha_spi_ctrl *as_ctrl,
  				 enum airoha_spi_mode mode)
  {
@@ -314,7 +316,9 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 -			if (err)
 -				return err;
 -		}
--
++		if (as_ctrl->soc->has_nfi2spi)
++			CTRL_WRITE(as_ctrl, REG_SPI_CTRL_NFI2SPI_EN, 0);
+ 
 -		err = regmap_write(as_ctrl->regmap_ctrl,
 -				   REG_SPI_CTRL_MTX_MODE_TOG, 0);
 -		if (err)
@@ -324,9 +328,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
 -				   REG_SPI_CTRL_MANUAL_EN, 0);
 -		if (err)
 -			return err;
-+		if (as_ctrl->soc->has_nfi2spi)
-+			CTRL_WRITE(as_ctrl, REG_SPI_CTRL_NFI2SPI_EN, 0);
- 
+-
 -		err = regmap_write(as_ctrl->regmap_ctrl,
 -				   REG_SPI_CTRL_READ_IDLE_EN, 1);
 -		if (err)
@@ -347,7 +349,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  }
  
  static int airoha_spi_txrx_op(int tx_buswidth, int rx_buswidth)
-@@ -704,31 +608,29 @@ static int airoha_spi_read_data(struct airoha_spi_ctrl *as_ctrl,
+@@ -704,31 +608,29 @@ static int airoha_spi_read_data(struct a
  
  static int airoha_spi_nfi_init(struct airoha_spi_ctrl *as_ctrl)
  {
@@ -392,7 +394,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  }
  
  static bool airoha_spi_is_page_ops(const struct spi_mem_op *op)
-@@ -997,22 +899,6 @@ static int airoha_spi_setup(struct spi_device *spi)
+@@ -997,22 +899,6 @@ static int airoha_spi_setup(struct spi_d
  	return 0;
  }
  
@@ -415,7 +417,7 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  static int airoha_spi_probe(struct platform_device *pdev)
  {
  	struct airoha_spi_ctrl *as_ctrl;
-@@ -1032,27 +918,21 @@ static int airoha_spi_probe(struct platform_device *pdev)
+@@ -1032,27 +918,21 @@ static int airoha_spi_probe(struct platf
  	if (!as_ctrl->soc)
  		return -EINVAL;
  
@@ -450,4 +452,3 @@ diff --git a/drivers/spi/spi-airoha-snfi.c b/drivers/spi/spi-airoha-snfi.c
  	}
  
  	as_ctrl->spi_clk = devm_clk_get_enabled(dev, "spi");
-

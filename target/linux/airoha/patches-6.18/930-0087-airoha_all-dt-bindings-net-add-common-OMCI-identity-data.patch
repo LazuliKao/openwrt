@@ -14,7 +14,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  MAINTAINERS                                        |  8 ++
  3 files changed, 99 insertions(+)
 
-diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 --- a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 +++ b/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml
 @@ -68,6 +68,7 @@ properties:
@@ -41,8 +40,6 @@ diff --git a/Documentation/devicetree/bindings/net/airoha,en7523-xpon.yaml b/Doc
    - if:
        properties:
          compatible:
-diff --git a/Documentation/devicetree/bindings/net/omci.yaml b/Documentation/devicetree/bindings/net/omci.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/net/omci.yaml
 @@ -0,0 +1,88 @@
@@ -134,7 +131,6 @@ new file mode 100644
 +
 +additionalProperties: true
 +...
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -18830,6 +18830,14 @@ F:	drivers/misc/ocxl/
@@ -152,4 +148,3 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  OMAP AUDIO SUPPORT
  M:	Peter Ujfalusi <peter.ujfalusi@gmail.com>
  M:	Jarkko Nikula <jarkko.nikula@bitmer.com>
-

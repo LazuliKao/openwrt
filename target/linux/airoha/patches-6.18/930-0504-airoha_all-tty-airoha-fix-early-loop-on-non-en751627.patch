@@ -15,7 +15,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/tty/serial/8250/8250_en7523.c | 179 ++++++++++++++++++++++++----------
  1 file changed, 127 insertions(+), 52 deletions(-)
 
-diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/8250_en7523.c
 --- a/drivers/tty/serial/8250/8250_en7523.c
 +++ b/drivers/tty/serial/8250/8250_en7523.c
 @@ -19,6 +19,7 @@
@@ -64,7 +63,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  };
  
  static const struct airoha_uart_variant en7523_uart = {
-@@ -134,8 +150,8 @@ static void airoha_uart_set_divisor(struct uart_port *port, unsigned int baud,
+@@ -134,8 +150,8 @@ static void airoha_uart_set_divisor(stru
  	struct uart_8250_port *up = up_to_u8250p(port);
  	struct airoha_uart_data *data = port->private_data;
  
@@ -75,7 +74,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  		return;
  
  	airoha_uart_set_baud(port, baud, up->lcr, data->variant);
-@@ -163,21 +179,35 @@ static void airoha_uart_serial_out(struct uart_port *port, unsigned int offset,
+@@ -163,21 +179,35 @@ static void airoha_uart_serial_out(struc
  		writel(value, reg);
  }
  
@@ -118,7 +117,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  static unsigned int airoha_uart_get_mctrl(struct uart_port *port)
  {
  	struct uart_8250_port *up = up_to_u8250p(port);
-@@ -209,7 +239,7 @@ static void airoha_uart_set_termios(struct uart_port *port,
+@@ -209,7 +239,7 @@ static void airoha_uart_set_termios(stru
  	if (termios->c_cflag & CRTSCTS)
  		port->status |= UPSTAT_AUTOCTS | UPSTAT_AUTORTS;
  
@@ -127,7 +126,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  		/* Keep tty settings consistent with the fixed 115200 baud hardware. */
  		baud = 115200;
  		termios->c_cflag |= CREAD;
-@@ -286,7 +316,8 @@ static int airoha_uart_probe(struct platform_device *pdev)
+@@ -286,7 +316,8 @@ static int airoha_uart_probe(struct plat
  	 * equivalent 16x clock so 8250 accepts the entire fractional baud range,
  	 * including device trees with a legacy, pre-divided clock-frequency.
  	 */
@@ -137,7 +136,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  			 AIROHA_UART_XTAL_HZ / 2;
  
  	data->rst = devm_reset_control_get_optional_shared(dev, NULL);
-@@ -302,20 +333,25 @@ static int airoha_uart_probe(struct platform_device *pdev)
+@@ -302,20 +333,25 @@ static int airoha_uart_probe(struct plat
  
  	up.port.set_divisor = airoha_uart_set_divisor;
  	up.port.set_termios = airoha_uart_set_termios;
@@ -170,7 +169,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  		up.port.fifosize = data->variant->fifo_size;
  	if (device_property_read_bool(dev, "auto-flow-control"))
  		up.capabilities |= UART_CAP_AFE;
-@@ -371,7 +407,9 @@ static SIMPLE_DEV_PM_OPS(airoha_uart_pm_ops, airoha_uart_suspend,
+@@ -371,7 +407,9 @@ static SIMPLE_DEV_PM_OPS(airoha_uart_pm_
  			 airoha_uart_resume);
  
  static const struct of_device_id airoha_uart_of_match[] = {
@@ -181,7 +180,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  	{ .compatible = "airoha,en7523-uart", .data = &en7523_uart },
  	{ .compatible = "airoha,en7581-hsuart", .data = &en7581_hsuart },
  	{ }
-@@ -390,23 +428,67 @@ static struct platform_driver airoha_uart_driver = {
+@@ -390,23 +428,67 @@ static struct platform_driver airoha_uar
  module_platform_driver(airoha_uart_driver);
  
  #if defined(CONFIG_SERIAL_8250_CONSOLE) && !defined(MODULE)
@@ -252,7 +251,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  
  	if (!port->membase || port->regshift != 2 ||
  	    (port->iotype != UPIO_MEM32 && port->iotype != UPIO_MEM32BE))
-@@ -416,39 +498,28 @@ airoha_uart_early_setup_variant(struct earlycon_device *device,
+@@ -416,39 +498,28 @@ airoha_uart_early_setup_variant(struct e
  			     device->baud > variant->max_baud))
  		return -EINVAL;
  
@@ -306,7 +305,7 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  }
  
  static int __init airoha_uart_early_setup(struct earlycon_device *device,
-@@ -463,7 +534,11 @@ static int __init airoha_hsuart_early_setup(struct earlycon_device *device,
+@@ -463,7 +534,11 @@ static int __init airoha_hsuart_early_se
  	return airoha_uart_early_setup_variant(device, options, &en7581_hsuart);
  }
  
@@ -319,4 +318,3 @@ diff --git a/drivers/tty/serial/8250/8250_en7523.c b/drivers/tty/serial/8250/825
  			    airoha_uart1_early_setup);
  OF_EARLYCON_DECLARE(airoha, "airoha,en7523-uart", airoha_uart_early_setup);
  OF_EARLYCON_DECLARE(airoha_hsuart, "airoha,en7581-hsuart", airoha_hsuart_early_setup);
-

@@ -9,28 +9,26 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/pinctrl/airoha/pinctrl-an7583.c            | 71 +++-------------------
  2 files changed, 16 insertions(+), 63 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/pinctrl/airoha,an7583-pinctrl.yaml b/Documentation/devicetree/bindings/pinctrl/airoha,an7583-pinctrl.yaml
 --- a/Documentation/devicetree/bindings/pinctrl/airoha,an7583-pinctrl.yaml
 +++ b/Documentation/devicetree/bindings/pinctrl/airoha,an7583-pinctrl.yaml
-@@ -117,6 +117,14 @@ patternProperties:
-                     enum: [uart2, uart2_cts_rts, hsuart, hsuart_cts_rts,
-                            uart4, uart5]
-                   maxItems: 2
-+          - if:
-+              properties:
-+                function:
+@@ -120,6 +120,14 @@ patternProperties:
+           - if:
+               properties:
+                 function:
 +                  const: i2c
 +            then:
 +              properties:
 +                groups:
 +                  enum: [i2c0, i2c1]
-           - if:
++          - if:
++              properties:
++                function:
+                   const: jtag
+             then:
                properties:
-                 function:
-diff --git a/drivers/pinctrl/airoha/pinctrl-an7583.c b/drivers/pinctrl/airoha/pinctrl-an7583.c
 --- a/drivers/pinctrl/airoha/pinctrl-an7583.c
 +++ b/drivers/pinctrl/airoha/pinctrl-an7583.c
-@@ -892,33 +892,9 @@ static const struct airoha_pinctrl_func_group spi_func_group[] = {
+@@ -892,33 +892,9 @@ static const struct airoha_pinctrl_func_
  			GPIO_SPI_CS1_MODE_MASK
  		},
  		.regmap_size = 1,
@@ -67,7 +65,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-an7583.c b/drivers/pinctrl/airoha/pi
  	},
  };
  
-@@ -932,15 +908,7 @@ static const struct airoha_pinctrl_func_group pcm_spi_func_group[] = {
+@@ -932,15 +908,7 @@ static const struct airoha_pinctrl_func_
  			GPIO_PCM_SPI_MODE_MASK
  		},
  		.regmap_size = 1,
@@ -84,7 +82,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-an7583.c b/drivers/pinctrl/airoha/pi
  	}, {
  		.name = "pcm_spi_rst",
  		.regmap[0] = {
-@@ -959,33 +927,9 @@ static const struct airoha_pinctrl_func_group pcm_spi_func_group[] = {
+@@ -959,33 +927,9 @@ static const struct airoha_pinctrl_func_
  			GPIO_PCM_SPI_CS1_MODE_MASK
  		},
  		.regmap_size = 1,
@@ -121,7 +119,7 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-an7583.c b/drivers/pinctrl/airoha/pi
  	},
  };
  
-@@ -1226,6 +1170,7 @@ static const struct airoha_pinctrl_func pinctrl_funcs[] = {
+@@ -1226,6 +1170,7 @@ static const struct airoha_pinctrl_func
  	PINCTRL_FUNC_DESC("sipo", sipo),
  	PINCTRL_FUNC_DESC("mdio", mdio),
  	PINCTRL_FUNC_DESC("uart", uart),
@@ -129,4 +127,3 @@ diff --git a/drivers/pinctrl/airoha/pinctrl-an7583.c b/drivers/pinctrl/airoha/pi
  	PINCTRL_FUNC_DESC("jtag", jtag),
  	PINCTRL_FUNC_DESC("pcm", pcm),
  	PINCTRL_FUNC_DESC("spi", spi),
-

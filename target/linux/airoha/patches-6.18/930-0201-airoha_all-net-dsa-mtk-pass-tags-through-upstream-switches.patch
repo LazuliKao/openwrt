@@ -8,7 +8,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/dsa/tag_mtk.c | 7 +++++++
  1 file changed, 7 insertions(+)
 
-diff --git a/net/dsa/tag_mtk.c b/net/dsa/tag_mtk.c
 --- a/net/dsa/tag_mtk.c
 +++ b/net/dsa/tag_mtk.c
 @@ -19,6 +19,7 @@
@@ -19,7 +18,7 @@ diff --git a/net/dsa/tag_mtk.c b/net/dsa/tag_mtk.c
  
  static struct sk_buff *mtk_tag_xmit(struct sk_buff *skb,
  				    struct net_device *dev)
-@@ -63,6 +64,12 @@ static struct sk_buff *mtk_tag_xmit(struct sk_buff *skb,
+@@ -63,6 +64,12 @@ static struct sk_buff *mtk_tag_xmit(stru
  	mtk_tag[0] = xmit_tpid;
  	mtk_tag[1] = (1 << dp->index) & MTK_HDR_XMIT_DP_BIT_MASK;
  
@@ -32,4 +31,3 @@ diff --git a/net/dsa/tag_mtk.c b/net/dsa/tag_mtk.c
  	/* Tag control information is kept for 802.1Q */
  	if (xmit_tpid == MTK_HDR_XMIT_UNTAGGED) {
  		mtk_tag[2] = 0;
-

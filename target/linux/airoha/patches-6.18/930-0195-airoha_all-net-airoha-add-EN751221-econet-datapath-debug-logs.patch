@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.c | 53 ++++++++++++++++++++++++++++++--
  1 file changed, 51 insertions(+), 2 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -202,6 +202,20 @@ static void econet_qdma_rx_process_one(struct econet_q_rx *q, u32 cpu_i,
+@@ -202,6 +202,20 @@ static void econet_qdma_rx_process_one(s
  					get_erx_crsn(&desc.msg.erx));
  
  	sport = get_erx_sport(&desc.msg.erx);
@@ -32,7 +31,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	if (econet_rx_before_recv(q->qdma->eth, skb, sport))
  		dev_kfree_skb(skb);
  	else
-@@ -500,6 +514,17 @@ static int econet_poll_tx_complete(struct napi_struct *napi, int budget)
+@@ -500,6 +514,17 @@ static int econet_poll_tx_complete(struc
  
  		txq = netdev_get_tx_queue(skb->dev,
  					  skb_get_queue_mapping(skb));
@@ -50,7 +49,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  		netdev_tx_completed_queue(txq, 1, skb->len);
  		if (netif_tx_queue_stopped(txq))
  			netif_tx_wake_queue(txq);
-@@ -573,6 +598,13 @@ int econet_qdma_xmit(struct econet_qdma *qdma, struct sk_buff *skb,
+@@ -573,6 +598,13 @@ int econet_qdma_xmit(struct econet_qdma
  
  	econet_wreg((u32)next_index, &q->qchain_regs->tx_cpui);
  
@@ -64,7 +63,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	return q->entry[next_index].freelist_next == 0xffff ?
  		EBUSY : 0;
  }
-@@ -1326,6 +1358,7 @@ static int econet_dev_init(struct net_device *dev)
+@@ -1326,6 +1358,7 @@ static int econet_dev_init(struct net_de
  static int econet_dev_open(struct net_device *dev)
  {
  	struct econet_gdm_port *port = netdev_priv(dev);
@@ -72,7 +71,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	struct gdm_len_th rlt;
  	int err;
  
-@@ -1341,8 +1374,6 @@ static int econet_dev_open(struct net_device *dev)
+@@ -1341,8 +1374,6 @@ static int econet_dev_open(struct net_de
  	 * used by the vendor special-tag datapath.
  	 */
  	scoped_guard(spinlock, &port->reg_lock) {
@@ -81,7 +80,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  		if (port->qdma->soc->en751221_special_tag &&
  		    port->fport == ETX_FPORT_GDM1) {
  			struct fwd_cfg fc = econet_rreg(&port->regs->fwd_cfg);
-@@ -1366,6 +1397,14 @@ static int econet_dev_open(struct net_device *dev)
+@@ -1366,6 +1397,14 @@ static int econet_dev_open(struct net_de
  		econet_wreg(rlt, &port->regs->rx_len_threshold);
  	}
  
@@ -96,7 +95,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	err = econet_qdma_use(port->qdma);
  	if (err) {
  		scoped_guard(spinlock, &port->reg_lock)
-@@ -1435,6 +1474,16 @@ static netdev_tx_t econet_dev_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -1435,6 +1474,16 @@ static netdev_tx_t econet_dev_xmit(struc
  	if (skb_linearize(skb))
  		goto drop;
  
@@ -113,4 +112,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	netdev_tx_sent_queue(txq, len);
  
  	ret = econet_qdma_xmit(port->qdma, skb, &msg, 0);
-

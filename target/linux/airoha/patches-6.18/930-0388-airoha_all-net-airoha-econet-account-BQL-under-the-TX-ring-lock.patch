@@ -30,10 +30,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 35 ++++++++++++++------------------
  1 file changed, 15 insertions(+), 20 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -1006,8 +1006,18 @@ static int econet_qdma_xmit_mips(struct airoha_qdma_mips *qdma, struct sk_buff *
+@@ -1006,8 +1006,18 @@ static int econet_qdma_xmit_mips(struct
  	q->freelist_head = next_index;
  	q->free_count--;
  
@@ -53,7 +52,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	/*
  	 * Match the vendor QDMA handoff: the descriptor must be globally visible
-@@ -3937,7 +3947,7 @@ static netdev_tx_t econet_qdma_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -3937,7 +3947,7 @@ static netdev_tx_t econet_qdma_xmit(stru
  {
  	struct airoha_gdm_dev *port = netdev_priv(dev);
  	struct airoha_qdma_skb_meta skb_meta;
@@ -62,7 +61,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	struct netdev_queue *txq;
  	struct airoha_xpon_tx_info xpon_info;
  	union desc_msg msg = {0};
-@@ -4019,8 +4029,6 @@ static netdev_tx_t econet_qdma_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -4019,8 +4029,6 @@ static netdev_tx_t econet_qdma_xmit(stru
  			dev->stats.tx_dropped++;
  			return NETDEV_TX_OK;
  		}
@@ -71,7 +70,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	}
  
  	/*
-@@ -4050,18 +4058,13 @@ static netdev_tx_t econet_qdma_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -4050,18 +4058,13 @@ static netdev_tx_t econet_qdma_xmit(stru
  		set_etx_tco(&msg.etx, true);
  	}
  
@@ -91,7 +90,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	/* Positive EBUSY means this packet was queued and filled the ring. */
  	if (ret == EBUSY)
-@@ -4506,9 +4509,8 @@ static int econet_xmit_xpon_oam(struct net_device *netdev, struct sk_buff *skb,
+@@ -4506,9 +4509,8 @@ static int econet_xmit_xpon_oam(struct n
  				u8 channel, u16 gem_port_id)
  {
  	struct airoha_gdm_dev *port;
@@ -102,7 +101,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	ret = econet_validate_xpon_gdm2(netdev, &port);
  	if (ret)
-@@ -4529,17 +4531,10 @@ static int econet_xmit_xpon_oam(struct net_device *netdev, struct sk_buff *skb,
+@@ -4529,17 +4531,10 @@ static int econet_xmit_xpon_oam(struct n
  
  	skb->dev = netdev;
  	skb_set_queue_mapping(skb, 0);
@@ -121,4 +120,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  }
  
  static int econet_xpon_get_tx_info(struct net_device *netdev, bool vlan_valid,
-

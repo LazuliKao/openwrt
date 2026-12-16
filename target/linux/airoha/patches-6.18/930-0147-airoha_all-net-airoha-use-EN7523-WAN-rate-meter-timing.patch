@@ -17,10 +17,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 32 ++++++++++++++++++++++++--------
  1 file changed, 24 insertions(+), 8 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -2244,6 +2244,7 @@ static int airoha_qdma_init_hfwd_queues(struct airoha_qdma *qdma)
+@@ -2244,6 +2244,7 @@ static int airoha_qdma_init_hfwd_queues(
  static void airoha_qdma_init_qos(struct airoha_qdma *qdma)
  {
  	struct airoha_eth *eth = qdma->eth;
@@ -28,7 +27,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	int id = qdma - &eth->qdma[0];
  
  	airoha_qdma_clear(qdma, REG_TXWRR_MODE_CFG, TWRR_WEIGHT_SCALE_MASK);
-@@ -2260,16 +2261,31 @@ static void airoha_qdma_init_qos(struct airoha_qdma *qdma)
+@@ -2260,16 +2261,31 @@ static void airoha_qdma_init_qos(struct
  		airoha_qdma_clear(qdma, REG_PSE_BUF_USAGE_CFG,
  				  PSE_BUF_ESTIMATE_EN_MASK);
  
@@ -68,4 +67,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	/* ratelimit init */
  	airoha_qdma_set(qdma, REG_GLB_TRTCM_CFG, GLB_TRTCM_EN_MASK);
-

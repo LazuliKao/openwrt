@@ -19,7 +19,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/me.h       |   2 +
  4 files changed, 282 insertions(+), 9 deletions(-)
 
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
 @@ -8,9 +8,11 @@
@@ -43,7 +42,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  static bool omci_agent_result_can_be_faked(u8 result)
  {
  	switch (result) {
-@@ -102,6 +106,11 @@ static bool omci_agent_result_can_be_faked(u8 result)
+@@ -102,6 +106,11 @@ static bool omci_agent_result_can_be_fak
  #define OMCI_MAX_TCONT_RESOURCES		32
  #define OMCI_MAX_QUEUES_PER_TCONT		8
  
@@ -55,7 +54,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  #define OMCI_ONU_G_DYING_GASP_ALARM	7
  #define OMCI_ALARM_BITMAP_LEN		28
  #define OMCI_ALARM_SEQUENCE_OFFSET	(8 + OMCI_ALARM_BITMAP_LEN)
-@@ -818,6 +827,7 @@ omci_agent_profile_refresh_locked(struct omci_device *odev,
+@@ -818,6 +827,7 @@ apply_profile:
  		*profile_changed = changed;
  
  	if (changed) {
@@ -63,7 +62,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		agent->upload_index = 0;
  		agent->mib_sync++;
  		omci_agent_free_object_array(&snapshot);
-@@ -1422,6 +1432,7 @@ void omci_agent_cleanup(struct omci_device *odev)
+@@ -1422,6 +1432,7 @@ void omci_agent_cleanup(struct omci_devi
  
  	mutex_lock(&agent->lock);
  	omci_agent_reset_duplicate_locked(agent);
@@ -71,7 +70,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	omci_agent_clear_services_locked(odev);
  	xa_for_each(&agent->mib, index, object) {
  		xa_erase(&agent->mib, index);
-@@ -1444,6 +1455,198 @@ static bool omci_mib_object_active(const struct omci_agent *agent,
+@@ -1444,6 +1455,198 @@ static bool omci_mib_object_active(const
  	return omci_me_active(agent, object->class_id);
  }
  
@@ -270,7 +269,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  static bool omci_mib_object_uploadable(const struct omci_agent *agent,
  				       const struct omci_mib_object *object)
  {
-@@ -2505,6 +2708,11 @@ static u8 omci_agent_get_locked(struct omci_device *odev, u16 class_id,
+@@ -2505,6 +2708,11 @@ static u8 omci_agent_get_locked(struct o
  		return OMCI_RESULT_UNKNOWN_ME;
  	if (!omci_me_action_allowed(agent, class_id, OMCI_MSG_TYPE_GET))
  		return OMCI_RESULT_NOT_SUPPORTED;
@@ -282,7 +281,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  
  	if (omci_agent_get_uses_ani_g_telemetry(class_id, entity_id, mask) &&
  	    odev->ops && odev->ops->get_telemetry)
-@@ -2606,8 +2814,8 @@ static void omci_agent_log_wire(struct omci_device *odev,
+@@ -2606,8 +2814,8 @@ static void omci_agent_log_wire(struct o
  				size_t len)
  {
  	struct omci_wire_request request;
@@ -292,7 +291,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  
  	if (omci_wire_decode(data, len, &request)) {
  		dev_info(odev->parent, "OMCI %s invalid PDU: %*phN\n",
-@@ -2616,13 +2824,46 @@ static void omci_agent_log_wire(struct omci_device *odev,
+@@ -2616,13 +2824,46 @@ static void omci_agent_log_wire(struct o
  	}
  
  	action = request.message_type & 0x1f;
@@ -346,7 +345,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	dev_info(odev->parent, "OMCI %s PDU: %*phN\n",
  		 direction, (int)len, data);
  }
-@@ -2815,7 +3056,6 @@ omci_agent_build_response_locked(struct omci_device *odev,
+@@ -2815,7 +3056,6 @@ omci_agent_build_response_locked(struct
  		*content_len = 5;
  		break;
  	case OMCI_MSG_TYPE_GET:
@@ -354,7 +353,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	case OMCI_MSG_TYPE_GET_CURRENT_DATA:
  		result = omci_agent_get_locked(odev, class_id, entity_id,
  					      request->payload,
-@@ -2834,6 +3074,18 @@ omci_agent_build_response_locked(struct omci_device *odev,
+@@ -2834,6 +3074,18 @@ omci_agent_build_response_locked(struct
  			*content_len = 1;
  		}
  		break;
@@ -373,7 +372,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	case OMCI_MSG_TYPE_GET_ALL_ALARMS:
  		if (capacity < 3)
  			return -EMSGSIZE;
-@@ -2861,6 +3113,7 @@ omci_agent_build_response_locked(struct omci_device *odev,
+@@ -2861,6 +3113,7 @@ omci_agent_build_response_locked(struct
  		*content_len = 32;
  		break;
  	case OMCI_MSG_TYPE_MIB_RESET:
@@ -381,7 +380,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		omci_agent_reset_olt_objects_locked(agent);
  		if (omci_agent_profile_refresh_locked(odev, NULL,
  						      profile_changed))
-@@ -3091,6 +3344,7 @@ void omci_agent_channel_changed(struct omci_device *odev, bool valid)
+@@ -3091,6 +3344,7 @@ void omci_agent_channel_changed(struct o
  	operational_changed = agent->operational;
  	agent->operational = false;
  	omci_agent_reset_duplicate_locked(agent);
@@ -389,7 +388,6 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	agent->upload_index = 0;
  	if (!valid) {
  		agent->alarm_sequence = 0;
-diff --git a/net/omci/internal.h b/net/omci/internal.h
 --- a/net/omci/internal.h
 +++ b/net/omci/internal.h
 @@ -93,6 +93,12 @@ struct omci_agent {
@@ -405,10 +403,9 @@ diff --git a/net/omci/internal.h b/net/omci/internal.h
  
  	atomic64_t responses;
  	atomic64_t duplicates;
-diff --git a/net/omci/me.c b/net/omci/me.c
 --- a/net/omci/me.c
 +++ b/net/omci/me.c
-@@ -534,6 +534,11 @@ static const struct omci_attr_desc omci_nokia_65306_attrs[] = {
+@@ -534,6 +534,11 @@ static const struct omci_attr_desc omci_
  	OMCI_ATTR(15, 0, 19, OMCI_RW),
  };
  
@@ -420,7 +417,7 @@ diff --git a/net/omci/me.c b/net/omci/me.c
  #define STANDARD_ACTIONS (OMCI_ME_ACTION_GET | OMCI_ME_ACTION_SET)
  #define OLT_CREATED_ACTIONS (OMCI_ME_ACTION_CREATE | OMCI_ME_ACTION_DELETE | \
  			     OMCI_ME_ACTION_GET | OMCI_ME_ACTION_SET)
-@@ -597,6 +602,12 @@ static const struct omci_me_desc omci_me_descs[] = {
+@@ -597,6 +602,12 @@ static const struct omci_me_desc omci_me
  		      GENMASK(15, 6), GENMASK(15, 6), 17,
  		      OMCI_CLASS_CATEGORY_ANI, OMCI_CLASS_SUPPORT_PROVISIONED,
  		      omci_gem_port_ctp_attrs),
@@ -433,7 +430,6 @@ diff --git a/net/omci/me.c b/net/omci/me.c
  	STANDARD_DESC(OMCI_CLASS_VEIP, "Virtual Ethernet interface point",
  		      STANDARD_ACTIONS, OMCI_ME_F_ONU_CREATED | OMCI_ME_F_DATAPATH,
  		      GENMASK(15, 11), GENMASK(15, 11), 31,
-diff --git a/net/omci/me.h b/net/omci/me.h
 --- a/net/omci/me.h
 +++ b/net/omci/me.h
 @@ -31,6 +31,7 @@ struct omci_mib_object;
@@ -452,4 +448,3 @@ diff --git a/net/omci/me.h b/net/omci/me.h
  #define OMCI_ME_ACTION_MIB_UPLOAD	BIT(13)
  #define OMCI_ME_ACTION_MIB_UPLOAD_NEXT	BIT(14)
  #define OMCI_ME_ACTION_MIB_RESET	BIT(15)
-

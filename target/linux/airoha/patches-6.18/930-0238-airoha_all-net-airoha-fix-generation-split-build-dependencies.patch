@@ -13,7 +13,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_regs.h     |  2 ++
  6 files changed, 61 insertions(+), 48 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -574,6 +574,7 @@ struct airoha_qdma_common {
@@ -24,7 +23,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  };
  
  struct airoha_qdma {
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 --- a/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 @@ -24,8 +24,41 @@
@@ -69,7 +67,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  struct econet_gdm_port {
  	/* Must stay first for common GDM/phylink and PPE metadata. */
  	struct airoha_gdm_common common;
-@@ -591,8 +624,10 @@ struct net_device *econet_alloc_gdm_port(struct airoha_eth *eth,
+@@ -591,8 +624,10 @@ struct net_device *econet_alloc_gdm_port
  	int err;
  
  	ndev = devm_alloc_etherdev_mqs(eth->dev, sizeof(*port),
@@ -82,7 +80,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	if (!ndev) {
  		dev_err(eth->dev, "alloc_etherdev failed\n");
  		return ERR_PTR(-ENOMEM);
-@@ -872,7 +907,8 @@ static void airoha_eth_gen1_remove(struct platform_device *pdev,
+@@ -872,7 +907,8 @@ static void airoha_eth_gen1_remove(struc
  	eth->priv = NULL;
  }
  
@@ -92,10 +90,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  {
  	static const char * const qdma_names[ECONET_NUM_QDMA] = {
  		"qdma0", "qdma1",
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen2.c b/drivers/net/ethernet/airoha/airoha_eth_gen2.c
 --- a/drivers/net/ethernet/airoha/airoha_eth_gen2.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth_gen2.c
-@@ -985,6 +985,9 @@ static void airoha_fe_lro_rxq_enable(struct airoha_eth *eth, int qdma_id,
+@@ -985,6 +985,9 @@ static void airoha_fe_lro_rxq_enable(str
  				 AIROHA_RXQ_LRO_MAX_AGG_TIME));
  
  	switch (eth->soc->version) {
@@ -105,7 +102,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen2.c b/drivers/net/etherne
  	case airoha_en7523: /* airoha_en7523 stores the map in LRO_EN itself: enable (24-27) and qid (0-15) */
  		airoha_fe_rmw(eth, REG_CDM_LRO_EN(id),
  			      EN7523_LRO_EN_MASK(lro_queue_index) |
-@@ -1007,6 +1010,9 @@ static void airoha_fe_lro_disable(struct airoha_eth *eth, int qdma_id)
+@@ -1007,6 +1010,9 @@ static void airoha_fe_lro_disable(struct
  	int i, id = qdma_id + 1;
  
  	switch (eth->soc->version) {
@@ -115,7 +112,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen2.c b/drivers/net/etherne
  	case airoha_en7523:
  		airoha_fe_clear(eth, REG_CDM_LRO_EN(id),
  			EN7523_LRO_RXQ_EN_MASK | EN7523_LRO_ALL_RXQ_MASK);
-@@ -1350,7 +1356,10 @@ static struct sk_buff *airoha_qdma_lro_rx_skb(struct airoha_queue *q,
+@@ -1350,7 +1356,10 @@ static struct sk_buff *airoha_qdma_lro_r
  	struct page *page;
  	bool ipv4, ipv6;
  
@@ -127,7 +124,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen2.c b/drivers/net/etherne
  	case airoha_en7523:
  		ipv4 = FIELD_GET(EN7523_QDMA_ETH_RXMSG_IP4_MASK, msg1);
  		ipv6 = FIELD_GET(EN7523_QDMA_ETH_RXMSG_IP6_MASK, msg1);
-@@ -5449,7 +5458,8 @@ static const struct airoha_ppe_host_ops airoha_ppe_host_ops = {
+@@ -5449,7 +5458,8 @@ static const struct airoha_ppe_host_ops
  	.npu_stats_clear = airoha_eth_ppe_npu_stats_clear,
  };
  
@@ -137,10 +134,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen2.c b/drivers/net/etherne
  {
  	struct reset_control_bulk_data *xsi_rsts;
  	struct device_node *np;
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -258,6 +258,9 @@ static void airoha_ppe_hw_init(struct airoha_ppe *ppe)
+@@ -258,6 +258,9 @@ static void airoha_ppe_hw_init(struct ai
  			      FIELD_PREP(PPE_BIND_AGE1_DELTA_TCP, 60));
  
  		switch (eth->soc->version) {
@@ -150,7 +146,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		case airoha_en7523:
  			/**
  			 * the airoha_en7523 support for 64 and 80 bytes, current use 80 bytes for ppe
-diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/airoha/airoha_qdma.c
 --- a/drivers/net/ethernet/airoha/airoha_qdma.c
 +++ b/drivers/net/ethernet/airoha/airoha_qdma.c
 @@ -16,6 +16,7 @@
@@ -161,7 +156,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  
  void airoha_qdma_common_init(struct airoha_qdma_common *qdma,
  			     struct airoha_eth *eth, void __iomem *regs, u8 id)
-@@ -525,9 +526,6 @@ static irqreturn_t econet_irq_handler(int irq_num, void *dev_instance)
+@@ -525,9 +526,6 @@ static irqreturn_t econet_irq_handler(in
  	return IRQ_HANDLED;
  }
  
@@ -171,7 +166,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  static int econet_poll_tx_complete(struct napi_struct *napi, int budget)
  {
  	struct qregs_doneq_state state;
-@@ -562,7 +560,7 @@ static int econet_poll_tx_complete(struct napi_struct *napi, int budget)
+@@ -562,7 +560,7 @@ static int econet_poll_tx_complete(struc
  		irq_queued--;
  		done++;
  
@@ -180,7 +175,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  		if (WARN_ON_ONCE(qid >= ARRAY_SIZE(qdma->q_tx)))
  			continue;
  
-@@ -570,7 +568,7 @@ static int econet_poll_tx_complete(struct napi_struct *napi, int budget)
+@@ -570,7 +568,7 @@ static int econet_poll_tx_complete(struc
  		if (WARN_ON_ONCE(!q->ndesc))
  			continue;
  
@@ -189,7 +184,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  		if (WARN_ON_ONCE(index >= q->ndesc))
  			continue;
  
-@@ -1462,6 +1460,7 @@ struct econet_qdma *airoha_qdma_gen1_new(struct airoha_eth *eth,
+@@ -1462,6 +1460,7 @@ struct econet_qdma *airoha_qdma_gen1_new
  
  	qdma->dev = eth->dev;
  	airoha_qdma_common_init(&qdma->common, eth, qdma_regs, id);
@@ -197,7 +192,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
  	mutex_init(&qdma->lock);
  	qdma->regs = qdma_regs;
  	memcpy(&qdma->cfg, cfg, sizeof(*cfg));
-@@ -1484,41 +1483,3 @@ struct econet_qdma *airoha_qdma_gen1_new(struct airoha_eth *eth,
+@@ -1484,41 +1483,3 @@ struct econet_qdma *airoha_qdma_gen1_new
  
  	return qdma;
  }
@@ -239,7 +234,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_qdma.c b/drivers/net/ethernet/ai
 -	u64 rx_jabber;
 -	u64 rx_len[7];
 -};
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -63,6 +63,8 @@
@@ -251,4 +245,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  
  #define EN751221_PPE_ENTRIES		16384
  #define EN751221_FOE_ENTRY_SIZE		80
-

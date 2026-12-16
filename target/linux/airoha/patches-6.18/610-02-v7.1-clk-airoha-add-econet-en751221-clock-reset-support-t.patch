@@ -20,15 +20,14 @@ Signed-off-by: Stephen Boyd <sboyd@kernel.org>
 
 --- a/drivers/clk/Kconfig
 +++ b/drivers/clk/Kconfig
-@@ -218,13 +218,13 @@
+@@ -218,13 +218,13 @@ config COMMON_CLK_CS2000_CP
  	  If you say yes here you get support for the CS2000 clock multiplier.
  
  config COMMON_CLK_EN7523
 -	bool "Clock driver for Airoha EN7523 SoC system clocks"
--	depends on OF
--	depends on ARCH_AIROHA || COMPILE_TEST
 +	bool "Clock driver for Airoha/EcoNet SoC system clocks"
-+	depends on OF
+ 	depends on OF
+-	depends on ARCH_AIROHA || COMPILE_TEST
 +	depends on ARCH_AIROHA || ECONET || COMPILE_TEST
  	default ARCH_AIROHA
  	help
@@ -58,11 +57,10 @@ Signed-off-by: Stephen Boyd <sboyd@kernel.org>
  /* EN7581 */
  #define REG_NP_SCU_PCIC			0x88
  #define REG_PCIE_CTRL			GENMASK(7, 0)
-@@ -46,6 +50,41 @@
- 
+@@ -47,6 +51,41 @@
  #define REG_RST_CTRL2			0x830
  #define REG_RST_CTRL1			0x834
-+
+ 
 +/* EN751221 */
 +#define EN751221_REG_SPI_DIV		0x0cc
 +#define EN751221_REG_SPI_DIV_MASK	GENMASK(31, 8)
@@ -97,10 +95,11 @@ Signed-off-by: Stephen Boyd <sboyd@kernel.org>
 +	HIR_EN7581	= 13,
 +	HIR_MAX		= 14,
 +};
- 
++
  struct en_clk_desc {
  	int id;
-@@ -106,6 +145,8 @@
+ 	const char *name;
+@@ -106,6 +145,8 @@ static const u32 bus7581_base[] = { 6000
  static const u32 npu7581_base[] = { 800000000, 750000000, 720000000, 600000000 };
  static const u32 crypto_base[] = { 540000000, 480000000 };
  static const u32 emmc7581_base[] = { 200000000, 150000000 };
@@ -109,21 +108,21 @@ Signed-off-by: Stephen Boyd <sboyd@kernel.org>
  /* AN7583 */
  static const u32 gsw7583_base[] = { 540672000, 270336000, 400000000, 200000000 };
  static const u32 emi7583_base[] = { 540672000, 480000000, 400000000, 300000000 };
-@@ -452,6 +493,13 @@
- 	REG_RST_CTRL2,
- 	REG_RST_CTRL1,
+@@ -454,6 +495,13 @@ static const u16 en7581_rst_ofs[] = {
  	REG_NP_SCU_PCIC,
-+};
-+
+ };
+ 
 +static const u16 en751221_rst_ofs[] = {
 +	REG_RST_CTRL2,
 +	REG_RST_CTRL1,
 +	EN751221_REG_RST_DMT,
 +	EN751221_REG_RST_USB,
- };
- 
++};
++
  static const u16 en7523_rst_map[] = {
-@@ -618,8 +666,61 @@
+ 	/* RST_CTRL2 */
+ 	[EN7523_XPON_PHY_RST]		= 0,
+@@ -618,8 +666,61 @@ static const u16 an7583_rst_map[] = {
  	[AN7583_XPON_MAC_RST]		= RST_NR_PER_BANK + 31,
  };
  
@@ -186,7 +185,7 @@ Signed-off-by: Stephen Boyd <sboyd@kernel.org>
  
  static u32 en7523_get_base_rate(const struct en_clk_desc *desc, u32 val)
  {
-@@ -1021,7 +1122,8 @@
+@@ -1021,7 +1122,8 @@ static int en7523_clk_hw_init(struct pla
  		return err;
  
  	return en7581_reset_register(&pdev->dev, clk_map, en7523_rst_map,
@@ -196,7 +195,7 @@ Signed-off-by: Stephen Boyd <sboyd@kernel.org>
  }
  
  static int en7523_reset_update(struct reset_controller_dev *rcdev,
-@@ -1029,7 +1131,7 @@
+@@ -1029,7 +1131,7 @@ static int en7523_reset_update(struct re
  {
  	struct en_rst_data *rst_data = container_of(rcdev, struct en_rst_data, rcdev);
  	u32 addr = rst_data->bank_ofs[id / RST_NR_PER_BANK];
@@ -205,7 +204,7 @@ Signed-off-by: Stephen Boyd <sboyd@kernel.org>
  
  	/* For PCIC reset logic is inverted, 0:assert 1:deassert*/
  	if (addr == REG_NP_SCU_PCIC)
-@@ -1090,7 +1192,8 @@
+@@ -1090,7 +1192,8 @@ static const struct reset_control_ops en
  };
  
  static int en7581_reset_register(struct device *dev, struct regmap *map,
@@ -215,7 +214,7 @@ Signed-off-by: Stephen Boyd <sboyd@kernel.org>
  {
  	struct en_rst_data *rst_data;
  
-@@ -1098,7 +1201,7 @@
+@@ -1098,7 +1201,7 @@ static int en7581_reset_register(struct
  	if (!rst_data)
  		return -ENOMEM;
  
@@ -224,7 +223,7 @@ Signed-off-by: Stephen Boyd <sboyd@kernel.org>
  	rst_data->idx_map = rst_map;
  	rst_data->map = map;
  
-@@ -1148,7 +1251,8 @@
+@@ -1148,7 +1251,8 @@ static int en7581_clk_hw_init(struct pla
  			   FIELD_PREP(REG_PCIE_CTRL, 3));
  
  	return en7581_reset_register(&pdev->dev, clk_map, en7581_rst_map,
@@ -234,12 +233,11 @@ Signed-off-by: Stephen Boyd <sboyd@kernel.org>
  }
  
  static int an7583_clk_hw_init(struct platform_device *pdev,
-@@ -1182,8 +1286,134 @@
+@@ -1182,9 +1286,135 @@ static int an7583_clk_hw_init(struct pla
  			   FIELD_PREP(REG_PCIE_CTRL, 3));
  
  	return en7581_reset_register(dev, clk_map, an7583_rst_map,
 -				     ARRAY_SIZE(an7583_rst_map));
--}
 +				     ARRAY_SIZE(an7583_rst_map),
 +				     en7581_rst_ofs);
 +}
@@ -276,8 +274,8 @@ Signed-off-by: Stephen Boyd <sboyd@kernel.org>
 +
 +	clk_data->hws[key] = hw;
 +	return 0;
-+}
-+
+ }
+ 
 +static int en751221_register_clocks(struct device *dev,
 +				     struct clk_hw_onecell_data *clk_data,
 +				     struct regmap *map, struct regmap *clk_map)
@@ -368,10 +366,11 @@ Signed-off-by: Stephen Boyd <sboyd@kernel.org>
 +				     en751221_rst_ofs);
 +}
 +
- 
++
  static int en7523_clk_probe(struct platform_device *pdev)
  {
-@@ -1257,10 +1487,22 @@
+ 	const struct en_clk_soc_data *soc_data;
+@@ -1257,10 +1487,22 @@ static const struct en_clk_soc_data an75
  	.hw_init = an7583_clk_hw_init,
  };
  

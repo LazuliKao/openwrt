@@ -22,10 +22,9 @@ Signed-off-by: AK Sharma <maskachoska@yahoo.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 9 ++++++++-
  1 file changed, 8 insertions(+), 1 deletion(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -3267,11 +3267,18 @@ static int airoha_qdma_modern_init_hfwd(struct airoha_qdma *qdma)
+@@ -3267,11 +3267,18 @@ static int airoha_qdma_modern_init_hfwd(
  				   buf_size != AIROHA_MAX_PACKET_SIZE));
  	airoha_qdma_rmw(qdma, REG_FWD_DSCP_LOW_THR, FWD_DSCP_LOW_THR_MASK,
  			FIELD_PREP(FWD_DSCP_LOW_THR_MASK, 128));
@@ -45,4 +44,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	return read_poll_timeout(airoha_qdma_rr, status,
  				 !(status & LMGR_INIT_START), USEC_PER_MSEC,
-

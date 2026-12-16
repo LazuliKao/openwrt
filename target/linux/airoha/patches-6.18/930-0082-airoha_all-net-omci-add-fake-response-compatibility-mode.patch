@@ -19,7 +19,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/internal.h       |  3 ++
  4 files changed, 95 insertions(+), 15 deletions(-)
 
-diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
 --- a/include/uapi/linux/omci.h
 +++ b/include/uapi/linux/omci.h
 @@ -3,7 +3,7 @@
@@ -48,7 +47,6 @@ diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
  
  	__OMCI_CONFIG_MAX,
  };
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
 @@ -48,6 +48,19 @@
@@ -71,7 +69,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  #define OMCI_CLASS_ONU_DATA		2
  #define OMCI_CLASS_SOFTWARE_IMAGE	7
  #define OMCI_CLASS_PPTP_ETHERNET_UNI	11
-@@ -532,6 +545,7 @@ int omci_agent_init(struct omci_device *odev)
+@@ -532,6 +545,7 @@ int omci_agent_init(struct omci_device *
  	xa_init(&agent->mib);
  	agent->enabled = true;
  	agent->permissive = true;
@@ -79,7 +77,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	agent->config.uni_count = 4;
  	agent->config.onu_type = 2;
  	agent->config.traffic_mgmt_option = 0;
-@@ -694,10 +708,11 @@ static u8 omci_agent_set_locked(struct omci_device *odev, u16 class_id,
+@@ -694,10 +708,11 @@ static u8 omci_agent_set_locked(struct o
  	int ret;
  
  	object = omci_get_or_create_locked(agent, class_id, entity_id,
@@ -94,7 +92,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	object->attr_mask |= mask;
  	memcpy(object->data, content + 2, sizeof(object->data) - 2);
  	ret = omci_vlan_parse_set(object, mask, content + 2,
-@@ -743,7 +758,8 @@ static u8 omci_agent_get_locked(struct omci_agent *agent, u16 class_id,
+@@ -743,7 +758,8 @@ static u8 omci_agent_get_locked(struct o
  	u16 mask = get_unaligned_be16(content);
  
  	object = omci_get_or_create_locked(agent, class_id, entity_id,
@@ -104,7 +102,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	if (!object)
  		return OMCI_RESULT_UNKNOWN_INSTANCE;
  	response_content[0] = OMCI_RESULT_SUCCESS;
-@@ -793,34 +809,53 @@ static void omci_agent_log_baseline(struct omci_device *odev,
+@@ -793,34 +809,53 @@ static void omci_agent_log_baseline(stru
  
  static bool omci_agent_build_response_locked(struct omci_device *odev,
  					     const u8 *request,
@@ -160,7 +158,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		content[0] = result;
  		put_unaligned_be16(0, content + 1);
  		put_unaligned_be16(result ? get_unaligned_be16(request + 8) : 0,
-@@ -831,6 +866,13 @@ static bool omci_agent_build_response_locked(struct omci_device *odev,
+@@ -831,6 +866,13 @@ static bool omci_agent_build_response_lo
  	case OMCI_MSG_TYPE_GET_CURRENT_DATA:
  		result = omci_agent_get_locked(agent, class_id, entity_id,
  					       request + 8, content);
@@ -174,7 +172,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		if (result)
  			content[0] = result;
  		break;
-@@ -863,12 +905,14 @@ static bool omci_agent_build_response_locked(struct omci_device *odev,
+@@ -863,12 +905,14 @@ static bool omci_agent_build_response_lo
  	case OMCI_MSG_TYPE_END_SW_DOWNLOAD:
  	case OMCI_MSG_TYPE_ACTIVATE_SW:
  	case OMCI_MSG_TYPE_COMMIT_SW:
@@ -194,7 +192,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		break;
  	}
  
-@@ -881,6 +925,7 @@ void omci_agent_receive(struct omci_device *odev, const struct sk_buff *skb)
+@@ -881,6 +925,7 @@ void omci_agent_receive(struct omci_devi
  	u8 response[OMCI_BASELINE_LEN_NO_MIC];
  	bool unsupported = false;
  	bool duplicate = false;
@@ -202,7 +200,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	int ret;
  
  	if (skb->len != OMCI_BASELINE_LEN_NO_MIC &&
-@@ -902,15 +947,17 @@ void omci_agent_receive(struct omci_device *odev, const struct sk_buff *skb)
+@@ -902,15 +947,17 @@ void omci_agent_receive(struct omci_devi
  		    OMCI_BASELINE_LEN_NO_MIC)) {
  		memcpy(response, agent->last_response,
  		       agent->last_response_len);
@@ -221,7 +219,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	}
  	mutex_unlock(&agent->lock);
  
-@@ -924,6 +971,8 @@ void omci_agent_receive(struct omci_device *odev, const struct sk_buff *skb)
+@@ -924,6 +971,8 @@ void omci_agent_receive(struct omci_devi
  		atomic64_inc(&agent->unsupported);
  		omci_device_notify(odev, OMCI_EVENT_UNSUPPORTED);
  	}
@@ -230,7 +228,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  }
  
  void omci_agent_channel_changed(struct omci_device *odev, bool valid)
-@@ -933,6 +982,7 @@ void omci_agent_channel_changed(struct omci_device *odev, bool valid)
+@@ -933,6 +982,7 @@ void omci_agent_channel_changed(struct o
  	mutex_lock(&agent->lock);
  	agent->last_request_len = 0;
  	agent->last_response_len = 0;
@@ -238,7 +236,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	agent->upload_index = 0;
  	mutex_unlock(&agent->lock);
  }
-@@ -944,16 +994,19 @@ int omci_agent_put_status(struct sk_buff *msg, struct omci_device *odev)
+@@ -944,16 +994,19 @@ int omci_agent_put_status(struct sk_buff
  	u16 sync;
  	bool enabled;
  	bool permissive;
@@ -258,7 +256,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	    nla_put_u16(msg, OMCI_ATTR_MIB_SYNC, sync) ||
  	    nla_put_u32(msg, OMCI_ATTR_MIB_OBJECTS, count) ||
  	    nla_put_u64_64bit(msg, OMCI_ATTR_AGENT_RESPONSES,
-@@ -961,7 +1014,9 @@ int omci_agent_put_status(struct sk_buff *msg, struct omci_device *odev)
+@@ -961,7 +1014,9 @@ int omci_agent_put_status(struct sk_buff
  	    nla_put_u64_64bit(msg, OMCI_ATTR_AGENT_DUPLICATES,
  			      atomic64_read(&agent->duplicates), OMCI_ATTR_PAD) ||
  	    nla_put_u64_64bit(msg, OMCI_ATTR_AGENT_UNSUPPORTED,
@@ -269,7 +267,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		return -EMSGSIZE;
  	return 0;
  }
-@@ -1023,6 +1078,11 @@ int omci_agent_config_get(struct omci_device *odev, u16 key,
+@@ -1023,6 +1078,11 @@ int omci_agent_config_get(struct omci_de
  		source = &scalar;
  		source_len = sizeof(scalar);
  		break;
@@ -281,7 +279,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	default:
  		mutex_unlock(&agent->lock);
  		return -EINVAL;
-@@ -1091,6 +1151,7 @@ int omci_agent_config_set(struct omci_device *odev, u16 key,
+@@ -1091,6 +1151,7 @@ int omci_agent_config_set(struct omci_de
  	case OMCI_CONFIG_UNI_COUNT:
  	case OMCI_CONFIG_AGENT_ENABLED:
  	case OMCI_CONFIG_AGENT_PERMISSIVE:
@@ -289,7 +287,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		if (len != sizeof(scalar)) {
  			ret = -EINVAL;
  			break;
-@@ -1104,8 +1165,13 @@ int omci_agent_config_set(struct omci_device *odev, u16 key,
+@@ -1104,8 +1165,13 @@ int omci_agent_config_set(struct omci_de
  			agent->config.uni_count = clamp_t(u8, scalar, 1, 16);
  		else if (key == OMCI_CONFIG_AGENT_ENABLED)
  			agent->enabled = !!scalar;
@@ -304,10 +302,9 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  		break;
  	default:
  		ret = -EINVAL;
-diff --git a/net/omci/core.c b/net/omci/core.c
 --- a/net/omci/core.c
 +++ b/net/omci/core.c
-@@ -34,6 +34,7 @@ static const struct nla_policy omci_policy[OMCI_ATTR_MAX + 1] = {
+@@ -34,6 +34,7 @@ static const struct nla_policy omci_poli
  	},
  	[OMCI_ATTR_AGENT_ENABLED] = { .type = NLA_U8 },
  	[OMCI_ATTR_AGENT_PERMISSIVE] = { .type = NLA_U8 },
@@ -315,7 +312,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	[OMCI_ATTR_CLASS_ID] = { .type = NLA_U16 },
  	[OMCI_ATTR_ENTITY_ID] = { .type = NLA_U16 },
  	[OMCI_ATTR_ATTR_MASK] = { .type = NLA_U16 },
-@@ -642,6 +643,13 @@ static int omci_cmd_agent_set(struct sk_buff *skb, struct genl_info *info)
+@@ -642,6 +643,13 @@ static int omci_cmd_agent_set(struct sk_
  		value = nla_get_u8(info->attrs[OMCI_ATTR_AGENT_PERMISSIVE]);
  		ret = omci_agent_config_set(odev, OMCI_CONFIG_AGENT_PERMISSIVE,
  					    &value, sizeof(value));
@@ -329,7 +326,6 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	}
  	if (!ret)
  		omci_device_notify(odev, OMCI_EVENT_CONFIG_CHANGE);
-diff --git a/net/omci/internal.h b/net/omci/internal.h
 --- a/net/omci/internal.h
 +++ b/net/omci/internal.h
 @@ -64,15 +64,18 @@ struct omci_agent {
@@ -351,4 +347,3 @@ diff --git a/net/omci/internal.h b/net/omci/internal.h
  };
  
  struct omci_device {
-

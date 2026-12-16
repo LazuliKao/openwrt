@@ -8,7 +8,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth_gen1.c | 149 ++++++++++++++++++++++----
  1 file changed, 128 insertions(+), 21 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 --- a/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 @@ -29,6 +29,8 @@
@@ -20,7 +19,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  /* Generation-1 GDM/netdev backend. */
  struct econet_hw_stats {
  	/* protect concurrent hw_stats accesses */
-@@ -399,38 +401,61 @@ static int econet_xpon_lookup_service(struct econet_gdm_port *port,
+@@ -399,38 +401,61 @@ static int econet_xpon_lookup_service(st
  	return fallback ? 0 : -ENOENT;
  }
  
@@ -102,7 +101,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  static netdev_tx_t econet_dev_xmit(struct sk_buff *skb, struct net_device *dev)
  {
  	struct econet_gdm_port *port = netdev_priv(dev);
-@@ -445,8 +470,22 @@ static netdev_tx_t econet_dev_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -445,8 +470,22 @@ static netdev_tx_t econet_dev_xmit(struc
  	if (READ_ONCE(port->xpon_managed)) {
  		switch (READ_ONCE(port->xpon_mode)) {
  		case AIROHA_XPON_MODE_GPON:
@@ -126,7 +125,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  			xpon = true;
  			break;
  		case AIROHA_XPON_MODE_EPON:
-@@ -528,7 +567,47 @@ static netdev_tx_t econet_dev_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -528,7 +567,47 @@ static netdev_tx_t econet_dev_xmit(struc
  
  	netdev_tx_sent_queue(txq, len);
  
@@ -174,7 +173,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	if (ret == -EBUSY) {
  		netdev_tx_completed_queue(txq, 1, len);
  		netif_tx_stop_queue(txq);
-@@ -1326,7 +1405,28 @@ static int econet_xmit_xpon_oam(struct net_device *netdev, struct sk_buff *skb,
+@@ -1326,7 +1405,28 @@ static int econet_xmit_xpon_oam(struct n
  	txq = netdev_get_tx_queue(netdev, 0);
  	netdev_tx_sent_queue(txq, len);
  
@@ -203,7 +202,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	if (ret < 0) {
  		netdev_tx_completed_queue(txq, 1, len);
  		return ret;
-@@ -1389,6 +1489,13 @@ static int econet_xpon_add_service(struct net_device *netdev,
+@@ -1389,6 +1489,13 @@ static int econet_xpon_add_service(struc
  	port->xpon_services[empty].valid = true;
  	spin_unlock_bh(&port->xpon_service_lock);
  
@@ -217,4 +216,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  	return 0;
  }
  
-

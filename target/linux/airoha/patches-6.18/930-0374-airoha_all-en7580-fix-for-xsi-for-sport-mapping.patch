@@ -9,10 +9,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.h | 104 +++++++++++++-
  2 files changed, 203 insertions(+), 135 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -66,9 +66,6 @@ static void econet_prepare_qdma_cfg(struct airoha_qdma_mips_cfg *cfg,
+@@ -66,9 +66,6 @@ static void econet_prepare_qdma_cfg(stru
  				    const struct airoha_eth_soc_data *soc,
  				    int id);
  
@@ -22,7 +21,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  u32 airoha_rr(void __iomem *base, u32 offset)
  {
  	return readl(base + offset);
-@@ -286,10 +283,6 @@ void airoha_gdm_phylink_destroy(struct airoha_gdm_common *gdm)
+@@ -286,10 +283,6 @@ void airoha_gdm_phylink_destroy(struct a
  	gdm->phylink = NULL;
  }
  
@@ -33,7 +32,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  void airoha_qdma_setup(struct airoha_qdma *qdma, struct airoha_eth *eth,
  		       void __iomem *regs, u8 id, u8 num_channels)
  {
-@@ -299,7 +292,6 @@ void airoha_qdma_setup(struct airoha_qdma *qdma, struct airoha_eth *eth,
+@@ -299,7 +292,6 @@ void airoha_qdma_setup(struct airoha_qdm
  	qdma->num_channels = num_channels;
  }
  
@@ -41,7 +40,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static void airoha_qdma_skb_meta_init(struct airoha_qdma_skb_meta *meta)
  {
  	memset(meta, 0, sizeof(*meta));
-@@ -367,99 +359,6 @@ void airoha_qdma_skb_get_mtk_meta(struct sk_buff *skb,
+@@ -367,99 +359,6 @@ void airoha_qdma_skb_get_mtk_meta(struct
  #endif
  }
  
@@ -141,7 +140,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  /* WHNAT hands LAN frames to mt76, which pushes its TX descriptor in front. */
  static int econet_rx_headroom(struct airoha_qdma_mips *qdma)
  {
-@@ -2476,6 +2375,36 @@ static bool airoha_qdma_should_check_ppe_skb(struct airoha_eth *eth,
+@@ -2476,6 +2375,36 @@ static bool airoha_qdma_should_check_ppe
  	       reason == AIROHA_PPE_CPU_REASON_FOE_UNHIT;
  }
  
@@ -178,7 +177,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
  {
  	enum dma_data_direction dir = page_pool_get_dma_dir(q->page_pool);
-@@ -2485,6 +2414,7 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -2485,6 +2414,7 @@ static int airoha_qdma_rx_process(struct
  	while (done < budget) {
  		struct airoha_queue_entry *e = &q->entry[q->tail];
  		struct airoha_qdma_desc *desc = &q->desc[q->tail];
@@ -186,7 +185,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		u32 hash, reason, msg0, msg1, desc_ctrl;
  		struct airoha_gdm_dev *dev;
  		struct net_device *netdev;
-@@ -2513,6 +2443,7 @@ static int airoha_qdma_rx_process(struct airoha_queue *q, int budget)
+@@ -2513,6 +2443,7 @@ static int airoha_qdma_rx_process(struct
  		if (!len || data_len < len)
  			goto free_frag;
  
@@ -194,7 +193,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		msg0 = le32_to_cpu(READ_ONCE(desc->msg0));
  		if (airoha_is(eth, airoha_en7523) &&
  		    q - &q->qdma->q_rx[0] == 15) {
-@@ -3867,13 +3798,13 @@ static u16 econet_gdm_oversize_len(struct airoha_gdm_dev *port, int mtu)
+@@ -3867,13 +3798,13 @@ static u16 econet_gdm_oversize_len(struc
  	u16 len = ETH_HLEN + mtu + ETH_FCS_LEN;
  
  	/*
@@ -212,7 +211,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	    port->fport == ETX_FPORT_GDM1)
  		len = max_t(u16, len, EN751221_GDM1_LONG_LEN);
  
-@@ -3897,7 +3828,7 @@ static void econet_set_gdm_port_fwd_cfg(struct airoha_gdm_dev *port,
+@@ -3897,7 +3828,7 @@ static void econet_set_gdm_port_fwd_cfg(
  	 * disabled when special-tag mode is enabled. Do not preserve the
  	 * reset value here: some bootloaders leave bit 25 set.
  	 */
@@ -221,7 +220,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		fc.word &= ~EN751221_GDM_UNTAG_EN;
  	else
  		set_gdm_fwd_cfg_drop_oversize(&fc, true);
-@@ -6115,6 +6046,10 @@ static int airoha_fe_init(struct airoha_eth *eth)
+@@ -6115,6 +6046,10 @@ static int airoha_fe_init(struct airoha_
  		airoha_fe_vip_setup(eth);
  		if (airoha_is(eth, econet_en7528, econet_en7580))
  			airoha_fe_crsn_qsel_init(eth);
@@ -232,7 +231,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		return 0;
  	}
  
-@@ -6750,7 +6685,8 @@ static int airoha_dev_open(struct net_device *netdev)
+@@ -6750,7 +6685,8 @@ static int airoha_dev_open(struct net_de
  		 * CDM/GDM special-tag bits used by the vendor datapath.
  		 */
  		scoped_guard(spinlock, &dev->reg_lock) {
@@ -242,7 +241,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  				struct fwd_cfg fc;
  
  				fc = econet_rreg(&dev->econet_regs->fwd_cfg);
-@@ -6767,7 +6703,12 @@ static int airoha_dev_open(struct net_device *netdev)
+@@ -6767,7 +6703,12 @@ static int airoha_dev_open(struct net_de
  					   dsa ? EN751221_CDM_STAG_EN : 0);
  			}
  
@@ -256,7 +255,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			rlt = econet_rreg(&dev->econet_regs->rx_len_threshold);
  			oversize_len = econet_gdm_oversize_len(dev, netdev->mtu);
  			set_gdm_len_th_runt_len(&rlt, 60);
-@@ -6842,8 +6783,14 @@ static int airoha_dev_stop(struct net_device *netdev)
+@@ -6842,8 +6783,14 @@ static int airoha_dev_stop(struct net_de
  
  	if (econet) {
  		scoped_guard(spinlock, &dev->reg_lock) {
@@ -273,7 +272,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  				struct fwd_cfg fc;
  
  				fc = econet_rreg(&dev->econet_regs->fwd_cfg);
-@@ -7191,6 +7138,10 @@ static u16 airoha_dev_select_queue(struct net_device *netdev,
+@@ -7191,6 +7138,10 @@ static u16 airoha_dev_select_queue(struc
  	struct airoha_gdm_port *port = dev->port;
  	int queue, channel;
  
@@ -284,7 +283,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	/* EcoNet previously had no ndo_select_queue. Preserve the generic
  	 * networking-core queue selection now that all GDM netdevs share one
  	 * net_device_ops table.
-@@ -7507,6 +7458,7 @@ static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
+@@ -7507,6 +7458,7 @@ static netdev_tx_t __airoha_dev_xmit(str
  	struct airoha_qdma_skb_meta skb_meta;
  	bool xpon_oam = xpon && xpon->oam;
  	u32 nr_frags, tag = 0, msg0, msg1, len;
@@ -292,7 +291,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	struct airoha_queue_entry *e;
  	struct airoha_qdma *qdma;
  	struct netdev_queue *txq;
-@@ -7542,8 +7494,16 @@ static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
+@@ -7542,8 +7494,16 @@ static netdev_tx_t __airoha_dev_xmit(str
  					     &skb_meta);
  		tag = skb_meta.mtk_tag;
  		chn = skb_meta.channel;
@@ -310,7 +309,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	} else {
  		airoha_qdma_skb_get_mtk_meta(skb, netdev,
  					     AIROHA_MTK_TAG_TO_DESC,
-@@ -7577,16 +7537,20 @@ static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
+@@ -7577,16 +7537,20 @@ static netdev_tx_t __airoha_dev_xmit(str
  	}
  
  	fport = airoha_get_fe_port(dev);
@@ -334,7 +333,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	if (xpon_oam)
  		msg1 |= QDMA_ETH_TXMSG_NO_DROP;
-@@ -9096,8 +9060,7 @@ static int airoha_alloc_gdm_device(struct airoha_eth *eth,
+@@ -9096,8 +9060,7 @@ static int airoha_alloc_gdm_device(struc
  			       econet ? AIROHA_ETH_FAMILY_ECONET :
  					AIROHA_ETH_FAMILY_AIROHA,
  			       port->id,
@@ -344,7 +343,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			       dev, econet ? NULL : &airoha_gdm_mac_ops);
  	dev->common.ppe = eth->ppe_dev;
  	u64_stats_init(&dev->stats.syncp);
-@@ -9109,11 +9072,14 @@ static int airoha_alloc_gdm_device(struct airoha_eth *eth,
+@@ -9109,11 +9072,14 @@ static int airoha_alloc_gdm_device(struc
  	spin_lock_init(&dev->xpon_service_lock);
  
  	if (econet) {
@@ -362,7 +361,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		/* GDM1 and GDM3/XSI share LAN QDMA0; GDM2 uses WAN QDMA1. */
  		rcu_assign_pointer(dev->qdma,
  				   &eth->qdma[port->id == AIROHA_GDM2_IDX]);
-@@ -9121,7 +9087,9 @@ static int airoha_alloc_gdm_device(struct airoha_eth *eth,
+@@ -9121,7 +9087,9 @@ static int airoha_alloc_gdm_device(struc
  			dev->flags |= AIROHA_PRIV_F_WAN;
  	}
  
@@ -373,7 +372,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		dev->flags |= AIROHA_PRIV_F_XPON_MANAGED;
  		netdev->features |= NETIF_F_GRO_HW;
  
-@@ -9476,23 +9444,24 @@ static int airoha_en7580_get_dev_from_sport(struct airoha_eth *eth, u32 sport,
+@@ -9476,23 +9444,24 @@ static int airoha_en7580_get_dev_from_sp
  	*dev = 0;
  
  	switch (sport) {
@@ -409,7 +408,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	return 0;
  }
  
-@@ -9933,9 +9902,6 @@ const struct airoha_eth_soc_data airoha_en7523_soc_data = {
+@@ -9933,9 +9902,6 @@ const struct airoha_eth_soc_data airoha_
  	},
  };
  
@@ -419,10 +418,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static int airoha_eth_probe(struct platform_device *pdev)
  {
  	const struct airoha_eth_soc_data *soc;
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
-@@ -265,6 +265,9 @@ airoha_gdm_common_from_netdev(struct net_device *netdev)
+@@ -265,6 +265,9 @@ airoha_gdm_common_from_netdev(struct net
  #define AIROHA_FOE_ENTRY_WORDS		(AIROHA_FOE_ENTRY_SIZE / sizeof(u32))
  #define PPE_RAM_NUM_ENTRIES_SHIFT(_n)	((_n) == 512 ? 7 : __ffs((_n) >> 10))
  
@@ -441,7 +439,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  	struct list_head tx_list;
  };
-@@ -1342,6 +1347,11 @@ static inline bool airoha_qdma_is_lro_queue(struct airoha_queue *q)
+@@ -1342,6 +1347,11 @@ static inline bool airoha_qdma_is_lro_qu
  	}
  }
  
@@ -453,7 +451,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  extern const struct airoha_eth_soc_data econet_en751221_soc_data;
  extern const struct airoha_eth_soc_data econet_en7528_soc_data;
  extern const struct airoha_eth_soc_data airoha_en7523_soc_data;
-@@ -4746,7 +4756,6 @@ static inline char *econet_irq_purpose_source_str(enum econet_irq_purpose_source
+@@ -4746,7 +4756,6 @@ static inline char *econet_irq_purpose_s
  	}
  }
  
@@ -461,7 +459,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  enum econet_fport {
  	DPORT_CPU		= 0,
  	DPORT_GDMA1		= 1,
-@@ -4781,6 +4790,99 @@ void econet_xpon_irq(struct airoha_eth *eth, u8 qdma_id,
+@@ -4781,6 +4790,99 @@ void econet_xpon_irq(struct airoha_eth *
  			      enum airoha_xpon_mode mode);
  
  
@@ -561,4 +559,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  #define econet_rreg(reg) __extension__({ \
  		BUILD_BUG_ON(sizeof(*(reg)) != sizeof(u32)); \
  		union { typeof(*(reg)) v; u32 w; } __r = { \
-

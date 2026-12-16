@@ -45,10 +45,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.h |  13 ++
  2 files changed, 229 insertions(+), 31 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -4750,50 +4750,180 @@ static bool airoha_pse_iq_abnormal(struct airoha_eth *eth)
+@@ -4750,50 +4750,180 @@ static bool airoha_pse_iq_abnormal(struc
  }
  
  /*
@@ -260,7 +259,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	txchn = airoha_fe_rr(eth, REG_GDM_TXCHN_EN(AIROHA_GDM2_IDX));
  	rxchn = airoha_fe_rr(eth, REG_GDM_RXCHN_EN(AIROHA_GDM2_IDX));
-@@ -4841,6 +4971,46 @@ static void airoha_retire_all(struct net_device *netdev)
+@@ -4841,6 +4971,46 @@ static void airoha_retire_all(struct net
  	airoha_fe_wr(eth, REG_GDM_TXCHN_EN(AIROHA_GDM2_IDX), txchn);
  	airoha_fe_wr(eth, REG_GDM_RXCHN_EN(AIROHA_GDM2_IDX), rxchn);
  	airoha_fe_wr(eth, REG_CDM_HWF_CHN_EN(2), hwf);
@@ -307,7 +306,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	WRITE_ONCE(dev->xpon_tx_stopped, false);
  }
-@@ -9846,6 +10016,7 @@ static const struct airoha_eth_xpon_ops econet_xpon_ops = {
+@@ -9846,6 +10016,7 @@ static const struct airoha_eth_xpon_ops
  	.has_gem_service = econet_xpon_has_gem_service,
  	.flush_services = econet_xpon_flush_services,
  	.retire_all = airoha_retire_all,
@@ -315,7 +314,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  };
  
  static const struct airoha_eth_xpon_ops airoha_xpon_ops = {
-@@ -9867,6 +10038,7 @@ static const struct airoha_eth_xpon_ops airoha_xpon_ops = {
+@@ -9867,6 +10038,7 @@ static const struct airoha_eth_xpon_ops
  	.has_gem_service = airoha_xpon_has_gem_service,
  	.flush_services = airoha_xpon_flush_services,
  	.retire_all = airoha_retire_all,
@@ -323,7 +322,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  };
  
  /*
-@@ -9896,6 +10068,7 @@ static const struct airoha_eth_xpon_ops en7528_xpon_ops = {
+@@ -9896,6 +10068,7 @@ static const struct airoha_eth_xpon_ops
  	.has_gem_service = econet_xpon_has_gem_service,
  	.flush_services = econet_xpon_flush_services,
  	.retire_all = airoha_retire_all,
@@ -331,7 +330,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  };
  
  const struct airoha_eth_soc_data econet_en751221_soc_data = {
-@@ -10051,6 +10224,8 @@ static int airoha_eth_probe(struct platform_device *pdev)
+@@ -10051,6 +10224,8 @@ static int airoha_eth_probe(struct platf
  
  	eth->dev = &pdev->dev;
  	eth->soc = soc;
@@ -340,7 +339,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	eth->ppe_host_ops = &airoha_ppe_host_ops;
  	econet = airoha_is_econet(eth);
  	platform_set_drvdata(pdev, eth);
-@@ -10434,6 +10609,16 @@ void airoha_eth_xpon_retire_all(struct net_device *netdev)
+@@ -10434,6 +10609,16 @@ void airoha_eth_xpon_retire_all(struct n
  }
  EXPORT_SYMBOL_GPL(airoha_eth_xpon_retire_all);
  
@@ -357,7 +356,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static const struct of_device_id airoha_eth_of_match[] = {
  	{ .compatible = "econet,en751221-eth", .data = &econet_en751221_soc_data },
  	{ .compatible = "econet,en7528-eth", .data = &econet_en7528_soc_data },
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -48,6 +48,8 @@ struct gdm;
@@ -392,7 +390,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  };
  
  #define airoha_fe_rr(eth, offset)				\
-@@ -1399,6 +1410,8 @@ bool airoha_eth_xpon_has_gem_service(struct net_device *netdev,
+@@ -1399,6 +1410,8 @@ bool airoha_eth_xpon_has_gem_service(str
  				     u16 gem_port_id);
  void airoha_eth_xpon_flush_services(struct net_device *netdev);
  void airoha_eth_xpon_retire_all(struct net_device *netdev);
@@ -401,4 +399,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  int airoha_eth_set_xpon_mode(struct net_device *netdev,
  			      enum airoha_xpon_mode mode);
  int airoha_eth_set_xpon_datapath(struct net_device *netdev,
-

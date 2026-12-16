@@ -17,7 +17,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_regs.h        |   2 +-
  4 files changed, 386 insertions(+), 18 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -844,6 +844,8 @@ struct econet_ppe {
@@ -29,7 +28,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  };
  
  enum airoha_ids {
-@@ -1109,14 +1111,21 @@ struct airoha_foe_entry *airoha_ppe_foe_get_entry(struct airoha_ppe *ppe,
+@@ -1109,14 +1111,21 @@ struct airoha_foe_entry *airoha_ppe_foe_
  						  u32 hash);
  void airoha_ppe_foe_entry_get_stats(struct airoha_ppe *ppe, u32 hash,
  				    struct airoha_foe_stats64 *stats);
@@ -51,10 +50,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  #endif
  
  #endif /* AIROHA_ETH_H */
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -2475,21 +2475,21 @@ static size_t econet_ppe_foe_size(struct airoha_eth *eth)
+@@ -2475,21 +2475,21 @@ static size_t econet_ppe_foe_size(struct
  	       sizeof(struct econet_foe_entry);
  }
  
@@ -82,7 +80,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  }
  
  static bool econet_ppe_cache_cmd(struct econet_ppe *ppe, u32 cmd)
-@@ -2516,7 +2516,9 @@ static void econet_ppe_cache_clean(struct econet_ppe *ppe)
+@@ -2516,7 +2516,9 @@ static void econet_ppe_cache_clean(struc
  
  	airoha_fe_wr(ppe->eth, REG_EN751221_PPE_CAH_GATE,
  		     gate & ~EN751221_PPE_CAH_GATE_EN);
@@ -93,7 +91,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	airoha_fe_wr(ppe->eth, REG_EN751221_PPE_CAH_GATE,
  		     gate | EN751221_PPE_CAH_GATE_EN);
  }
-@@ -2610,7 +2612,7 @@ static void econet_foe_entry_set_bind_metadata(struct econet_foe_entry *entry)
+@@ -2610,7 +2612,7 @@ static void econet_foe_entry_set_bind_me
  static void econet_ppe_commit_entry(struct econet_ppe *ppe,
  				    struct econet_foe_entry *entry, u16 hash)
  {
@@ -102,7 +100,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	u16 timestamp = airoha_fe_rr(ppe->eth, REG_FE_FOE_TS) &
  			AIROHA_FOE_IB1_BIND_TIMESTAMP;
  	const u32 *src;
-@@ -2633,11 +2635,16 @@ static void econet_ppe_commit_entry(struct econet_ppe *ppe,
+@@ -2633,11 +2635,16 @@ static void econet_ppe_commit_entry(stru
  
  		if (i == 6 || i == 10 || i == 12 || i == 14)
  			val = rol32(val, 16);
@@ -121,7 +119,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	/* Publish the complete entry before invalidating the lookup cache. */
  	dma_wmb();
  	econet_ppe_cache_clean(ppe);
-@@ -2712,7 +2719,7 @@ static void econet_ppe_rx_check(struct econet_ppe *ppe, struct sk_buff *skb,
+@@ -2712,7 +2719,7 @@ static void econet_ppe_rx_check(struct e
  				u16 hash, u8 reason)
  {
  	struct econet_flow_entry *flow;
@@ -130,7 +128,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	u32 src_ip, dest_ip;
  	u16 src_port, dest_port;
  
-@@ -2751,6 +2758,7 @@ static void econet_ppe_rx_check(struct econet_ppe *ppe, struct sk_buff *skb,
+@@ -2751,6 +2758,7 @@ static void econet_ppe_rx_check(struct e
  			econet_ppe_invalidate_entry(ppe, flow->hash);
  		flow->hash = hash;
  		econet_ppe_commit_entry(ppe, &entry, hash);
@@ -138,7 +136,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		break;
  	}
  	spin_unlock_bh(&ppe->lock);
-@@ -2851,7 +2859,6 @@ static int econet_ppe_engine_arm(struct econet_ppe *ppe)
+@@ -2851,7 +2859,6 @@ static int econet_ppe_engine_arm(struct
  	airoha_fe_wr(ppe->eth, REG_PPE_DFT_CPORT_BASE(0),
  		     FIELD_PREP(DFT_CPORT_MASK(2), 5));
  	WRITE_ONCE(ppe->armed, true);
@@ -146,7 +144,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	return 0;
  }
  
-@@ -2867,7 +2874,6 @@ static void econet_ppe_engine_disarm(struct econet_ppe *ppe)
+@@ -2867,7 +2874,6 @@ static void econet_ppe_engine_disarm(str
  	WRITE_ONCE(ppe->armed, false);
  	econet_ppe_flush(ppe);
  	econet_ppe_engine_set(ppe, false);
@@ -154,7 +152,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  }
  
  static void econet_flow_mangle_eth(const struct flow_action_entry *act,
-@@ -3266,8 +3272,8 @@ static int airoha_ppe_gen1_init(struct airoha_eth *eth)
+@@ -3266,8 +3272,8 @@ static int airoha_ppe_gen1_init(struct a
  	if (!ppe)
  		return -ENOMEM;
  
@@ -165,7 +163,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	if (!ppe->foe_table)
  		return dev_err_probe(dev, -ENOMEM,
  				     "failed to allocate PPE FoE table\n");
-@@ -3277,6 +3283,17 @@ static int airoha_ppe_gen1_init(struct airoha_eth *eth)
+@@ -3277,6 +3283,17 @@ static int airoha_ppe_gen1_init(struct a
  	spin_lock_init(&ppe->lock);
  	INIT_LIST_HEAD(&ppe->flows);
  	INIT_LIST_HEAD(&ppe->block_cb_list);
@@ -183,7 +181,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	memset(ppe->foe_table, 0, foe_size);
  	dma_wmb();
  
-@@ -3292,8 +3309,6 @@ static int airoha_ppe_gen1_init(struct airoha_eth *eth)
+@@ -3292,8 +3309,6 @@ static int airoha_ppe_gen1_init(struct a
  	airoha_fe_wr(eth, REG_PPE_TB_CFG(0), tb_cfg);
  	airoha_fe_wr(eth, REG_PPE_IP_PROTO_CHK(0),
  		     PPE_IP_PROTO_CHK_IPV4_MASK | PPE_IP_PROTO_CHK_IPV6_MASK);
@@ -192,7 +190,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	airoha_fe_wr(eth, REG_PPE_PPE_FLOW_CFG(0),
  		     PPE_FLOW_CFG_IP6_3T_ROUTE_MASK |
  		     PPE_FLOW_CFG_IP6_5T_ROUTE_MASK |
-@@ -3327,6 +3342,9 @@ static int airoha_ppe_gen1_init(struct airoha_eth *eth)
+@@ -3327,6 +3342,9 @@ static int airoha_ppe_gen1_init(struct a
  	ppe->dev.ops.setup_tc = econet_ppe_setup_tc;
  
  	eth->ppe_dev = &ppe->dev;
@@ -202,7 +200,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	dev_info(dev, "PPE FoE table at %pad, %u entries\n",
  		 &ppe->foe_dma, dram_entries);
  	return 0;
-@@ -3345,6 +3363,7 @@ static void airoha_ppe_gen1_deinit(struct airoha_eth *eth)
+@@ -3345,6 +3363,7 @@ static void airoha_ppe_gen1_deinit(struc
  		econet_ppe_engine_disarm(ppe);
  	else
  		econet_ppe_flush(ppe);
@@ -210,7 +208,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	ppe_dev->enabled = false;
  	eth->ppe_dev = NULL;
  }
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 @@ -5,6 +5,7 @@
@@ -221,7 +218,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  
  static void airoha_debugfs_ppe_print_tuple(struct seq_file *m,
  					   void *src_addr, void *dest_addr,
-@@ -341,6 +342,345 @@ static int airoha_ppe_debugfs_foe_bind_show(struct seq_file *m, void *private)
+@@ -341,6 +342,345 @@ static int airoha_ppe_debugfs_foe_bind_s
  }
  DEFINE_SHOW_ATTRIBUTE(airoha_ppe_debugfs_foe_bind);
  
@@ -567,7 +564,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  int airoha_ppe_debugfs_init(struct airoha_ppe *ppe)
  {
  	ppe->debugfs_dir = debugfs_create_dir("ppe", NULL);
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -70,7 +70,6 @@
@@ -586,4 +582,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  
  #define REG_PPE_BIND_RATE(_n)			(((_n) ? PPE2_BASE : PPE1_BASE) + 0x228)
  #define PPE_BIND_RATE_L2B_BIND_MASK		GENMASK(31, 16)
-

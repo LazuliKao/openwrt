@@ -40,10 +40,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/soc/airoha/airoha_offload.h        | 12 +++--
  5 files changed, 105 insertions(+), 14 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -67,6 +67,8 @@ static bool airoha_xpon_receive_data(struct airoha_gdm_dev *dev,
+@@ -67,6 +67,8 @@ static bool airoha_xpon_receive_data(str
  				     u16 wire_id);
  static bool econet_xpon_receive_data(struct airoha_eth *eth, u8 qdma_id,
  				     struct sk_buff *skb, union desc_msg *msg);
@@ -52,7 +51,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  static void econet_prepare_qdma_cfg(struct airoha_qdma_mips_cfg *cfg,
  				    const struct airoha_eth_soc_data *soc,
-@@ -423,12 +425,14 @@ static void econet_qdma_rx_process_one(struct econet_q_rx *q, u32 cpu_i,
+@@ -423,12 +425,14 @@ static void econet_qdma_rx_process_one(s
  				     struct airoha_whnat_batch *batch)
  {
  	struct econet_q_rx_ent *e = &q->entry[cpu_i];
@@ -68,7 +67,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	int len;
  
  	memcpy(&desc, &q->desc[cpu_i], sizeof(desc));
-@@ -469,12 +473,17 @@ static void econet_qdma_rx_process_one(struct econet_q_rx *q, u32 cpu_i,
+@@ -469,12 +473,17 @@ static void econet_qdma_rx_process_one(s
  					q->qdma->qdma->id, skb, &desc.msg))
  		return;
  
@@ -88,7 +87,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		dev_kfree_skb(skb);
  		return;
  	}
-@@ -483,11 +492,10 @@ static void econet_qdma_rx_process_one(struct econet_q_rx *q, u32 cpu_i,
+@@ -483,11 +492,10 @@ static void econet_qdma_rx_process_one(s
  				     q->qdma->qdma->id, skb, &desc.msg))
  		return;
  
@@ -102,7 +101,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	if (airoha_is(q->qdma->qdma->eth, econet_en7528))
  		sport = FIELD_GET(EN7528_ERX_SPORT_MASK,
-@@ -5168,6 +5176,27 @@ static void airoha_retire_all(struct net_device *netdev)
+@@ -5168,6 +5176,27 @@ static void airoha_retire_all(struct net
  	WRITE_ONCE(dev->xpon_tx_stopped, false);
  }
  
@@ -130,7 +129,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static bool econet_xpon_receive_data(struct airoha_eth *eth, u8 qdma_id,
  				     struct sk_buff *skb, union desc_msg *msg)
  {
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -807,6 +807,8 @@ struct airoha_flow_table_entry {
@@ -151,10 +149,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  };
  
  struct airoha_ppe {
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -2860,8 +2860,10 @@ static void airoha_ppe_v1_clear_owner(struct airoha_ppe *ppe, u16 hash)
+@@ -2860,8 +2860,10 @@ static void airoha_ppe_v1_clear_owner(st
  		return;
  
  	owner = ppe->v1.foe_owner[hash];
@@ -166,7 +163,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	ppe->v1.foe_owner[hash] = NULL;
  }
  
-@@ -2875,6 +2877,7 @@ static void airoha_ppe_v1_release_flow_slot(struct airoha_ppe *ppe,
+@@ -2875,6 +2877,7 @@ static void airoha_ppe_v1_release_flow_s
  	    hash >= ppe->common.eth->soc->ppe_dram_entries ||
  	    ppe->v1.foe_owner[hash] != flow) {
  		flow->hash = AIROHA_FOE_V1_INVALID_HASH;
@@ -174,7 +171,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		return;
  	}
  
-@@ -2882,6 +2885,7 @@ static void airoha_ppe_v1_release_flow_slot(struct airoha_ppe *ppe,
+@@ -2882,6 +2885,7 @@ static void airoha_ppe_v1_release_flow_s
  		airoha_ppe_v1_invalidate_entry(ppe, hash);
  	ppe->v1.foe_owner[hash] = NULL;
  	flow->hash = AIROHA_FOE_V1_INVALID_HASH;
@@ -182,7 +179,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  }
  
  #if IS_ENABLED(CONFIG_NET_AIROHA_WHNAT)
-@@ -2974,6 +2978,7 @@ static u16 airoha_ppe_v1_find_bind_way(struct airoha_ppe *ppe,
+@@ -2974,6 +2978,7 @@ static u16 airoha_ppe_v1_find_bind_way(s
  
  struct airoha_foe_v1_tuple {
  	u16 addr_type;
@@ -190,7 +187,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	union {
  		struct {
  			u32 src;
-@@ -3047,6 +3052,7 @@ static bool airoha_foe_v1_parse_tuple(struct sk_buff *skb,
+@@ -3047,6 +3052,7 @@ static bool airoha_foe_v1_parse_tuple(st
  
  		l4 = iph + ihl;
  		tuple->addr_type = FLOW_DISSECTOR_KEY_IPV4_ADDRS;
@@ -198,7 +195,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		tuple->v4.src = get_unaligned_be32(iph + offsetof(struct iphdr, saddr));
  		tuple->v4.dest = get_unaligned_be32(iph + offsetof(struct iphdr, daddr));
  		tuple->src_port = get_unaligned_be16(l4);
-@@ -3069,6 +3075,7 @@ static bool airoha_foe_v1_parse_tuple(struct sk_buff *skb,
+@@ -3069,6 +3075,7 @@ static bool airoha_foe_v1_parse_tuple(st
  			return false;
  
  		tuple->addr_type = FLOW_DISSECTOR_KEY_IPV6_ADDRS;
@@ -206,7 +203,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		memcpy(&tuple->v6.src,
  		       data + off + offsetof(struct ipv6hdr, saddr),
  		       sizeof(tuple->v6.src));
-@@ -3088,6 +3095,8 @@ airoha_foe_v1_flow_matches_tuple(const struct airoha_flow_table_entry *flow,
+@@ -3088,6 +3095,8 @@ airoha_foe_v1_flow_matches_tuple(const s
  			      const struct airoha_foe_v1_tuple *tuple)
  {
  	if (flow->addr_type != tuple->addr_type ||
@@ -215,7 +212,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	    flow->src_port != tuple->src_port ||
  	    flow->dest_port != tuple->dest_port)
  		return false;
-@@ -3103,8 +3112,44 @@ airoha_foe_v1_flow_matches_tuple(const struct airoha_flow_table_entry *flow,
+@@ -3103,8 +3112,44 @@ airoha_foe_v1_flow_matches_tuple(const s
  	return false;
  }
  
@@ -261,7 +258,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  {
  	struct airoha_foe_v1_tuple tuple;
  	struct airoha_flow_table_entry *flow;
-@@ -3115,6 +3160,10 @@ static void airoha_ppe_v1_rx_check(struct airoha_ppe *ppe, struct sk_buff *skb,
+@@ -3115,6 +3160,10 @@ static void airoha_ppe_v1_rx_check(struc
  	if (!ppe || !READ_ONCE(ppe->v1.armed) ||
  	    hash >= ppe->common.eth->soc->ppe_dram_entries)
  		return;
@@ -272,7 +269,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	if (reason != EN751221_PPE_CPU_REASON_NO_FLOW &&
  	    reason != AIROHA_PPE_CPU_REASON_HIT_UNBIND &&
  	    reason != AIROHA_PPE_CPU_REASON_HIT_UNBIND_RATE_REACHED)
-@@ -3157,18 +3206,20 @@ static void airoha_ppe_v1_rx_check(struct airoha_ppe *ppe, struct sk_buff *skb,
+@@ -3157,18 +3206,20 @@ static void airoha_ppe_v1_rx_check(struc
  				       lookup_valid ? &lookup_raw : NULL);
  		ppe->v1.foe_owner[bind_hash] = flow;
  		flow->hash = bind_hash;
@@ -295,7 +292,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  }
  
  static void airoha_ppe_v1_flush(struct airoha_ppe *ppe)
-@@ -3769,6 +3820,7 @@ static int airoha_ppe_v1_flow_offload_replace(struct net_device *dev,
+@@ -3769,6 +3820,7 @@ static int airoha_ppe_v1_flow_offload_re
  	flow->dest_port = ntohs(dest_port);
  	flow->hash = AIROHA_FOE_V1_INVALID_HASH;
  	flow->v1_lastused = jiffies;
@@ -303,10 +300,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	flow->v1_owner = owner;
  	INIT_LIST_HEAD(&flow->v1_list);
  
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c
-@@ -598,6 +598,8 @@ static int airoha_ppe_v1_debugfs_regs_show(struct seq_file *m, void *private)
+@@ -598,6 +598,8 @@ static int airoha_ppe_v1_debugfs_regs_sh
  	seq_printf(m, "armed=%u\n", READ_ONCE(ppe->v1.armed));
  	seq_printf(m, "rx_multicast_skip=%u\n",
  		   READ_ONCE(ppe->v1.rx_multicast_skip));
@@ -315,7 +311,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c b/drivers/net/ethe
  	seq_printf(m, "flows=%u\n", flows);
  	seq_printf(m, "foe_cpu=%px\n", ppe->common.foe);
  	seq_printf(m, "foe_dma=%pad\n", &ppe->common.foe_dma);
-diff --git a/include/linux/soc/airoha/airoha_offload.h b/include/linux/soc/airoha/airoha_offload.h
 --- a/include/linux/soc/airoha/airoha_offload.h
 +++ b/include/linux/soc/airoha/airoha_offload.h
 @@ -20,6 +20,8 @@ enum {
@@ -336,7 +331,7 @@ diff --git a/include/linux/soc/airoha/airoha_offload.h b/include/linux/soc/airoh
  		int (*setup_tc)(struct airoha_ppe_dev *dev,
  				struct net_device *netdev,
  				enum tc_setup_type type, void *type_data);
-@@ -59,10 +61,11 @@ static inline void airoha_ppe_dev_check_skb(struct airoha_ppe_dev *dev,
+@@ -59,10 +61,11 @@ static inline void airoha_ppe_dev_check_
  
  static inline void
  airoha_ppe_dev_check_skb_reason(struct airoha_ppe_dev *dev,
@@ -350,7 +345,7 @@ diff --git a/include/linux/soc/airoha/airoha_offload.h b/include/linux/soc/airoh
  }
  
  static inline int airoha_ppe_dev_setup_tc(struct airoha_ppe_dev *dev,
-@@ -100,7 +103,8 @@ static inline void airoha_ppe_dev_check_skb(struct airoha_ppe_dev *dev,
+@@ -100,7 +103,8 @@ static inline void airoha_ppe_dev_check_
  
  static inline void
  airoha_ppe_dev_check_skb_reason(struct airoha_ppe_dev *dev,
@@ -360,4 +355,3 @@ diff --git a/include/linux/soc/airoha/airoha_offload.h b/include/linux/soc/airoh
  {
  }
  
-

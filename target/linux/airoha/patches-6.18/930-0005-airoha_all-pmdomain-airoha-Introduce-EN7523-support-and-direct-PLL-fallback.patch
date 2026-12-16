@@ -42,10 +42,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/soc/airoha/pkgids.h                  | 374 ++++++++++++++++++++
  9 files changed, 1429 insertions(+), 106 deletions(-)
 
-diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 --- a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 +++ b/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
-@@ -4,58 +4,75 @@
+@@ -4,66 +4,87 @@
  $id: http://devicetree.org/schemas/clock/airoha,en7523-scu.yaml#
  $schema: http://devicetree.org/meta-schemas/core.yaml#
  
@@ -130,9 +129,9 @@ diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Do
 +  - "#clock-cells"
  
  allOf:
-+  - if:
-+      properties:
-+        compatible:
+   - if:
+       properties:
+         compatible:
 +          contains:
 +            const: airoha,scuclk
 +    then:
@@ -147,10 +146,10 @@ diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Do
 +        - reg-names
 +        - airoha,chip-scu
 +
-   - if:
-       properties:
-         compatible:
-@@ -63,7 +80,11 @@ allOf:
++  - if:
++      properties:
++        compatible:
+           const: airoha,en7523-scu
      then:
        properties:
          reg:
@@ -204,7 +203,6 @@ diff --git a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml b/Do
        };
      };
  
-diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
 @@ -1,10 +1,13 @@
@@ -285,7 +283,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	const u16 *rst_map;
  	const u16 *rst_ofs;
  	int nr_resets;
-@@ -1016,6 +1062,251 @@ static const struct clk_ops en75xx_clk_ops = {
+@@ -1016,6 +1062,251 @@ static const struct clk_ops en75xx_clk_o
  	.set_rate = en75xx_set_rate,
  };
  
@@ -537,7 +535,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  static int en75xx_register_clocks(struct device *dev,
  				  const struct en_clk_soc_data *soc_data,
  				  struct clk_hw_onecell_data *clk_data,
-@@ -1024,7 +1315,7 @@ static int en75xx_register_clocks(struct device *dev,
+@@ -1024,7 +1315,7 @@ static int en75xx_register_clocks(struct
  	struct clk_hw *hw;
  	int i;
  
@@ -546,7 +544,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  		const struct en_clk_desc *desc = &soc_data->base_clks[i];
  		struct clk_init_data init = {
  			.ops = &en75xx_clk_ops,
-@@ -1105,35 +1396,83 @@ static int en7523_clk_hw_init(struct platform_device *pdev,
+@@ -1105,35 +1396,83 @@ static int en7523_clk_hw_init(struct pla
  			      struct clk_hw_onecell_data *clk_data)
  {
  	struct device *dev = &pdev->dev;
@@ -569,21 +567,20 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 -		return PTR_ERR(map);
 +		if (IS_ERR(map))
 +			return PTR_ERR(map);
- 
--	np_base = devm_platform_ioremap_resource(pdev, 0);
--	if (IS_ERR(np_base))
--		return PTR_ERR(np_base);
++
 +		chip_scu_np = of_parse_phandle(dev->of_node,
 +						 "airoha,chip-scu", 0);
 +		if (!chip_scu_np)
 +			return -ENODEV;
- 
--	clk_map = devm_regmap_init_mmio(&pdev->dev, np_base, &en7523_clk_regmap_config);
++
 +		chip_scu_base = of_iomap(chip_scu_np, 0);
 +		of_node_put(chip_scu_np);
 +		if (!chip_scu_base)
 +			return -ENOMEM;
-+
+ 
+-	np_base = devm_platform_ioremap_resource(pdev, 0);
+-	if (IS_ERR(np_base))
+-		return PTR_ERR(np_base);
 +		err = devm_add_action_or_reset(dev, en7523_cpu_iounmap,
 +					       chip_scu_base);
 +		if (err)
@@ -612,7 +609,8 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
 +		if (IS_ERR(np_base))
 +			return PTR_ERR(np_base);
 +	}
-+
+ 
+-	clk_map = devm_regmap_init_mmio(&pdev->dev, np_base, &en7523_clk_regmap_config);
 +	clk_map = devm_regmap_init_mmio(dev, np_base,
 +				       &en7523_clk_regmap_config);
  	if (IS_ERR(clk_map))
@@ -642,7 +640,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  }
  
  static int en7523_reset_update(struct reset_controller_dev *rcdev,
-@@ -1470,8 +1809,8 @@ static int en7523_clk_probe(struct platform_device *pdev)
+@@ -1470,8 +1809,8 @@ static int en7523_clk_probe(struct platf
  
  static const struct en_clk_soc_data en7523_data = {
  	.base_clks = en7523_base_clks,
@@ -653,7 +651,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	.rst_map = en7523_rst_map,
  	.rst_ofs = en7581_rst_ofs,
  	.nr_resets = ARRAY_SIZE(en7523_rst_map),
-@@ -1485,6 +1824,7 @@ static const struct en_clk_soc_data en7523_data = {
+@@ -1485,6 +1824,7 @@ static const struct en_clk_soc_data en75
  
  static const struct en_clk_soc_data en7581_data = {
  	.base_clks = en7581_base_clks,
@@ -661,7 +659,7 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	/* We increment num_clocks by 1 to account for additional PCIe clock */
  	.num_clocks = ARRAY_SIZE(en7581_base_clks) + 1,
  	.rst_map = en7581_rst_map,
-@@ -1501,6 +1841,7 @@ static const struct en_clk_soc_data en7581_data = {
+@@ -1501,6 +1841,7 @@ static const struct en_clk_soc_data en75
  static const struct en_clk_soc_data an7583_data = {
  	.probe_child = true,
  	.base_clks = an7583_base_clks,
@@ -669,10 +667,9 @@ diff --git a/drivers/clk/clk-en7523.c b/drivers/clk/clk-en7523.c
  	/* We increment num_clocks by 1 to account for additional PCIe clock */
  	.num_clocks = ARRAY_SIZE(an7583_base_clks) + 1,
  	.rst_map = an7583_rst_map,
-diff --git a/drivers/cpufreq/Kconfig.arm b/drivers/cpufreq/Kconfig.arm
 --- a/drivers/cpufreq/Kconfig.arm
 +++ b/drivers/cpufreq/Kconfig.arm
-@@ -16,13 +16,13 @@ config ARM_ALLWINNER_SUN50I_CPUFREQ_NVMEM
+@@ -16,13 +16,13 @@ config ARM_ALLWINNER_SUN50I_CPUFREQ_NVME
  	  module will be called sun50i-cpufreq-nvmem.
  
  config ARM_AIROHA_SOC_CPUFREQ
@@ -688,7 +685,6 @@ diff --git a/drivers/cpufreq/Kconfig.arm b/drivers/cpufreq/Kconfig.arm
  
  config ARM_APPLE_SOC_CPUFREQ
  	tristate "Apple Silicon SoC CPUFreq support"
-diff --git a/drivers/cpufreq/airoha-cpufreq.c b/drivers/cpufreq/airoha-cpufreq.c
 --- a/drivers/cpufreq/airoha-cpufreq.c
 +++ b/drivers/cpufreq/airoha-cpufreq.c
 @@ -1,24 +1,53 @@
@@ -748,7 +744,7 @@ diff --git a/drivers/cpufreq/airoha-cpufreq.c b/drivers/cpufreq/airoha-cpufreq.c
  static int airoha_cpufreq_config_clks_nop(struct device *dev,
  					  struct opp_table *opp_table,
  					  struct dev_pm_opp *old_opp,
-@@ -29,50 +58,180 @@ static int airoha_cpufreq_config_clks_nop(struct device *dev,
+@@ -29,50 +58,180 @@ static int airoha_cpufreq_config_clks_no
  }
  
  static const char * const airoha_cpufreq_clk_names[] = { "cpu", NULL };
@@ -889,7 +885,12 @@ diff --git a/drivers/cpufreq/airoha-cpufreq.c b/drivers/cpufreq/airoha-cpufreq.c
 -		return dev_err_probe(dev, priv->opp_token, "Failed to set OPP config\n");
 +		return dev_err_probe(dev, priv->opp_token,
 +				     "Failed to set OPP config\n");
-+
+ 
+-	/* Attach PM for OPP */
+-	ret = dev_pm_domain_attach_list(cpu_dev, &attach_data,
+-					&priv->pd_list);
+-	if (ret < 0)
+-		goto clear_opp_config;
 +	num_devs = 0;
 +	if (data->use_pmdomain)
 +		while (airoha_cpufreq_pd_names[num_devs])
@@ -897,12 +898,7 @@ diff --git a/drivers/cpufreq/airoha-cpufreq.c b/drivers/cpufreq/airoha-cpufreq.c
 +
 +	if (num_devs > 0) {
 +		struct device **virt_devs;
- 
--	/* Attach PM for OPP */
--	ret = dev_pm_domain_attach_list(cpu_dev, &attach_data,
--					&priv->pd_list);
--	if (ret < 0)
--		goto clear_opp_config;
++
 +		virt_devs = devm_kcalloc(dev, num_devs, sizeof(*virt_devs),
 +					 GFP_KERNEL);
 +		if (!virt_devs) {
@@ -949,7 +945,7 @@ diff --git a/drivers/cpufreq/airoha-cpufreq.c b/drivers/cpufreq/airoha-cpufreq.c
  	}
  
  	priv->cpufreq_dt = cpufreq_dt;
-@@ -80,23 +239,32 @@ static int airoha_cpufreq_probe(struct platform_device *pdev)
+@@ -80,23 +239,32 @@ static int airoha_cpufreq_probe(struct p
  
  	return 0;
  
@@ -989,7 +985,7 @@ diff --git a/drivers/cpufreq/airoha-cpufreq.c b/drivers/cpufreq/airoha-cpufreq.c
  }
  
  static struct platform_driver airoha_cpufreq_driver = {
-@@ -107,9 +275,50 @@ static struct platform_driver airoha_cpufreq_driver = {
+@@ -107,9 +275,50 @@ static struct platform_driver airoha_cpu
  	},
  };
  
@@ -1042,7 +1038,7 @@ diff --git a/drivers/cpufreq/airoha-cpufreq.c b/drivers/cpufreq/airoha-cpufreq.c
  	{},
  };
  MODULE_DEVICE_TABLE(of, airoha_cpufreq_match_list);
-@@ -133,7 +342,7 @@ static int __init airoha_cpufreq_init(void)
+@@ -133,7 +342,7 @@ static int __init airoha_cpufreq_init(vo
  		return ret;
  
  	cpufreq_pdev = platform_device_register_data(NULL, "airoha-cpufreq",
@@ -1051,10 +1047,9 @@ diff --git a/drivers/cpufreq/airoha-cpufreq.c b/drivers/cpufreq/airoha-cpufreq.c
  	ret = PTR_ERR_OR_ZERO(cpufreq_pdev);
  	if (ret)
  		platform_driver_unregister(&airoha_cpufreq_driver);
-diff --git a/drivers/cpufreq/cpufreq-dt-platdev.c b/drivers/cpufreq/cpufreq-dt-platdev.c
 --- a/drivers/cpufreq/cpufreq-dt-platdev.c
 +++ b/drivers/cpufreq/cpufreq-dt-platdev.c
-@@ -106,6 +106,7 @@ static const struct of_device_id allowlist[] __initconst = {
+@@ -106,6 +106,7 @@ static const struct of_device_id allowli
  static const struct of_device_id blocklist[] __initconst = {
  	{ .compatible = "airoha,an7583", },
  	{ .compatible = "airoha,en7581", },
@@ -1062,7 +1057,6 @@ diff --git a/drivers/cpufreq/cpufreq-dt-platdev.c b/drivers/cpufreq/cpufreq-dt-p
  
  	{ .compatible = "allwinner,sun50i-a100" },
  	{ .compatible = "allwinner,sun50i-h6", },
-diff --git a/drivers/pmdomain/mediatek/airoha-cpu-pmdomain.c b/drivers/pmdomain/mediatek/airoha-cpu-pmdomain.c
 --- a/drivers/pmdomain/mediatek/airoha-cpu-pmdomain.c
 +++ b/drivers/pmdomain/mediatek/airoha-cpu-pmdomain.c
 @@ -3,43 +3,206 @@
@@ -1284,7 +1278,7 @@ diff --git a/drivers/pmdomain/mediatek/airoha-cpu-pmdomain.c b/drivers/pmdomain/
  static int airoha_cpu_pmdomain_clk_is_enabled(struct clk_hw *hw)
  {
  	return true;
-@@ -51,18 +214,157 @@ static const struct clk_ops airoha_cpu_pmdomain_clk_ops = {
+@@ -51,18 +214,157 @@ static const struct clk_ops airoha_cpu_p
  	.determine_rate = airoha_cpu_pmdomain_clk_determine_rate,
  };
  
@@ -1445,7 +1439,7 @@ diff --git a/drivers/pmdomain/mediatek/airoha-cpu-pmdomain.c b/drivers/pmdomain/
  static int airoha_cpu_pmdomain_probe(struct platform_device *pdev)
  {
  	struct airoha_cpu_pmdomain_priv *priv;
-@@ -70,18 +372,48 @@ static int airoha_cpu_pmdomain_probe(struct platform_device *pdev)
+@@ -70,18 +372,48 @@ static int airoha_cpu_pmdomain_probe(str
  	const struct clk_init_data init = {
  		.name = "cpu",
  		.ops = &airoha_cpu_pmdomain_clk_ops,
@@ -1496,7 +1490,7 @@ diff --git a/drivers/pmdomain/mediatek/airoha-cpu-pmdomain.c b/drivers/pmdomain/
  	ret = devm_clk_hw_register(dev, &priv->hw);
  	if (ret)
  		return ret;
-@@ -106,12 +438,10 @@ static int airoha_cpu_pmdomain_probe(struct platform_device *pdev)
+@@ -106,12 +438,10 @@ static int airoha_cpu_pmdomain_probe(str
  		goto err_add_provider;
  
  	platform_set_drvdata(pdev, priv);
@@ -1509,7 +1503,7 @@ diff --git a/drivers/pmdomain/mediatek/airoha-cpu-pmdomain.c b/drivers/pmdomain/
  	return ret;
  }
  
-@@ -123,9 +453,26 @@ static void airoha_cpu_pmdomain_remove(struct platform_device *pdev)
+@@ -123,9 +453,26 @@ static void airoha_cpu_pmdomain_remove(s
  	pm_genpd_remove(&priv->pd);
  }
  
@@ -1538,7 +1532,6 @@ diff --git a/drivers/pmdomain/mediatek/airoha-cpu-pmdomain.c b/drivers/pmdomain/
  	{ },
  };
  MODULE_DEVICE_TABLE(of, airoha_cpu_pmdomain_of_match);
-diff --git a/include/dt-bindings/clock/en7523-clk.h b/include/dt-bindings/clock/en7523-clk.h
 --- a/include/dt-bindings/clock/en7523-clk.h
 +++ b/include/dt-bindings/clock/en7523-clk.h
 @@ -11,6 +11,7 @@
@@ -1549,8 +1542,6 @@ diff --git a/include/dt-bindings/clock/en7523-clk.h b/include/dt-bindings/clock/
  
  #define EN7581_CLK_EMMC		8
  
-diff --git a/include/dt-bindings/soc/airoha,soc-variant.h b/include/dt-bindings/soc/airoha,soc-variant.h
-new file mode 100644
 --- /dev/null
 +++ b/include/dt-bindings/soc/airoha,soc-variant.h
 @@ -0,0 +1,19 @@
@@ -1574,8 +1565,6 @@ new file mode 100644
 +
 +#endif /* __DT_BINDINGS_AIROHA_SOC_VARIANT_H */
 \ No newline at end of file
-diff --git a/include/linux/soc/airoha/pkgids.h b/include/linux/soc/airoha/pkgids.h
-new file mode 100644
 --- /dev/null
 +++ b/include/linux/soc/airoha/pkgids.h
 @@ -0,0 +1,374 @@
@@ -1953,4 +1942,3 @@ new file mode 100644
 +}
 +
 +#endif
-

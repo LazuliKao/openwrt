@@ -9,10 +9,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.h |  2 ++
  2 files changed, 29 insertions(+), 15 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1337,33 +1337,43 @@ static void gpon_cb_set_overhead(void *hw_priv,
+@@ -1337,33 +1337,43 @@ static void gpon_cb_set_overhead(void *h
  {
  	struct xpon_priv *priv = hw_priv;
  	u32 prmbl, pre_dly;
@@ -71,7 +70,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	/* G_PLOu_PRMBL_TYPE1_2: t1 in upper 16 bits, t2 in lower 16 bits */
  	prmbl = ((u32)t1_pbits << 16) | t2_pbits;
-@@ -3708,6 +3718,7 @@ static const struct airoha_xpon_match_data en751221_xpon_data = {
+@@ -3708,6 +3718,7 @@ static const struct airoha_xpon_match_da
  	.wan_mode_mask = EN751221_SCU_WAN_MODE_MASK,
  	.gpon_fine_delay = 0x1c,
  	.gpon_rsp_time_activation = GPON_RSP_TIME_ACT_EN751221,
@@ -79,7 +78,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.mac_irq_via_eth = true,
  	.prepare_before_mmio = true,
  };
-@@ -3717,6 +3728,7 @@ static const struct airoha_xpon_match_data en751221_gpon_data = {
+@@ -3717,6 +3728,7 @@ static const struct airoha_xpon_match_da
  	.wan_mode_mask = EN751221_SCU_WAN_MODE_MASK,
  	.gpon_fine_delay = 0x1c,
  	.gpon_rsp_time_activation = GPON_RSP_TIME_ACT_EN751221,
@@ -87,7 +86,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	.mac_irq_via_eth = true,
  	.prepare_before_mmio = true,
  };
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/airoha/airoha_xpon.h
 --- a/drivers/net/ethernet/airoha/airoha_xpon.h
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.h
 @@ -35,6 +35,7 @@ struct airoha_xpon_match_data {
@@ -106,4 +104,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.h b/drivers/net/ethernet/ai
  
  
  #define EPON_MAX_LLID		8
-

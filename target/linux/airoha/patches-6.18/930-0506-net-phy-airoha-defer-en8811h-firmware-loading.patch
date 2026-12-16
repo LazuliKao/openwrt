@@ -13,7 +13,7 @@ probe reason, since request_firmware_direct() suppresses its own warning.
 
 --- a/drivers/net/phy/airoha/en8811h.c
 +++ b/drivers/net/phy/airoha/en8811h.c
-@@ -474,11 +474,15 @@ static int en8811h_load_firmware(struct phy_device *phydev)
+@@ -470,11 +470,15 @@ static int en8811h_load_firmware(struct
  
  	ret = request_firmware_direct(&fw1, EN8811H_MD32_DM, dev);
  	if (ret < 0)
@@ -32,7 +32,7 @@ probe reason, since request_firmware_direct() suppresses its own warning.
  
  	ret = air_buckpbus_reg_write(phydev, EN8811H_FW_CTRL_1,
  				     EN8811H_FW_CTRL_1_START);
-@@ -521,8 +525,6 @@ static int en8811h_load_firmware(struct phy_device *phydev)
+@@ -514,8 +518,6 @@ static int en8811h_load_firmware(struct
  
  en8811h_load_firmware_out:
  	release_firmware(fw2);

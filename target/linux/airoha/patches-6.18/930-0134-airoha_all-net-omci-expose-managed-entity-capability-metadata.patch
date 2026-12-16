@@ -20,10 +20,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/me.h    |   9 ++
  3 files changed, 587 insertions(+), 7 deletions(-)
 
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
-@@ -111,6 +111,37 @@ static bool omci_agent_result_can_be_faked(u8 result)
+@@ -111,6 +111,37 @@ static bool omci_agent_result_can_be_fak
  #define OMCI_TABLE_SNAPSHOT_TIMEOUT		(60 * HZ)
  #define OMCI_BASELINE_TABLE_FRAGMENT_LEN	29
  
@@ -61,7 +60,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  #define OMCI_ONU_G_DYING_GASP_ALARM	7
  #define OMCI_ALARM_BITMAP_LEN		28
  #define OMCI_ALARM_SEQUENCE_OFFSET	(8 + OMCI_ALARM_BITMAP_LEN)
-@@ -1466,6 +1497,20 @@ static void omci_agent_reset_table_snapshot_locked(struct omci_agent *agent)
+@@ -1466,6 +1497,20 @@ static void omci_agent_reset_table_snaps
  	agent->table_snapshot_mask = 0;
  }
  
@@ -82,7 +81,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  static int omci_agent_build_me_type_table_locked(struct omci_device *odev,
  						 u8 **table,
  						 size_t *table_len)
-@@ -1581,13 +1626,8 @@ static u8 omci_agent_get_omci_table_locked(struct omci_device *odev,
+@@ -1581,13 +1626,8 @@ static u8 omci_agent_get_omci_table_lock
  	if (ret)
  		return OMCI_RESULT_PROCESSING_ERROR;
  
@@ -98,7 +97,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  
  	memset(response_content, 0, response_capacity);
  	response_content[0] = OMCI_RESULT_SUCCESS;
-@@ -1597,6 +1637,413 @@ static u8 omci_agent_get_omci_table_locked(struct omci_device *odev,
+@@ -1597,6 +1637,413 @@ static u8 omci_agent_get_omci_table_lock
  	return OMCI_RESULT_SUCCESS;
  }
  
@@ -512,7 +511,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  static u8 omci_agent_get_next_locked(struct omci_device *odev,
  				     u16 class_id, u16 entity_id,
  				     u8 device_id, const u8 *content,
-@@ -2713,6 +3160,12 @@ static u8 omci_agent_get_locked(struct omci_device *odev, u16 class_id,
+@@ -2713,6 +3160,12 @@ static u8 omci_agent_get_locked(struct o
  							response_content,
  							response_capacity,
  							response_len);
@@ -525,10 +524,9 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  
  	if (omci_agent_get_uses_ani_g_telemetry(class_id, entity_id, mask) &&
  	    odev->ops && odev->ops->get_telemetry)
-diff --git a/net/omci/me.c b/net/omci/me.c
 --- a/net/omci/me.c
 +++ b/net/omci/me.c
-@@ -539,6 +539,29 @@ static const struct omci_attr_desc omci_omci_attrs[] = {
+@@ -539,6 +539,29 @@ static const struct omci_attr_desc omci_
  	OMCI_ATTR(14, 4, 4, OMCI_R),
  };
  
@@ -558,7 +556,7 @@ diff --git a/net/omci/me.c b/net/omci/me.c
  #define STANDARD_ACTIONS (OMCI_ME_ACTION_GET | OMCI_ME_ACTION_SET)
  #define OLT_CREATED_ACTIONS (OMCI_ME_ACTION_CREATE | OMCI_ME_ACTION_DELETE | \
  			     OMCI_ME_ACTION_GET | OMCI_ME_ACTION_SET)
-@@ -608,6 +631,18 @@ static const struct omci_me_desc omci_me_descs[] = {
+@@ -608,6 +631,18 @@ static const struct omci_me_desc omci_me
  		      GENMASK(15, 14), 0, 8,
  		      OMCI_CLASS_CATEGORY_MANAGEMENT, OMCI_CLASS_SUPPORT_NATIVE,
  		      omci_omci_attrs),
@@ -577,7 +575,7 @@ diff --git a/net/omci/me.c b/net/omci/me.c
  	STANDARD_DESC(OMCI_CLASS_VEIP, "Virtual Ethernet interface point",
  		      STANDARD_ACTIONS, OMCI_ME_F_ONU_CREATED | OMCI_ME_F_DATAPATH,
  		      GENMASK(15, 11), GENMASK(15, 11), 31,
-@@ -940,6 +975,89 @@ int omci_me_encode_attributes(const struct omci_me_desc *desc,
+@@ -940,6 +975,89 @@ int omci_me_encode_attributes(const stru
  	return encoded ? 0 : -ENOSPC;
  }
  
@@ -667,7 +665,6 @@ diff --git a/net/omci/me.c b/net/omci/me.c
  const char *omci_me_class_name(u16 class_id)
  {
  	unsigned int i;
-diff --git a/net/omci/me.h b/net/omci/me.h
 --- a/net/omci/me.h
 +++ b/net/omci/me.h
 @@ -32,6 +32,8 @@ struct omci_mib_object;
@@ -679,7 +676,7 @@ diff --git a/net/omci/me.h b/net/omci/me.h
  #define OMCI_CLASS_VEIP		329
  
  #define OMCI_CLASS_HUAWEI_FLOW_MAPPING	350
-@@ -121,5 +123,12 @@ int omci_me_class_get(struct omci_device *odev, u16 class_id,
+@@ -121,5 +123,12 @@ int omci_me_class_get(struct omci_device
  		      struct omci_me_class *class);
  int omci_me_class_next(struct omci_device *odev, u32 index,
  		       struct omci_me_class *class, u32 *next_index);
@@ -692,4 +689,3 @@ diff --git a/net/omci/me.h b/net/omci/me.h
 +unsigned int omci_me_attr_count(const struct omci_agent *agent);
  
  #endif /* _NET_OMCI_ME_H */
-

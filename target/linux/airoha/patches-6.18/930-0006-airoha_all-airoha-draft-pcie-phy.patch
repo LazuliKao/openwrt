@@ -8,7 +8,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/phy/airoha/phy-airoha-pcie.c | 182 +++++++++++++++++++++++++++++++----
  1 file changed, 162 insertions(+), 20 deletions(-)
 
-diff --git a/drivers/phy/airoha/phy-airoha-pcie.c b/drivers/phy/airoha/phy-airoha-pcie.c
 --- a/drivers/phy/airoha/phy-airoha-pcie.c
 +++ b/drivers/phy/airoha/phy-airoha-pcie.c
 @@ -7,16 +7,19 @@
@@ -69,7 +68,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-pcie.c b/drivers/phy/airoha/phy-airoh
  static void airoha_phy_clear_bits(void __iomem *reg, u32 mask)
  {
  	u32 val = readl(reg) & ~mask;
-@@ -1206,22 +1226,9 @@ static int airoha_pcie_phy_exit(struct phy *phy)
+@@ -1206,22 +1226,9 @@ static int airoha_pcie_phy_exit(struct p
  	return 0;
  }
  
@@ -93,7 +92,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-pcie.c b/drivers/phy/airoha/phy-airoh
  	pcie_phy->csr_2l = devm_platform_ioremap_resource_byname(pdev, "csr-2l");
  	if (IS_ERR(pcie_phy->csr_2l))
  		return dev_err_probe(dev, PTR_ERR(pcie_phy->csr_2l),
-@@ -1237,11 +1244,6 @@ static int airoha_pcie_phy_probe(struct platform_device *pdev)
+@@ -1237,11 +1244,6 @@ static int airoha_pcie_phy_probe(struct
  		return dev_err_probe(dev, PTR_ERR(pcie_phy->pma1),
  				     "Failed to map phy-pma1 base\n");
  
@@ -105,7 +104,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-pcie.c b/drivers/phy/airoha/phy-airoh
  	pcie_phy->p0_xr_dtime =
  		devm_platform_ioremap_resource_byname(pdev, "p0-xr-dtime");
  	if (IS_ERR(pcie_phy->p0_xr_dtime))
-@@ -1259,6 +1261,145 @@ static int airoha_pcie_phy_probe(struct platform_device *pdev)
+@@ -1259,6 +1261,145 @@ static int airoha_pcie_phy_probe(struct
  		return dev_err_probe(dev, PTR_ERR(pcie_phy->rx_aeq),
  				     "Failed to map Rx AEQ base\n");
  
@@ -251,7 +250,7 @@ diff --git a/drivers/phy/airoha/phy-airoha-pcie.c b/drivers/phy/airoha/phy-airoh
  	pcie_phy->dev = dev;
  	phy_set_drvdata(pcie_phy->phy, pcie_phy);
  
-@@ -1271,7 +1412,8 @@ static int airoha_pcie_phy_probe(struct platform_device *pdev)
+@@ -1271,7 +1412,8 @@ static int airoha_pcie_phy_probe(struct
  }
  
  static const struct of_device_id airoha_pcie_phy_of_match[] = {
@@ -261,4 +260,3 @@ diff --git a/drivers/phy/airoha/phy-airoha-pcie.c b/drivers/phy/airoha/phy-airoh
  	{ /* sentinel */ }
  };
  MODULE_DEVICE_TABLE(of, airoha_pcie_phy_of_match);
-

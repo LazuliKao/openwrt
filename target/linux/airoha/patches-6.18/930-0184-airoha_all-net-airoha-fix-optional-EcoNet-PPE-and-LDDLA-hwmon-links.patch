@@ -9,7 +9,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  include/linux/soc/airoha/airoha_offload.h | 13 +++++++++++++
  2 files changed, 14 insertions(+)
 
-diff --git a/drivers/net/phy/airoha/Kconfig b/drivers/net/phy/airoha/Kconfig
 --- a/drivers/net/phy/airoha/Kconfig
 +++ b/drivers/net/phy/airoha/Kconfig
 @@ -1,5 +1,6 @@
@@ -19,10 +18,9 @@ diff --git a/drivers/net/phy/airoha/Kconfig b/drivers/net/phy/airoha/Kconfig
  	select PHY_COMMON_PROPS
  	default n
  	help
-diff --git a/include/linux/soc/airoha/airoha_offload.h b/include/linux/soc/airoha/airoha_offload.h
 --- a/include/linux/soc/airoha/airoha_offload.h
 +++ b/include/linux/soc/airoha/airoha_offload.h
-@@ -75,11 +75,24 @@ static inline int airoha_ppe_dev_setup_tc(struct airoha_ppe_dev *dev,
+@@ -75,11 +75,24 @@ static inline int airoha_ppe_dev_setup_t
  	return dev->ops.setup_tc(dev, netdev, type, type_data);
  }
  
@@ -47,4 +45,3 @@ diff --git a/include/linux/soc/airoha/airoha_offload.h b/include/linux/soc/airoh
  static inline struct airoha_ppe_dev *airoha_ppe_get_dev(struct device *dev)
  {
  	return NULL;
-

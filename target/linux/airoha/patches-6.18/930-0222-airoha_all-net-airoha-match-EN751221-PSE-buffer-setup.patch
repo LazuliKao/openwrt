@@ -8,10 +8,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.c | 16 ++++++----------
  1 file changed, 6 insertions(+), 10 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -935,10 +935,7 @@ static int econet_init_hw_fwd(struct econet_qdma *qdma)
+@@ -935,10 +935,7 @@ static int econet_init_hw_fwd(struct eco
  	return ret;
  }
  
@@ -22,7 +21,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  #define EN751221_TX_RATE_METER_EN	BIT(31)
  #define EN751221_TX_RATE_METER_DIV_MASK	GENMASK(17, 16)
-@@ -955,15 +952,14 @@ static void econet_init_en751221_qdma(struct econet_qdma *qdma)
+@@ -955,15 +952,14 @@ static void econet_init_en751221_qdma(st
  	u32 total_max, channel_max, queue_max;
  	u32 physical_size, val;
  
@@ -44,4 +43,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  		econet_wreg(val, &qdma->regs->buf_usage_cfg);
  	}
  
-

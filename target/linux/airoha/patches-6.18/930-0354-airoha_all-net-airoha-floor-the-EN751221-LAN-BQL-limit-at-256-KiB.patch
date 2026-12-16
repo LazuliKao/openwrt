@@ -20,10 +20,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 18 ++++++++++++++++++
  1 file changed, 18 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -9112,6 +9112,24 @@ static int airoha_register_gdm_devices(struct airoha_eth *eth)
+@@ -9112,6 +9112,24 @@ static int airoha_register_gdm_devices(s
  			err = register_netdev(netdev_from_priv(dev));
  			if (err)
  				return err;
@@ -48,4 +47,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		}
  	}
  
-

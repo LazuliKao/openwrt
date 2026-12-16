@@ -28,8 +28,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_regs.h          |   9 ++
  4 files changed, 232 insertions(+), 17 deletions(-)
 
-diff --git a/Documentation/networking/device_drivers/ethernet/airoha/fe-interrupts.rst b/Documentation/networking/device_drivers/ethernet/airoha/fe-interrupts.rst
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/networking/device_drivers/ethernet/airoha/fe-interrupts.rst
 @@ -0,0 +1,58 @@
@@ -91,10 +89,9 @@ new file mode 100644
 +retirement and interface stop/start with TSO enabled and disabled. Check the
 +FE counters together with PDMA indices, BQL inflight bytes and kernel logs.
 +Do not infer successful recovery or TSO segmentation from IRQ counts alone.
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -6697,10 +6697,107 @@ static void airoha_fe_pse_init(struct airoha_eth *eth)
+@@ -6697,10 +6697,107 @@ static void airoha_fe_pse_init(struct ai
  		airoha_fe_wr(eth, AN7552_PSE_SHARE_USED_THD, 0x01e001f4);
  }
  
@@ -202,7 +199,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	/*
  	 * The EN7528 SCU assigns the shared GDMP SRAM to the FE before the
  	 * Ethernet driver probes. Increase the PSE free-queue pool to use that
-@@ -6918,14 +7015,6 @@ static int airoha_fe_init(struct airoha_eth *eth)
+@@ -6918,14 +7015,6 @@ static int airoha_fe_init(struct airoha_
  		airoha_fe_set(eth, REG_MC_VLAN_EN, MC_VLAN_EN_MASK);
  	}
  
@@ -217,7 +214,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	if (airoha_is(eth, airoha_an7552))
  		return 0;
  	return airoha_fe_mc_vlan_clear(eth);
-@@ -8496,6 +8585,57 @@ static int airoha_xpon_xmit_oam(struct net_device *netdev, struct sk_buff *skb,
+@@ -8496,6 +8585,57 @@ static int airoha_xpon_xmit_oam(struct n
  	return ret == NETDEV_TX_BUSY ? -EBUSY : 0;
  }
  
@@ -275,7 +272,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static void airoha_ethtool_get_mac_stats(struct net_device *netdev,
  					 struct ethtool_eth_mac_stats *stats)
  {
-@@ -9542,6 +9682,9 @@ static const struct net_device_ops airoha_netdev_ops = {
+@@ -9542,6 +9682,9 @@ static const struct net_device_ops airoh
  
  static const struct ethtool_ops airoha_ethtool_ops = {
  	.get_drvinfo		= airoha_eth_get_drvinfo,
@@ -285,7 +282,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	.get_eth_mac_stats	= airoha_ethtool_get_mac_stats,
  	.get_rmon_stats		= airoha_ethtool_get_rmon_stats,
  	.get_link_ksettings	= airoha_ethtool_get_link_ksettings,
-@@ -10143,6 +10286,7 @@ static void airoha_eth_cleanup(struct airoha_eth *eth)
+@@ -10143,6 +10286,7 @@ static void airoha_eth_cleanup(struct ai
  {
  	int i;
  
@@ -293,7 +290,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	airoha_wed_exit();
  	if (test_and_clear_bit(DEV_STATE_NAPI_STARTED, &eth->state)) {
  		for (i = 0; i < AIROHA_MAX_NUM_QDMA; i++) {
-@@ -10687,6 +10831,7 @@ const struct airoha_eth_soc_data econet_en7528_soc_data = {
+@@ -10687,6 +10831,7 @@ const struct airoha_eth_soc_data econet_
  
  const struct airoha_eth_soc_data econet_en7580_soc_data = {
  	.version = econet_en7580,
@@ -301,7 +298,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	.xpon_ops = &en7580_xpon_ops,
  	.num_ppe = 1,
  	.tx_ring = 8,
-@@ -10710,6 +10855,7 @@ const struct airoha_eth_soc_data econet_en7580_soc_data = {
+@@ -10710,6 +10855,7 @@ const struct airoha_eth_soc_data econet_
  
  const struct airoha_eth_soc_data airoha_en7581_soc_data = {
  	.version = airoha_en7581,
@@ -309,7 +306,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	.xsi_rsts_names = en7581_xsi_rsts_names,
  	.num_xsi_rsts = ARRAY_SIZE(en7581_xsi_rsts_names),
  	.num_ppe = 2,
-@@ -10731,6 +10877,7 @@ const struct airoha_eth_soc_data airoha_en7581_soc_data = {
+@@ -10731,6 +10877,7 @@ const struct airoha_eth_soc_data airoha_
  
  const struct airoha_eth_soc_data airoha_an7583_soc_data = {
  	.version = airoha_an7583,
@@ -317,7 +314,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	.xsi_rsts_names = an7583_xsi_rsts_names,
  	.num_xsi_rsts = ARRAY_SIZE(an7583_xsi_rsts_names),
  	.num_ppe = 1,
-@@ -10752,6 +10899,7 @@ const struct airoha_eth_soc_data airoha_an7583_soc_data = {
+@@ -10752,6 +10899,7 @@ const struct airoha_eth_soc_data airoha_
  
  const struct airoha_eth_soc_data airoha_en7523_soc_data = {
  	.version = airoha_en7523,
@@ -325,7 +322,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	.xpon_ops = &airoha_xpon_ops,
  	.xsi_rsts_names = en7523_xsi_rsts_names,
  	.num_xsi_rsts = ARRAY_SIZE(en7523_xsi_rsts_names),
-@@ -10777,6 +10925,7 @@ const struct airoha_eth_soc_data airoha_en7523_soc_data = {
+@@ -10777,6 +10925,7 @@ const struct airoha_eth_soc_data airoha_
  
  static const struct airoha_eth_soc_data an7552_soc_data = {
  	.version = airoha_an7552,
@@ -333,7 +330,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	.xpon_ops = &airoha_xpon_ops,
  	// .xsi_rsts_names = en7523_xsi_rsts_names,
  	// .num_xsi_rsts = ARRAY_SIZE(en7523_xsi_rsts_names),
-@@ -10820,6 +10969,8 @@ static int airoha_eth_probe(struct platform_device *pdev)
+@@ -10820,6 +10969,8 @@ static int airoha_eth_probe(struct platf
  
  	eth->dev = &pdev->dev;
  	eth->soc = soc;
@@ -342,7 +339,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	/* fe.c: EN7580 retires the GDM2 channels, every other SoC drops them */
  	eth->channel_retire = airoha_is(eth, econet_en7580);
  	eth->ppe_host_ops = &airoha_ppe_host_ops;
-@@ -10936,16 +11087,9 @@ static int airoha_eth_probe(struct platform_device *pdev)
+@@ -10936,16 +11087,9 @@ static int airoha_eth_probe(struct platf
  	if (err)
  		goto error;
  
@@ -361,7 +358,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	for (i = 0; ; i++) {
  		struct device_node *wed_np;
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -1324,6 +1324,7 @@ struct airoha_eth_soc_data {
@@ -382,7 +378,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  
  	struct airoha_qdma qdma[AIROHA_MAX_NUM_QDMA];
  	struct airoha_gdm_port **ports;
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -90,6 +90,7 @@
@@ -409,4 +404,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  #define REG_FE_INT_ENABLE		0x000C
  #define REG_FE_FOE_TS			0x0010
  
-

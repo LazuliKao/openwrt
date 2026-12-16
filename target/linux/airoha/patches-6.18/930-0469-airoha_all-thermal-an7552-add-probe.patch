@@ -9,10 +9,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/thermal/airoha_thermal.c     | 234 ++++++++++++++++++++++++++++++++++-
  2 files changed, 236 insertions(+), 8 deletions(-)
 
-diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7552.dtsi
 --- a/arch/arm/boot/dts/airoha/an7552.dtsi
 +++ b/arch/arm/boot/dts/airoha/an7552.dtsi
-@@ -467,20 +467,20 @@ pcie1_slot1: pcie@1,0 {
+@@ -467,20 +467,20 @@
  		};
  	};
  
@@ -38,7 +37,6 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  			trips {
  				cpu_passive: cpu-passive {
  					temperature = <105000>;
-diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
 --- a/drivers/thermal/airoha_thermal.c
 +++ b/drivers/thermal/airoha_thermal.c
 @@ -25,16 +25,28 @@
@@ -94,7 +92,7 @@ diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
  };
  
  struct airoha_thermal_soc_data {
-@@ -673,6 +692,206 @@ static int en7581_thermal_post_probe(struct platform_device *pdev)
+@@ -673,6 +692,206 @@ static int en7581_thermal_post_probe(str
  	return 0;
  }
  
@@ -301,7 +299,7 @@ diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
  static int an7583_thermal_read_diode(struct airoha_thermal_priv *priv,
  				     int sensor_idx, int diode, int *val)
  {
-@@ -933,6 +1152,14 @@ static const struct airoha_thermal_soc_data en7581_data = {
+@@ -933,6 +1152,14 @@ static const struct airoha_thermal_soc_d
  	.post_probe = &en7581_thermal_post_probe,
  };
  
@@ -316,7 +314,7 @@ diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
  static const struct airoha_thermal_soc_data an7583_data = {
  	.sensors = an7583_zone_sensors,
  	.num_sensors = AN7583_NUM_SENSOR,
-@@ -951,6 +1178,7 @@ static const struct airoha_thermal_soc_data en7523_data = {
+@@ -951,6 +1178,7 @@ static const struct airoha_thermal_soc_d
  };
  
  static const struct of_device_id airoha_thermal_match[] = {
@@ -324,4 +322,3 @@ diff --git a/drivers/thermal/airoha_thermal.c b/drivers/thermal/airoha_thermal.c
  	{ .compatible = "airoha,en7581-thermal", .data = &en7581_data },
  	{ .compatible = "airoha,an7583-thermal", .data = &an7583_data },
  	{ .compatible = "airoha,en7523-thermal", .data = &en7523_data },
-

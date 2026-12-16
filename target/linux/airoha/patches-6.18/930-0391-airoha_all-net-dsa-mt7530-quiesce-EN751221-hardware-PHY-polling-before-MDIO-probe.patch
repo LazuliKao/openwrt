@@ -39,7 +39,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/dsa/mt7530.h      |  4 ++++
  2 files changed, 29 insertions(+)
 
-diff --git a/drivers/net/dsa/mt7530-mmio.c b/drivers/net/dsa/mt7530-mmio.c
 --- a/drivers/net/dsa/mt7530-mmio.c
 +++ b/drivers/net/dsa/mt7530-mmio.c
 @@ -11,6 +11,24 @@
@@ -67,7 +66,7 @@ diff --git a/drivers/net/dsa/mt7530-mmio.c b/drivers/net/dsa/mt7530-mmio.c
  static const struct of_device_id mt7988_of_match[] = {
  	{ .compatible = "airoha,en7523-switch", .data = &mt753x_table[ID_EN7523], },
  	{ .compatible = "airoha,an7583-switch", .data = &mt753x_table[ID_AN7583], },
-@@ -80,6 +98,13 @@ mt7988_probe(struct platform_device *pdev)
+@@ -80,6 +98,13 @@ mt7988_probe(struct platform_device *pde
  
  		usleep_range(20, 50);
  
@@ -81,7 +80,6 @@ diff --git a/drivers/net/dsa/mt7530-mmio.c b/drivers/net/dsa/mt7530-mmio.c
  		ret = mt7530_setup_mdio(priv);
  		if (ret)
  			return ret;
-diff --git a/drivers/net/dsa/mt7530.h b/drivers/net/dsa/mt7530.h
 --- a/drivers/net/dsa/mt7530.h
 +++ b/drivers/net/dsa/mt7530.h
 @@ -37,6 +37,10 @@ enum mt753x_id {
@@ -95,4 +93,3 @@ diff --git a/drivers/net/dsa/mt7530.h b/drivers/net/dsa/mt7530.h
  /* Register for ARL global control */
  #define MT753X_AGC			0xc
  #define  LOCAL_EN			BIT(7)
-

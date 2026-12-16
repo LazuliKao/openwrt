@@ -24,10 +24,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 40 ++++++++++++++++++++++++++++---
  1 file changed, 37 insertions(+), 3 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -568,6 +568,12 @@ static void airoha_xpon_phy_stop(struct device *dev, struct phy *phy,
+@@ -568,6 +568,12 @@ static void airoha_xpon_phy_stop(struct
  
  /* TO1 timer: 10 seconds in O3/O4 without Ranging_Time → return to O2 */
  #define GPON_TO1_MS		10000
@@ -50,7 +49,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  };
  
  static int airoha_xpon_frontend_set_mode(struct xpon_priv *priv)
-@@ -2388,6 +2397,7 @@ static void gpon_cb_state_changed(void *hw_priv, enum gpon_state state)
+@@ -2388,6 +2397,7 @@ static void gpon_cb_state_changed(void *
  			mod_timer(&priv->ber_timer,
  				  jiffies +
  				  msecs_to_jiffies(priv->ber_interval_ms));
@@ -58,7 +57,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		dev_info(priv->dev, "GPON O5: operational, ONU-ID=%u\n",
  			 ploam_get_onu_id(priv->ploam));
  		break;
-@@ -2753,14 +2763,38 @@ static void gpon_to1_work_fn(struct work_struct *work)
+@@ -2753,14 +2763,38 @@ static void gpon_to1_work_fn(struct work
  	 * processing, so Upstream_Overhead cannot re-enter O3 in the middle
  	 * of the O3/O4 -> O2 transition.
  	 */
@@ -100,4 +99,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  /* TO2: O6 timeout — no Popup received within 100 ms → full disable */
-

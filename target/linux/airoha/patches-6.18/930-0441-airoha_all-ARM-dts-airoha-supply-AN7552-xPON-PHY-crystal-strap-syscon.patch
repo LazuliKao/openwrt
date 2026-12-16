@@ -14,10 +14,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  arch/arm/boot/dts/airoha/an7552.dtsi | 1 +
  1 file changed, 1 insertion(+)
 
-diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7552.dtsi
 --- a/arch/arm/boot/dts/airoha/an7552.dtsi
 +++ b/arch/arm/boot/dts/airoha/an7552.dtsi
-@@ -548,6 +548,7 @@ xpon_phy: phy@1faf0000 {
+@@ -548,6 +548,7 @@
  		reset-names = "phy";
  
  		airoha,scu = <&scuclk>;
@@ -25,4 +24,3 @@ diff --git a/arch/arm/boot/dts/airoha/an7552.dtsi b/arch/arm/boot/dts/airoha/an7
  		tx-disable-gpios = <&pinctrl 14 GPIO_ACTIVE_HIGH>;
  
  		#phy-cells = <0>;
-

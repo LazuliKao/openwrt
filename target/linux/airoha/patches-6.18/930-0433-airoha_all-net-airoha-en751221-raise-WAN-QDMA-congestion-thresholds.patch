@@ -28,10 +28,9 @@ Signed-off-by: Cristian Papa <pcristian292@gmail.com>
  drivers/net/ethernet/airoha/airoha_eth.c | 19 ++++++++++++++++---
  1 file changed, 16 insertions(+), 3 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -1633,11 +1633,24 @@ static void econet_init_en751221_qdma(struct airoha_qdma_mips *qdma)
+@@ -1633,11 +1633,24 @@ static void econet_init_en751221_qdma(st
  		queue_max = 204;
  	} else if (qdma->fwd_buf_size == 2048 && qdma->qdma->id == 1 &&
  		   qdma->num_fwd_descs == 4096) {
@@ -59,4 +58,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	}
  
  	airoha_wr((void __iomem *)&qdma->regs->tx_congest_thr, 0,
-

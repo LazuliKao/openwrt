@@ -15,7 +15,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/identity.c |  10 ++-
  2 files changed, 247 insertions(+), 12 deletions(-)
 
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
 @@ -9,7 +9,10 @@
@@ -37,7 +36,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  #define OMCI_MSG_TYPE_GET_CURRENT_DATA	28
  #define OMCI_MSG_TYPE_SET_TABLE	29
  
-@@ -80,6 +84,23 @@ static bool omci_agent_result_can_be_faked(u8 result)
+@@ -80,6 +84,23 @@ static bool omci_agent_result_can_be_fak
  #define OMCI_CLASS_TRAFFIC_SCHEDULER	278
  #define OMCI_CLASS_VEIP		329
  
@@ -61,7 +60,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  #define OMCI_VLAN_FILTER_LIST_MASK	0x8000
  #define OMCI_VLAN_FILTER_FORWARD_MASK	0x4000
  #define OMCI_VLAN_FILTER_COUNT_MASK	0x2000
-@@ -1081,7 +1102,9 @@ static int omci_agent_populate_defaults(struct omci_agent *agent)
+@@ -1081,7 +1102,9 @@ static int omci_agent_populate_defaults(
  				   sizeof(data));
  	if (ret)
  		return ret;
@@ -72,7 +71,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  				   sizeof(data));
  	if (ret)
  		return ret;
-@@ -1369,13 +1392,117 @@ static u8 omci_agent_delete_locked(struct omci_device *odev, u16 class_id,
+@@ -1369,13 +1392,117 @@ static u8 omci_agent_delete_locked(struc
  	return OMCI_RESULT_SUCCESS;
  }
  
@@ -191,7 +190,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	object = omci_get_or_create_locked(agent, class_id, entity_id,
  					   agent->permissive ||
  					   agent->fake_omci);
-@@ -1388,6 +1515,95 @@ static u8 omci_agent_get_locked(struct omci_agent *agent, u16 class_id,
+@@ -1388,6 +1515,95 @@ static u8 omci_agent_get_locked(struct o
  	return OMCI_RESULT_SUCCESS;
  }
  
@@ -287,7 +286,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  static int omci_agent_upload_next_locked(struct omci_agent *agent,
  					 u16 sequence, u8 *content)
  {
-@@ -1418,10 +1634,16 @@ static void omci_agent_log_baseline(struct omci_device *odev,
+@@ -1418,10 +1634,16 @@ static void omci_agent_log_baseline(stru
  	u16 class_id = get_unaligned_be16(pdu + 4);
  	u16 entity_id = get_unaligned_be16(pdu + 6);
  
@@ -308,7 +307,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	dev_info(odev->parent, "OMCI %s PDU: %*phN\n",
  		 direction, OMCI_BASELINE_LEN_NO_MIC, pdu);
  }
-@@ -1483,7 +1705,7 @@ static bool omci_agent_build_response_locked(struct omci_device *odev,
+@@ -1483,7 +1705,7 @@ static bool omci_agent_build_response_lo
  	case OMCI_MSG_TYPE_GET:
  	case OMCI_MSG_TYPE_GET_NEXT:
  	case OMCI_MSG_TYPE_GET_CURRENT_DATA:
@@ -317,7 +316,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  					       request + 8, content);
  		if (agent->fake_omci && omci_agent_result_can_be_faked(result)) {
  			result = OMCI_RESULT_SUCCESS;
-@@ -1545,6 +1767,7 @@ void omci_agent_receive(struct omci_device *odev, const struct sk_buff *skb)
+@@ -1545,6 +1767,7 @@ void omci_agent_receive(struct omci_devi
  	bool unsupported = false;
  	bool duplicate = false;
  	bool fake = false;
@@ -325,7 +324,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	int ret;
  
  	if (skb->len != OMCI_BASELINE_LEN_NO_MIC &&
-@@ -1554,6 +1777,7 @@ void omci_agent_receive(struct omci_device *odev, const struct sk_buff *skb)
+@@ -1554,6 +1777,7 @@ void omci_agent_receive(struct omci_devi
  		return;
  
  	omci_agent_log_baseline(odev, "RX", skb->data);
@@ -333,7 +332,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  
  	mutex_lock(&agent->lock);
  	if (!agent->enabled) {
-@@ -1582,8 +1806,17 @@ void omci_agent_receive(struct omci_device *odev, const struct sk_buff *skb)
+@@ -1582,8 +1806,17 @@ void omci_agent_receive(struct omci_devi
  
  	omci_agent_log_baseline(odev, "TX", response);
  	ret = omci_device_xmit(odev, response, sizeof(response));
@@ -352,10 +351,9 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	if (duplicate)
  		atomic64_inc(&agent->duplicates);
  	if (unsupported) {
-diff --git a/net/omci/identity.c b/net/omci/identity.c
 --- a/net/omci/identity.c
 +++ b/net/omci/identity.c
-@@ -221,8 +221,9 @@ static int omci_identity_set_password(struct omci_identity *identity,
+@@ -221,8 +221,9 @@ static int omci_identity_set_password(st
  	return 0;
  }
  
@@ -367,7 +365,7 @@ diff --git a/net/omci/identity.c b/net/omci/identity.c
  {
  	u8 version[OMCI_OLT_VERSION_LEN];
  	int ret;
-@@ -239,8 +240,9 @@ static int omci_identity_set_version(struct omci_identity *identity,
+@@ -239,8 +240,9 @@ static int omci_identity_set_version(str
  	return 0;
  }
  
@@ -379,4 +377,3 @@ diff --git a/net/omci/identity.c b/net/omci/identity.c
  {
  	u8 equipment[OMCI_OLT_EQUIPMENT_ID_LEN];
  	int ret;
-

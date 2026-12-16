@@ -10,10 +10,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_regs.h     |  68 ++++++++
  3 files changed, 149 insertions(+), 144 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 --- a/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
-@@ -691,10 +691,6 @@ static inline struct airoha_eth_gen1 *airoha_eth_gen1_priv(struct airoha_eth *et
+@@ -691,10 +691,6 @@ static inline struct airoha_eth_gen1 *ai
  	return eth->priv;
  }
  
@@ -24,7 +23,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  
  #define EN751221_DSA_SPORT_BASE		8
  #define EN751221_DSA_NUM_PORTS		5
-@@ -903,7 +899,7 @@ static int airoha_eth_gen1_probe(struct platform_device *pdev, struct airoha_eth
+@@ -903,7 +899,7 @@ static int airoha_eth_gen1_probe(struct
  	if (!fe_res)
  		return dev_err_probe(eth->dev, -EINVAL,
  				     "missing fe register resource\n");
@@ -33,7 +32,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  		return dev_err_probe(eth->dev, -EINVAL,
  				     "fe register resource is too small\n");
  
-@@ -913,10 +909,10 @@ static int airoha_eth_gen1_probe(struct platform_device *pdev, struct airoha_eth
+@@ -913,10 +909,10 @@ static int airoha_eth_gen1_probe(struct
  				     "failed to map fe registers\n");
  
  	eth->fe_regs = fe_base;
@@ -47,10 +46,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/etherne
  
  	eth->gdmp_regs = devm_platform_ioremap_resource_byname(pdev, "gdmp");
  	if (IS_ERR(eth->gdmp_regs))
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -2464,65 +2464,6 @@ static void airoha_ppe_gen2_deinit(struct airoha_eth *eth)
+@@ -2464,65 +2464,6 @@ static void airoha_ppe_gen2_deinit(struc
  
  /* EcoNet EN751221 backend. */
  
@@ -134,7 +132,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  }
  
  static void en75_ppe_read_entry(struct en75_ppe *ppe, u16 hash,
-@@ -2614,23 +2555,23 @@ static bool en75_ppe_cache_cmd(struct en75_ppe *ppe, u32 cmd)
+@@ -2614,23 +2555,23 @@ static bool en75_ppe_cache_cmd(struct en
  {
  	u32 val;
  
@@ -165,7 +163,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  }
  
  static void en75_foe_entry_prepare(struct en75_foe_entry *entry, u8 l4proto,
-@@ -2640,17 +2581,17 @@ static void en75_foe_entry_prepare(struct en75_foe_entry *entry, u8 l4proto,
+@@ -2640,17 +2581,17 @@ static void en75_foe_entry_prepare(struc
  	u32 ib2;
  
  	memset(entry, 0, sizeof(*entry));
@@ -193,7 +191,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	entry->ipv4.ib2 = ib2;
  
  	entry->ipv4.l2.dest_mac_hi = get_unaligned_be32(dest_mac);
-@@ -2676,10 +2617,10 @@ static void en75_foe_entry_set_ipv4_tuple(struct en75_foe_entry *entry,
+@@ -2676,10 +2617,10 @@ static void en75_foe_entry_set_ipv4_tupl
  
  static void en75_foe_entry_set_pse_port(struct en75_foe_entry *entry, u8 port)
  {
@@ -208,7 +206,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  }
  
  static void en75_foe_entry_set_dsa(struct en75_foe_entry *entry, int port,
-@@ -2690,31 +2631,31 @@ static void en75_foe_entry_set_dsa(struct en75_foe_entry *entry, int port,
+@@ -2690,31 +2631,31 @@ static void en75_foe_entry_set_dsa(struc
  	l2->etype = BIT(port) & GENMASK(5, 0);
  	if (passthrough)
  		l2->etype |= BIT(7);
@@ -249,7 +247,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	entry->ipv4.udf_tsid &= ~0xff;
  	entry->ipv4.udf_tsid |= port + 6;
  }
-@@ -2723,15 +2664,15 @@ static void en75_ppe_commit_entry(struct en75_ppe *ppe,
+@@ -2723,15 +2664,15 @@ static void en75_ppe_commit_entry(struct
  				  struct en75_foe_entry *entry, u16 hash)
  {
  	void __iomem *slot = en75_ppe_slot(ppe, hash);
@@ -271,7 +269,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	en75_foe_entry_set_bind_metadata(entry);
  
  	/*
-@@ -2757,7 +2698,7 @@ static void en75_ppe_commit_entry(struct en75_ppe *ppe,
+@@ -2757,7 +2698,7 @@ static void en75_ppe_commit_entry(struct
  
  static void en75_ppe_invalidate_entry(struct en75_ppe *ppe, u16 hash)
  {
@@ -280,7 +278,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		return;
  	writel(0, en75_ppe_slot(ppe, hash));
  	/* Publish the invalid state before the caller clears the cache. */
-@@ -2827,11 +2768,11 @@ static void en75_ppe_rx_check(struct en75_ppe *ppe, struct sk_buff *skb,
+@@ -2827,11 +2768,11 @@ static void en75_ppe_rx_check(struct en7
  	u32 src_ip, dest_ip;
  	u16 src_port, dest_port;
  
@@ -296,7 +294,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		return;
  	if (!en75_ppe_parse_ipv4_tuple(skb, &src_ip, &dest_ip,
  				       &src_port, &dest_port))
-@@ -2857,7 +2798,7 @@ static void en75_ppe_rx_check(struct en75_ppe *ppe, struct sk_buff *skb,
+@@ -2857,7 +2798,7 @@ static void en75_ppe_rx_check(struct en7
  			entry.ipv4.orig.dest_ip = swab32(hardware.ipv4.orig.dest_ip);
  			entry.ipv4.orig.ports = swab32(hardware.ipv4.orig.ports);
  		}
@@ -305,7 +303,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			en75_ppe_invalidate_entry(ppe, flow->hash);
  		flow->hash = hash;
  		en75_ppe_commit_entry(ppe, &entry, hash);
-@@ -2889,7 +2830,7 @@ static void en75_ppe_flush(struct en75_ppe *ppe)
+@@ -2889,7 +2830,7 @@ static void en75_ppe_flush(struct en75_p
  		list_del(&flow->list);
  		kfree(flow);
  	}
@@ -314,7 +312,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	/* Publish the cleared table before invalidating the lookup cache. */
  	wmb();
  	en75_ppe_cache_clean(ppe);
-@@ -2900,15 +2841,15 @@ static int en75_ppe_engine_set(struct en75_ppe *ppe, bool enable)
+@@ -2900,15 +2841,15 @@ static int en75_ppe_engine_set(struct en
  	u32 val;
  
  	if (enable) {
@@ -336,7 +334,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	}
  	return 0;
  }
-@@ -2927,12 +2868,12 @@ static int en75_ppe_engine_arm(struct en75_ppe *ppe)
+@@ -2927,12 +2868,12 @@ static int en75_ppe_engine_arm(struct en
  	err = en75_ppe_engine_set(ppe, true);
  	if (err)
  		return err;
@@ -353,7 +351,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	writel(0x00000500, ppe->fe_base + 0xe48);
  	WRITE_ONCE(ppe->armed, true);
  	dev_info(ppe->parent, "PPE hardware flow offload enabled\n");
-@@ -2944,7 +2885,7 @@ static void en75_ppe_engine_disarm(struct en75_ppe *ppe)
+@@ -2944,7 +2885,7 @@ static void en75_ppe_engine_disarm(struc
  	if (!ppe || !READ_ONCE(ppe->armed))
  		return;
  
@@ -362,7 +360,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	WRITE_ONCE(ppe->armed, false);
  	en75_ppe_flush(ppe);
  	en75_ppe_engine_set(ppe, false);
-@@ -3175,7 +3116,7 @@ static int en75_flow_offload_replace(struct net_device *dev,
+@@ -3175,7 +3116,7 @@ static int en75_flow_offload_replace(str
  		return -EOPNOTSUPP;
  	}
  
@@ -371,7 +369,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  			       eth.h_source, eth.h_dest);
  	en75_foe_entry_set_ipv4_tuple(&entry, false, src_addr, src_port,
  				      dest_addr, dest_port);
-@@ -3205,7 +3146,7 @@ static int en75_flow_offload_replace(struct net_device *dev,
+@@ -3205,7 +3146,7 @@ static int en75_flow_offload_replace(str
  	flow->dest_ip = ntohl(dest_addr);
  	flow->src_port = ntohs(src_port);
  	flow->dest_port = ntohs(dest_port);
@@ -380,7 +378,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	spin_lock_bh(&ppe->lock);
  	if (en75_ppe_find_flow(ppe, cls->cookie)) {
-@@ -3369,7 +3310,7 @@ static int airoha_ppe_gen1_init(struct airoha_eth *eth)
+@@ -3369,7 +3310,7 @@ static int airoha_ppe_gen1_init(struct a
  	if (!rmem)
  		return dev_err_probe(dev, -EINVAL,
  				     "invalid PPE memory-region\n");
@@ -389,7 +387,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		return dev_err_probe(dev, -EINVAL,
  				     "PPE FoE region is too small (%pa bytes)\n",
  				     &rmem->size);
-@@ -3380,7 +3321,7 @@ static int airoha_ppe_gen1_init(struct airoha_eth *eth)
+@@ -3380,7 +3321,7 @@ static int airoha_ppe_gen1_init(struct a
  	ppe = devm_kzalloc(dev, sizeof(*ppe), GFP_KERNEL);
  	if (!ppe)
  		return -ENOMEM;
@@ -398,7 +396,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	if (!ppe->foe_table)
  		return dev_err_probe(dev, -ENOMEM,
  				     "failed to map PPE FoE table\n");
-@@ -3392,30 +3333,30 @@ static int airoha_ppe_gen1_init(struct airoha_eth *eth)
+@@ -3392,30 +3333,30 @@ static int airoha_ppe_gen1_init(struct a
  	spin_lock_init(&ppe->lock);
  	INIT_LIST_HEAD(&ppe->flows);
  	INIT_LIST_HEAD(&ppe->block_cb_list);
@@ -445,7 +443,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  
  	ppe->dev.priv = ppe;
  	ppe->dev.parent = eth->dev;
-@@ -3425,7 +3366,7 @@ static int airoha_ppe_gen1_init(struct airoha_eth *eth)
+@@ -3425,7 +3366,7 @@ static int airoha_ppe_gen1_init(struct a
  
  	eth->ppe_dev = &ppe->dev;
  	dev_info(dev, "PPE FoE table at %pa, %u entries\n",
@@ -454,7 +452,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	return 0;
  }
  
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -39,6 +39,74 @@
@@ -532,4 +529,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  #define REG_FE_INT_STATUS		0x0008
  #define	GDM2_RX_INTR3_MASK		BIT(23)
  #define	GDM2_RX_INTR2_MASK		BIT(22)
-

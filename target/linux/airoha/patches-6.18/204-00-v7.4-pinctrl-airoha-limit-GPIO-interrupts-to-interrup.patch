@@ -25,7 +25,7 @@ Reviewed-by: Benjamin Larsson <benjamin.larsson@genexis.eu>
 
 --- a/drivers/pinctrl/airoha/airoha-common.h
 +++ b/drivers/pinctrl/airoha/airoha-common.h
-@@ -127,6 +127,7 @@
+@@ -127,6 +127,7 @@ struct airoha_pinctrl {
  
  	struct gpio_chip gpiochip;
  	struct airoha_gpiochip_regs *gpio_regs;
@@ -33,7 +33,7 @@ Reviewed-by: Benjamin Larsson <benjamin.larsson@genexis.eu>
  };
  
  struct airoha_pinctrl_hwinit_regs {
-@@ -147,6 +148,8 @@
+@@ -147,6 +148,8 @@ struct airoha_pinctrl_match_data {
  	const struct airoha_pinctrl_confs_info confs_info[AIROHA_PINCTRL_CONFS_MAX];
  	const struct airoha_pinctrl_hwinit_regs *hwinit_regs;
  	const unsigned int num_hwinit_regs;
@@ -44,7 +44,7 @@ Reviewed-by: Benjamin Larsson <benjamin.larsson@genexis.eu>
  int airoha_pinctrl_probe(struct platform_device *pdev);
 --- a/drivers/pinctrl/airoha/pinctrl-airoha.c
 +++ b/drivers/pinctrl/airoha/pinctrl-airoha.c
-@@ -214,7 +214,7 @@
+@@ -214,7 +214,7 @@ static void airoha_irq_unmask(struct irq
  	u32 mask = GENMASK(2 * offset + 1, 2 * offset);
  	u32 val = BIT(2 * offset);
  
@@ -53,7 +53,7 @@ Reviewed-by: Benjamin Larsson <benjamin.larsson@genexis.eu>
  		return;
  
  	gpiochip_enable_irq(gc, irqd_to_hwirq(data));
-@@ -250,7 +250,7 @@
+@@ -250,7 +250,7 @@ static void airoha_irq_mask(struct irq_d
  	u8 index = data->hwirq / AIROHA_REG_GPIOCTRL_NUM_PIN;
  	u32 mask = GENMASK(2 * offset + 1, 2 * offset);
  
@@ -62,7 +62,7 @@ Reviewed-by: Benjamin Larsson <benjamin.larsson@genexis.eu>
  		return;
  
  	regmap_clear_bits(pinctrl->regmap, gpio_regs->level[index], mask);
-@@ -266,7 +266,7 @@
+@@ -266,7 +266,7 @@ static void airoha_irq_ack(struct irq_da
  	u8 offset = data->hwirq % AIROHA_PIN_BANK_SIZE;
  	u8 index = data->hwirq / AIROHA_PIN_BANK_SIZE;
  
@@ -71,7 +71,7 @@ Reviewed-by: Benjamin Larsson <benjamin.larsson@genexis.eu>
  		return;
  
  	regmap_write(pinctrl->regmap, gpio_regs->status[index], BIT(offset));
-@@ -274,7 +274,10 @@
+@@ -274,7 +274,10 @@ static void airoha_irq_ack(struct irq_da
  
  static int airoha_irq_type(struct irq_data *data, unsigned int type)
  {
@@ -83,7 +83,7 @@ Reviewed-by: Benjamin Larsson <benjamin.larsson@genexis.eu>
  		return -EINVAL;
  
  	if (type == IRQ_TYPE_NONE) {
-@@ -305,9 +308,11 @@
+@@ -305,9 +308,11 @@ static irqreturn_t airoha_irq_handler(in
  {
  	struct airoha_pinctrl *pinctrl = data;
  	bool handled = false;
@@ -96,11 +96,10 @@ Reviewed-by: Benjamin Larsson <benjamin.larsson@genexis.eu>
  		struct gpio_irq_chip *girq = &pinctrl->gpiochip.irq;
  		u32 regmap;
  		unsigned long status;
-@@ -340,6 +345,22 @@
- 	.flags = IRQCHIP_SET_TYPE_MASKED | IRQCHIP_IMMUTABLE,
+@@ -341,6 +346,22 @@ static const struct irq_chip airoha_gpio
  	GPIOCHIP_IRQ_RESOURCE_HELPERS,
  };
-+
+ 
 +/*
 + * Mark the GPIOs that are not wired to the interrupt controller as not
 + * valid, so that gpiod_to_irq() fails for them with -ENXIO instead of
@@ -116,10 +115,11 @@ Reviewed-by: Benjamin Larsson <benjamin.larsson@genexis.eu>
 +	if (num_irq_pins < ngpios)
 +		bitmap_clear(valid_mask, num_irq_pins, ngpios - num_irq_pins);
 +}
- 
++
  static int airoha_pinctrl_add_gpiochip(struct airoha_pinctrl *pinctrl,
  					struct platform_device *pdev)
-@@ -363,6 +384,7 @@
+ {
+@@ -363,6 +384,7 @@ static int airoha_pinctrl_add_gpiochip(s
  
  	girq->default_type = IRQ_TYPE_NONE;
  	girq->handler = handle_bad_irq;
@@ -127,7 +127,7 @@ Reviewed-by: Benjamin Larsson <benjamin.larsson@genexis.eu>
  	gpio_irq_chip_set_chip(girq, &airoha_gpio_irq_chip);
  
  	irq = platform_get_irq(pdev, 0);
-@@ -864,6 +886,7 @@
+@@ -864,6 +886,7 @@ int airoha_pinctrl_probe(struct platform
  	pinctrl->grps = data->grps;
  	pinctrl->funcs = data->funcs;
  	pinctrl->confs_info = data->confs_info;
@@ -137,7 +137,7 @@ Reviewed-by: Benjamin Larsson <benjamin.larsson@genexis.eu>
  	if (err)
 --- a/drivers/pinctrl/airoha/pinctrl-an7563.c
 +++ b/drivers/pinctrl/airoha/pinctrl-an7563.c
-@@ -1069,6 +1069,7 @@
+@@ -1069,6 +1069,7 @@ static const struct airoha_pinctrl_match
  	.num_grps = ARRAY_SIZE(pinctrl_groups),
  	.funcs = pinctrl_funcs,
  	.num_funcs = ARRAY_SIZE(pinctrl_funcs),
@@ -147,7 +147,7 @@ Reviewed-by: Benjamin Larsson <benjamin.larsson@genexis.eu>
  			.confs = pinctrl_pullup_conf,
 --- a/drivers/pinctrl/airoha/pinctrl-an7581.c
 +++ b/drivers/pinctrl/airoha/pinctrl-an7581.c
-@@ -1485,6 +1485,7 @@
+@@ -1485,6 +1485,7 @@ static const struct airoha_pinctrl_match
  	.num_grps = ARRAY_SIZE(pinctrl_groups),
  	.funcs = pinctrl_funcs,
  	.num_funcs = ARRAY_SIZE(pinctrl_funcs),
@@ -157,7 +157,7 @@ Reviewed-by: Benjamin Larsson <benjamin.larsson@genexis.eu>
  	.confs_info = {
 --- a/drivers/pinctrl/airoha/pinctrl-an7583.c
 +++ b/drivers/pinctrl/airoha/pinctrl-an7583.c
-@@ -1494,6 +1494,7 @@
+@@ -1494,6 +1494,7 @@ static const struct airoha_pinctrl_match
  	.num_grps = ARRAY_SIZE(pinctrl_groups),
  	.funcs = pinctrl_funcs,
  	.num_funcs = ARRAY_SIZE(pinctrl_funcs),
@@ -167,7 +167,7 @@ Reviewed-by: Benjamin Larsson <benjamin.larsson@genexis.eu>
  	.confs_info = {
 --- a/drivers/pinctrl/airoha/pinctrl-en7523.c
 +++ b/drivers/pinctrl/airoha/pinctrl-en7523.c
-@@ -1121,6 +1121,7 @@
+@@ -1121,6 +1121,7 @@ static const struct airoha_pinctrl_match
  	.num_grps = ARRAY_SIZE(pinctrl_groups),
  	.funcs = pinctrl_funcs,
  	.num_funcs = ARRAY_SIZE(pinctrl_funcs),

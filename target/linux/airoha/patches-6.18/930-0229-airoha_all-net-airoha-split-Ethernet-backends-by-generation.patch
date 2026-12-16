@@ -18,7 +18,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.h      | 3398 --------------
  9 files changed, 11904 insertions(+), 11859 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -8,6 +8,11 @@ config NET_VENDOR_AIROHA
@@ -49,10 +48,9 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
  	select NET_AIROHA_COMMON
  	select PAGE_POOL
  	help
-diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/Makefile
 --- a/drivers/net/ethernet/airoha/Makefile
 +++ b/drivers/net/ethernet/airoha/Makefile
-@@ -8,15 +8,11 @@ obj-$(CONFIG_NET_AIROHA_COMMON) += airoha-common.o
+@@ -8,15 +8,11 @@ obj-$(CONFIG_NET_AIROHA_COMMON) += airoh
  airoha-common-y := airoha_common.o airoha_ppe.o
  airoha-common-$(CONFIG_NET_AIROHA_PPE_DEBUGFS) += airoha_ppe_debugfs.o
  
@@ -71,7 +69,6 @@ diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/
  obj-$(CONFIG_NET_AIROHA_NPU) += airoha_npu.o
  
  # Airoha/EcoNet shared GPON + EPON MAC complex.
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
 @@ -1,6003 +1,53 @@
@@ -5564,12 +5561,17 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
 -	eth = devm_kzalloc(&pdev->dev, sizeof(*eth), GFP_KERNEL);
 -	if (!eth)
 -		return -ENOMEM;
--
++	const struct airoha_eth_soc_data *soc;
+ 
 -	eth->soc = of_device_get_match_data(&pdev->dev);
 -	if (!eth->soc)
 -		return -EINVAL;
 -	eth->ppe_host_ops = &airoha_ppe_host_ops;
--
++	soc = of_device_get_match_data(&pdev->dev);
++	if (!soc || !soc->eth_ops || !soc->eth_ops->probe)
++		return dev_err_probe(&pdev->dev, -EINVAL,
++				     "missing Ethernet backend data\n");
+ 
 -	eth->dev = &pdev->dev;
 -
 -	err = airoha_eth_set_dma_mask(eth->dev);
@@ -5682,14 +5684,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
 -	if (err && err != -ENODEV && err != -EPROBE_DEFER &&
 -	    err != -EOPNOTSUPP)
 -		dev_warn(eth->dev, "failed to start NPU: %d\n", err);
-+	const struct airoha_eth_soc_data *soc;
- 
+-
 -	return 0;
-+	soc = of_device_get_match_data(&pdev->dev);
-+	if (!soc || !soc->eth_ops || !soc->eth_ops->probe)
-+		return dev_err_probe(&pdev->dev, -EINVAL,
-+				     "missing Ethernet backend data\n");
- 
+-
 -error_napi_stop:
 -	for (i = 0; i < ARRAY_SIZE(eth->qdma); i++)
 -		airoha_qdma_stop_napi(&eth->qdma[i]);
@@ -5836,10 +5833,14 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
 -	default:
 -		return -EINVAL;
 -	}
--
++	const struct airoha_eth_soc_data *soc;
+ 
 -	return 0;
--}
--
++	soc = of_device_get_match_data(&pdev->dev);
++	if (soc && soc->eth_ops && soc->eth_ops->remove)
++		soc->eth_ops->remove(pdev);
+ }
+ 
 -static const char * const en7581_xsi_rsts_names[] = {
 -	"hsi0-mac",
 -	"hsi1-mac",
@@ -5979,8 +5980,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
 -{
 -	u32 sport = FIELD_GET(QDMA_ETH_RXMSG_SPORT_MASK,
 -			      le32_to_cpu(READ_ONCE(desc->msg1)));
-+	const struct airoha_eth_soc_data *soc;
- 
+-
 -	*dev = 0;
 -	switch (sport) {
 -	case 0x10 ... 0x14:
@@ -6003,11 +6003,8 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
 -	}
 -
 -	return 0;
-+	soc = of_device_get_match_data(&pdev->dev);
-+	if (soc && soc->eth_ops && soc->eth_ops->remove)
-+		soc->eth_ops->remove(pdev);
- }
- 
+-}
+-
 -static const struct airoha_eth_soc_data en7581_soc_data = {
 -	.version = airoha_en7581,
 -	.xsi_rsts_names = en7581_xsi_rsts_names,
@@ -6103,7 +6100,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
 +MODULE_AUTHOR("Caleb James DeLisle <cjd@cjdns.fr>");
 +MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
 +MODULE_DESCRIPTION("Airoha and EcoNet frame-engine Ethernet driver");
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -777,8 +777,18 @@ enum airoha_ids {
@@ -6125,7 +6121,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  	const char * const *xsi_rsts_names;
  	int num_xsi_rsts;
  	int num_ppe;
-@@ -892,6 +902,12 @@ static inline bool airoha_qdma_is_lro_queue(struct airoha_queue *q)
+@@ -892,6 +902,12 @@ static inline bool airoha_qdma_is_lro_qu
  	}
  }
  
@@ -6138,8 +6134,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  struct net_device *airoha_eth_get_xpon_netdev(void);
  int airoha_eth_register_xpon(struct net_device *netdev,
  			     enum airoha_xpon_mode mode,
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.c b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_eth_gen1.c
 @@ -0,0 +1,2467 @@
@@ -8610,8 +8604,6 @@ new file mode 100644
 +	.eth_ops = &airoha_eth_gen1_ops,
 +	.qdma_dscp_byte_swap = false,
 +};
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen1.h b/drivers/net/ethernet/airoha/airoha_eth_gen1.h
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_eth_gen1.h
 @@ -0,0 +1,3395 @@
@@ -12010,8 +12002,6 @@ new file mode 100644
 +	})
 +
 +#endif /* ECONET_ETH_H */
-diff --git a/drivers/net/ethernet/airoha/airoha_eth_gen2.c b/drivers/net/ethernet/airoha/airoha_eth_gen2.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_eth_gen2.c
 @@ -0,0 +1,5991 @@
@@ -18006,8 +17996,6 @@ new file mode 100644
 +		.get_dev_from_sport = airoha_en7523_get_dev_from_sport,
 +	},
 +};
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ /dev/null
 @@ -1,2479 +0,0 @@
@@ -20490,8 +20478,6 @@ deleted file mode 100644
 -MODULE_AUTHOR("Caleb James DeLisle <cjd@cjdns.fr>");
 -MODULE_AUTHOR("Matheus Sampaio Queiroga <srherobrine20@gmail.com>");
 -MODULE_DESCRIPTION("Ethernet driver for EcoNet SoC");
-diff --git a/drivers/net/ethernet/airoha/econet_eth.h b/drivers/net/ethernet/airoha/econet_eth.h
-deleted file mode 100644
 --- a/drivers/net/ethernet/airoha/econet_eth.h
 +++ /dev/null
 @@ -1,3398 +0,0 @@
@@ -23893,4 +23879,3 @@ deleted file mode 100644
 -	})
 -
 -#endif /* ECONET_ETH_H */
-

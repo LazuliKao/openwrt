@@ -33,10 +33,9 @@ Signed-off-by: Cristian Papa <pcristian292@gmail.com>
  drivers/net/ethernet/airoha/airoha_regs.h | 12 ++++++
  4 files changed, 98 insertions(+), 12 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -1685,6 +1685,63 @@ static void econet_init_en751221_qdma(struct airoha_qdma_mips *qdma)
+@@ -1685,6 +1685,63 @@ static void econet_init_en751221_qdma(st
  	econet_wreg(cngst_cfg, &qdma->regs->tx_congest_cfg);
  }
  
@@ -100,7 +99,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  static int econet_qdma_hw_init(struct airoha_qdma_mips *qdma)
  {
  	struct qregs_qcfg qcfg;
-@@ -1815,11 +1872,14 @@ static int econet_qdma_hw_init(struct airoha_qdma_mips *qdma)
+@@ -1815,11 +1872,14 @@ static int econet_qdma_hw_init(struct ai
  
  	/*
  	 * The vendor EN751221 LAN driver disables per-channel QDMA TX rate
@@ -119,7 +118,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		u32 ch_lim_en = econet_rreg(&qdma->regs->ch_lim_en);
  
  		ch_lim_en &= ~GENMASK(4, 0);
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -512,6 +512,7 @@ enum {
@@ -130,10 +128,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  #define AIROHA_FOE_V1_FP_QDMA_HW 6
  
  #define AIROHA_FOE_V1_IPV4_IB2_WORD 4
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -2827,7 +2827,7 @@ static void airoha_foe_v1_entry_set_pse_port(struct airoha_foe_entry *entry,
+@@ -2827,7 +2827,7 @@ static void airoha_foe_v1_entry_set_pse_
  
  	*ib2 &= ~(AIROHA_FOE_V1_IB2_PSE_PORT | AIROHA_FOE_V1_IB2_PSE_QOS);
  	*ib2 |= FIELD_PREP(AIROHA_FOE_V1_IB2_PSE_PORT, port);
@@ -142,7 +139,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  		*ib2 |= AIROHA_FOE_V1_IB2_PSE_QOS;
  }
  
-@@ -2938,6 +2938,9 @@ static void airoha_foe_v1_entry_set_bind_metadata(struct airoha_foe_entry *entry
+@@ -2938,6 +2938,9 @@ static void airoha_foe_v1_entry_set_bind
  	entry->ib1 |= FIELD_PREP(AIROHA_FOE_V1_IB1_BIND_VLAN_LAYER, 1);
  
  	*data &= ~AIROHA_FOE_V1_ACTDP;
@@ -152,7 +149,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	if (port != AIROHA_FOE_V1_FP_QDMA_HW)
  		*data |= FIELD_PREP(AIROHA_FOE_V1_ACTDP, port + 6);
  }
-@@ -3811,15 +3814,25 @@ static int airoha_ppe_v1_flow_set_output(struct airoha_foe_entry *entry,
+@@ -3811,15 +3814,25 @@ static int airoha_ppe_v1_flow_set_output
  		return -EOPNOTSUPP;
  
  	/*
@@ -185,7 +182,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	airoha_foe_v1_entry_set_pse_port(entry, gdm->pse_port);
  
  	return 0;
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -53,6 +53,18 @@
@@ -207,4 +203,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  #define EN751221_TX_RATE_METER_EN	BIT(31)
  #define EN751221_TX_RATE_METER_DIV_MASK	GENMASK(17, 16)
  #define EN751221_TX_RATE_METER_SLICE_MASK GENMASK(15, 0)
-

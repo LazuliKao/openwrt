@@ -17,8 +17,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/memory/airoha-dramc.c                      | 795 +++++++++++++++++++++
  5 files changed, 972 insertions(+)
 
-diff --git a/Documentation/ABI/testing/sysfs-driver-airoha-dramc b/Documentation/ABI/testing/sysfs-driver-airoha-dramc
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/ABI/testing/sysfs-driver-airoha-dramc
 @@ -0,0 +1,68 @@
@@ -90,8 +88,6 @@ new file mode 100644
 +               should register with devfreq, whose standard files are cur_freq
 +               and available_frequencies, instead of adding writable files to
 +               this telemetry ABI.
-diff --git a/Documentation/devicetree/bindings/memory-controllers/airoha,dramc.yaml b/Documentation/devicetree/bindings/memory-controllers/airoha,dramc.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/memory-controllers/airoha,dramc.yaml
 @@ -0,0 +1,99 @@
@@ -194,7 +190,6 @@ new file mode 100644
 +        reg-names = "dramc", "ddrphy";
 +        airoha,chip-scu = <&chip_scu>;
 +    };
-diff --git a/drivers/memory/Kconfig b/drivers/memory/Kconfig
 --- a/drivers/memory/Kconfig
 +++ b/drivers/memory/Kconfig
 @@ -22,6 +22,15 @@ config DDR
@@ -213,7 +208,6 @@ diff --git a/drivers/memory/Kconfig b/drivers/memory/Kconfig
  config ARM_PL172_MPMC
  	tristate "ARM PL172 MPMC driver"
  	depends on ARM_AMBA && OF
-diff --git a/drivers/memory/Makefile b/drivers/memory/Makefile
 --- a/drivers/memory/Makefile
 +++ b/drivers/memory/Makefile
 @@ -7,6 +7,7 @@ obj-$(CONFIG_DDR)		+= jedec_ddr_data.o
@@ -224,8 +218,6 @@ diff --git a/drivers/memory/Makefile b/drivers/memory/Makefile
  obj-$(CONFIG_ARM_PL172_MPMC)	+= pl172.o
  obj-$(CONFIG_ATMEL_EBI)		+= atmel-ebi.o
  obj-$(CONFIG_BRCMSTB_DPFE)	+= brcmstb_dpfe.o
-diff --git a/drivers/memory/airoha-dramc.c b/drivers/memory/airoha-dramc.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/memory/airoha-dramc.c
 @@ -0,0 +1,795 @@
@@ -1024,4 +1016,3 @@ new file mode 100644
 +MODULE_AUTHOR("Benjamin Larsson <benjamin.larsson@genexis.eu>");
 +MODULE_DESCRIPTION("Airoha DRAM controller telemetry driver");
 +MODULE_LICENSE("GPL");
-

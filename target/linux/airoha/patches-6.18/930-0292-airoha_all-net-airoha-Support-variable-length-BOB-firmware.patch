@@ -16,7 +16,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/optical/airoha/en7572_main.c       |  9 +++++--
  5 files changed, 34 insertions(+), 20 deletions(-)
 
-diff --git a/drivers/net/optical/airoha/airoha_lddla.h b/drivers/net/optical/airoha/airoha_lddla.h
 --- a/drivers/net/optical/airoha/airoha_lddla.h
 +++ b/drivers/net/optical/airoha/airoha_lddla.h
 @@ -42,6 +42,7 @@ struct airoha_lddla;
@@ -37,10 +36,9 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla.h b/drivers/net/optical/air
  
  	s32 (*temp_refresh)(struct airoha_lddla *lddla);
  	s32 (*bosa_temp_refresh)(struct airoha_lddla *lddla);
-diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optical/airoha/airoha_lddla_core.c
 --- a/drivers/net/optical/airoha/airoha_lddla_core.c
 +++ b/drivers/net/optical/airoha/airoha_lddla_core.c
-@@ -271,40 +271,45 @@ static int lddla_bob_import(struct airoha_lddla *lddla, const u8 *data,
+@@ -271,40 +271,45 @@ static int lddla_bob_import(struct airoh
  			    size_t len, const char *source)
  {
  	enum airoha_lddla_bob_endian endian;
@@ -99,7 +97,7 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  	lddla->bob_valid = true;
  	lddla->bob_source_endian = endian;
  	lddla->bob_magic = magic;
-@@ -313,7 +318,7 @@ static int lddla_bob_import(struct airoha_lddla *lddla, const u8 *data,
+@@ -313,7 +318,7 @@ static int lddla_bob_import(struct airoh
  
  	dev_info(lddla->dev,
  		 "loaded %zu-byte %s-endian BOB from %s: magic 0x%08x, chip-id 0x%02x, profile 0x%02x\n",
@@ -108,7 +106,7 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  		 endian == AIROHA_LDDLA_BOB_ENDIAN_BIG ? "big" : "little",
  		 source, magic, lddla->bob_chip_id, lddla->bob_profile);
  	return 0;
-@@ -433,7 +438,7 @@ u32 lddla_flash_read(struct airoha_lddla *lddla, u32 off)
+@@ -433,7 +438,7 @@ u32 lddla_flash_read(struct airoha_lddla
  
  void lddla_flash_defaults(struct airoha_lddla *lddla)
  {
@@ -117,10 +115,9 @@ diff --git a/drivers/net/optical/airoha/airoha_lddla_core.c b/drivers/net/optica
  
  	memset(lddla->bob, 0xff, sizeof(lddla->bob));
  	lddla->bob_len = min_t(size_t, size, sizeof(lddla->bob));
-diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airoha/en7570_main.c
 --- a/drivers/net/optical/airoha/en7570_main.c
 +++ b/drivers/net/optical/airoha/en7570_main.c
-@@ -361,7 +361,8 @@ static const struct airoha_lddla_ops en7570_ops = {
+@@ -361,7 +361,8 @@ static const struct airoha_lddla_ops en7
  	.protocols = BIT(OPTICAL_FRONTEND_PROTO_EPON) |
  		     BIT(OPTICAL_FRONTEND_PROTO_GPON),
  	.thresholds = &airoha_lddla_default_thresholds,
@@ -130,10 +127,9 @@ diff --git a/drivers/net/optical/airoha/en7570_main.c b/drivers/net/optical/airo
  	.temp_refresh = en7570_op_temp,
  	.bosa_temp_refresh = en7570_op_bosa_temp,
  	.vcc_refresh = en7570_op_vcc,
-diff --git a/drivers/net/optical/airoha/en7571_main.c b/drivers/net/optical/airoha/en7571_main.c
 --- a/drivers/net/optical/airoha/en7571_main.c
 +++ b/drivers/net/optical/airoha/en7571_main.c
-@@ -392,7 +392,8 @@ static const struct airoha_lddla_ops en7571_ops = {
+@@ -392,7 +392,8 @@ static const struct airoha_lddla_ops en7
  	.protocols = BIT(OPTICAL_FRONTEND_PROTO_EPON) |
  		     BIT(OPTICAL_FRONTEND_PROTO_GPON),
  	.thresholds = &airoha_lddla_default_thresholds,
@@ -143,10 +139,9 @@ diff --git a/drivers/net/optical/airoha/en7571_main.c b/drivers/net/optical/airo
  	.temp_refresh = en7571_op_temp,
  	.bosa_temp_refresh = en7571_op_bosa_temp,
  	.vcc_refresh = en7571_op_vcc,
-diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airoha/en7572_main.c
 --- a/drivers/net/optical/airoha/en7572_main.c
 +++ b/drivers/net/optical/airoha/en7572_main.c
-@@ -410,9 +410,14 @@ static const struct airoha_lddla_ops en7572_ops = {
+@@ -410,9 +410,14 @@ static const struct airoha_lddla_ops en7
  	.part_number	= "EN7572",
  	.serial		= "0000000000000000",
  	.date_code	= "000000",
@@ -163,4 +158,3 @@ diff --git a/drivers/net/optical/airoha/en7572_main.c b/drivers/net/optical/airo
  	.temp_refresh	= en7572_temp_refresh,
  	.vcc_refresh	= en7572_vcc_refresh,
  	.bias_refresh	= en7572_bias_refresh,
-

@@ -8,7 +8,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.c | 121 +++++++++++++++++++++++++++++--
  1 file changed, 115 insertions(+), 6 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
 @@ -115,6 +115,8 @@ struct econet_qdma {
@@ -20,7 +19,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	struct net_device 		*napi_dev;
  	struct econet_qdma_cfg 		cfg;
  	const struct econet_soc_data	*soc;
-@@ -857,9 +859,14 @@ static int econet_init_hw_fwd(struct econet_qdma *qdma)
+@@ -857,9 +859,14 @@ static int econet_init_hw_fwd(struct eco
  
  	econet_wreg(lower_32_bits(dma_addr), &qdma->regs->hwf_desc_addr);
  
@@ -36,7 +35,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	econet_wreg(cfg, &qdma->regs->hwf_cfg);
  
  	cfg1 = econet_rreg(&qdma->regs->hwf_cfg1);
-@@ -879,6 +886,100 @@ static int econet_init_hw_fwd(struct econet_qdma *qdma)
+@@ -879,6 +886,100 @@ static int econet_init_hw_fwd(struct eco
  	return ret;
  }
  
@@ -137,7 +136,7 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  static int econet_init_final(struct econet_qdma *qdma)
  {
  	struct qregs_qcfg qcfg;
-@@ -937,18 +1038,26 @@ static int econet_init_final(struct econet_qdma *qdma)
+@@ -937,18 +1038,26 @@ static int econet_init_final(struct econ
  	set_qregs_qcfg_msg_word_swap(&qcfg, true);
  	set_qregs_qcfg_dscp_byte_swap(&qcfg, qdma->soc->dscp_byte_swap);
  	set_qregs_qcfg_payload_byte_sw(&qcfg, true);
@@ -169,4 +168,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  
  	/*
  	 * The vendor EN751221 LAN driver disables per-channel QDMA TX rate
-

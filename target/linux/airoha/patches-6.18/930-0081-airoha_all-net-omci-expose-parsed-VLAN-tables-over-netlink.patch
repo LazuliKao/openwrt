@@ -23,14 +23,12 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/omci/internal.h       |   5 +
  5 files changed, 618 insertions(+), 4 deletions(-)
 
-diff --git a/include/net/omci.h b/include/net/omci.h
 --- a/include/net/omci.h
 +++ b/include/net/omci.h
-@@ -15,6 +15,98 @@ enum omci_gem_port_direction {
- 	OMCI_GEM_PORT_DIRECTION_BIDIRECTIONAL = 3,
+@@ -16,6 +16,98 @@ enum omci_gem_port_direction {
  };
  
-+/**
+ /**
 + * struct omci_vlan_filter_entry - parsed VLAN tagging filter entry
 + * @tci: original VLAN tag control information value
 + * @vid: VLAN identifier
@@ -122,10 +120,10 @@ diff --git a/include/net/omci.h b/include/net/omci.h
 +	bool valid;
 +};
 +
- /**
++/**
   * struct omci_telemetry - current PON and optical telemetry
   * @valid: OMCI_TELEMETRY_F_* bitmap
-diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
+  * @bosa_temperature_mc: BOSA temperature in milli-degrees Celsius
 --- a/include/uapi/linux/omci.h
 +++ b/include/uapi/linux/omci.h
 @@ -3,10 +3,13 @@
@@ -237,7 +235,6 @@ diff --git a/include/uapi/linux/omci.h b/include/uapi/linux/omci.h
  enum omci_event {
  	OMCI_EVENT_UNSPEC,
  	OMCI_EVENT_CHANNEL_UP,
-diff --git a/net/omci/agent.c b/net/omci/agent.c
 --- a/net/omci/agent.c
 +++ b/net/omci/agent.c
 @@ -54,11 +54,9 @@
@@ -528,7 +525,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  struct omci_class_info {
  	u16 class_id;
  	const char *name;
-@@ -404,6 +671,9 @@ static u8 omci_agent_create_locked(struct omci_device *odev,
+@@ -404,6 +671,9 @@ static u8 omci_agent_create_locked(struc
  	if (omci_mib_lookup(agent, class_id, entity_id))
  		return OMCI_RESULT_INSTANCE_EXISTS;
  	memcpy(object.data, content, sizeof(object.data));
@@ -538,7 +535,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	ret = omci_agent_hw_update(odev, &object, OMCI_MSG_TYPE_CREATE,
  				   content);
  	if (ret)
-@@ -430,6 +700,11 @@ static u8 omci_agent_set_locked(struct omci_device *odev, u16 class_id,
+@@ -430,6 +700,11 @@ static u8 omci_agent_set_locked(struct o
  					   OMCI_RESULT_UNKNOWN_INSTANCE;
  	object->attr_mask |= mask;
  	memcpy(object->data, content + 2, sizeof(object->data) - 2);
@@ -550,7 +547,7 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	object->origin = OMCI_MIB_ORIGIN_OLT;
  	ret = omci_agent_hw_update(odev, object, OMCI_MSG_TYPE_SET, content);
  	if (ret)
-@@ -869,6 +1144,14 @@ int omci_agent_mib_set(struct omci_device *odev,
+@@ -869,6 +1144,14 @@ int omci_agent_mib_set(struct omci_devic
  	int ret;
  
  	local.origin = OMCI_MIB_ORIGIN_LOCAL;
@@ -565,10 +562,9 @@ diff --git a/net/omci/agent.c b/net/omci/agent.c
  	mutex_lock(&agent->lock);
  	ret = omci_mib_store_locked(agent, &local);
  	if (!ret)
-diff --git a/net/omci/core.c b/net/omci/core.c
 --- a/net/omci/core.c
 +++ b/net/omci/core.c
-@@ -48,6 +48,8 @@ static const struct nla_policy omci_policy[OMCI_ATTR_MAX + 1] = {
+@@ -48,6 +48,8 @@ static const struct nla_policy omci_poli
  		.type = NLA_BINARY,
  		.len = OMCI_MAX_CONFIG_VALUE,
  	},
@@ -577,7 +573,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  };
  
  static struct omci_device *omci_find_locked(u32 id)
-@@ -420,6 +422,151 @@ static int omci_cmd_tx(struct sk_buff *skb, struct genl_info *info)
+@@ -420,6 +422,151 @@ out_unlock_devices:
  	return ret;
  }
  
@@ -729,7 +725,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  static int omci_put_mib_object(struct sk_buff *msg,
  			       const struct omci_mib_object *object,
  			       u32 next_index, const char *name)
-@@ -433,6 +580,9 @@ static int omci_put_mib_object(struct sk_buff *msg,
+@@ -433,6 +580,9 @@ static int omci_put_mib_object(struct sk
  	    nla_put_u32(msg, OMCI_ATTR_INDEX, next_index) ||
  	    (name && nla_put_string(msg, OMCI_ATTR_NAME, name)))
  		return -EMSGSIZE;
@@ -739,7 +735,7 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	return 0;
  }
  
-@@ -445,7 +595,7 @@ static int omci_reply_mib(struct genl_info *info, u8 command,
+@@ -445,7 +595,7 @@ static int omci_reply_mib(struct genl_in
  	void *hdr;
  	int ret;
  
@@ -748,7 +744,6 @@ diff --git a/net/omci/core.c b/net/omci/core.c
  	if (!msg)
  		return -ENOMEM;
  	hdr = genlmsg_put_reply(msg, info, &omci_genl_family, 0, command);
-diff --git a/net/omci/internal.h b/net/omci/internal.h
 --- a/net/omci/internal.h
 +++ b/net/omci/internal.h
 @@ -22,6 +22,9 @@
@@ -770,4 +765,3 @@ diff --git a/net/omci/internal.h b/net/omci/internal.h
  };
  
  struct omci_agent_config {
-

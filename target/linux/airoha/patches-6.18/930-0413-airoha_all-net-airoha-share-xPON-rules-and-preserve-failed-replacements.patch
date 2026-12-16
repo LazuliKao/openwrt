@@ -23,7 +23,6 @@ tables, failed replacements, compaction and wildcard matches.
  .../net/ethernet/airoha/airoha_xpon_service_test.c | 189 +++++++++++++++
  6 files changed, 455 insertions(+), 158 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/Kconfig
 --- a/drivers/net/ethernet/airoha/Kconfig
 +++ b/drivers/net/ethernet/airoha/Kconfig
 @@ -33,6 +33,16 @@ config NET_AIROHA
@@ -43,7 +42,6 @@ diff --git a/drivers/net/ethernet/airoha/Kconfig b/drivers/net/ethernet/airoha/K
  config NET_AIROHA_PPE_DEBUGFS
  	bool
  	default y
-diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/Makefile
 --- a/drivers/net/ethernet/airoha/Makefile
 +++ b/drivers/net/ethernet/airoha/Makefile
 @@ -4,7 +4,8 @@
@@ -56,10 +54,9 @@ diff --git a/drivers/net/ethernet/airoha/Makefile b/drivers/net/ethernet/airoha/
  airoha-eth-$(CONFIG_NET_AIROHA_PPE_DEBUGFS) += airoha_ppe_debugfs.o
  airoha-eth-$(CONFIG_NET_AIROHA_SOC_WED) += airoha_wed.o airoha_wed_debugfs.o
  airoha-eth-$(CONFIG_NET_AIROHA_WHNAT) += airoha_whnat.o
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -3927,7 +3927,7 @@ static int econet_xpon_lookup_service(struct airoha_gdm_dev *port,
+@@ -3927,7 +3927,7 @@ static int econet_xpon_lookup_service(st
  	for (i = 0; i < AIROHA_XPON_MAX_SERVICES; i++) {
  		const struct airoha_xpon_service_cfg *service;
  
@@ -68,7 +65,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		if (!service->valid)
  			continue;
  		if (service->default_service)
-@@ -4766,61 +4766,61 @@ static int econet_xpon_get_tx_info(struct net_device *netdev, bool vlan_valid,
+@@ -4766,61 +4766,61 @@ static int econet_xpon_get_tx_info(struc
  					  pcp_valid, pcp, info);
  }
  
@@ -169,7 +166,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  	if (!cfg || cfg->gem_port_id > FIELD_MAX(ETX_XPON_GEM_MASK) ||
  	    cfg->tcont >= 32 || cfg->queue >= ECONET_NUM_QUEUES)
-@@ -4828,76 +4828,17 @@ static int econet_xpon_add_service(struct net_device *netdev,
+@@ -4828,76 +4828,17 @@ static int econet_xpon_add_service(struc
  	ret = econet_validate_xpon_gdm2(netdev, &port);
  	if (ret)
  		return ret;
@@ -248,7 +245,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  }
  
  static bool econet_xpon_has_gem_service(struct net_device *netdev,
-@@ -4912,8 +4853,8 @@ static bool econet_xpon_has_gem_service(struct net_device *netdev,
+@@ -4912,8 +4853,8 @@ static bool econet_xpon_has_gem_service(
  
  	spin_lock_bh(&port->xpon_service_lock);
  	for (i = 0; i < AIROHA_XPON_MAX_SERVICES; i++)
@@ -259,7 +256,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			found = true;
  			break;
  		}
-@@ -4930,9 +4871,7 @@ static void econet_xpon_flush_services(struct net_device *netdev)
+@@ -4930,9 +4871,7 @@ static void econet_xpon_flush_services(s
  		return;
  
  	spin_lock_bh(&port->xpon_service_lock);
@@ -270,7 +267,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	spin_unlock_bh(&port->xpon_service_lock);
  }
  
-@@ -7788,7 +7727,7 @@ airoha_eth_xpon_lookup_service(struct airoha_gdm_dev *dev,
+@@ -7788,7 +7727,7 @@ airoha_eth_xpon_lookup_service(struct ai
  	for (i = 0; i < AIROHA_XPON_MAX_SERVICES; i++) {
  		const struct airoha_xpon_service_cfg *service;
  
@@ -279,7 +276,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  		if (!service->valid)
  			continue;
  		if (service->default_service)
-@@ -7914,65 +7853,25 @@ static int airoha_xpon_add_service(struct net_device *netdev,
+@@ -7914,65 +7853,25 @@ static int airoha_xpon_add_service(struc
  				const struct airoha_xpon_service_cfg *cfg)
  {
  	struct airoha_gdm_dev *dev;
@@ -348,7 +345,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  }
  
  static bool airoha_xpon_has_gem_service(struct net_device *netdev,
-@@ -7987,8 +7886,8 @@ static bool airoha_xpon_has_gem_service(struct net_device *netdev,
+@@ -7987,8 +7886,8 @@ static bool airoha_xpon_has_gem_service(
  
  	spin_lock_bh(&dev->xpon_service_lock);
  	for (i = 0; i < AIROHA_XPON_MAX_SERVICES; i++)
@@ -359,7 +356,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			found = true;
  			break;
  		}
-@@ -8005,7 +7904,7 @@ static void airoha_xpon_flush_services(struct net_device *netdev)
+@@ -8005,7 +7904,7 @@ static void airoha_xpon_flush_services(s
  		return;
  
  	spin_lock_bh(&dev->xpon_service_lock);
@@ -368,7 +365,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	spin_unlock_bh(&dev->xpon_service_lock);
  }
  
-@@ -10905,6 +10804,54 @@ int airoha_eth_xpon_add_service(struct net_device *netdev,
+@@ -10905,6 +10804,54 @@ int airoha_eth_xpon_add_service(struct n
  }
  EXPORT_SYMBOL_GPL(airoha_eth_xpon_add_service);
  
@@ -423,7 +420,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  int airoha_eth_xpon_get_tx_info(struct net_device *netdev, bool vlan_valid,
  				u16 vlan_id, bool pcp_valid, u8 pcp,
  				struct airoha_xpon_tx_info *info)
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -1048,6 +1048,19 @@ struct airoha_xpon_service_cfg {
@@ -458,7 +454,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  };
  
  struct airoha_gdm_port {
-@@ -1454,6 +1464,9 @@ int airoha_eth_xmit_xpon_oam(struct net_device *netdev, struct sk_buff *skb,
+@@ -1454,6 +1464,9 @@ int airoha_eth_xmit_xpon_oam(struct net_
  			     u8 channel, u16 gem_port_id);
  int airoha_eth_xpon_add_service(struct net_device *netdev,
  				const struct airoha_xpon_service_cfg *cfg);
@@ -468,8 +464,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  int airoha_eth_xpon_get_tx_info(struct net_device *netdev, bool vlan_valid,
  				u16 vlan_id, bool pcp_valid, u8 pcp,
  				struct airoha_xpon_tx_info *info);
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon_service.c b/drivers/net/ethernet/airoha/airoha_xpon_service.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_xpon_service.c
 @@ -0,0 +1,137 @@
@@ -610,8 +604,6 @@ new file mode 100644
 +
 +	return 0;
 +}
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon_service_test.c b/drivers/net/ethernet/airoha/airoha_xpon_service_test.c
-new file mode 100644
 --- /dev/null
 +++ b/drivers/net/ethernet/airoha/airoha_xpon_service_test.c
 @@ -0,0 +1,189 @@
@@ -804,4 +796,3 @@ new file mode 100644
 +};
 +
 +kunit_test_suite(airoha_service_test_suite);
-

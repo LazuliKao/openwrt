@@ -20,10 +20,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c      | 106 +++++++++++++++----------
  5 files changed, 134 insertions(+), 48 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -3443,7 +3443,7 @@ int airoha_eth_xpon_add_service(struct net_device *netdev,
+@@ -3443,7 +3443,7 @@ int airoha_eth_xpon_add_service(struct n
  		if (!dev->xpon_services[i].valid && empty < 0)
  			empty = i;
  		if (dev->xpon_services[i].valid &&
@@ -32,7 +31,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  			empty = i;
  			break;
  		}
-@@ -3463,23 +3463,56 @@ int airoha_eth_xpon_add_service(struct net_device *netdev,
+@@ -3463,23 +3463,56 @@ int airoha_eth_xpon_add_service(struct n
  }
  EXPORT_SYMBOL_GPL(airoha_eth_xpon_add_service);
  
@@ -95,7 +94,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  
  void airoha_eth_xpon_flush_services(struct net_device *netdev)
  {
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/airoha/airoha_eth.h
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
 @@ -638,6 +638,7 @@ struct airoha_xpon_link_state {
@@ -106,7 +104,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  	u16 gem_port_id;
  	u16 vlan_id;
  	u8 tcont;
-@@ -886,7 +887,10 @@ int airoha_eth_xmit_xpon_oam(struct net_device *netdev, struct sk_buff *skb,
+@@ -886,7 +887,10 @@ int airoha_eth_xmit_xpon_oam(struct net_
  			     u16 gem_port_id);
  int airoha_eth_xpon_add_service(struct net_device *netdev,
  				const struct airoha_xpon_service_cfg *cfg);
@@ -118,10 +116,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.h b/drivers/net/ethernet/air
  void airoha_eth_xpon_flush_services(struct net_device *netdev);
  int airoha_eth_set_xpon_mode(struct net_device *netdev,
  			      enum airoha_xpon_mode mode);
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 --- a/drivers/net/ethernet/airoha/airoha_gpon_omci.c
 +++ b/drivers/net/ethernet/airoha/airoha_gpon_omci.c
-@@ -61,6 +61,23 @@ static int airoha_gpon_omci_set_uni(struct omci_device *odev,
+@@ -61,6 +61,23 @@ static int airoha_gpon_omci_set_uni(stru
  	return airoha_gpon_omci_hw_set_uni(omci->hw_priv, entity_id, enable);
  }
  
@@ -145,7 +142,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethern
  static int airoha_gpon_omci_get_telemetry(struct omci_device *odev,
  					  struct omci_telemetry *telemetry)
  {
-@@ -101,6 +118,8 @@ static const struct omci_device_ops airoha_gpon_omci_ops = {
+@@ -101,6 +118,8 @@ static const struct omci_device_ops airo
  	.set_tcont = airoha_gpon_omci_set_tcont,
  	.set_gem_port = airoha_gpon_omci_set_gem_port,
  	.set_uni = airoha_gpon_omci_set_uni,
@@ -154,7 +151,6 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.c b/drivers/net/ethern
  	.get_telemetry = airoha_gpon_omci_get_telemetry,
  	.set_olt_profile = airoha_gpon_omci_set_olt_profile,
  	.set_operational = airoha_gpon_omci_set_operational,
-diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethernet/airoha/airoha_gpon_omci.h
 --- a/drivers/net/ethernet/airoha/airoha_gpon_omci.h
 +++ b/drivers/net/ethernet/airoha/airoha_gpon_omci.h
 @@ -11,6 +11,7 @@ struct omci_identity;
@@ -165,7 +161,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethern
  struct sk_buff;
  
  struct airoha_gpon_omci {
-@@ -42,6 +43,9 @@ int airoha_gpon_omci_hw_set_gem_port(void *hw_priv, u16 entity_id,
+@@ -42,6 +43,9 @@ int airoha_gpon_omci_hw_set_gem_port(voi
  				     u16 gem_port_id, u16 tcont_entity_id,
  				     u8 direction, bool valid, bool encrypted);
  int airoha_gpon_omci_hw_set_uni(void *hw_priv, u16 entity_id, bool enable);
@@ -175,10 +171,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_gpon_omci.h b/drivers/net/ethern
  int airoha_gpon_omci_hw_get_telemetry(void *hw_priv,
  				      struct omci_telemetry *telemetry);
  int airoha_gpon_omci_hw_set_olt_profile(void *hw_priv,
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1932,69 +1932,95 @@ int airoha_gpon_omci_hw_set_gem_port(void *hw_priv, u16 entity_id,
+@@ -1932,69 +1932,95 @@ int airoha_gpon_omci_hw_set_gem_port(voi
  				     u8 direction, bool valid, bool encrypted)
  {
  	struct xpon_priv *priv = hw_priv;
@@ -248,24 +243,25 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
 +		service->pcp_valid ? "" : "any/", service->pcp,
 +		service->multicast_ani_valid ? "" : "none/",
 +		service->multicast_ani_entity_id);
++
++	return 0;
++}
++
++int airoha_gpon_omci_hw_delete_service(void *hw_priv, u32 cookie)
++{
++	struct xpon_priv *priv = hw_priv;
++	u16 gem_port_id;
  
 -	if (valid && direction != OMCI_GEM_PORT_DIRECTION_ANI_TO_UNI) {
 -		ret = gpon_tcont_entity_to_index(priv, tcont_entity_id,
 -						 &tcont_index);
 -		if (ret)
 -			goto err_disable_gem;
-+	return 0;
-+}
- 
+-
 -		service.tcont = tcont_index;
 -		ret = airoha_eth_xpon_add_service(priv->gdm_dev, &service);
 -		if (ret)
 -			goto err_disable_gem;
-+int airoha_gpon_omci_hw_delete_service(void *hw_priv, u32 cookie)
-+{
-+	struct xpon_priv *priv = hw_priv;
-+	u16 gem_port_id;
-+
 +	if (!airoha_eth_xpon_del_service(priv->gdm_dev, cookie,
 +					  &gem_port_id))
 +		return -ENOENT;
@@ -314,4 +310,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	return 0;
  }
  
-

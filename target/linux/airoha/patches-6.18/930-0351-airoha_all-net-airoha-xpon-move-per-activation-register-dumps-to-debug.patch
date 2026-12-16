@@ -21,10 +21,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 160 +++++++++++++++---------------
  1 file changed, 80 insertions(+), 80 deletions(-)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -215,15 +215,15 @@ static int airoha_xpon_set_fe_mode(struct device *dev,
+@@ -215,15 +215,15 @@ static int airoha_xpon_set_fe_mode(struc
  {
  	int ret;
  
@@ -44,7 +43,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	return ret;
  }
-@@ -235,18 +235,18 @@ static int airoha_xpon_set_fe_datapath(struct device *dev,
+@@ -235,18 +235,18 @@ static int airoha_xpon_set_fe_datapath(s
  {
  	int ret;
  
@@ -69,7 +68,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	return ret;
  }
-@@ -557,12 +557,12 @@ static int gpon_prepare_hardware(struct xpon_priv *priv)
+@@ -557,12 +557,12 @@ static int gpon_prepare_hardware(struct
  	u32 mbi, stop_mask = MBI_RX_STOP | MBI_TX_STOP;
  	int ret;
  
@@ -88,7 +87,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	/* The EN7523 FE must release GDM2 in GPON mode before the MAC starts. */
  	ret = gpon_set_fe_mode(priv);
-@@ -574,14 +574,14 @@ static int gpon_prepare_hardware(struct xpon_priv *priv)
+@@ -574,14 +574,14 @@ static int gpon_prepare_hardware(struct
  	 * downstream channels, then waits another 1 ms. Do not collapse these
  	 * steps: the GEM indirect command engine is not ready immediately.
  	 */
@@ -106,7 +105,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		gpon_read(priv, GPON_MBI_MPI_STOP));
  
  	ret = gpon_set_fe_datapath(priv, true);
-@@ -620,12 +620,12 @@ static int gpon_prepare_hardware(struct xpon_priv *priv)
+@@ -620,12 +620,12 @@ static int gpon_prepare_hardware(struct
  		return dev_err_probe(priv->dev, -EIO,
  				     "failed to start GPON MBI/MPI: %#08x\n", mbi);
  
@@ -125,7 +124,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	return 0;
  }
  
-@@ -707,13 +707,13 @@ static int gpon_dev_init(struct xpon_priv *priv)
+@@ -707,13 +707,13 @@ static int gpon_dev_init(struct xpon_pri
  	memset(priv->tcont_alloc_id, 0xff, sizeof(priv->tcont_alloc_id));
  	memset(priv->tcont_entity_id, 0xff, sizeof(priv->tcont_entity_id));
  	mutex_unlock(&priv->tcont_lock);
@@ -146,7 +145,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	return 0;
  }
-@@ -790,12 +790,12 @@ static void gpon_set_serial_number_regs(struct xpon_priv *priv)
+@@ -790,12 +790,12 @@ static void gpon_set_serial_number_regs(
  	tx_power_mode = FIELD_GET(SN_MSG_CFG_TX_POWER_MODE_MASK, sn_cfg);
  	random_delay = FIELD_GET(SN_MSG_CFG_RANDOM_DELAY_MASK, sn_cfg);
  
@@ -165,7 +164,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static void gpon_load_aes_shadow(struct xpon_priv *priv, const u8 key[16],
-@@ -1175,9 +1175,9 @@ static void gpon_hw_send_ploam(struct xpon_priv *priv,
+@@ -1175,9 +1175,9 @@ static void gpon_hw_send_ploam(struct xp
  	}
  
  	if (type != PLOAM_UP_REI)
@@ -178,7 +177,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	for (t = 0; t < times; t++) {
  		u32 avail;
-@@ -1503,14 +1503,14 @@ static void gpon_cb_set_overhead(void *hw_priv,
+@@ -1503,14 +1503,14 @@ static void gpon_cb_set_overhead(void *h
  	 * this driver.  Dump the complete burst-generator window before
  	 * assigning layouts to those registers.
  	 */
@@ -201,7 +200,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  }
  
  static void gpon_cb_set_t3_preamble(void *hw_priv, u8 o3_t3, u8 o5_t3)
-@@ -1637,14 +1637,14 @@ static int gpon_cb_set_omci_gem(void *hw_priv, u16 gem_port_id, bool valid)
+@@ -1637,14 +1637,14 @@ static int gpon_cb_set_omci_gem(void *hw
  	}
  
  	airoha_gpon_omci_set_channel(&priv->omci, gem_port_id, true);
@@ -224,7 +223,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	airoha_eth_xpon_dump_oam_rx_state(priv->gdm_dev);
  
  	return 0;
-@@ -2121,9 +2121,9 @@ static void gpon_cb_state_changed(void *hw_priv, enum gpon_state state)
+@@ -2121,9 +2121,9 @@ static void gpon_cb_state_changed(void *
  		 */
  		gpon_write(priv, GPON_RSP_TIME,
  			   priv->match_data->gpon_rsp_time_activation);
@@ -237,7 +236,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		/*
  		 * A stale bit delay from the previous session would offset the
  		 * serial-number burst of the next ranging cycle.
-@@ -2330,10 +2330,10 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2330,10 +2330,10 @@ static int gpon_enable(struct xpon_priv
  	fifo_depth = gpon_read(priv, GPON_PLOAMd_FIFO_STS) &
  		     PLOAMd_FIFO_USED_MASK;
  	if (pending || fifo_depth)
@@ -252,7 +251,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	/*
  	 * Enter O2 before unmasking the MAC interrupt source. Any PLOAM queued
-@@ -2356,16 +2356,16 @@ static int gpon_enable(struct xpon_priv *priv)
+@@ -2356,16 +2356,16 @@ static int gpon_enable(struct xpon_priv
  	gpon_write(priv, GPON_INT_STATUS, ~0U);
  	gpon_write(priv, GPON_INT_ENABLE, irq_mask);
  
@@ -278,7 +277,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	return 0;
  
-@@ -2393,11 +2393,11 @@ static void gpon_disable(struct xpon_priv *priv)
+@@ -2393,11 +2393,11 @@ static void gpon_disable(struct xpon_pri
  	if (!mac_enabled && !phy_active)
  		goto reset_session;
  
@@ -295,7 +294,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  
  	/*
  	 * Mask the MAC before cancelling queued FSM work. The Linux IRQ line
-@@ -2467,8 +2467,8 @@ static void gpon_disable(struct xpon_priv *priv)
+@@ -2467,8 +2467,8 @@ static void gpon_disable(struct xpon_pri
  		if (ret)
  			dev_warn(priv->dev,
  				 "failed to stop GPON MPI: %d\n", ret);
@@ -306,4 +305,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  	}
  
  	if (phy_active)
-

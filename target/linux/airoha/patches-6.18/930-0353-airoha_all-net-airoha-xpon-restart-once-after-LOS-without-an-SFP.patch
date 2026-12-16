@@ -21,10 +21,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/airoha_xpon.c | 12 ++++++++++++
  1 file changed, 12 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/airoha/airoha_xpon.c
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -2677,6 +2677,18 @@ static void gpon_to2_work_fn(struct work_struct *work)
+@@ -2677,6 +2677,18 @@ static void gpon_to2_work_fn(struct work
  		dev_warn(priv->dev,
  			 "GPON TO2 expired in O6 with the optical link still down, waiting for the fibre\n");
  		gpon_disable(priv);
@@ -43,4 +42,3 @@ diff --git a/drivers/net/ethernet/airoha/airoha_xpon.c b/drivers/net/ethernet/ai
  		return;
  	}
  
-

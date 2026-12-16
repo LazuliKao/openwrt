@@ -16,8 +16,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  MAINTAINERS                                        |  1 +
  2 files changed, 83 insertions(+)
 
-diff --git a/Documentation/devicetree/bindings/net/semtech,gn28l96.yaml b/Documentation/devicetree/bindings/net/semtech,gn28l96.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/net/semtech,gn28l96.yaml
 @@ -0,0 +1,82 @@
@@ -103,7 +101,6 @@ new file mode 100644
 +            firmware-name = "semtech/board-gn28l96-hwconfig.bin";
 +        };
 +    };
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -19495,6 +19495,7 @@ S:	Maintained
@@ -114,4 +111,3 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  F:	Documentation/driver-api/optical-frontend.rst
  F:	drivers/net/optical/
  F:	include/linux/optical_frontend.h
-

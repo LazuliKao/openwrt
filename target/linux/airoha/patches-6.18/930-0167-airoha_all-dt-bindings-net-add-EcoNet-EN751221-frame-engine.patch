@@ -13,8 +13,6 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  MAINTAINERS                                        |   1 +
  2 files changed, 109 insertions(+)
 
-diff --git a/Documentation/devicetree/bindings/net/econet,en751221-eth.yaml b/Documentation/devicetree/bindings/net/econet,en751221-eth.yaml
-new file mode 100644
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/net/econet,en751221-eth.yaml
 @@ -0,0 +1,108 @@
@@ -126,7 +124,6 @@ new file mode 100644
 +            phy-mode = "internal";
 +        };
 +    };
-diff --git a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -745,6 +745,7 @@ L:	netdev@vger.kernel.org
@@ -137,4 +134,3 @@ diff --git a/MAINTAINERS b/MAINTAINERS
  F:	drivers/net/ethernet/airoha/
  
  AIROHA ETHERNET PHY DRIVER
-

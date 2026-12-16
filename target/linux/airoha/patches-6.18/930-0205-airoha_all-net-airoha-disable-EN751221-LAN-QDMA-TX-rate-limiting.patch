@@ -17,10 +17,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  drivers/net/ethernet/airoha/econet_eth.c | 13 +++++++++++++
  1 file changed, 13 insertions(+)
 
-diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/airoha/econet_eth.c
 --- a/drivers/net/ethernet/airoha/econet_eth.c
 +++ b/drivers/net/ethernet/airoha/econet_eth.c
-@@ -939,6 +939,19 @@ static int econet_init_final(struct econet_qdma *qdma)
+@@ -939,6 +939,19 @@ static int econet_init_final(struct econ
  	set_qregs_tx_congest_cfg_dei_drop_en(&cngst_cfg, true);
  	econet_wreg(cngst_cfg, &qdma->regs->tx_congest_cfg);
  
@@ -40,4 +39,3 @@ diff --git a/drivers/net/ethernet/airoha/econet_eth.c b/drivers/net/ethernet/air
  	return 0;
  }
  
-

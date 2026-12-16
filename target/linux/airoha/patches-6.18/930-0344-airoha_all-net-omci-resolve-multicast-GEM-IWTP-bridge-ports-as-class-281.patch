@@ -31,10 +31,9 @@ Signed-off-by: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
  net/xpon/omci/me.h    |  1 +
  2 files changed, 12 insertions(+), 1 deletion(-)
 
-diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
 --- a/net/xpon/omci/agent.c
 +++ b/net/xpon/omci/agent.c
-@@ -2888,7 +2888,17 @@ omci_agent_stage_service_rule_locked(struct omci_device *odev,
+@@ -2888,7 +2888,17 @@ omci_agent_stage_service_rule_locked(str
  	struct omci_service_config service = {};
  	u16 gem_ctp_entity;
  
@@ -53,7 +52,6 @@ diff --git a/net/xpon/omci/agent.c b/net/xpon/omci/agent.c
  	if (!iwtp)
  		return -ENOENT;
  	gem_ctp_entity = get_unaligned_be16(iwtp->data);
-diff --git a/net/xpon/omci/me.h b/net/xpon/omci/me.h
 --- a/net/xpon/omci/me.h
 +++ b/net/xpon/omci/me.h
 @@ -58,6 +58,7 @@ struct omci_mib_object;
@@ -64,4 +62,3 @@ diff --git a/net/xpon/omci/me.h b/net/xpon/omci/me.h
  #define OMCI_CLASS_OMCI		287
  #define OMCI_CLASS_MANAGED_ENTITY	288
  #define OMCI_CLASS_ATTRIBUTE		289
-
