@@ -8,30 +8,9 @@ T-CONT, queue and VLAN a frame actually left on.
 
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -8266,3 +8266,8 @@
-+static bool wan_tx_dbg;
-+module_param(wan_tx_dbg, bool, 0644);
-+MODULE_PARM_DESC(wan_tx_dbg, "Log xPON transmit classification");
-+
-+
- static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
- 				     struct net_device *netdev,
- 				     const struct airoha_xpon_tx_info *xpon)
-@@ -8286,6 +8286,11 @@
- 		msg0 = FIELD_PREP(QDMA_ETH_TXMSG_QUEUE_MASK, xpon->queue) |
- 		       FIELD_PREP(QDMA_ETH_TXMSG_CHAN_MASK, xpon->tcont) |
- 		       FIELD_PREP(QDMA_ETH_TXMSG_SP_TAG_MASK,
- 				  xpon->gem_port_id);
-+		if (READ_ONCE(wan_tx_dbg))
-+			netdev_info(netdev,
-+				    "xPON TX gem=%u tcont=%u queue=%u oam=%u len=%u\n",
-+				    xpon->gem_port_id, xpon->tcont,
-+				    xpon->queue, xpon->oam, skb->len);
- 		if (xpon->oam)
- 			msg0 |= QDMA_ETH_TXMSG_OAM_MASK;
---- a/drivers/net/ethernet/airoha/airoha_eth.c
-+++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -3900,2 +3900,41 @@
+@@ -3019,6 +3019,45 @@ static int airoha_qdma_rx_process(struct
+ 			u16 gem = FIELD_GET(EN7523_QDMA_ETH_RXMSG_GEM_MASK, msg0);
+ 
  			skb_push(q->skb, ETH_HLEN);
 +			{
 +				/*
@@ -73,5 +52,29 @@ T-CONT, queue and VLAN a frame actually left on.
 +				}
 +			}
  			consumed = airoha_xpon_receive_data(dev, q->skb, channel, gem);
-
-
+ 			if (consumed) {
+ 				q->skb = NULL;
+@@ -8703,6 +8742,11 @@ static void airoha_xpon_flush_services(s
+ 	spin_unlock_bh(&dev->xpon_service_lock);
+ }
+ 
++static bool wan_tx_dbg;
++module_param(wan_tx_dbg, bool, 0644);
++MODULE_PARM_DESC(wan_tx_dbg, "Log xPON transmit classification");
++
++
+ static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
+ 				     struct net_device *netdev,
+ 				     const struct airoha_xpon_tx_info *xpon)
+@@ -8764,6 +8808,11 @@ static netdev_tx_t __airoha_dev_xmit(str
+ 		       FIELD_PREP(QDMA_ETH_TXMSG_CHAN_MASK, xpon->tcont) |
+ 		       FIELD_PREP(QDMA_ETH_TXMSG_SP_TAG_MASK,
+ 				  xpon->gem_port_id);
++		if (READ_ONCE(wan_tx_dbg))
++			netdev_info(netdev,
++				    "xPON TX gem=%u tcont=%u queue=%u oam=%u len=%u\n",
++				    xpon->gem_port_id, xpon->tcont,
++				    xpon->queue, xpon->oam, skb->len);
+ 		if (xpon->oam)
+ 			msg0 |= QDMA_ETH_TXMSG_OAM_MASK;
+ 	} else if (airoha_is(qdma->eth, airoha_en7523, econet_en7580,

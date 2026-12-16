@@ -18,9 +18,10 @@ Reapply the configured identity and seed the bridge after the rebuild.
 
 --- a/net/xpon/omci/agent.c
 +++ b/net/xpon/omci/agent.c
-@@ -2646,4 +2646,84 @@
+@@ -1928,6 +1928,86 @@ int omci_agent_init(struct omci_device *
+ 	mutex_lock(&agent->lock);
  	ret = omci_agent_populate_defaults(odev);
-+	if (!ret)
+ 	if (!ret)
 +		omci_agent_refresh_identity_locked(agent);
 +	if (!ret) {
 +		u8 bridge[OMCI_MAX_ATTR_DATA] = {};
@@ -100,6 +101,7 @@ Reapply the configured identity and seed the bridge after the rebuild.
 +				ret = 0;
 +		}
 +	}
- 	if (!ret)
- 		ret = omci_agent_seed_profile_locked(odev,
- 						     agent->profile_effective);
++	if (!ret)
+ 		ret = omci_agent_profile_refresh_locked(odev, NULL, NULL);
+ 	mutex_unlock(&agent->lock);
+ 	return ret;

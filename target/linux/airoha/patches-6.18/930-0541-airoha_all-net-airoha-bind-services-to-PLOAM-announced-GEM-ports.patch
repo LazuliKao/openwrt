@@ -15,8 +15,7 @@ announced port.
 
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1777,6 +1777,79 @@ static void gpon_cb_set_gem_encryption(void *hw_priv, u16 port_id,
- 	if (port_id && encrypt_mode == 3)
+@@ -2130,6 +2130,79 @@ static void gpon_cb_set_gem_encryption(v
  		__set_bit(port_id, priv->encrypted_gems);
  	else
  		__clear_bit(port_id, priv->encrypted_gems);
@@ -95,11 +94,4 @@ announced port.
 +	}
  	ret = gpon_set_gem_port_hw(priv, port_id, true,
  				   test_bit(port_id, priv->encrypted_gems));
-
-
-
-
-
-
-
-
+ 	if (ret)

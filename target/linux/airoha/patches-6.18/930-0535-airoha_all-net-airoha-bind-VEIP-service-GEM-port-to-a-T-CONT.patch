@@ -16,7 +16,10 @@ assigned the allocation, probing the usual WAN VLANs.
 
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1984,3 +1984,135 @@
+@@ -2316,6 +2316,138 @@ int airoha_gpon_omci_hw_set_tcont(void *
+ 	return ret;
+ }
+ 
 +struct xpon_priv *veip_wan_priv;
 +static u16 veip_wan_gem;
 +static bool veip_wan_work_ready;
@@ -152,8 +155,7 @@ assigned the allocation, probing the usual WAN VLANs.
  int airoha_gpon_omci_hw_set_gem_port(void *hw_priv, u16 entity_id,
  				     u16 gem_port_id, u16 tcont_entity_id,
  				     u8 direction, bool valid, bool encrypted)
-@@ -2000,7 +2000,27 @@
- 	dev_info(priv->dev,
+@@ -2341,6 +2473,26 @@ int airoha_gpon_omci_hw_set_gem_port(voi
  		 "OMCI GEM port %u %s (ME %#x T-CONT %#x direction %u)\n",
  		 gem_port_id, valid ? "enabled" : "disabled", entity_id,
  		 tcont_entity_id, direction);
@@ -180,6 +182,3 @@ assigned the allocation, probing the usual WAN VLANs.
  	return 0;
  }
  
-
-
-
