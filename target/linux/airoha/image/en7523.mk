@@ -198,7 +198,7 @@ define Device/h3c_hl202-du-c
 endef
 TARGET_DEVICES += h3c_hl202-du-c
 
-# Requires the open-source U-Boot UBI layout and an HL2-512K factory volume.
+# Requires the full-NAND UBI layout and an HL2-512K factory volume.
 define Device/h3c_hl202-du-c-ubi
   $(Device/FitImage)
   DEVICE_VENDOR := H3C
