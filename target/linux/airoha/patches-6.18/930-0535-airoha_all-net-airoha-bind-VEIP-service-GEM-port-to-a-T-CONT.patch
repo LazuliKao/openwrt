@@ -16,8 +16,11 @@ assigned the allocation, probing the usual WAN VLANs.
 
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -1984,3 +1984,96 @@
-+static struct xpon_priv *veip_wan_priv;
+@@ -2316,6 +2316,138 @@ int airoha_gpon_omci_hw_set_tcont(void *
+ 	return ret;
+ }
+ 
++struct xpon_priv *veip_wan_priv;
 +static u16 veip_wan_gem;
 +static bool veip_wan_work_ready;
 +static struct delayed_work veip_wan_work;
@@ -40,22 +43,31 @@ assigned the allocation, probing the usual WAN VLANs.
 +	n = sscanf(val, "%7s %u %u %u", op, &gem, &tcont, &vlan);
 +	if (n < 2)
 +		return -EINVAL;
++	/*
++	 * The cookie has to identify the (GEM, VLAN) pair: keying it on the GEM
++	 * alone make a second VLAN rule on the same port collide with the first,
++	 * and made "del" remove every rule of that port.
++	 */
 +	if (!strcmp(op, "add")) {
 +		cfg.gem_port_id = gem;
 +		cfg.tcont = tcont ? tcont : 1;
-+		cfg.cookie = 0x77616e00 | (gem & 0xff);
 +		if (vlan) {
 +			cfg.vlan_id = vlan;
 +			cfg.vlan_valid = true;
++			cfg.cookie = 0x76000000 | ((gem & 0xff) << 12) |
++				     (vlan & 0xfff);
 +		} else {
 +			cfg.default_service = true;
++			cfg.cookie = 0x77000000 | (gem & 0xff);
 +		}
 +		ret = airoha_eth_xpon_add_service(priv->gdm_dev, &cfg);
 +	} else if (!strcmp(op, "del")) {
++		u32 cookie;
 +		u16 out;
 +
-+		ret = airoha_eth_xpon_del_service(priv->gdm_dev,
-+						  0x77616e00 | (gem & 0xff),
++		cookie = vlan ? (0x76000000 | ((gem & 0xff) << 12) |
++				 (vlan & 0xfff)) : (0x77000000 | (gem & 0xff));
++		ret = airoha_eth_xpon_del_service(priv->gdm_dev, cookie,
 +						  &out) ? -ENOENT : 0;
 +	} else {
 +		return -EINVAL;
@@ -66,6 +78,36 @@ assigned the allocation, probing the usual WAN VLANs.
 +}
 +static const struct kernel_param_ops wan_ctl_ops = { .set = wan_ctl_set };
 +module_param_cb(wan_ctl, &wan_ctl_ops, NULL, 0200);
++
++/*
++ * Userspace maps VLANs onto the announced ports, so it has to know which
++ * ports those are. The list cannot be read from the kernel log reliably
++ * (the ring buffer wraps), hence the read-only parameter.
++ */
++/*
++ * The ports the OLT announced, recorded by the announcement handler. They
++ * cannot be derived from veip_wan_priv: that pointer is only set when OMCI
++ * describes a service GEM port, which is exactly what such profiles skip.
++ */
++u16 xpon_port_list[8];
++unsigned int xpon_port_count;
++
++static int gem_ports_get(char *buf, const struct kernel_param *kp)
++{
++	int n = 0, i;
++
++	for (i = 0; i < xpon_port_count && i < 8 && n < PAGE_SIZE - 16; i++)
++		n += scnprintf(buf + n, PAGE_SIZE - n, "%u ", xpon_port_list[i]);
++	if (n)
++		buf[n - 1] = '\n';
++	return n;
++}
++
++static const struct kernel_param_ops gem_ports_ops = {
++	.get = gem_ports_get,
++};
++module_param_cb(gem_ports, &gem_ports_ops, NULL, 0444);
++MODULE_PARM_DESC(gem_ports, "GEM ports the driver bound a service to");
 +
 +static void airoha_veip_wan_install(struct work_struct *work)
 +{
@@ -113,8 +155,7 @@ assigned the allocation, probing the usual WAN VLANs.
  int airoha_gpon_omci_hw_set_gem_port(void *hw_priv, u16 entity_id,
  				     u16 gem_port_id, u16 tcont_entity_id,
  				     u8 direction, bool valid, bool encrypted)
-@@ -2000,7 +2000,27 @@
- 	dev_info(priv->dev,
+@@ -2341,6 +2473,26 @@ int airoha_gpon_omci_hw_set_gem_port(voi
  		 "OMCI GEM port %u %s (ME %#x T-CONT %#x direction %u)\n",
  		 gem_port_id, valid ? "enabled" : "disabled", entity_id,
  		 tcont_entity_id, direction);
