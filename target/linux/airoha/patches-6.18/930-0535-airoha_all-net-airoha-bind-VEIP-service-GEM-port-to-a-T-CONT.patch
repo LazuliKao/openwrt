@@ -12,11 +12,11 @@ yet nothing is ever classified onto the port.
 The class 268 CREATE also lands before the class 262 SET that programs the
 T-CONT, so a rule built at CREATE time references a channel with no alloc-id
 yet. Record the port and rebuild the rule a moment later, once OMCI has
-assigned the allocation, probing the usual WAN VLANs.
+assigned the allocation.
 
 --- a/drivers/net/ethernet/airoha/airoha_xpon.c
 +++ b/drivers/net/ethernet/airoha/airoha_xpon.c
-@@ -2316,6 +2316,138 @@ int airoha_gpon_omci_hw_set_tcont(void *
+@@ -2316,6 +2316,167 @@ int airoha_gpon_omci_hw_set_tcont(void *
  	return ret;
  }
  
@@ -28,12 +28,12 @@ assigned the allocation, probing the usual WAN VLANs.
 +/*
 + * Runtime control so an operator can try service combinations without
 + * rebuilding the firmware. Write "<add|del> <gem> <tcont> <vlan>" to
-+ * /sys/module/airoha_xpon/parameters/wan_ctl; vlan 0 means untagged.
++ * /sys/module/airoha_eth/parameters/wan_ctl; vlan 0 means untagged.
 + */
 +static int wan_ctl_set(const char *val, const struct kernel_param *kp)
 +{
 +	struct airoha_xpon_service_cfg cfg = {};
-+	struct xpon_priv *priv = veip_wan_priv;
++	struct xpon_priv *priv = READ_ONCE(veip_wan_priv);
 +	char op[8] = {};
 +	unsigned int gem = 0, tcont = 1, vlan = 0;
 +	int n, ret;
@@ -43,10 +43,13 @@ assigned the allocation, probing the usual WAN VLANs.
 +	n = sscanf(val, "%7s %u %u %u", op, &gem, &tcont, &vlan);
 +	if (n < 2)
 +		return -EINVAL;
++	if (!gem || gem >= 4096 || vlan > 4094 || tcont >= GPON_MAX_TCONT)
++		return -EINVAL;
 +	/*
-+	 * The cookie has to identify the (GEM, VLAN) pair: keying it on the GEM
-+	 * alone make a second VLAN rule on the same port collide with the first,
-+	 * and made "del" remove every rule of that port.
++	 * Encode the full 12-bit GEM ID and 12-bit VLAN ID with a dedicated
++	 * prefix so distinct GEM ports that share low 8 bits never collide,
++	 * and never overlap with the VEIP (0x7665697f), untagged (0x77xxxxxx)
++	 * or PLOAM-announced (0x706cxxxx) cookies.
 +	 */
 +	if (!strcmp(op, "add")) {
 +		cfg.gem_port_id = gem;
@@ -54,21 +57,21 @@ assigned the allocation, probing the usual WAN VLANs.
 +		if (vlan) {
 +			cfg.vlan_id = vlan;
 +			cfg.vlan_valid = true;
-+			cfg.cookie = 0x76000000 | ((gem & 0xff) << 12) |
++			cfg.cookie = 0x78000000 | ((gem & 0xfff) << 12) |
 +				     (vlan & 0xfff);
 +		} else {
 +			cfg.default_service = true;
-+			cfg.cookie = 0x77000000 | (gem & 0xff);
++			cfg.cookie = 0x77000000 | (gem & 0xfff);
 +		}
 +		ret = airoha_eth_xpon_add_service(priv->gdm_dev, &cfg);
 +	} else if (!strcmp(op, "del")) {
 +		u32 cookie;
 +		u16 out;
 +
-+		cookie = vlan ? (0x76000000 | ((gem & 0xff) << 12) |
-+				 (vlan & 0xfff)) : (0x77000000 | (gem & 0xff));
++		cookie = vlan ? (0x78000000 | ((gem & 0xfff) << 12) |
++				 (vlan & 0xfff)) : (0x77000000 | (gem & 0xfff));
 +		ret = airoha_eth_xpon_del_service(priv->gdm_dev, cookie,
-+						  &out) ? -ENOENT : 0;
++						  &out) ? 0 : -ENOENT;
 +	} else {
 +		return -EINVAL;
 +	}
@@ -94,9 +97,10 @@ assigned the allocation, probing the usual WAN VLANs.
 +
 +static int gem_ports_get(char *buf, const struct kernel_param *kp)
 +{
++	unsigned int count = READ_ONCE(xpon_port_count);
 +	int n = 0, i;
 +
-+	for (i = 0; i < xpon_port_count && i < 8 && n < PAGE_SIZE - 16; i++)
++	for (i = 0; i < count && i < 8 && n < PAGE_SIZE - 16; i++)
 +		n += scnprintf(buf + n, PAGE_SIZE - n, "%u ", xpon_port_list[i]);
 +	if (n)
 +		buf[n - 1] = '\n';
@@ -111,9 +115,28 @@ assigned the allocation, probing the usual WAN VLANs.
 +
 +static void airoha_veip_wan_install(struct work_struct *work)
 +{
-+	struct xpon_priv *priv = veip_wan_priv;
++	struct xpon_priv *priv = READ_ONCE(veip_wan_priv);
++	u16 gem = READ_ONCE(veip_wan_gem);
++	unsigned int i;
++	u8 tcont = 0;
 +
-+	if (!priv || !veip_wan_gem)
++	if (!priv || !priv->gdm_dev || !gem)
++		return;
++	mutex_lock(&priv->tcont_lock);
++	for (i = 1; i < GPON_MAX_TCONT; i++) {
++		if (priv->tcont_alloc_id[i] != GPON_TCONT_UNASSIGNED) {
++			tcont = i;
++			break;
++		}
++	}
++	mutex_unlock(&priv->tcont_lock);
++	if (!tcont) {
++		dev_warn(priv->dev,
++			 "GPON VEIP WAN: no data T-CONT assigned for GEM %u\n",
++			 gem);
++		return;
++	}
++	if (!READ_ONCE(veip_wan_gem))
 +		return;
 +	/*
 +	 * Only the untagged service belongs on the GEM port OMCI describes.
@@ -130,15 +153,21 @@ assigned the allocation, probing the usual WAN VLANs.
 +	{
 +		struct airoha_xpon_service_cfg cfg = {
 +			.cookie = 0x7665697f,
-+			.gem_port_id = veip_wan_gem,
-+			.tcont = 1,
++			.gem_port_id = gem,
++			.tcont = tcont,
 +			.default_service = true,
 +		};
++		int ret = airoha_eth_xpon_add_service(priv->gdm_dev, &cfg);
 +
-+		if (!airoha_eth_xpon_add_service(priv->gdm_dev, &cfg))
-+			dev_info(priv->dev,
-+				 "GPON VEIP WAN: GEM %u bound to T-CONT 1 untagged\n",
-+				 veip_wan_gem);
++		if (ret) {
++			dev_warn(priv->dev,
++				 "GPON VEIP WAN: failed to bind GEM %u to T-CONT %u: %d\n",
++				 gem, tcont, ret);
++			return;
++		}
++		dev_info(priv->dev,
++			 "GPON VEIP WAN: GEM %u bound to T-CONT %u untagged\n",
++			 gem, tcont);
 +	}
 +	/*
 +	 * The service bitmap is what gpon_refresh_netdev_link() keys the
@@ -147,7 +176,7 @@ assigned the allocation, probing the usual WAN VLANs.
 +	 * transmit a PPPoE discovery frame.
 +	 */
 +	mutex_lock(&priv->link_state_lock);
-+	__set_bit(veip_wan_gem, priv->service_gems);
++	__set_bit(gem, priv->service_gems);
 +	mutex_unlock(&priv->link_state_lock);
 +	gpon_refresh_netdev_link(priv, false);
 +}
@@ -155,27 +184,38 @@ assigned the allocation, probing the usual WAN VLANs.
  int airoha_gpon_omci_hw_set_gem_port(void *hw_priv, u16 entity_id,
  				     u16 gem_port_id, u16 tcont_entity_id,
  				     u8 direction, bool valid, bool encrypted)
-@@ -2341,6 +2473,26 @@ int airoha_gpon_omci_hw_set_gem_port(voi
+@@ -2341,6 +2502,37 @@ int airoha_gpon_omci_hw_set_gem_port(voi
  		 "OMCI GEM port %u %s (ME %#x T-CONT %#x direction %u)\n",
  		 gem_port_id, valid ? "enabled" : "disabled", entity_id,
  		 tcont_entity_id, direction);
++	if (valid && priv->gdm_dev)
++		WRITE_ONCE(veip_wan_priv, priv);
 +	/*
 +	 * The OLT models a router-mode WAN as a VEIP whose traffic rides a
 +	 * service GEM port without a GEM interworking TP, so the port has no
 +	 * T-CONT reference and the service normalisation builds nothing.
++	 *
++	 * Never bind a downstream-only (ANI->UNI) GEM port as the upstream
++	 * default service, and cancel pending work if the port is disabled.
 +	 *
 +	 * Its class 268 CREATE lands before the class 262 SET that programs
 +	 * the T-CONT, so a rule added here would reference a channel without
 +	 * an alloc-id. Record the port and let a short delay rebuild the
 +	 * rule once OMCI has assigned the upstream allocation.
 +	 */
-+	if (valid && !tcont_entity_id) {
-+		veip_wan_priv = priv;
-+		veip_wan_gem = gem_port_id;
-+		if (!veip_wan_work_ready) {
++	if (!valid && gem_port_id == READ_ONCE(veip_wan_gem)) {
++		WRITE_ONCE(veip_wan_gem, 0);
++		if (READ_ONCE(veip_wan_work_ready))
++			cancel_delayed_work(&veip_wan_work);
++	} else if (valid && gem_port_id && !tcont_entity_id &&
++		   (direction == OMCI_GEM_PORT_DIRECTION_UNI_TO_ANI ||
++		    direction == OMCI_GEM_PORT_DIRECTION_BIDIRECTIONAL)) {
++		WRITE_ONCE(veip_wan_priv, priv);
++		WRITE_ONCE(veip_wan_gem, gem_port_id);
++		if (!READ_ONCE(veip_wan_work_ready)) {
 +			INIT_DELAYED_WORK(&veip_wan_work,
 +					  airoha_veip_wan_install);
-+			veip_wan_work_ready = true;
++			WRITE_ONCE(veip_wan_work_ready, true);
 +		}
 +		schedule_delayed_work(&veip_wan_work, 5 * HZ);
 +	}

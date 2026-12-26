@@ -1,0 +1,285 @@
+Subject: [PATCH] net: airoha: diagnose xPON TX VLAN drops and honor manual wan_ctl rules
+
+When airoha_xpon_tx_vlan() rejects an upstream frame (explicit or default
+ME 171 drop, missing OMCI service, stopped TX, VLAN parse/rewrite or tag
+insertion failure), airoha_dev_xmit() and airoha_eth_xmit_xpon_data()
+increment tx_dropped silently even when wan_tx_dbg=Y.
+
+Add ratelimited diagnostics under wan_tx_dbg reporting the failure reason,
+error code, matched cookie/wire_id and packet VLAN headers.
+
+Also mark rules installed via wan_ctl as manual. On OLTs that leave
+subscriber GEM/VLAN mappings implicit while installing catch-all default
+single-tag ME 171 discard rows (priority bit 15, no VID/PCP mask), allow
+pon0 frames to fall back to a unique matching manual wan_ctl VLAN rule
+instead of silently discarding them. Explicit per-VLAN/PCP drop rules,
+untagged/double-tag drops, non-drop rewrite rules with missing services,
+and direct GEM endpoint transmissions remain strictly enforced.
+
+Reset pending VEIP auto-bind work and announced GEM tracking when
+gpon_disable() flushes services so stale state cannot leak across GPON
+sessions.
+
+--- a/drivers/net/ethernet/airoha/airoha_eth.h
++++ b/drivers/net/ethernet/airoha/airoha_eth.h
+@@ -1086,6 +1086,7 @@ struct airoha_xpon_service_cfg {
+ 	u16 tag_tci;
+ 	bool tag_untagged;
+ 	bool strip_downstream;
++	bool manual;
+ };
+ 
+ struct airoha_xpon_service_table {
+@@ -1127,6 +1128,8 @@ struct airoha_xpon_vlan_packet {
+ 	u8 tags;
+ };
+ 
++int airoha_xpon_vlan_read(struct sk_buff *skb,
++			  struct airoha_xpon_vlan_packet *packet);
+ int airoha_xpon_vlan_lookup_tags(const struct airoha_xpon_vlan_table *table,
+ 				 const struct airoha_xpon_vlan_packet *packet,
+ 				 u16 wire_id, bool downstream,
+--- a/drivers/net/ethernet/airoha/airoha_xpon_service.c
++++ b/drivers/net/ethernet/airoha/airoha_xpon_service.c
+@@ -129,8 +129,8 @@ int airoha_xpon_vlan_validate(const stru
+ }
+ 
+ /* skb->data points at Ethernet on both TX and the common xPON RX hook. */
+-static int airoha_xpon_vlan_read(struct sk_buff *skb,
+-				 struct airoha_xpon_vlan_packet *packet)
++int airoha_xpon_vlan_read(struct sk_buff *skb,
++			  struct airoha_xpon_vlan_packet *packet)
+ {
+ 	struct ethhdr eth_buffer;
+ 	struct vlan_hdr vlan_buffer;
+@@ -342,7 +342,8 @@ static bool airoha_xpon_rule_eq(const st
+ 	       a->default_service == b->default_service &&
+ 	       a->tag_untagged == b->tag_untagged &&
+ 	       (!a->tag_untagged || (a->tag_tci == b->tag_tci &&
+-				     a->strip_downstream == b->strip_downstream));
++				     a->strip_downstream == b->strip_downstream)) &&
++	       a->manual == b->manual;
+ }
+ 
+ /* Caller serializes access to the table. */
+--- a/drivers/net/ethernet/airoha/airoha_eth.c
++++ b/drivers/net/ethernet/airoha/airoha_eth.c
+@@ -4276,56 +4276,152 @@ static int econet_xpon_lookup_service(st
+ 	return fallback ? 0 : -ENOENT;
+ }
+ 
++static bool wan_tx_dbg;
++module_param(wan_tx_dbg, bool, 0644);
++MODULE_PARM_DESC(wan_tx_dbg, "Log xPON transmit classification");
++
++static bool airoha_xpon_vlan_is_default_drop(const struct xpon_vlan_config *config)
++{
++	return (config->priority & BIT(15)) &&
++	       config->upstream.drop &&
++	       config->upstream.tag_mode == XPON_VLAN_SINGLE_TAG &&
++	       !config->upstream.tci_mask &&
++	       !config->upstream.inner_tci_mask;
++}
++
++static bool
++airoha_xpon_has_unique_manual_vlan(const struct airoha_xpon_service_table *table,
++				   u16 vid)
++{
++	unsigned int matches = 0;
++	int i;
++
++	for (i = 0; i < AIROHA_XPON_MAX_SERVICES; i++) {
++		const struct airoha_xpon_service_cfg *service =
++			&table->rules[i];
++
++		if (!service->valid || !service->manual ||
++		    !service->vlan_valid || service->vlan_id != vid)
++			continue;
++		matches++;
++	}
++
++	return matches == 1;
++}
++
+ static int airoha_xpon_tx_vlan(struct airoha_gdm_dev *dev, struct sk_buff *skb,
+ 			       u16 wire_id, struct airoha_xpon_tx_info *info,
+ 			       struct airoha_xpon_vlan_undo *undo)
+ {
+ 	struct xpon_vlan_config config;
++	struct airoha_xpon_vlan_packet packet = {};
++	const char *reason = NULL;
++	bool bypassed = false;
++	bool matched = false;
++	bool have_pkt = false;
+ 	int ret, index;
+ 
+ 	if (!(READ_ONCE(dev->flags) & AIROHA_PRIV_F_XPON_MANAGED) ||
+ 	    READ_ONCE(dev->xpon_mode) != XPON_MODE_GPON)
+ 		return 0;
+ 
+-	if (READ_ONCE(dev->xpon_tx_stopped))
+-		return -ENETDOWN;
++	if (READ_ONCE(dev->xpon_tx_stopped)) {
++		ret = -ENETDOWN;
++		reason = "tx_stopped";
++		goto err_log;
++	}
+ 
+ 	spin_lock_bh(&dev->xpon_service_lock);
+ 	ret = airoha_xpon_vlan_select(&dev->xpon_vlans, skb, wire_id, false, &config);
+-	if (ret > 0 && config.upstream.drop)
+-		ret = -EACCES;
++	if (ret < 0) {
++		reason = "vlan_read";
++	} else if (ret > 0) {
++		matched = true;
++		if (config.upstream.drop) {
++			if (wire_id == U16_MAX &&
++			    airoha_xpon_vlan_is_default_drop(&config) &&
++			    !airoha_xpon_vlan_read(skb, &packet)) {
++				have_pkt = true;
++				if (packet.tags == 1 &&
++				    airoha_xpon_has_unique_manual_vlan(
++					    &dev->xpon_services,
++					    packet.tci[0] & VLAN_VID_MASK)) {
++					bypassed = true;
++					ret = 0;
++				} else {
++					ret = -EACCES;
++					reason = "drop";
++				}
++			} else {
++				ret = -EACCES;
++				reason = "drop";
++			}
++		}
++	}
+ 	if (ret > 0) {
+ 		index = airoha_xpon_find_cookie(&dev->xpon_services, config.cookie);
+ 		if (index < 0 || dev->xpon_services.rules[index].gem_port_id !=
+ 				 config.wire_id) {
+ 			ret = -ENOENT;
++			reason = "no_service";
+ 		} else {
+ 			const struct airoha_xpon_service_cfg *service;
+ 
+ 			service = &dev->xpon_services.rules[index];
+ 			*info = (struct airoha_xpon_tx_info) {
+ 				.gem_port_id = service->gem_port_id,
+ 				.tcont = service->tcont,
+ 				.queue = service->queue,
+ 			};
+ 		}
+ 	}
+ 	spin_unlock_bh(&dev->xpon_service_lock);
++	if (bypassed) {
++		if (READ_ONCE(wan_tx_dbg) && net_ratelimit())
++			netdev_info(netdev_from_priv(dev),
++				    "xPON TX vlan bypass default drop cookie=%#x wire_id=%u vid=%u tpid=%#06x -> wan_ctl\n",
++				    config.cookie, config.wire_id,
++				    packet.tci[0] & VLAN_VID_MASK,
++				    ntohs(packet.tpid[0]));
++		return 0;
++	}
++	if (ret < 0)
++		goto err_log;
+ 	if (ret <= 0)
+ 		return ret;
+ 
+ 	ret = airoha_xpon_vlan_apply(skb, &config.upstream, undo);
++	if (ret) {
++		reason = "apply";
++		goto err_log;
++	}
+ 	if (!ret && skb_vlan_tag_present(skb)) {
+ 		/* Materialize the existing tag: neither xPON TX format inserts it. */
+ 		skb_reset_mac_header(skb);
+ 		ret = __vlan_insert_tag(skb, skb->vlan_proto, skb_vlan_tag_get(skb));
+-		if (ret)
+-			return ret;
++		if (ret) {
++			reason = "insert_tag";
++			goto err_log;
++		}
+ 		skb->protocol = skb->vlan_proto;
+ 		__vlan_hwaccel_clear_tag(skb);
+ 		if (skb->ip_summed == CHECKSUM_COMPLETE)
+ 			skb->ip_summed = CHECKSUM_NONE;
+ 	}
+ 
+ 	return ret ?: 1;
++
++err_log:
++	if (READ_ONCE(wan_tx_dbg) && net_ratelimit()) {
++		if (!have_pkt)
++			airoha_xpon_vlan_read(skb, &packet);
++		netdev_info(netdev_from_priv(dev),
++			    "xPON TX vlan drop reason=%s err=%d cookie=%#x wire_id=%u tags=%u tpid=%#06x vid=%u\n",
++			    reason ?: "unknown", ret,
++			    matched ? config.cookie : 0,
++			    matched ? config.wire_id : wire_id,
++			    packet.tags, ntohs(packet.tpid[0]),
++			    packet.tci[0] & VLAN_VID_MASK);
++	}
++	return ret;
+ }
+@@ -8742,11 +8838,6 @@ static void airoha_xpon_flush_services(s
+ 	spin_unlock_bh(&dev->xpon_service_lock);
+ }
+ 
+-static bool wan_tx_dbg;
+-module_param(wan_tx_dbg, bool, 0644);
+-MODULE_PARM_DESC(wan_tx_dbg, "Log xPON transmit classification");
+-
+-
+ static netdev_tx_t __airoha_dev_xmit(struct sk_buff *skb,
+ 				     struct net_device *netdev,
+ 				     const struct airoha_xpon_tx_info *xpon)
+@@ -8963,8 +9054,12 @@ static netdev_tx_t airoha_dev_xmit(struc
+ 	else
+ 		ret = __airoha_dev_xmit(skb, netdev, rewritten ? &info : NULL);
+ 	if (ret == NETDEV_TX_BUSY && rewritten &&
+-	    airoha_xpon_vlan_restore(skb, &undo))
++	    airoha_xpon_vlan_restore(skb, &undo)) {
++		if (READ_ONCE(wan_tx_dbg) && net_ratelimit())
++			netdev_info(netdev,
++				    "xPON TX vlan drop reason=restore\n");
+ 		goto drop;
++	}
+ 	return ret;
+ 
+ drop:
+@@ -9027,6 +9122,9 @@ netdev_tx_t airoha_eth_xmit_xpon_data(st
+ 	__netif_tx_unlock_bh(txq);
+ 	if (ret == NETDEV_TX_BUSY) {
+ 		if (rewritten && airoha_xpon_vlan_restore(skb, &undo)) {
++			if (READ_ONCE(wan_tx_dbg) && net_ratelimit())
++				netdev_info(netdev,
++					    "xPON TX vlan drop reason=restore\n");
+ 			dev_kfree_skb_any(skb);
+ 			netdev->stats.tx_dropped++;
+ 			return NETDEV_TX_OK;
+--- a/drivers/net/ethernet/airoha/airoha_xpon.c
++++ b/drivers/net/ethernet/airoha/airoha_xpon.c
+@@ -2349,6 +2349,7 @@ static int wan_ctl_set(const char *val,
+ 	if (!strcmp(op, "add")) {
+ 		cfg.gem_port_id = gem;
+ 		cfg.tcont = tcont ? tcont : 1;
++		cfg.manual = true;
+ 		if (vlan) {
+ 			cfg.vlan_id = vlan;
+ 			cfg.vlan_valid = true;
+@@ -3056,7 +3057,13 @@ static void gpon_disable(struct xpon_pri
+ 		if (ret)
+ 			dev_warn(priv->dev,
+ 				 "failed to disable GPON FE datapath: %d\n",
+ 				 ret);
++		WRITE_ONCE(veip_wan_gem, 0);
++		if (READ_ONCE(veip_wan_work_ready))
++			cancel_delayed_work_sync(&veip_wan_work);
++		mutex_lock(&priv->link_state_lock);
++		WRITE_ONCE(xpon_port_count, 0);
++		mutex_unlock(&priv->link_state_lock);
+ 		airoha_eth_xpon_flush_services(priv->gdm_dev);
+ 		ret = airoha_eth_set_xpon_mode(priv->gdm_dev,
+ 					       XPON_MODE_GPON);
